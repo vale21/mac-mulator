@@ -11,6 +11,7 @@ enum AllowedEditsWhileLocked: String {
     case nothing = ""
     case nameAndDescription = "NameAndDescription"
     case usbImages = "USBImages"
+    case everything = "Everything"
 }
 
 protocol VMSettingsLockable: AnyObject {
@@ -46,24 +47,27 @@ class EditVMViewController: NSTabViewController {
         tabViewItems[2].label = NSLocalizedString("EditVMViewController.network", comment: "")
         tabViewItems[3].label = NSLocalizedString("EditVMViewController.network", comment: "")
         tabViewItems[4].label = NSLocalizedString("EditVMViewController.video", comment: "")
-        tabViewItems[5].label = NSLocalizedString("EditVMViewController.snapshots", comment: "")
-        tabViewItems[6].label = NSLocalizedString("EditVMViewController.cloudInit", comment: "")
-        tabViewItems[7].label = NSLocalizedString("EditVMViewController.advanced", comment: "")
+        tabViewItems[5].label = NSLocalizedString("EditVMViewController.sharedFolders", comment: "")
+        tabViewItems[6].label = NSLocalizedString("EditVMViewController.snapshots", comment: "")
+        tabViewItems[7].label = NSLocalizedString("EditVMViewController.cloudInit", comment: "")
+        tabViewItems[8].label = NSLocalizedString("EditVMViewController.advanced", comment: "")
 
         let general = tabViewItems[0].viewController as! EditVMViewControllerGeneral
         let hardware = tabViewItems[1].viewController as! EditVMViewControllerHardware
         let network = tabViewItems[2].viewController as! EditVMViewControllerNetwork
         let networkVF = tabViewItems[3].viewController as! EditVMViewControllerNetworkVF
         let video = tabViewItems[4].viewController as! EditVMViewControllerVideo
-        let snapshots = tabViewItems[5].viewController as! EditVMViewControllerSnapshots
-        let cloudInit = tabViewItems[6].viewController as! EditVMViewControllerCloudInit
-        let advanced = tabViewItems[7].viewController as! EditVMViewControllerAdvanced
+        let sharedFolders = tabViewItems[5].viewController as! EditVMViewControllerSharedFolders
+        let snapshots = tabViewItems[6].viewController as! EditVMViewControllerSnapshots
+        let cloudInit = tabViewItems[7].viewController as! EditVMViewControllerCloudInit
+        let advanced = tabViewItems[8].viewController as! EditVMViewControllerAdvanced
 
         general.setVirtualMachine(vm)
         hardware.setVirtualMachine(vm)
         network.setVirtualMachine(vm)
         networkVF.setVirtualMachine(vm)
         video.setVirtualMachine(vm)
+        sharedFolders.setVirtualMachine(vm)
         snapshots.setVirtualMachine(vm)
         cloudInit.setVirtualMachine(vm)
         advanced.setVirtualMachine(vm)
@@ -74,26 +78,35 @@ class EditVMViewController: NSTabViewController {
         }
 
         let cloudInitSupported = Utils.isCloudInitSupported(vm)
+        let sharedFoldersSupported = Utils.isSharedFoldersSupported(vm)
         if vm.type == MacMulatorConstants.APPLE_TEMPLATE_VM {
+            removeTabViewItem(tabViewItems[8])
             removeTabViewItem(tabViewItems[7])
             removeTabViewItem(tabViewItems[6])
             removeTabViewItem(tabViewItems[5])
             removeTabViewItem(tabViewItems[4])
             removeTabViewItem(tabViewItems[2])
         } else if vm.type == MacMulatorConstants.APPLE_VM {
-            removeTabViewItem(tabViewItems[7])
+            removeTabViewItem(tabViewItems[8])
             if !cloudInitSupported {
-                removeTabViewItem(tabViewItems[6])
+                removeTabViewItem(tabViewItems[7])
+            }
+            if !sharedFoldersSupported {
+                removeTabViewItem(tabViewItems[5])
             }
             removeTabViewItem(tabViewItems[2])
         } else if vm.type == MacMulatorConstants.QEMU_TEMPLATE_VM {
+            removeTabViewItem(tabViewItems[8])
             removeTabViewItem(tabViewItems[7])
             removeTabViewItem(tabViewItems[6])
             removeTabViewItem(tabViewItems[5])
             removeTabViewItem(tabViewItems[3])
         } else {
             if !cloudInitSupported {
-                removeTabViewItem(tabViewItems[6])
+                removeTabViewItem(tabViewItems[7])
+            }
+            if !sharedFoldersSupported {
+                removeTabViewItem(tabViewItems[5])
             }
             removeTabViewItem(tabViewItems[3])
         }
@@ -174,7 +187,7 @@ class EditVMViewController: NSTabViewController {
     private func updateLockedNotice() {
         let selectedController = tabViewItems.indices.contains(selectedTabViewItemIndex) ? tabViewItems[selectedTabViewItemIndex].viewController : nil
         // Tabs that lock nothing, like Snapshots, show no notice
-        guard vmLocked, let lockable = selectedController as? VMSettingsLockable else {
+        guard vmLocked, let lockable = selectedController as? VMSettingsLockable, lockable.allowedEditsWhileLocked != .everything else {
             lockedNotice.isHidden = true
             return
         }

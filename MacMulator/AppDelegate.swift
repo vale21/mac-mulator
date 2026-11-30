@@ -43,6 +43,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var openScreenSessionMenuItem: NSMenuItem?
     private var openSSHSessionMenuItem: NSMenuItem?
     private var openTerminalSessionMenuItem: NSMenuItem?
+    private var sharedFoldersMenuItem: NSMenuItem?
+    private var configureSharedFoldersMenuItem: NSMenuItem?
 
     private static let usbPassthroughMenuTag = 2701
 
@@ -139,6 +141,32 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         refreshUSBPassthroughMenu()
     }
 
+    @IBAction func showSharedFolderInFinderMenuBarClicked(_ sender: NSMenuItem) {
+        if let path = sender.representedObject as? String {
+            NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: path)
+        }
+    }
+
+    @IBAction func addSharedFolderMenuBarClicked(_: Any) {
+        Utils.showDirectorySelector(uponSelection: { panel in
+            if let path = panel.url?.path, let virtualMachine = rootController?.currentVm {
+                if virtualMachine.containsSharedFolder(path) {
+                    Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.informational, message: String(format: NSLocalizedString("EditVMViewControllerSharedFolders.folderAlreadyShared", comment: ""), path), virtualMachine: virtualMachine)
+                    return
+                }
+                virtualMachine.addSharedFolder(SharedFolder(path: path, readOnly: false))
+                virtualMachine.writeToPlist()
+            }
+        })
+    }
+
+    @IBAction func deleteSharedFolderMenuBarClicked(_ sender: NSMenuItem) {
+        if let path = sender.representedObject as? String, let virtualMachine = rootController?.currentVm {
+            virtualMachine.removeSharedFolder(path)
+            virtualMachine.writeToPlist()
+        }
+    }
+
     @IBAction func createNewSnapshotMenuBarClicked(_: Any) {
         rootController?.createVMSnapshot(sender: self)
     }
@@ -217,6 +245,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             tabIdentifier = "hardware"
         } else if sender as? NSMenuItem == snapshotsViewRestoreMenuItem {
             tabIdentifier = "snapshots"
+        } else if sender as? NSMenuItem == configureSharedFoldersMenuItem {
+            tabIdentifier = "sharedFolders"
         }
 
         rootController?.editVMmenuBarClicked(tabIdentifier) // The sender here determines which tab to show
@@ -291,6 +321,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                     self?.refreshUSBPassthroughMenu()
                 }
             #endif
+        }
+        NotificationCenter.default.addObserver(forName: MacMulatorConstants.SHARED_FOLDERS_CHANGED_NOTIFICATION, object: nil, queue: .main) { [weak self] _ in
+            self?.refreshVMMenus()
         }
         let userDefaults = UserDefaults.standard
 
@@ -442,6 +475,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         defer { refreshUSBPassthroughMenu() }
         vmMenu.autoenablesItems = false
         setupSessionMenuItems()
+        setupSharedFoldersMenuItem()
         preferencesMenuItem.isHidden = !PreferencesTabViewController.hasTabs()
         preferencesSeparator.isHidden = !PreferencesTabViewController.hasTabs()
 
@@ -545,6 +579,17 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         openTerminalSessionMenuItem = terminalItem
     }
 
+    private func setupSharedFoldersMenuItem() {
+        guard sharedFoldersMenuItem == nil, let index = vmMenu.items.firstIndex(of: usbDevicesMenuItem) else { return }
+
+        let title = NSLocalizedString("AppDelegate.sharedFolders", comment: "")
+        let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+        item.submenu = NSMenu(title: title)
+        item.submenu?.autoenablesItems = false
+        vmMenu.insertItem(item, at: index + 1)
+        sharedFoldersMenuItem = item
+    }
+
     private func updateMenusForNoVM() {
         pauseVMMenuItem.isEnabled = false
         startVMMenuItem.isEnabled = false
@@ -562,6 +607,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         snapshotCreateMenuItem.isEnabled = false
         snapshotsViewRestoreMenuItem.isEnabled = false
         usbDevicesMenuItem.isEnabled = false
+        sharedFoldersMenuItem?.isEnabled = false
         showConsoleOutputmenuItem.isEnabled = false
         openScreenSessionMenuItem?.isEnabled = false
         openSSHSessionMenuItem?.isEnabled = false
@@ -586,6 +632,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         snapshotCreateMenuItem.isEnabled = false
         snapshotsViewRestoreMenuItem.isEnabled = false
         usbDevicesMenuItem.isEnabled = false
+        sharedFoldersMenuItem?.isEnabled = false
         showConsoleOutputmenuItem.isEnabled = false
         openScreenSessionMenuItem?.isEnabled = false
         openSSHSessionMenuItem?.isEnabled = false
@@ -607,6 +654,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         updateExportImportMenus(for: vm, isStopped: canConvert)
         updateConversionMenus(for: vm, canConvert: canConvert, rootController: rootController)
         updateUSBMenus(for: vm)
+        updateSharedFoldersMenu(for: vm, canEdit: canConvert || Utils.isSharedFoldersLiveEditSupported(vm))
         updateSessionMenus(for: vm, isRunning: isRunning)
     }
 
@@ -706,6 +754,53 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         for title in usbDrives where !(detachMenuItem.submenu?.items.contains(where: { $0.title == title }) ?? false) {
             detachMenuItem.submenu?.addItem(NSMenuItem(title: title, action: #selector(detachUSBImageMenuBarClicked(_:)), keyEquivalent: ""))
         }
+    }
+
+    private func updateSharedFoldersMenu(for vm: VirtualMachine, canEdit: Bool) {
+        guard let sharedFoldersMenuItem, let submenu = sharedFoldersMenuItem.submenu else { return }
+        sharedFoldersMenuItem.isEnabled = Utils.isSharedFoldersSupported(vm)
+        submenu.removeAllItems()
+
+        let sharedFolders = vm.sharedFolders ?? []
+        if sharedFolders.isEmpty {
+            let emptyItem = NSMenuItem(title: NSLocalizedString("AppDelegate.noSharedFolders", comment: ""), action: nil, keyEquivalent: "")
+            emptyItem.isEnabled = false
+            submenu.addItem(emptyItem)
+        }
+        for sharedFolder in sharedFolders {
+            let item = NSMenuItem(title: sharedFolder.name, action: #selector(showSharedFolderInFinderMenuBarClicked(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = sharedFolder.path
+            item.toolTip = sharedFolder.path
+            let icon = NSWorkspace.shared.icon(forFile: sharedFolder.path)
+            icon.size = NSSize(width: 16, height: 16)
+            item.image = icon
+            submenu.addItem(item)
+        }
+        submenu.addItem(NSMenuItem.separator())
+
+        let addItem = NSMenuItem(title: NSLocalizedString("AppDelegate.addSharedFolder", comment: ""), action: #selector(addSharedFolderMenuBarClicked(_:)), keyEquivalent: "")
+        addItem.target = self
+        addItem.isEnabled = canEdit
+        submenu.addItem(addItem)
+
+        let deleteTitle = NSLocalizedString("AppDelegate.deleteSharedFolder", comment: "")
+        let deleteItem = NSMenuItem(title: deleteTitle, action: nil, keyEquivalent: "")
+        deleteItem.submenu = NSMenu(title: deleteTitle)
+        deleteItem.isEnabled = canEdit && !sharedFolders.isEmpty
+        for sharedFolder in sharedFolders {
+            let item = NSMenuItem(title: sharedFolder.path, action: #selector(deleteSharedFolderMenuBarClicked(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = sharedFolder.path
+            deleteItem.submenu?.addItem(item)
+        }
+        submenu.addItem(deleteItem)
+        submenu.addItem(NSMenuItem.separator())
+
+        let configureItem = NSMenuItem(title: NSLocalizedString("AppDelegate.configureSharedFolders", comment: ""), action: #selector(editVMmenuBarClicked(_:)), keyEquivalent: "")
+        configureItem.target = self
+        submenu.addItem(configureItem)
+        configureSharedFoldersMenuItem = configureItem
     }
 
     private func updateAboutMenuItemTitle() {

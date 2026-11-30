@@ -10,7 +10,7 @@ import Foundation
 class VirtualMachine: Codable, Hashable {
     private enum CodingKeys: String, CodingKey {
         case storedId = "id"
-        case os, subtype, architecture, displayName, description, cpus, memory, displayResolution, displayOrigin, networkDevice, physicalBridgeNetworkDevice, videoDevice, qemuDisplay, enable3DAcceleration, enableSpiceDisplay, headless, drives, qemuPath, qemuCommand, hvf, portMappings, macAddress, type, bootMode, snapshots, usbPassthroughDevices, usbPassthroughDeviceNames, provisioningInformation, guestUserName, vmnetNetworkId, networkEnabled, networkMode
+        case os, subtype, architecture, displayName, description, cpus, memory, displayResolution, displayOrigin, networkDevice, physicalBridgeNetworkDevice, videoDevice, qemuDisplay, enable3DAcceleration, enableSpiceDisplay, headless, drives, qemuPath, qemuCommand, hvf, portMappings, macAddress, type, bootMode, snapshots, usbPassthroughDevices, usbPassthroughDeviceNames, provisioningInformation, guestUserName, vmnetNetworkId, networkEnabled, networkMode, sharedFolders, sharedFoldersReadOnly
     }
 
     /// Persisted as "id". Optional only so that plists written before IDs existed can be decoded.
@@ -49,6 +49,8 @@ class VirtualMachine: Codable, Hashable {
     var vmnetNetworkId: String?
     var networkEnabled: Bool?
     var networkMode: String?
+    var sharedFolders: [SharedFolder]?
+    var sharedFoldersReadOnly: Bool?
 
     /// Unique identifier, assigned at creation time and never modified afterwards.
     /// VMs loaded from a legacy plist without an ID receive one in `readFromPlist`.
@@ -138,6 +140,25 @@ class VirtualMachine: Codable, Hashable {
 
     func addPortMapping(_ portMapping: PortMapping) {
         portMappings?.append(portMapping)
+    }
+
+    func containsSharedFolder(_ path: String) -> Bool {
+        sharedFolders?.contains(where: { $0.path == path }) ?? false
+    }
+
+    func addSharedFolder(_ sharedFolder: SharedFolder) {
+        if sharedFolders == nil {
+            sharedFolders = []
+        }
+        sharedFolders?.append(sharedFolder)
+        notifySharedFoldersChanged()
+    }
+
+    func removeSharedFolder(_ path: String) {
+        if let index = sharedFolders?.firstIndex(where: { $0.path == path }) {
+            sharedFolders?.remove(at: index)
+            notifySharedFoldersChanged()
+        }
     }
 
     static func readFromPlist(_ plistFilePath: String, _ plistFileName: String) -> VirtualMachine? {
@@ -231,6 +252,10 @@ class VirtualMachine: Codable, Hashable {
 
     private func notifySnapshotsChanged() {
         NotificationCenter.default.post(name: MacMulatorConstants.SNAPSHOTS_CHANGED_NOTIFICATION, object: self)
+    }
+
+    private func notifySharedFoldersChanged() {
+        NotificationCenter.default.post(name: MacMulatorConstants.SHARED_FOLDERS_CHANGED_NOTIFICATION, object: self)
     }
 
     private func writeDriveMetadata() {

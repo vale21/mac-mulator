@@ -11,6 +11,11 @@
 "AppDelegate.cannotOpenFile" = "Datei %@ konnte nicht geöffnet werden. Sie könnte beschädigt sein.";
 "AppDelegate.couldNotFindExistingVMs" = "Einige in MacMulator konfigurierte virtuelle Maschinen konnten nicht gefunden werden: %@";
 "AppDelegate.detachImage" = "Abbild trennen";
+"AppDelegate.sharedFolders" = "Freigegebene Ordner";
+"AppDelegate.noSharedFolders" = "Keine freigegebenen Ordner";
+"AppDelegate.addSharedFolder" = "Freigegebenen Ordner hinzufügen...";
+"AppDelegate.deleteSharedFolder" = "Freigegebenen Ordner löschen";
+"AppDelegate.configureSharedFolders" = "Freigegebene Ordner konfigurieren...";
 "AppDelegate.deviceInUse" = "%@ (verwendet von %@)";
 "AppDelegate.deviceNotConnected" = "%@ (nicht MacMulator zugewiesen)";
 "AppDelegate.errorDeleting" = "Fehler beim Löschen von %@: %@";
@@ -92,6 +97,7 @@
 "EditVMViewController.general" = "Allgemein";
 "EditVMViewController.hardware" = "Hardware";
 "EditVMViewController.network" = "Netzwerk";
+"EditVMViewController.sharedFolders" = "Freigegebene Ordner";
 "EditVMViewController.snapshots" = "Snapshots";
 "EditVMViewController.video" = "Video";
 "EditVMViewController.windowTitle" = "%@-VM konfigurieren";
@@ -176,6 +182,17 @@
 "EditVMViewControllerNetworkVF.phisicalDevice" = "Physisches Gerät";
 "EditVMViewControllerNetworkVF.portMappingsDescription" = "In der Tabelle unten kannst du Ports dieser VM Ports auf dem Host-Mac zuordnen. Eine Verbindung zum „Host-Mac-Port“ wird an den entsprechenden „VM-Port“ dieser VM weitergeleitet.";
 "EditVMViewControllerNetworkVF.vmnetNetwork" = "Netzwerk";
+"EditVMViewControllerSharedFolders.addSharedFolder" = "Freigegebenen Ordner hinzufügen...";
+"EditVMViewControllerSharedFolders.backendNone" = "Mit dieser VM können keine Ordner geteilt werden: Aktiviere die SPICE-Anzeige in den Video-Einstellungen oder verwende das NAT-Netzwerk.";
+"EditVMViewControllerSharedFolders.backendSMB" = "Ordner werden über SMB im NAT-Netzwerk der VM freigegeben.";
+"EditVMViewControllerSharedFolders.backendSpice" = "Ordner werden über SPICE freigegeben und können hinzugefügt oder entfernt werden, während die VM läuft. Die VM benötigt den SPICE-WebDAV-Dienst (spice-webdavd).";
+"EditVMViewControllerSharedFolders.backendVirtFS" = "Ordner werden über VirtFS (9p) freigegeben, das Linux nativ unterstützt.";
+"EditVMViewControllerSharedFolders.folder" = "Ordner";
+"EditVMViewControllerSharedFolders.folderAlreadyShared" = "Der Ordner %@ ist bereits für diese VM freigegeben.";
+"EditVMViewControllerSharedFolders.path" = "Pfad";
+"EditVMViewControllerSharedFolders.readOnly" = "Schreibgeschützt";
+"EditVMViewControllerSharedFolders.shareReadOnly" = "Alle Ordner schreibgeschützt freigeben";
+"EditVMViewControllerSharedFolders.title" = "Für die VM freigegebene Ordner";
 "EditVMViewControllerSnapshots.atRest" = "Bei ausgeschalteter VM";
 "EditVMViewControllerSnapshots.atRestSnapshot" = "Snapshot bei ausgeschalteter VM";
 "EditVMViewControllerSnapshots.availableSnapshots" = "Verfügbare Snapshots";

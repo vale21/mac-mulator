@@ -57,6 +57,7 @@ class MacMulatorConstants {
     static let EDIT_VMNET_NETWORK_SEGUE = "editVmnetNetworkSegue"
 
     static let SNAPSHOTS_CHANGED_NOTIFICATION = Notification.Name("MacMulator.snapshotsChanged")
+    static let SHARED_FOLDERS_CHANGED_NOTIFICATION = Notification.Name("MacMulator.sharedFoldersChanged")
     static let VMNET_NETWORKS_CHANGED_NOTIFICATION = Notification.Name("MacMulator.vmnetNetworksChanged")
     static let VM_PAUSE_STATE_CHANGED_NOTIFICATION = Notification.Name("MacMulator.vmPauseStateChanged")
     static let VM_RUN_STATE_CHANGED_NOTIFICATION = Notification.Name("MacMulator.vmRunStateChanged")
@@ -69,6 +70,7 @@ class MacMulatorConstants {
     static let PREFERENCE_KEY_VMNET_NETWORKS = "vmnetNetworks"
 
     static let APP_STATE_FILE = ".macmulator.plist"
+    static let DEFAULT_SHARED_FOLDER = "Shared Folder"
 
     static let VMNET_SHARED_SUBNET = "192.168.129.0/24"
     static let VMNET_HOST_ONLY_SUBNET = "192.168.128.0/24"

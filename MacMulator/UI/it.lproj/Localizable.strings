@@ -11,6 +11,11 @@
 "AppDelegate.cannotOpenFile" = "Non ho potuto aprire il file %@. Potrebbe essere corrotto.";
 "AppDelegate.couldNotFindExistingVMs" = "Le seguenti VM che erano configurate in MacMulator non sono state trovate: %@";
 "AppDelegate.detachImage" = "Disconnetti Immagine";
+"AppDelegate.sharedFolders" = "Cartelle condivise";
+"AppDelegate.noSharedFolders" = "Nessuna cartella condivisa";
+"AppDelegate.addSharedFolder" = "Aggiungi cartella condivisa...";
+"AppDelegate.deleteSharedFolder" = "Elimina cartella condivisa";
+"AppDelegate.configureSharedFolders" = "Configura cartelle condivise...";
 "AppDelegate.deviceInUse" = "%@ (in uso su %@)";
 "AppDelegate.deviceNotConnected" = "%@ (non assegnato a MacMulator)";
 "AppDelegate.errorDeleting" = "Errore durante la cancellazione di %@: %@";
@@ -92,6 +97,7 @@
 "EditVMViewController.general" = "Generali";
 "EditVMViewController.hardware" = "Hardware";
 "EditVMViewController.network" = "Network";
+"EditVMViewController.sharedFolders" = "Cartelle condivise";
 "EditVMViewController.snapshots" = "Istantanee";
 "EditVMViewController.video" = "Video";
 "EditVMViewController.windowTitle" = "Configura la VM %@";
@@ -176,6 +182,17 @@
 "EditVMViewControllerNetworkVF.phisicalDevice" = "Dispositivo";
 "EditVMViewControllerNetworkVF.portMappingsDescription" = "Nella tabella qui sotto puoi mappare le porte di questa VM su porte del Mac host. Una connessione alla \"Porta Host Mac\" sul Mac host viene inoltrata alla corrispondente \"Porta Macchina Virtuale\" di questa VM.";
 "EditVMViewControllerNetworkVF.vmnetNetwork" = "Rete";
+"EditVMViewControllerSharedFolders.addSharedFolder" = "Aggiungi cartella condivisa...";
+"EditVMViewControllerSharedFolders.backendNone" = "Non è possibile condividere cartelle con questa VM: attiva lo schermo SPICE nelle impostazioni Video, oppure usa la rete NAT.";
+"EditVMViewControllerSharedFolders.backendSMB" = "Le cartelle sono condivise tramite SMB, sulla rete NAT della VM.";
+"EditVMViewControllerSharedFolders.backendSpice" = "Le cartelle sono condivise tramite SPICE e possono essere aggiunte o rimosse mentre la VM è in esecuzione. La VM richiede il demone SPICE WebDAV (spice-webdavd).";
+"EditVMViewControllerSharedFolders.backendVirtFS" = "Le cartelle sono condivise tramite VirtFS (9p), supportato nativamente da Linux.";
+"EditVMViewControllerSharedFolders.folder" = "Cartella";
+"EditVMViewControllerSharedFolders.folderAlreadyShared" = "La cartella %@ è già condivisa con questa VM.";
+"EditVMViewControllerSharedFolders.path" = "Percorso";
+"EditVMViewControllerSharedFolders.readOnly" = "Sola lettura";
+"EditVMViewControllerSharedFolders.shareReadOnly" = "Condividi tutte le cartelle in sola lettura";
+"EditVMViewControllerSharedFolders.title" = "Cartelle condivise con la VM";
 "EditVMViewControllerSnapshots.atRest" = "Da fermo";
 "EditVMViewControllerSnapshots.atRestSnapshot" = "Istantanea da fermo";
 "EditVMViewControllerSnapshots.availableSnapshots" = "Istantanee disponibili";

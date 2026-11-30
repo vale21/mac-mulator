@@ -11,6 +11,11 @@
 "AppDelegate.cannotOpenFile" = "Impossible d’ouvrir le fichier %@. Il pourrait être corrompu.";
 "AppDelegate.couldNotFindExistingVMs" = "Impossible de trouver certaines machines virtuelles configurées dans MacMulator : %@";
 "AppDelegate.detachImage" = "Détacher l’image";
+"AppDelegate.sharedFolders" = "Dossiers partagés";
+"AppDelegate.noSharedFolders" = "Aucun dossier partagé";
+"AppDelegate.addSharedFolder" = "Ajouter un dossier partagé...";
+"AppDelegate.deleteSharedFolder" = "Supprimer un dossier partagé";
+"AppDelegate.configureSharedFolders" = "Configurer les dossiers partagés...";
 "AppDelegate.deviceInUse" = "%@ (utilisé par %@)";
 "AppDelegate.deviceNotConnected" = "%@ (non attribué à MacMulator)";
 "AppDelegate.errorDeleting" = "Erreur lors de la suppression de %@ : %@";
@@ -92,6 +97,7 @@
 "EditVMViewController.general" = "Général";
 "EditVMViewController.hardware" = "Matériel";
 "EditVMViewController.network" = "Réseau";
+"EditVMViewController.sharedFolders" = "Dossiers partagés";
 "EditVMViewController.snapshots" = "Instantanés";
 "EditVMViewController.video" = "Vidéo";
 "EditVMViewController.windowTitle" = "Configurer la VM %@";
@@ -176,6 +182,17 @@
 "EditVMViewControllerNetworkVF.phisicalDevice" = "Périphérique";
 "EditVMViewControllerNetworkVF.portMappingsDescription" = "Dans le tableau ci-dessous, vous pouvez rediriger des ports de cette VM vers des ports du Mac hôte. Une connexion au « Port du Mac hôte » est redirigée vers le « Port de la machine virtuelle » correspondant de cette VM.";
 "EditVMViewControllerNetworkVF.vmnetNetwork" = "Réseau";
+"EditVMViewControllerSharedFolders.addSharedFolder" = "Ajouter un dossier partagé...";
+"EditVMViewControllerSharedFolders.backendNone" = "Impossible de partager des dossiers avec cette VM : activez l’affichage SPICE dans les réglages Vidéo, ou utilisez le réseau NAT.";
+"EditVMViewControllerSharedFolders.backendSMB" = "Les dossiers sont partagés via SMB, sur le réseau NAT de la VM.";
+"EditVMViewControllerSharedFolders.backendSpice" = "Les dossiers sont partagés via SPICE et peuvent être ajoutés ou retirés pendant l’exécution de la VM. La VM nécessite le démon SPICE WebDAV (spice-webdavd).";
+"EditVMViewControllerSharedFolders.backendVirtFS" = "Les dossiers sont partagés via VirtFS (9p), pris en charge nativement par Linux.";
+"EditVMViewControllerSharedFolders.folder" = "Dossier";
+"EditVMViewControllerSharedFolders.folderAlreadyShared" = "Le dossier %@ est déjà partagé avec cette VM.";
+"EditVMViewControllerSharedFolders.path" = "Chemin";
+"EditVMViewControllerSharedFolders.readOnly" = "Lecture seule";
+"EditVMViewControllerSharedFolders.shareReadOnly" = "Partager tous les dossiers en lecture seule";
+"EditVMViewControllerSharedFolders.title" = "Dossiers partagés avec la VM";
 "EditVMViewControllerSnapshots.atRest" = "À froid";
 "EditVMViewControllerSnapshots.atRestSnapshot" = "Instantané à froid";
 "EditVMViewControllerSnapshots.availableSnapshots" = "Instantanés disponibles";

@@ -11,6 +11,11 @@
 "AppDelegate.cannotOpenFile" = "Could not open file %@. It migh be corrupted.";
 "AppDelegate.couldNotFindExistingVMs" = "Could not find some Virtual Machines that were configured in MacMulator: %@";
 "AppDelegate.detachImage" = "Detach Image";
+"AppDelegate.sharedFolders" = "Shared folders";
+"AppDelegate.noSharedFolders" = "No shared folders";
+"AppDelegate.addSharedFolder" = "Add shared folder...";
+"AppDelegate.deleteSharedFolder" = "Delete shared folder";
+"AppDelegate.configureSharedFolders" = "Configure shared folders...";
 "AppDelegate.deviceInUse" = "%@ (in use by %@)";
 "AppDelegate.deviceNotConnected" = "%@ (not assigned to MacMulator)";
 "AppDelegate.errorDeleting" = "Error while deleting %@: %@";
@@ -92,6 +97,7 @@
 "EditVMViewController.general" = "General";
 "EditVMViewController.hardware" = "Hardware";
 "EditVMViewController.network" = "Network";
+"EditVMViewController.sharedFolders" = "Shared Folders";
 "EditVMViewController.snapshots" = "Snapshots";
 "EditVMViewController.video" = "Video";
 "EditVMViewController.windowTitle" = "Configure %@ VM";
@@ -176,6 +182,17 @@
 "EditVMViewControllerNetworkVF.phisicalDevice" = "Phisical device";
 "EditVMViewControllerNetworkVF.portMappingsDescription" = "In the table below you can map ports of this VM to ports on the host Mac. A connection to the \"Host Mac Port\" on the host Mac is forwarded to the corresponding \"Virtual Machine Port\" on this VM.";
 "EditVMViewControllerNetworkVF.vmnetNetwork" = "Network";
+"EditVMViewControllerSharedFolders.addSharedFolder" = "Add shared folder...";
+"EditVMViewControllerSharedFolders.backendNone" = "Folders cannot be shared with this VM: enable the SPICE display in the Video settings, or use the NAT network.";
+"EditVMViewControllerSharedFolders.backendSMB" = "Folders are shared through SMB, on the NAT network of the VM.";
+"EditVMViewControllerSharedFolders.backendSpice" = "Folders are shared through SPICE, and can be added or removed while the VM is running. The VM needs the SPICE WebDAV daemon (spice-webdavd).";
+"EditVMViewControllerSharedFolders.backendVirtFS" = "Folders are shared through VirtFS (9p), which Linux supports natively.";
+"EditVMViewControllerSharedFolders.folder" = "Folder";
+"EditVMViewControllerSharedFolders.folderAlreadyShared" = "The folder %@ is already shared with this VM.";
+"EditVMViewControllerSharedFolders.path" = "Path";
+"EditVMViewControllerSharedFolders.readOnly" = "Read only";
+"EditVMViewControllerSharedFolders.shareReadOnly" = "Share all folders read only";
+"EditVMViewControllerSharedFolders.title" = "Folders shared with the VM";
 "EditVMViewControllerSnapshots.atRest" = "At rest";
 "EditVMViewControllerSnapshots.atRestSnapshot" = "At rest snapshot";
 "EditVMViewControllerSnapshots.availableSnapshots" = "Available Snapshots";

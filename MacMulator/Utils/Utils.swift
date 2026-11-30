@@ -950,6 +950,29 @@ class Utils {
             [QemuConstants.ARCH_X64, QemuConstants.ARCH_X86, QemuConstants.ARCH_ARM64].contains(vm.architecture)
     }
 
+    static func isSharedFoldersSupported(_ vm: VirtualMachine) -> Bool {
+        vm.type == MacMulatorConstants.QEMU_VM
+    }
+
+    static func isSharedFoldersLiveEditSupported(_ vm: VirtualMachine) -> Bool {
+        sharedFoldersBackend(vm) == .spice
+    }
+
+    static func sharedFoldersBackend(_ vm: VirtualMachine) -> SharedFoldersBackend {
+        // The SPICE WebDAV server runs in the MacMulator viewer, and macOS guests have no SPICE WebDAV daemon
+        if QemuUtils.isSpiceDisplayEnabled(vm), !isHeadless(vm), vm.os != QemuConstants.OS_MAC {
+            return .spice
+        }
+        if vm.os != QemuConstants.OS_WIN, vm.os != QemuConstants.OS_MAC {
+            return .virtFS
+        }
+        // Qemu serves SMB only on its user mode network
+        if vm.isNetworkEnabled, (vm.networkMode ?? QemuConstants.NETWORK_MODE_USER) == QemuConstants.NETWORK_MODE_USER {
+            return .smb
+        }
+        return .none
+    }
+
     static func getUnavailabilityMessage(_ vm: VirtualMachine) -> String {
         if Utils.findMainDrive(vm.drives)?.format == QemuConstants.FORMAT_ASIF, !isAsifSupported(vm) {
             return NSLocalizedString("Utils.asifNotSupported", comment: "")
@@ -1286,6 +1309,10 @@ class Utils {
     static func computeVMPath(vmName: String) -> String {
         let path = getParentDir(WorkspaceState.shared.filePath)
         return path + "/" + vmName + "." + MacMulatorConstants.VM_EXTENSION
+    }
+
+    static func computeDefaultSharedFolderPath() -> String {
+        getParentDir(WorkspaceState.shared.filePath) + "/" + MacMulatorConstants.DEFAULT_SHARED_FOLDER
     }
 
     static func truncateString(_ string: String, _ length: Int) -> String {

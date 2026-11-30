@@ -55,6 +55,9 @@
                             <imageReference key="image" image="network" catalog="system" symbolScale="default" renderingMode="template"/>
                         </tabViewItem>
                         <tabViewItem label="Video" image="display" catalog="system" id="gv9-9f-bNO"/>
+                        <tabViewItem label="Shared Folders" identifier="sharedFolders" id="sFd-Ti-001">
+                            <imageReference key="image" image="folder" catalog="system" symbolScale="default" renderingMode="template"/>
+                        </tabViewItem>
                         <tabViewItem label="Snapshots" identifier="snapshots" image="stopwatch" catalog="system" id="o2i-g5-60h"/>
                         <tabViewItem label="Cloud-init" identifier="cloudInit" id="cIn-Ti-001">
                             <imageReference key="image" image="cloud" catalog="system" symbolScale="default" renderingMode="template"/>
@@ -78,6 +81,7 @@
                         <segue destination="CC8-R8-wkI" kind="relationship" relationship="tabItems" id="HIp-WZ-HvB"/>
                         <segue destination="mu6-Mz-lIx" kind="relationship" relationship="tabItems" id="Wun-Jh-d0I"/>
                         <segue destination="bME-KN-L8y" kind="relationship" relationship="tabItems" id="uZ4-te-MXt"/>
+                        <segue destination="sFd-Vc-001" kind="relationship" relationship="tabItems" id="sFd-Sg-001"/>
                         <segue destination="OTc-Xm-wkq" kind="relationship" relationship="tabItems" id="g1n-Qo-fMw"/>
                         <segue destination="cIn-Vc-001" kind="relationship" relationship="tabItems" id="cIn-Sg-001"/>
                         <segue destination="oyc-lN-MJc" kind="relationship" relationship="tabItems" id="v2w-Tj-EVa"/>
@@ -3330,6 +3334,267 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
             </objects>
             <point key="canvasLocation" x="2498" y="-1585"/>
         </scene>
+        <!--Shared Folders-->
+        <scene sceneID="sFd-Sc-001">
+            <objects>
+                <viewController title="Shared Folders" id="sFd-Vc-001" customClass="EditVMViewControllerSharedFolders" customModule="MacMulator" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" id="sFd-Vw-001">
+                        <rect key="frame" x="0.0" y="0.0" width="750" height="500"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                        <subviews>
+                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="sFd-Lb-001">
+                                <rect key="frame" x="28" y="460" width="694" height="16"/>
+                                <textFieldCell key="cell" lineBreakMode="clipping" title="Folders shared with the VM" id="sFd-Lb-002">
+                                    <font key="font" usesAppearanceFont="YES"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="sFd-Bk-001">
+                                <rect key="frame" x="28" y="426" width="694" height="28"/>
+                                <textFieldCell key="cell" selectable="YES" title="Folders are shared through SPICE." id="sFd-Bk-002">
+                                    <font key="font" metaFont="smallSystem"/>
+                                    <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <scrollView autohidesScrollers="YES" horizontalLineScroll="30" horizontalPageScroll="10" verticalLineScroll="30" verticalPageScroll="10" usesPredominantAxisScrolling="NO" translatesAutoresizingMaskIntoConstraints="NO" id="sFd-Sv-001">
+                                <rect key="frame" x="30" y="48" width="690" height="370"/>
+                                <clipView key="contentView" id="sFd-Cv-001">
+                                    <rect key="frame" x="1" y="1" width="688" height="368"/>
+                                    <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                    <subviews>
+                                        <tableView verticalHuggingPriority="750" allowsExpansionToolTips="YES" columnAutoresizingStyle="lastColumnOnly" alternatingRowBackgroundColors="YES" columnReordering="NO" multipleSelection="NO" autosaveColumns="NO" rowHeight="30" rowSizeStyle="automatic" headerView="sFd-Hv-001" viewBased="YES" id="sFd-Tv-001">
+                                            <rect key="frame" x="0.0" y="0.0" width="688" height="340"/>
+                                            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                            <size key="intercellSpacing" width="17" height="0.0"/>
+                                            <color key="backgroundColor" name="controlBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                            <color key="gridColor" name="separatorColor" catalog="System" colorSpace="catalog"/>
+                                            <tableColumns>
+                                                <tableColumn identifier="Folder" width="170" minWidth="40" maxWidth="1000" id="sFd-Tc-001">
+                                                    <tableHeaderCell key="headerCell" lineBreakMode="truncatingTail" borderStyle="border" title="Folder">
+                                                        <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
+                                                        <color key="backgroundColor" name="headerColor" catalog="System" colorSpace="catalog"/>
+                                                    </tableHeaderCell>
+                                                    <textFieldCell key="dataCell" lineBreakMode="truncatingTail" selectable="YES" editable="YES" title="Text Cell" id="sFd-Dc-001">
+                                                        <font key="font" metaFont="system"/>
+                                                        <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                                                        <color key="backgroundColor" name="controlBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                                    </textFieldCell>
+                                                    <tableColumnResizingMask key="resizingMask" resizeWithTable="YES" userResizable="YES"/>
+                                                    <prototypeCellViews>
+                                                        <tableCellView identifier="Folder" id="sFd-Cl-001">
+                                                            <rect key="frame" x="8" y="0.0" width="168" height="30"/>
+                                                            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                                            <subviews>
+                                                                <imageView fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sFd-Iv-001">
+                                                                    <rect key="frame" x="3" y="5" width="20" height="20"/>
+                                                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
+                                                                    <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyUpOrDown" image="folder.fill" catalog="system" id="sFd-Ic-001"/>
+                                                                </imageView>
+                                                                <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sFd-Tf-001">
+                                                                    <rect key="frame" x="27" y="7" width="140" height="16"/>
+                                                                    <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
+                                                                    <textFieldCell key="cell" lineBreakMode="truncatingTail" sendsActionOnEndEditing="YES" title="Folder" id="sFd-Tf-002">
+                                                                        <font key="font" usesAppearanceFont="YES"/>
+                                                                        <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                                                                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                                                    </textFieldCell>
+                                                                </textField>
+                                                            </subviews>
+                                                            <connections>
+                                                                <outlet property="imageView" destination="sFd-Iv-001" id="sFd-Co-001"/>
+                                                                <outlet property="textField" destination="sFd-Tf-001" id="sFd-Co-002"/>
+                                                            </connections>
+                                                        </tableCellView>
+                                                    </prototypeCellViews>
+                                                </tableColumn>
+                                                <tableColumn identifier="Path" width="312" minWidth="40" maxWidth="1000" id="sFd-Tc-002">
+                                                    <tableHeaderCell key="headerCell" lineBreakMode="truncatingTail" borderStyle="border" title="Path">
+                                                        <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
+                                                        <color key="backgroundColor" name="headerColor" catalog="System" colorSpace="catalog"/>
+                                                    </tableHeaderCell>
+                                                    <textFieldCell key="dataCell" lineBreakMode="truncatingTail" selectable="YES" editable="YES" title="Text Cell" id="sFd-Dc-002">
+                                                        <font key="font" metaFont="system"/>
+                                                        <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                                                        <color key="backgroundColor" name="controlBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                                    </textFieldCell>
+                                                    <tableColumnResizingMask key="resizingMask" resizeWithTable="YES" userResizable="YES"/>
+                                                    <prototypeCellViews>
+                                                        <tableCellView identifier="Path" id="sFd-Cl-002">
+                                                            <rect key="frame" x="193" y="0.0" width="312" height="30"/>
+                                                            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                                            <subviews>
+                                                                <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sFd-Tf-003">
+                                                                    <rect key="frame" x="1" y="7" width="310" height="16"/>
+                                                                    <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
+                                                                    <textFieldCell key="cell" lineBreakMode="truncatingMiddle" sendsActionOnEndEditing="YES" title="/Users/Shared" id="sFd-Tf-004">
+                                                                        <font key="font" usesAppearanceFont="YES"/>
+                                                                        <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
+                                                                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                                                    </textFieldCell>
+                                                                </textField>
+                                                            </subviews>
+                                                            <connections>
+                                                                <outlet property="textField" destination="sFd-Tf-003" id="sFd-Co-003"/>
+                                                            </connections>
+                                                        </tableCellView>
+                                                    </prototypeCellViews>
+                                                </tableColumn>
+                                                <tableColumn identifier="ReadOnly" width="80" minWidth="80" maxWidth="80" id="sFd-Tc-003">
+                                                    <tableHeaderCell key="headerCell" lineBreakMode="truncatingTail" borderStyle="border" title="Read only">
+                                                        <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
+                                                        <color key="backgroundColor" name="headerColor" catalog="System" colorSpace="catalog"/>
+                                                    </tableHeaderCell>
+                                                    <textFieldCell key="dataCell" lineBreakMode="truncatingTail" selectable="YES" editable="YES" title="Text Cell" id="sFd-Dc-003">
+                                                        <font key="font" metaFont="system"/>
+                                                        <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                                                        <color key="backgroundColor" name="controlBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                                    </textFieldCell>
+                                                    <tableColumnResizingMask key="resizingMask" resizeWithTable="YES" userResizable="YES"/>
+                                                    <prototypeCellViews>
+                                                        <tableCellView identifier="ReadOnly" id="sFd-Cl-003">
+                                                            <rect key="frame" x="522" y="0.0" width="80" height="30"/>
+                                                            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                                            <subviews>
+                                                                <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sFd-Ck-001">
+                                                                    <rect key="frame" x="30" y="6" width="20" height="18"/>
+                                                                    <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
+                                                                    <buttonCell key="cell" type="check" bezelStyle="regularSquare" imagePosition="only" state="on" inset="2" id="sFd-Ck-002">
+                                                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                                                        <font key="font" metaFont="system"/>
+                                                                    </buttonCell>
+                                                                    <connections>
+                                                                        <action selector="readOnlyToggleChanged:" target="sFd-Vc-001" id="sFd-Ac-001"/>
+                                                                    </connections>
+                                                                </button>
+                                                            </subviews>
+                                                        </tableCellView>
+                                                    </prototypeCellViews>
+                                                </tableColumn>
+                                                <tableColumn identifier="Buttons" width="60" minWidth="60" maxWidth="60" id="sFd-Tc-004">
+                                                    <tableHeaderCell key="headerCell" lineBreakMode="truncatingTail" borderStyle="border" alignment="left">
+                                                        <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
+                                                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                    </tableHeaderCell>
+                                                    <textFieldCell key="dataCell" lineBreakMode="truncatingTail" selectable="YES" editable="YES" alignment="left" title="Text Cell" id="sFd-Dc-004">
+                                                        <font key="font" metaFont="system"/>
+                                                        <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                                                        <color key="backgroundColor" name="controlBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                                    </textFieldCell>
+                                                    <tableColumnResizingMask key="resizingMask" resizeWithTable="YES" userResizable="YES"/>
+                                                    <prototypeCellViews>
+                                                        <tableCellView identifier="Buttons" id="sFd-Cl-004">
+                                                            <rect key="frame" x="619" y="0.0" width="60" height="30"/>
+                                                            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                                            <subviews>
+                                                                <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sFd-Bt-001">
+                                                                    <rect key="frame" x="2" y="3" width="28" height="23"/>
+                                                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                                                    <buttonCell key="cell" type="roundTextured" bezelStyle="texturedRounded" image="magnifyingglass" catalog="system" imagePosition="only" alignment="center" lineBreakMode="truncatingTail" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="sFd-Bt-002">
+                                                                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                                                        <font key="font" metaFont="system"/>
+                                                                    </buttonCell>
+                                                                    <connections>
+                                                                        <action selector="showSharedFolderInFinder:" target="sFd-Vc-001" id="sFd-Ac-002"/>
+                                                                    </connections>
+                                                                </button>
+                                                                <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sFd-Bt-003">
+                                                                    <rect key="frame" x="30" y="3" width="28" height="23"/>
+                                                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                                                    <buttonCell key="cell" type="roundTextured" bezelStyle="texturedRounded" image="trash" catalog="system" imagePosition="only" alignment="center" lineBreakMode="truncatingTail" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="sFd-Bt-004">
+                                                                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                                                        <font key="font" metaFont="system"/>
+                                                                    </buttonCell>
+                                                                    <connections>
+                                                                        <action selector="deleteSharedFolder:" target="sFd-Vc-001" id="sFd-Ac-003"/>
+                                                                    </connections>
+                                                                </button>
+                                                            </subviews>
+                                                        </tableCellView>
+                                                    </prototypeCellViews>
+                                                </tableColumn>
+                                            </tableColumns>
+                                            <connections>
+                                                <outlet property="dataSource" destination="sFd-Vc-001" id="sFd-Co-004"/>
+                                                <outlet property="delegate" destination="sFd-Vc-001" id="sFd-Co-005"/>
+                                            </connections>
+                                        </tableView>
+                                    </subviews>
+                                </clipView>
+                                <scroller key="horizontalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" horizontal="YES" id="sFd-Hs-001">
+                                    <rect key="frame" x="1" y="353" width="688" height="16"/>
+                                    <autoresizingMask key="autoresizingMask"/>
+                                </scroller>
+                                <scroller key="verticalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" horizontal="NO" id="sFd-Vs-001">
+                                    <rect key="frame" x="224" y="17" width="15" height="102"/>
+                                    <autoresizingMask key="autoresizingMask"/>
+                                </scroller>
+                                <tableHeaderView key="headerView" wantsLayer="YES" id="sFd-Hv-001">
+                                    <rect key="frame" x="0.0" y="0.0" width="688" height="28"/>
+                                    <autoresizingMask key="autoresizingMask"/>
+                                </tableHeaderView>
+                            </scrollView>
+                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="sFd-Rl-001">
+                                <rect key="frame" x="28" y="16" width="250" height="16"/>
+                                <textFieldCell key="cell" lineBreakMode="clipping" title="Share all folders read only" id="sFd-Rl-002">
+                                    <font key="font" usesAppearanceFont="YES"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <switch horizontalHuggingPriority="750" verticalHuggingPriority="750" baseWritingDirection="leftToRight" alignment="left" translatesAutoresizingMaskIntoConstraints="NO" id="sFd-Rs-001">
+                                <rect key="frame" x="282" y="12" width="42" height="24"/>
+                                <connections>
+                                    <action selector="readOnlySwitchChanged:" target="sFd-Vc-001" id="sFd-Ac-005"/>
+                                </connections>
+                            </switch>
+                            <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="sFd-Ad-001">
+                                <rect key="frame" x="520" y="13" width="200" height="23"/>
+                                <buttonCell key="cell" type="roundTextured" title="Add shared folder..." bezelStyle="texturedRounded" image="plus.app.fill" catalog="system" imagePosition="left" alignment="center" lineBreakMode="truncatingTail" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="sFd-Ad-002">
+                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="system"/>
+                                </buttonCell>
+                                <connections>
+                                    <action selector="addSharedFolder:" target="sFd-Vc-001" id="sFd-Ac-004"/>
+                                </connections>
+                            </button>
+                        </subviews>
+                        <constraints>
+                            <constraint firstItem="sFd-Lb-001" firstAttribute="top" secondItem="sFd-Vw-001" secondAttribute="top" constant="24" id="sFd-Ct-001"/>
+                            <constraint firstItem="sFd-Lb-001" firstAttribute="leading" secondItem="sFd-Vw-001" secondAttribute="leading" constant="30" id="sFd-Ct-002"/>
+                            <constraint firstAttribute="trailing" secondItem="sFd-Lb-001" secondAttribute="trailing" constant="30" id="sFd-Ct-003"/>
+                            <constraint firstItem="sFd-Bk-001" firstAttribute="top" secondItem="sFd-Lb-001" secondAttribute="bottom" constant="6" id="sFd-Ct-004"/>
+                            <constraint firstItem="sFd-Bk-001" firstAttribute="leading" secondItem="sFd-Lb-001" secondAttribute="leading" id="sFd-Ct-005"/>
+                            <constraint firstAttribute="trailing" secondItem="sFd-Bk-001" secondAttribute="trailing" constant="30" id="sFd-Ct-006"/>
+                            <constraint firstItem="sFd-Bk-001" firstAttribute="height" constant="28" id="sFd-Ct-007"/>
+                            <constraint firstItem="sFd-Sv-001" firstAttribute="top" secondItem="sFd-Bk-001" secondAttribute="bottom" constant="8" id="sFd-Ct-016"/>
+                            <constraint firstItem="sFd-Sv-001" firstAttribute="leading" secondItem="sFd-Vw-001" secondAttribute="leading" constant="30" id="sFd-Ct-017"/>
+                            <constraint firstAttribute="trailing" secondItem="sFd-Sv-001" secondAttribute="trailing" constant="30" id="sFd-Ct-018"/>
+                            <constraint firstItem="sFd-Ad-001" firstAttribute="top" secondItem="sFd-Sv-001" secondAttribute="bottom" constant="12" id="sFd-Ct-019"/>
+                            <constraint firstAttribute="bottom" secondItem="sFd-Ad-001" secondAttribute="bottom" constant="13" id="sFd-Ct-020"/>
+                            <constraint firstAttribute="trailing" secondItem="sFd-Ad-001" secondAttribute="trailing" constant="30" id="sFd-Ct-021"/>
+                            <constraint firstItem="sFd-Ad-001" firstAttribute="width" constant="200" id="sFd-Ct-022"/>
+                            <constraint firstItem="sFd-Rl-001" firstAttribute="leading" secondItem="sFd-Vw-001" secondAttribute="leading" constant="30" id="sFd-Ct-023"/>
+                            <constraint firstItem="sFd-Rl-001" firstAttribute="centerY" secondItem="sFd-Rs-001" secondAttribute="centerY" id="sFd-Ct-024"/>
+                            <constraint firstItem="sFd-Rs-001" firstAttribute="leading" secondItem="sFd-Rl-001" secondAttribute="trailing" constant="8" id="sFd-Ct-025"/>
+                            <constraint firstItem="sFd-Rs-001" firstAttribute="centerY" secondItem="sFd-Ad-001" secondAttribute="centerY" id="sFd-Ct-026"/>
+                            <constraint firstItem="sFd-Ad-001" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="sFd-Rs-001" secondAttribute="trailing" constant="20" id="sFd-Ct-027"/>
+                        </constraints>
+                    </view>
+                    <connections>
+                        <outlet property="addSharedFolderButton" destination="sFd-Ad-001" id="sFd-Ot-001"/>
+                        <outlet property="backendText" destination="sFd-Bk-001" id="sFd-Ot-005"/>
+                        <outlet property="readOnlyLabel" destination="sFd-Rl-001" id="sFd-Ot-007"/>
+                        <outlet property="readOnlySwitch" destination="sFd-Rs-001" id="sFd-Ot-008"/>
+                        <outlet property="sharedFoldersLabel" destination="sFd-Lb-001" id="sFd-Ot-003"/>
+                        <outlet property="sharedFoldersTableView" destination="sFd-Tv-001" id="sFd-Ot-004"/>
+                    </connections>
+                </viewController>
+                <customObject id="sFd-Fr-001" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1645" y="2400"/>
+        </scene>
     </scenes>
     <inferredMetricsTieBreakers>
         <segue reference="QO0-5a-fgI"/>
@@ -3343,9 +3608,11 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
         <image name="cloud" catalog="system" width="18" height="13"/>
         <image name="cpu" catalog="system" width="16" height="15"/>
         <image name="display" catalog="system" width="19" height="15"/>
+        <image name="folder" catalog="system" width="18" height="14"/>
         <image name="folder.fill" catalog="system" width="18" height="14"/>
         <image name="gear" catalog="system" width="17" height="17"/>
         <image name="info.circle" catalog="system" width="15" height="15"/>
+        <image name="magnifyingglass" catalog="system" width="16" height="15"/>
         <image name="network" catalog="system" width="15" height="15"/>
         <image name="plus.app.fill" catalog="system" width="15" height="14"/>
         <image name="rays" catalog="system" width="16" height="16"/>
