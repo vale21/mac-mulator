@@ -986,7 +986,7 @@
                                                         </tableCellView>
                                                     </prototypeCellViews>
                                                 </tableColumn>
-                                                <tableColumn identifier="Subnet" width="127.5" minWidth="40" maxWidth="1000" id="tCl-00-103">
+                                                <tableColumn identifier="Subnet" width="128" minWidth="40" maxWidth="1000" id="tCl-00-103">
                                                     <tableHeaderCell key="headerCell" lineBreakMode="truncatingTail" borderStyle="border" title="Subnet">
                                                         <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
                                                         <color key="backgroundColor" name="headerColor" catalog="System" colorSpace="catalog"/>
@@ -1035,7 +1035,7 @@
                                                     <tableColumnResizingMask key="resizingMask" resizeWithTable="YES" userResizable="YES"/>
                                                     <prototypeCellViews>
                                                         <tableCellView id="tCv-00-110">
-                                                            <rect key="frame" x="454.5" y="0.0" width="40" height="24"/>
+                                                            <rect key="frame" x="455" y="0.0" width="40" height="24"/>
                                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                             <subviews>
                                                                 <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="tTf-00-111">
@@ -1071,7 +1071,7 @@
                                                     <tableColumnResizingMask key="resizingMask" resizeWithTable="YES" userResizable="YES"/>
                                                     <prototypeCellViews>
                                                         <tableCellView id="tCv-00-119">
-                                                            <rect key="frame" x="511.5" y="0.0" width="40" height="24"/>
+                                                            <rect key="frame" x="512" y="0.0" width="40" height="24"/>
                                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                             <subviews>
                                                                 <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="tTf-00-120">
@@ -1107,7 +1107,7 @@
                                                     <tableColumnResizingMask key="resizingMask" resizeWithTable="YES" userResizable="YES"/>
                                                     <prototypeCellViews>
                                                         <tableCellView id="mVn-Bc-003" customClass="VmnetNetworksButtonsCell" customModule="MacMulator" customModuleProvider="target">
-                                                            <rect key="frame" x="568.5" y="0.0" width="57" height="30"/>
+                                                            <rect key="frame" x="569" y="0.0" width="57" height="30"/>
                                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                             <subviews>
                                                                 <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="mVn-Bc-004">
@@ -1149,7 +1149,7 @@
                                     </subviews>
                                 </clipView>
                                 <scroller key="horizontalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" horizontal="YES" id="mVn-00-077">
-                                    <rect key="frame" x="1" y="204" width="638" height="17"/>
+                                    <rect key="frame" x="1" y="227" width="638" height="17"/>
                                     <autoresizingMask key="autoresizingMask"/>
                                 </scroller>
                                 <scroller key="verticalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" horizontal="NO" id="mVn-00-078">
@@ -1358,7 +1358,7 @@ Gw
                 </viewController>
                 <customObject id="eVn-00-195" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="1679" y="-45"/>
+            <point key="canvasLocation" x="1679" y="74"/>
         </scene>
     </scenes>
     <inferredMetricsTieBreakers>
