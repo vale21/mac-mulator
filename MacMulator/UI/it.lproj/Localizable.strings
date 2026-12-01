@@ -10,6 +10,7 @@
 "AboutBoxViewController.version" = "Versione";
 "AppDelegate.cannotOpenFile" = "Non ho potuto aprire il file %@. Potrebbe essere corrotto.";
 "AppDelegate.couldNotFindExistingVMs" = "Le seguenti VM che erano configurate in MacMulator non sono state trovate: %@";
+"AppDelegate.couldNotDetachImage" = "Non è stato possibile scollegare %@ dalla VM in esecuzione: %@. Non sarà collegata al prossimo avvio.";
 "AppDelegate.detachImage" = "Disconnetti Immagine";
 "AppDelegate.deviceInUse" = "%@ (in uso su %@)";
 "AppDelegate.deviceNotConnected" = "%@ (non assegnato a MacMulator)";
@@ -341,6 +342,7 @@
 "QemuConstants.windows" = "Windows Generico";
 "QemuConstants.x64" = "VM Generica x86_64";
 "QemuConstants.x86" = "VM Generica x86";
+"QemuMonitor.connectionClosed" = "La VM ha chiuso la connessione.";
 "QemuRunner.networkModeUnsupported" = "%@ non può essere avviata: il suo tipo di macchina supporta solo la rete NAT. Per avviarla, scegli NAT nelle sue impostazioni di rete, oppure disabilita la rete.";
 "QemuRunner.noBridgeInterface" = "nessuna interfaccia di rete può essere usata in bridge";
 "QemuSpiceViewerViewController.connecting" = "Connessione a %@…";
@@ -446,6 +448,7 @@
 "VirtualMachineViewController.binaryNotAvaiable" ="La VM non può essere avviata perché l'eseguibile QEMU %@ non è disponibile.";
 "VirtualMachineViewController.conversionToAppleFailed" = "Conversione della VM ad Apple fallita: %@";
 "VirtualMachineViewController.conversionToQemuFailed" = "Conversione della VM a QEMU fallita: %@";
+"VirtualMachineViewController.couldNotAttachImage" = "Non è stato possibile collegare %@ alla VM in esecuzione: %@";
 "VirtualMachineViewController.couldNotCreateSnapshot" = "Non è stato possibile creare l'istantanea: %@";
 "VirtualMachineViewController.editVMButton" = "Configura questa VM";
 "VirtualMachineViewController.forciblyClosing" = "Attenzione.\nQuesta operazione causerà la chiusura forzata della VM in esecuzione.\nSuggeriamo di terminarla correttamente, utilizzando la procedura di spegnimento del sistema operativo, o potresti perdere i dati non salvati.\n\nVuoi continuare?";

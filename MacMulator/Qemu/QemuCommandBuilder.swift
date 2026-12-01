@@ -39,6 +39,7 @@ class QemuCommandBuilder {
     var spice: String?
     var portMappings: [PortMapping] = []
     var managementPort: Int32?
+    var qmpSocketPath: String?
     var nic: String?
     var networkDisabled = false
     var userModeNetwork = true
@@ -173,11 +174,11 @@ class QemuCommandBuilder {
 
     func withDrive(file: String, format: String, index: Int, media: String) -> QemuCommandBuilder {
         if media == QemuConstants.MEDIATYPE_USB_CDROM {
-            var driveString = FORMATTER + "-device usb-storage,drive=drive" + String(index) + ",removable=true,bootindex=" + String(index) + ",bus=usb-bus.0"
+            var driveString = FORMATTER + "-device usb-storage,id=" + QemuUtils.usbImageDeviceId(file) + ",drive=drive" + String(index) + ",removable=true,bootindex=" + String(index) + ",bus=usb-bus.0"
             driveString.append(FORMATTER + " -drive \"if=none,format=raw,media=cdrom,id=drive" + String(index) + ",file.filename=" + file + ",file.locking=off,readonly=on\"")
             drives.append(driveString)
         } else if media == QemuConstants.MEDIATYPE_USB {
-            var driveString = FORMATTER + "-device usb-storage,drive=drive" + String(index) + ",removable=false"
+            var driveString = FORMATTER + "-device usb-storage,id=" + QemuUtils.usbImageDeviceId(file) + ",drive=drive" + String(index) + ",removable=false"
             driveString.append(" -drive \"if=none,media=disk,id=drive" + String(index) + ",file=" + file + ",cache=writethrough\"")
             drives.append(driveString)
         } else if media == QemuConstants.MEDIATYPE_NVME {
@@ -258,6 +259,11 @@ class QemuCommandBuilder {
 
     func withManagementPort(_ managementPort: Int32) -> QemuCommandBuilder {
         self.managementPort = managementPort
+        return self
+    }
+
+    func withQmpSocket(_ qmpSocketPath: String) -> QemuCommandBuilder {
+        self.qmpSocketPath = qmpSocketPath
         return self
     }
 
@@ -376,6 +382,9 @@ class QemuCommandBuilder {
         }
         if addQmpString == true, let managementPort {
             cmd += FORMATTER + "-qmp tcp:127.0.0.1:" + String(managementPort) + ",server,nowait"
+        }
+        if let qmpSocketPath {
+            cmd += FORMATTER + "-qmp unix:" + Utils.escape(qmpSocketPath) + ",server=on,wait=off"
         }
         cmd += FORMATTER + "-rtc base=localtime,clock=host"
         if let tpmPath {
