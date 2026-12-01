@@ -69,7 +69,7 @@ class EditVMViewControllerSharedFolders: NSViewController, NSTableViewDataSource
     }
 
     @IBAction func readOnlySwitchChanged(_: Any) {
-        virtualMachine?.sharedFoldersReadOnly = readOnlySwitch.state == .on
+        virtualMachine?.setSharedFoldersReadOnly(readOnlySwitch.state == .on)
     }
 
     deinit {

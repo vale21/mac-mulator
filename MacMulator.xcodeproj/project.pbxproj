@@ -146,6 +146,8 @@
 		3BE52D9930BD96CF0085175B /* SharedFolder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE52D9730BD96CF0085175B /* SharedFolder.swift */; };
 		3BE52D9B30BD96F40085175B /* EditVMViewControllerSharedFolders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE52D9A30BD96F40085175B /* EditVMViewControllerSharedFolders.swift */; };
 		3BE52D9C30BD96F40085175B /* EditVMViewControllerSharedFolders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE52D9A30BD96F40085175B /* EditVMViewControllerSharedFolders.swift */; };
+		3BE52D9E30BDB4840085175B /* SpiceSharedFolders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE52D9D30BDB4840085175B /* SpiceSharedFolders.swift */; };
+		3BE52D9F30BDB4840085175B /* SpiceSharedFolders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE52D9D30BDB4840085175B /* SpiceSharedFolders.swift */; };
 		3BE72EDC3074F0D600599EBB /* RunningVMManagerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE72EDB3074F0D600599EBB /* RunningVMManagerViewController.swift */; };
 		3BEF5D362804419000709576 /* VirtualizationFrameworkVMCreator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BEF5D352804419000709576 /* VirtualizationFrameworkVMCreator.swift */; };
 		3BF128BB26C270CA009BFF7D /* ConsoleViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BF128BA26C270CA009BFF7D /* ConsoleViewController.swift */; };
@@ -379,7 +381,8 @@
 		3BDC24FF2DA16EA2006C4BB6 /* macos-guest-tools.img.zip */ = {isa = PBXFileReference; lastKnownFileType = archive.zip; path = "macos-guest-tools.img.zip"; sourceTree = "<group>"; };
 		3BDD3D4230921646007FE305 /* CloneVMViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloneVMViewController.swift; sourceTree = "<group>"; };
 		3BE52D9730BD96CF0085175B /* SharedFolder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedFolder.swift; sourceTree = "<group>"; };
-		3BE52D9A30BD96F40085175B /* EditVMViewControllerSharedFolders.swift */ = {isa = PBXFileReference; path = EditVMViewControllerSharedFolders.swift; sourceTree = "<group>"; };
+		3BE52D9A30BD96F40085175B /* EditVMViewControllerSharedFolders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditVMViewControllerSharedFolders.swift; sourceTree = "<group>"; };
+		3BE52D9D30BDB4840085175B /* SpiceSharedFolders.swift */ = {isa = PBXFileReference; path = SpiceSharedFolders.swift; sourceTree = "<group>"; };
 		3BE706152DFD6B7F00AC2203 /* fr */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = fr; path = fr.lproj/Main.storyboard; sourceTree = "<group>"; };
 		3BE706162DFD6B7F00AC2203 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
 		3BE72EDB3074F0D600599EBB /* RunningVMManagerViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunningVMManagerViewController.swift; sourceTree = "<group>"; };
@@ -602,6 +605,7 @@
 				3B7F944D25CD51800063F84D /* QemuImgCommandBuilder.swift */,
 				3BB10093266F52D8005D0E44 /* QemuMonitor.swift */,
 				3B246AF930738AB700EA2B5C /* QemuSpiceViewerViewController.swift */,
+				3BE52D9D30BDB4840085175B /* SpiceSharedFolders.swift */,
 			);
 			path = Qemu;
 			sourceTree = "<group>";
@@ -951,6 +955,7 @@
 				3B672E6727C788AE00732C46 /* SystemProfilerData.swift in Sources */,
 				3B9D7C5B2804638900C9510B /* MacOSRestoreImage.swift in Sources */,
 				3B200DA92802EF8500F7159E /* VMCreatorFactory.swift in Sources */,
+				3BE52D9F30BDB4840085175B /* SpiceSharedFolders.swift in Sources */,
 				3B15E94825CD87760046891B /* QemuConstants.swift in Sources */,
 				3BD9CCEE262DCDDD008341D9 /* NewVMViewController.swift in Sources */,
 				3BBB474225CABDD000A4DBA7 /* VirtualMachine.swift in Sources */,
@@ -1063,6 +1068,7 @@
 				3BFB2B323078F067005A4B51 /* SystemProfilerData.swift in Sources */,
 				3BFB2B333078F067005A4B51 /* MacOSRestoreImage.swift in Sources */,
 				3BFB2B343078F067005A4B51 /* VMCreatorFactory.swift in Sources */,
+				3BE52D9E30BDB4840085175B /* SpiceSharedFolders.swift in Sources */,
 				3BFB2B353078F067005A4B51 /* QemuConstants.swift in Sources */,
 				3BFB2B363078F067005A4B51 /* NewVMViewController.swift in Sources */,
 				3BFB2B373078F067005A4B51 /* VirtualMachine.swift in Sources */,

@@ -154,6 +154,11 @@ class VirtualMachine: Codable, Hashable {
         notifySharedFoldersChanged()
     }
 
+    func setSharedFoldersReadOnly(_ readOnly: Bool) {
+        sharedFoldersReadOnly = readOnly
+        notifySharedFoldersChanged()
+    }
+
     func removeSharedFolder(_ path: String) {
         if let index = sharedFolders?.firstIndex(where: { $0.path == path }) {
             sharedFolders?.remove(at: index)

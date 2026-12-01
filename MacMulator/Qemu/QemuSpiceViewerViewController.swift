@@ -22,6 +22,7 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
     private var input: CSInput?
     private var displaySizeObservation: NSKeyValueObservation?
     private var windowResignKeyObserver: NSObjectProtocol?
+    private var sharedFoldersObserver: NSObjectProtocol?
     private var commandKeyUpMonitor: Any?
     private var agentSupportsMonitorsConfig = false
     private var lastErrorMessage: String?
@@ -320,6 +321,14 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
             }
         }
 
+        if sharedFoldersObserver == nil {
+            sharedFoldersObserver = NotificationCenter.default.addObserver(forName: MacMulatorConstants.SHARED_FOLDERS_CHANGED_NOTIFICATION, object: virtualMachine, queue: .main) { [weak self] _ in
+                Task { @MainActor in
+                    self?.updateSharedFolders()
+                }
+            }
+        }
+
         connect()
     }
 
@@ -334,7 +343,14 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
             NSEvent.removeMonitor(monitor)
             commandKeyUpMonitor = nil
         }
+        if let observer = sharedFoldersObserver {
+            NotificationCenter.default.removeObserver(observer)
+            sharedFoldersObserver = nil
+        }
         disconnect()
+        if let virtualMachine {
+            SpiceSharedFolders.remove(for: virtualMachine)
+        }
     }
 
     override func viewDidLayout() {
@@ -401,6 +417,7 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
         let newConnection = CSConnection(unixSocketFile: URL(fileURLWithPath: socketPath))
         newConnection.delegate = self
         connection = newConnection
+        updateSharedFolders()
 
         if !newConnection.connect() {
             connection = nil
@@ -435,6 +452,20 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
         detachDisplay()
         // The connection is released in spiceDisconnected(_:), once SPICE confirms the disconnection
         connection?.disconnect()
+    }
+
+    private func updateSharedFolders() {
+        guard let virtualMachine, let session = connection?.session else { return }
+        do {
+            // Always share MacMulator's directory, even when empty: CocoaSpice shares ~/Documents/Public by default
+            let root = try SpiceSharedFolders.sync(for: virtualMachine)
+            let readOnly = virtualMachine.sharedFoldersReadOnly == true
+            CSMain.shared.sync {
+                session.setSharedDirectory(root, readOnly: readOnly)
+            }
+        } catch {
+            NSLog("Could not share the folders of %@: %@", virtualMachine.displayName, error.localizedDescription)
+        }
     }
 
     private func showStatus(_ text: String?) {
