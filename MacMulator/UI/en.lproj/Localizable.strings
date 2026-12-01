@@ -10,6 +10,7 @@
 "AboutBoxViewController.version" = "Version";
 "AppDelegate.cannotOpenFile" = "Could not open file %@. It migh be corrupted.";
 "AppDelegate.couldNotFindExistingVMs" = "Could not find some Virtual Machines that were configured in MacMulator: %@";
+"AppDelegate.couldNotDetachImage" = "Could not detach %@ from the running VM: %@. It will not be attached at the next start.";
 "AppDelegate.detachImage" = "Detach Image";
 "AppDelegate.sharedFolders" = "Shared folders";
 "AppDelegate.noSharedFolders" = "No shared folders";
@@ -358,6 +359,7 @@
 "QemuConstants.windows" = "Generic Windows";
 "QemuConstants.x64" = "Generic x86_64 VM";
 "QemuConstants.x86" = "Generic x86 VM";
+"QemuMonitor.connectionClosed" = "The VM closed the connection.";
 "QemuRunner.networkModeUnsupported" = "%@ cannot start: its machine type supports only NAT networking. To run it, choose NAT in its Network settings, or disable networking.";
 "QemuRunner.noBridgeInterface" = "no network interface can be bridged";
 "QemuSpiceViewerViewController.connecting" = "Connecting to %@…";
@@ -463,6 +465,7 @@
 "VirtualMachineViewController.binaryNotAvaiable" ="The VM cannot be started because Qemu binary %@ is not available.";
 "VirtualMachineViewController.conversionToAppleFailed" = "VM conversion to Apple failed: %@";
 "VirtualMachineViewController.conversionToQemuFailed" = "VM conversion to QEMU failed: %@";
+"VirtualMachineViewController.couldNotAttachImage" = "Could not attach %@ to the running VM: %@";
 "VirtualMachineViewController.couldNotCreateSnapshot" = "Could not create VM snapshot: %@";
 "VirtualMachineViewController.editVMButton" = "Configure this VM";
 "VirtualMachineViewController.forciblyClosing" = "Attention.\nThis operation will forcibly kill the running VM.\nIt is strogly suggested to shut it down gracefully using the guest OS shuit down procedure, or you might loose your unsaved work.\n\nDo you want to continue?";

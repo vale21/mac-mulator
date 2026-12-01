@@ -93,6 +93,7 @@ class QemuRunner: VirtualMachineRunner {
                 builder = builder.withSerial("unix:" + Utils.escape(QemuUtils.serialSocketPath(forVMAt: managedVm.path)) + ",server=on,wait=off")
             }
             builder = builder.withNetworkDisabled(!managedVm.isNetworkEnabled)
+            builder = builder.withQmpSocket(QemuUtils.qmpSocketPath(forVMAt: managedVm.path))
             return builder.build()
         }
     }
@@ -259,6 +260,58 @@ class QemuRunner: VirtualMachineRunner {
 
     func abort() {}
 
+    func attachUSBImageToVM(virtualDrive: VirtualDrive, uponCompletion: @escaping (Error?) -> Void) {
+        let deviceId = QemuUtils.usbImageDeviceId(virtualDrive.path)
+        let driveId = deviceId + "-drive"
+        let isCdrom = virtualDrive.mediaType == QemuConstants.MEDIATYPE_USB_CDROM
+        let path = virtualDrive.path
+
+        runMonitorCommands({ monitor in
+            // MacMulator opens the image and hands it over: a sandboxed Qemu cannot open files picked after it started
+            let fileDescriptor = open(path, isCdrom ? O_RDONLY : O_RDWR)
+            guard fileDescriptor >= 0 else { throw QemuMonitorError(message: String(cString: strerror(errno))) }
+            defer { close(fileDescriptor) }
+            let fdsetId = try monitor.addFileDescriptor(fileDescriptor)
+
+            // Only the legacy drive syntax has media=cdrom, which makes the USB stick a CD-ROM drive for the guest
+            var options = "if=none,id=" + driveId + ",format=raw,file.filename=/dev/fdset/" + String(fdsetId) + ",file.locking=off"
+            options += isCdrom ? ",media=cdrom,readonly=on" : ",media=disk,cache=writethrough"
+            try monitor.executeHumanMonitorCommand("drive_add 0 " + QemuRunner.quotedHumanMonitorArgument(options))
+            do {
+                try monitor.execute("device_add", arguments: ["driver": "usb-storage", "id": deviceId, "drive": driveId, "removable": isCdrom])
+            } catch {
+                try? monitor.executeHumanMonitorCommand("drive_del " + driveId)
+                throw error
+            }
+        }, uponCompletion: uponCompletion)
+    }
+
+    func detachUSBImageFromVM(virtualDrive: VirtualDrive, uponCompletion: @escaping (Error?) -> Void) {
+        // Qemu deletes the drive of a device added with the legacy drive syntax when the device goes away
+        runMonitorCommands({ monitor in
+            try monitor.execute("device_del", arguments: ["id": QemuUtils.usbImageDeviceId(virtualDrive.path)])
+        }, uponCompletion: uponCompletion)
+    }
+
+    private static func quotedHumanMonitorArgument(_ argument: String) -> String {
+        "\"" + argument.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\""
+    }
+
+    private func runMonitorCommands(_ commands: @escaping (QemuMonitor) throws -> Void, uponCompletion: @escaping (Error?) -> Void) {
+        let socketPath = QemuUtils.qmpSocketPath(forVMAt: managedVm.path)
+        DispatchQueue.global(qos: .userInitiated).async {
+            var failure: Error?
+            do {
+                try commands(QemuMonitor(socketPath: socketPath))
+            } catch {
+                failure = error
+            }
+            DispatchQueue.main.async {
+                uponCompletion(failure)
+            }
+        }
+    }
+
     private func setupMediaType(_ subtype: String, _ drive: VirtualDrive) -> String {
         var mediaType = drive.mediaType
         if mediaType == QemuConstants.MEDIATYPE_OPENCORE {
@@ -287,6 +340,7 @@ class QemuRunner: VirtualMachineRunner {
             .withDisplay(nativeDisplayDisabled ? QemuConstants.DISPLAY_NONE : nil)
             .withEnableSpice(spiceServerEnabled, basePath: managedVm.path)
             .withMachine(sanitizeMachineTypeForPPC(), [])
+            .withUsb(true)
             .withMemory(managedVm.memory)
             .withGraphics(managedVm.displayResolution)
             .withAutoBoot(true)

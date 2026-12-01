@@ -209,6 +209,15 @@ class QemuUtils {
         socketPath("tp", vmPath)
     }
 
+    static func qmpSocketPath(forVMAt vmPath: String) -> String {
+        socketPath("qm", vmPath)
+    }
+
+    static func usbImageDeviceId(_ imagePath: String) -> String {
+        let hash = Utils.stableHash(imagePath)
+        return "usbimg-" + String(UInt32(truncatingIfNeeded: hash ^ (hash >> 32)), radix: 16)
+    }
+
     static func removeDuplicateVideoAdapters(_ adapters: [String]) -> [String] {
         let aliases = [
             QemuConstants.VGA_VIRTIO_GPU_PCI: QemuConstants.VGA_VIRTIO_GPU,

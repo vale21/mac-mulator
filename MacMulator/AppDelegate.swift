@@ -62,7 +62,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         })
     }
 
-    @available(macOS 15.0, *)
     @IBAction func attachUSBImageMenuBarClicked(_: Any) {
         Utils.showFileSelector(fileTypes: Utils.IMAGE_TYPES_USB, uponSelection: { panel in
             if let path = panel.url?.path, let virtualMachine = rootController?.currentVm {
@@ -73,11 +72,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                     }
                 }
 
+                // Qemu shows disc images to the guest as a USB CD-ROM drive
+                let isDiscImage = ["iso", "cdr"].contains((path as NSString).pathExtension.lowercased())
+                let mediaType = Utils.isQemuVirtualMachine(virtualMachine) && isDiscImage ? QemuConstants.MEDIATYPE_USB_CDROM : QemuConstants.MEDIATYPE_USB
                 let newDrive = VirtualDrive(
                     path: path,
-                    name: QemuConstants.MEDIATYPE_USB + "-0",
+                    name: mediaType + "-0",
                     format: QemuConstants.FORMAT_RAW,
-                    mediaType: QemuConstants.MEDIATYPE_USB,
+                    mediaType: mediaType,
                     size: 0
                 )
                 virtualMachine.drives.append(newDrive)
@@ -89,7 +91,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         })
     }
 
-    @available(macOS 15.0, *)
     @IBAction func detachUSBImageMenuBarClicked(_ sender: NSMenuItem) {
         let path = sender.title
 
@@ -100,8 +101,16 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 virtualMachine.writeToPlist()
 
                 if rootController?.isVMRunning(virtualMachine) == true {
-                    let runner = rootController?.getRunnerForRunningVM(virtualMachine) as! VirtualizationFrameworkVirtualMachineRunner
-                    runner.detachUSBImageFromVM(virtualDrive: driveToRemove!)
+                    let runner = rootController?.getRunnerForRunningVM(virtualMachine)
+                    if let runner = runner as? QemuRunner {
+                        runner.detachUSBImageFromVM(virtualDrive: driveToRemove!) { error in
+                            if let error {
+                                Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.couldNotDetachImage", comment: ""), path, error.localizedDescription), virtualMachine: virtualMachine)
+                            }
+                        }
+                    } else if #available(macOS 15.0, *), let runner = runner as? VirtualizationFrameworkVirtualMachineRunner {
+                        runner.detachUSBImageFromVM(virtualDrive: driveToRemove!)
+                    }
                 }
                 refreshVMMenus()
             }
@@ -718,17 +727,17 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func updateUSBMenus(for vm: VirtualMachine) {
-        guard vm.type == MacMulatorConstants.APPLE_VM, #available(macOS 15.0, *) else {
+        guard Utils.isUSBImageAttachSupported(vm) else {
             usbDevicesMenuItem.isEnabled = false
             return
         }
 
         usbDevicesMenuItem.isEnabled = true
-        let usbDrives = vm.drives.filter { $0.mediaType == QemuConstants.MEDIATYPE_USB }.map(\.path)
+        let usbMediaTypes = Utils.isQemuVirtualMachine(vm) ? [QemuConstants.MEDIATYPE_USB, QemuConstants.MEDIATYPE_USB_CDROM] : [QemuConstants.MEDIATYPE_USB]
+        let usbDrives = vm.drives.filter { usbMediaTypes.contains($0.mediaType) }.map(\.path)
         updateDetachImageMenu(usbDrives: usbDrives)
     }
 
-    @available(macOS 15.0, *)
     private func updateDetachImageMenu(usbDrives: [String]) {
         guard let usbSubmenu = usbDevicesMenuItem.submenu else { return }
         let detachTitle = NSLocalizedString("AppDelegate.detachImage", comment: "")
