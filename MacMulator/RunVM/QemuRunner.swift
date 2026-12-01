@@ -340,6 +340,7 @@ class QemuRunner: VirtualMachineRunner {
             .withDisplay(nativeDisplayDisabled ? QemuConstants.DISPLAY_NONE : nil)
             .withEnableSpice(spiceServerEnabled, basePath: managedVm.path)
             .withMachine(sanitizeMachineTypeForPPC(), [])
+            .withUsb(true)
             .withMemory(managedVm.memory)
             .withGraphics(managedVm.displayResolution)
             .withAutoBoot(true)
