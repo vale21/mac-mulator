@@ -10,6 +10,7 @@
 "AboutBoxViewController.version" = "Version";
 "AppDelegate.cannotOpenFile" = "Impossible d’ouvrir le fichier %@. Il pourrait être corrompu.";
 "AppDelegate.couldNotFindExistingVMs" = "Impossible de trouver certaines machines virtuelles configurées dans MacMulator : %@";
+"AppDelegate.couldNotDetachImage" = "Impossible de détacher %@ de la VM en cours d’exécution : %@. Elle ne sera pas attachée au prochain démarrage.";
 "AppDelegate.detachImage" = "Détacher l’image";
 "AppDelegate.deviceInUse" = "%@ (utilisé par %@)";
 "AppDelegate.deviceNotConnected" = "%@ (non attribué à MacMulator)";
@@ -341,6 +342,7 @@
 "QemuConstants.windows" = "Windows générique";
 "QemuConstants.x64" = "VM x86_64 générique";
 "QemuConstants.x86" = "VM x86 générique";
+"QemuMonitor.connectionClosed" = "La VM a fermé la connexion.";
 "QemuRunner.networkModeUnsupported" = "%@ ne peut pas démarrer : son type de machine ne prend en charge que le réseau NAT. Pour la lancer, choisissez NAT dans ses réglages réseau, ou désactivez le réseau.";
 "QemuRunner.noBridgeInterface" = "aucune interface réseau ne peut être utilisée en mode bridge";
 "QemuSpiceViewerViewController.connecting" = "Connexion à %@…";
@@ -446,6 +448,7 @@
 "VirtualMachineViewController.binaryNotAvaiable" = "La VM ne peut pas démarrer car l’exécutable Qemu %@ n’est pas disponible.";
 "VirtualMachineViewController.conversionToAppleFailed" = "La conversion de la machine virtuelle vers Apple a échoué : %@";
 "VirtualMachineViewController.conversionToQemuFailed" = "La conversion de la machine virtuelle vers QEMU a échoué : %@";
+"VirtualMachineViewController.couldNotAttachImage" = "Impossible d’attacher %@ à la VM en cours d’exécution : %@";
 "VirtualMachineViewController.couldNotCreateSnapshot" = "Impossible de créer l’instantané de la VM : %@";
 "VirtualMachineViewController.editVMButton" = "Configurer cette VM";
 "VirtualMachineViewController.forciblyClosing" = "Attention.\nCette opération arrêtera brutalement la VM en cours d’exécution.\nIl est fortement recommandé d’éteindre la VM proprement via le système invité, sinon vous risquez de perdre des données non enregistrées.\n\nVoulez-vous continuer ?";

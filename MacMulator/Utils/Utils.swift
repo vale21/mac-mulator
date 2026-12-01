@@ -945,6 +945,18 @@ class Utils {
         return details.format != QemuConstants.FORMAT_ASIF && isQemuImgSupported(vm)
     }
 
+    static func isUSBImageAttachSupported(_ vm: VirtualMachine) -> Bool {
+        if vm.type == MacMulatorConstants.APPLE_VM {
+            if #available(macOS 15.0, *) {
+                return true
+            }
+            return false
+        }
+        // Images go on the USB controller, which only these Qemu VMs get; a custom command line has no MacMulator drives
+        let architectures = [QemuConstants.ARCH_X86, QemuConstants.ARCH_X64, QemuConstants.ARCH_ARM64, QemuConstants.ARCH_PPC, QemuConstants.ARCH_PPC64]
+        return vm.type == MacMulatorConstants.QEMU_VM && vm.qemuCommand == nil && architectures.contains(vm.architecture)
+    }
+
     static func isCloudInitSupported(_ vm: VirtualMachine) -> Bool {
         vm.os == QemuConstants.OS_LINUX &&
             [QemuConstants.ARCH_X64, QemuConstants.ARCH_X86, QemuConstants.ARCH_ARM64].contains(vm.architecture)

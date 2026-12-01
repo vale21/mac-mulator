@@ -467,13 +467,20 @@ class VirtualMachineViewController: NSViewController {
     }
 
     func attachUSBImageToVM(sender: Any, virtualDrive: VirtualDrive) {
-        if #available(macOS 15.0, *) {
-            if let rootController = self.rootController, let vm = rootController.currentVm, rootController.isVMRunning(vm) {
-                if sender as? String == MacMulatorConstants.mainMenuSender, vm.type == MacMulatorConstants.APPLE_VM {
-                    let runner = self.rootController?.getRunnerForRunningVM(vm) as! VirtualizationFrameworkVirtualMachineRunner
-                    runner.attachUSBImageToVM(virtualDrive: virtualDrive)
-                }
+        guard sender as? String == MacMulatorConstants.mainMenuSender, let rootController, let vm = rootController.currentVm, rootController.isVMRunning(vm) else { return }
+
+        let runner = rootController.getRunnerForRunningVM(vm)
+        if let runner = runner as? QemuRunner {
+            runner.attachUSBImageToVM(virtualDrive: virtualDrive) { error in
+                guard let error else { return }
+                // An image that could not be attached would otherwise show up at the next boot
+                vm.removeVirtualDrive(virtualDrive.path)
+                vm.writeToPlist()
+                (NSApp.delegate as? AppDelegate)?.refreshVMMenus()
+                Utils.showAlert(window: NSApp.mainWindow ?? self.view.window!, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("VirtualMachineViewController.couldNotAttachImage", comment: ""), virtualDrive.path, error.localizedDescription), virtualMachine: vm)
             }
+        } else if #available(macOS 15.0, *), vm.type == MacMulatorConstants.APPLE_VM, let runner = runner as? VirtualizationFrameworkVirtualMachineRunner {
+            runner.attachUSBImageToVM(virtualDrive: virtualDrive)
         }
     }
 
