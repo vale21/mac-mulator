@@ -957,6 +957,10 @@ class Utils {
         return vm.type == MacMulatorConstants.QEMU_VM && vm.qemuCommand == nil && architectures.contains(vm.architecture)
     }
 
+    static func isMacMulatorToolsSupported(_ vm: VirtualMachine) -> Bool {
+        vm.os == QemuConstants.OS_WIN && isQemuVirtualMachine(vm) && isUSBImageAttachSupported(vm)
+    }
+
     static func isCloudInitSupported(_ vm: VirtualMachine) -> Bool {
         vm.os == QemuConstants.OS_LINUX &&
             [QemuConstants.ARCH_X64, QemuConstants.ARCH_X86, QemuConstants.ARCH_ARM64].contains(vm.architecture)

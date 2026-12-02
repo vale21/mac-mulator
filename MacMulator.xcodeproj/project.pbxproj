@@ -382,7 +382,7 @@
 		3BDD3D4230921646007FE305 /* CloneVMViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloneVMViewController.swift; sourceTree = "<group>"; };
 		3BE52D9730BD96CF0085175B /* SharedFolder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedFolder.swift; sourceTree = "<group>"; };
 		3BE52D9A30BD96F40085175B /* EditVMViewControllerSharedFolders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditVMViewControllerSharedFolders.swift; sourceTree = "<group>"; };
-		3BE52D9D30BDB4840085175B /* SpiceSharedFolders.swift */ = {isa = PBXFileReference; path = SpiceSharedFolders.swift; sourceTree = "<group>"; };
+		3BE52D9D30BDB4840085175B /* SpiceSharedFolders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpiceSharedFolders.swift; sourceTree = "<group>"; };
 		3BE706152DFD6B7F00AC2203 /* fr */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = fr; path = fr.lproj/Main.storyboard; sourceTree = "<group>"; };
 		3BE706162DFD6B7F00AC2203 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
 		3BE72EDB3074F0D600599EBB /* RunningVMManagerViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunningVMManagerViewController.swift; sourceTree = "<group>"; };
@@ -730,6 +730,7 @@
 				3B391EE625C075F50030E914 /* Frameworks */,
 				3B391EE725C075F50030E914 /* Resources */,
 				3B246AFB3073A91800EA2B5C /* Embed Sysroot */,
+				3BBD5EB030C00EE5008A88A5 /* Embed MacMulator Tools */,
 			);
 			buildRules = (
 			);
@@ -772,6 +773,7 @@
 				3BFB2B6C3078F067005A4B51 /* Frameworks */,
 				3BFB2B713078F067005A4B51 /* Resources */,
 				3BFB2B8B3078F067005A4B51 /* Embed Sysroot */,
+				3BBD5EB130C00F65008A88A5 /* Embed MacMulator Tools */,
 			);
 			buildRules = (
 			);
@@ -917,6 +919,46 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "\"${PROJECT_DIR}/scripts/embed_sysroot_frameworks.sh\"\n";
+		};
+		3BBD5EB030C00EE5008A88A5 /* Embed MacMulator Tools */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Embed MacMulator Tools";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/macmulator-tools.iso.zip",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PROJECT_DIR}/scripts/embed_macmulator_tools.sh\"\n";
+		};
+		3BBD5EB130C00F65008A88A5 /* Embed MacMulator Tools */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Embed MacMulator Tools";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/macmulator-tools.iso.zip",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PROJECT_DIR}/scripts/embed_macmulator_tools.sh\"\n";
 		};
 		3BFB2B8B3078F067005A4B51 /* Embed Sysroot */ = {
 			isa = PBXShellScriptBuildPhase;

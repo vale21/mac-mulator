@@ -21,6 +21,10 @@ set -e
 # ("Validatation") in Xcode itself.
 defaults write com.apple.dt.Xcode IDESkipPackagePluginFingerprintValidatation -bool YES
 
+# The "Embed MacMulator Tools" build phase builds the MacMulator Tools for Windows installer with these
+# (scripts/embed_macmulator_tools.sh, guest-tools/windows/build.sh)
+brew install makensis sevenzip
+
 SCRIPTS="$CI_PRIMARY_REPOSITORY_PATH/scripts"
 PINNED_ID="${SYSROOT_ARTIFACT_ID:-$(sed -n 's/^| *Artifact *|.* id `\([0-9][0-9]*\)`.*/\1/p' "$CI_PRIMARY_REPOSITORY_PATH/docs/sysroot.md")}"
 if [ -z "$PINNED_ID" ]; then

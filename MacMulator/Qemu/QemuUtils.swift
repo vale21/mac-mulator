@@ -209,6 +209,20 @@ class QemuUtils {
         socketPath("tp", vmPath)
     }
 
+    static func macMulatorToolsImagePath() -> String {
+        NSTemporaryDirectory() + "MacMulator-tools/" + MacMulatorConstants.MACMULATOR_TOOLS_IMAGE
+    }
+
+    static func extractMacMulatorTools() throws {
+        guard let archivePath = Bundle.main.path(forResource: MacMulatorConstants.MACMULATOR_TOOLS_ARCHIVE, ofType: nil) else {
+            throw CocoaError(.fileNoSuchFile, userInfo: [NSFilePathErrorKey: MacMulatorConstants.MACMULATOR_TOOLS_ARCHIVE])
+        }
+        // Extracted again every time, so that the image always matches this version of MacMulator
+        let folder = (macMulatorToolsImagePath() as NSString).deletingLastPathComponent
+        try? FileManager.default.removeItem(atPath: folder)
+        try FileManager.default.unzipItem(at: URL(fileURLWithPath: archivePath), to: URL(fileURLWithPath: folder), skipCRC32: true)
+    }
+
     static func qmpSocketPath(forVMAt vmPath: String) -> String {
         socketPath("qm", vmPath)
     }

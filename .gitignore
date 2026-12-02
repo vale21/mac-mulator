@@ -94,3 +94,7 @@ iOSInjectionProject/
 # Prebuilt UTM sysroot (see scripts/fetch_sysroot.sh and scripts/fetch_utm_sysroot.sh)
 Sysroot/
 MacMulator-UTM-SysRoot-*.zip
+
+# MacMulator Tools for Windows, built from source by the "Embed MacMulator Tools" build phase
+# (scripts/embed_macmulator_tools.sh, guest-tools/windows/build.sh)
+MacMulator/Resources/macmulator-tools.iso.zip

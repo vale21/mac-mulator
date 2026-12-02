@@ -21,8 +21,8 @@ Permission is granted to anyone to use this software for any purpose, including 
 NOTICE OF ALTERATION
 --------------------
 
-macmulator-guest-tools.nsis is an altered version of win-guest-tools.nsis from
+macmulator-tools.nsis is an altered version of win-guest-tools.nsis from
 UTM's spice-nsis (https://github.com/utmapp/spice-nsis, commit 59d78035), itself
 derived from the SPICE project's spice-nsis. The changes are listed at the top of
-macmulator-guest-tools.nsis. driver.nsh, drvsetup.nsh and DumpLog.nsh are
+macmulator-tools.nsis. driver.nsh, drvsetup.nsh and DumpLog.nsh are
 unchanged copies from the same commit, each under the license stated in it.

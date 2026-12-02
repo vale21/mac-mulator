@@ -16,6 +16,7 @@ class QemuRunner: VirtualMachineRunner {
     let managedVm: VirtualMachine
 
     private var bridgedForwarder: VmnetBridgedForwarder?
+    private var liveAttachedImagePaths = Set<String>()
     private var vmnetNetworkAcquired = false
 
     private var spiceServerEnabled: Bool {
@@ -260,6 +261,10 @@ class QemuRunner: VirtualMachineRunner {
 
     func abort() {}
 
+    func isUSBImageAttachedLive(_ path: String) -> Bool {
+        liveAttachedImagePaths.contains(path)
+    }
+
     func attachUSBImageToVM(virtualDrive: VirtualDrive, uponCompletion: @escaping (Error?) -> Void) {
         let deviceId = QemuUtils.usbImageDeviceId(virtualDrive.path)
         let driveId = deviceId + "-drive"
@@ -283,14 +288,24 @@ class QemuRunner: VirtualMachineRunner {
                 try? monitor.executeHumanMonitorCommand("drive_del " + driveId)
                 throw error
             }
-        }, uponCompletion: uponCompletion)
+        }, uponCompletion: { error in
+            if error == nil {
+                self.liveAttachedImagePaths.insert(path)
+            }
+            uponCompletion(error)
+        })
     }
 
     func detachUSBImageFromVM(virtualDrive: VirtualDrive, uponCompletion: @escaping (Error?) -> Void) {
         // Qemu deletes the drive of a device added with the legacy drive syntax when the device goes away
         runMonitorCommands({ monitor in
             try monitor.execute("device_del", arguments: ["id": QemuUtils.usbImageDeviceId(virtualDrive.path)])
-        }, uponCompletion: uponCompletion)
+        }, uponCompletion: { error in
+            if error == nil {
+                self.liveAttachedImagePaths.remove(virtualDrive.path)
+            }
+            uponCompletion(error)
+        })
     }
 
     private static func quotedHumanMonitorArgument(_ argument: String) -> String {

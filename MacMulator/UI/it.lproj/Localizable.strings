@@ -9,14 +9,10 @@
 "AboutBoxViewController.thirdPartyText" = "MacMulator include software di UTM, CocoaSpice, QEMU, SPICE, GLib, GStreamer, OpenSSL e di altri progetti open source, con le rispettive licenze. ";
 "AboutBoxViewController.version" = "Versione";
 "AppDelegate.cannotOpenFile" = "Non ho potuto aprire il file %@. Potrebbe essere corrotto.";
+"AppDelegate.couldNotAttachTools" = "Non è stato possibile collegare %1$@ alla VM: %2$@";
 "AppDelegate.couldNotFindExistingVMs" = "Le seguenti VM che erano configurate in MacMulator non sono state trovate: %@";
 "AppDelegate.couldNotDetachImage" = "Non è stato possibile scollegare %@ dalla VM in esecuzione: %@. Non sarà collegata al prossimo avvio.";
-"AppDelegate.detachImage" = "Disconnetti Immagine";
-"AppDelegate.sharedFolders" = "Cartelle condivise";
 "AppDelegate.noSharedFolders" = "Nessuna cartella condivisa";
-"AppDelegate.addSharedFolder" = "Aggiungi cartella condivisa...";
-"AppDelegate.deleteSharedFolder" = "Elimina cartella condivisa";
-"AppDelegate.configureSharedFolders" = "Configura cartelle condivise...";
 "AppDelegate.deviceInUse" = "%@ (in uso su %@)";
 "AppDelegate.deviceNotConnected" = "%@ (non assegnato a MacMulator)";
 "AppDelegate.errorDeleting" = "Errore durante la cancellazione di %@: %@";
@@ -29,6 +25,8 @@
 "AppDelegate.openSpiceSession" = "Apri una sessione SPICE";
 "AppDelegate.openTerminalSession" = "Apri una sessione Terminale";
 "AppDelegate.showVMScreen" = "Mostra lo schermo della VM";
+"AppDelegate.toolsAttached" = "%@ è ora disponibile nella VM come unità CD. In Windows, aprila ed esegui macmulator-tools.exe.";
+"AppDelegate.toolsNotFound" = "%@ non è presente in questa copia di MacMulator.";
 "AppDelegate.youHaveRunningVMs" = "Ci sono VM in esecuzione.\nChiudendo MacMulator forzerai la terminazione di ciascuna.\nÉ fortemente raccomandato che siano spente correttamente, utilizzando la procedura di spegnimento nel sistema operativo guest, altrimenti potresti perdere il lavoro non salvato.\n\nVuoi continuare?";
 "EditVMViewControllerCloudInit.cloudInitLabel" = "Configura la VM con cloud-init";
 "EditVMViewControllerCloudInit.description" = "MacMulator può preconfigurare l'utente della VM e alcune impostazioni della VM. Le impostazioni vengono applicate da cloud-init all'avvio della VM.";

@@ -1,13 +1,13 @@
 #!Nsis Installer Command Script
 #
-# MacMulator Guest Tools. Built by build.sh:
+# MacMulator Tools. Built by build.sh:
 #
-#   makensis -DVERSION=<version> macmulator-guest-tools.nsis
+#   makensis -DVERSION=<version> macmulator-tools.nsis
 #
 # ALTERED SOURCE: derived from win-guest-tools.nsis of UTM's spice-nsis
 # (https://github.com/utmapp/spice-nsis, commit 59d78035), itself derived
 # from the SPICE project's spice-nsis. Changes for MacMulator:
-#   - rebranded as MacMulator Guest Tools, with its own registry key
+#   - rebranded as MacMulator Tools, with its own registry key
 #   - the virtio GPU driver is the standard display-only viogpudo of Fedora's
 #     virtio-win, with its VioGpu Resolution Service (vgpusrv) for automatic
 #     resolution: UTM's build crashes and restarts the VM while installing.
@@ -48,10 +48,10 @@ SetCompressor /SOLID lzma
 !include "WinVer.nsh"
 !include "x64.nsh"
 
-!define FILENAME "macmulator-guest-tools"
-!define NAME "MacMulator Guest Tools"
+!define FILENAME "macmulator-tools"
+!define NAME "MacMulator Tools"
 !define PUBLISHER "MacMulator"
-!define REGKEYNAME "MacMulatorGuestTools"
+!define REGKEYNAME "MacMulatorTools"
 !define URL "https://github.com/vale21/mac-mulator"
 
 !ifndef VERSION
