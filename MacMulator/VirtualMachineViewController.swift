@@ -925,8 +925,10 @@ class VirtualMachineViewController: NSViewController {
         guard let macAddress = vm.macAddress, let window = view.window else { return }
 
         let session = TerminalSessionWindowController.openPending(.ssh, on: vm)
+        let qemuRunner = rootController?.getRunnerForRunningVM(vm) as? QemuRunner
         DispatchQueue.global(qos: .userInitiated).async {
-            let ipAddress = GuestNetworkLookup.ipAddress(forMACAddress: macAddress)
+            // The QEMU guest agent knows the address of the guest; without it, look for it on the host networks
+            let ipAddress = qemuRunner?.guestIPv4Address() ?? GuestNetworkLookup.ipAddress(forMACAddress: macAddress)
             DispatchQueue.main.async {
                 guard let ipAddress else {
                     session.cancel()

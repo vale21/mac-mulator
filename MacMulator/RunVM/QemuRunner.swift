@@ -95,6 +95,9 @@ class QemuRunner: VirtualMachineRunner {
             }
             builder = builder.withNetworkDisabled(!managedVm.isNetworkEnabled)
             builder = builder.withQmpSocket(QemuUtils.qmpSocketPath(forVMAt: managedVm.path))
+            if Utils.isGuestAgentSupported(managedVm) {
+                builder = builder.withGuestAgentSocket(QemuUtils.guestAgentSocketPath(forVMAt: managedVm.path))
+            }
             return builder.build()
         }
     }
@@ -260,6 +263,11 @@ class QemuRunner: VirtualMachineRunner {
     func pauseVM() {}
 
     func abort() {}
+
+    func guestIPv4Address() -> String? {
+        guard Utils.isGuestAgentSupported(managedVm), let macAddress = managedVm.macAddress else { return nil }
+        return try? QemuGuestAgent(socketPath: QemuUtils.guestAgentSocketPath(forVMAt: managedVm.path)).ipv4Addresses(forMACAddress: macAddress).first
+    }
 
     func isUSBImageAttachedLive(_ path: String) -> Bool {
         liveAttachedImagePaths.contains(path)

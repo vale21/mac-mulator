@@ -26,6 +26,7 @@
 "AppDelegate.openTerminalSession" = "Ouvrir une session Terminal";
 "AppDelegate.showVMScreen" = "Afficher l’écran de la VM";
 "AppDelegate.toolsAttached" = "%@ est maintenant disponible dans la VM comme lecteur de CD. Dans Windows, ouvrez-le et lancez macmulator-tools.exe.";
+"AppDelegate.toolsAttachedLinux" = "%@ est maintenant disponible dans la VM comme lecteur de CD. Dans Linux, ouvrez-le et lancez : sudo sh install.sh";
 "AppDelegate.toolsNotFound" = "%@ est absent de cette copie de MacMulator.";
 "AppDelegate.youHaveRunningVMs" = "Vous avez des machines virtuelles en cours d'exécution.\nFermer MacMulator forcera l'arrêt de toute VM active.\nIl est fortement recommandé de les éteindre proprement via le système d’exploitation invité, sinon vous risquez de perdre votre travail non sauvegardé.\n\nVoulez-vous continuer ?";
 "EditVMViewControllerCloudInit.cloudInitLabel" = "Configurer la VM avec cloud-init";

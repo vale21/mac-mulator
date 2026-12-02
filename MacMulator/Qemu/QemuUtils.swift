@@ -209,22 +209,32 @@ class QemuUtils {
         socketPath("tp", vmPath)
     }
 
-    static func macMulatorToolsImagePath() -> String {
-        NSTemporaryDirectory() + "MacMulator-tools/" + MacMulatorConstants.MACMULATOR_TOOLS_IMAGE
+    static func macMulatorToolsArchive(for vm: VirtualMachine) -> String {
+        vm.os == QemuConstants.OS_LINUX ? MacMulatorConstants.MACMULATOR_TOOLS_LINUX_ARCHIVE : MacMulatorConstants.MACMULATOR_TOOLS_ARCHIVE
     }
 
-    static func extractMacMulatorTools() throws {
-        guard let archivePath = Bundle.main.path(forResource: MacMulatorConstants.MACMULATOR_TOOLS_ARCHIVE, ofType: nil) else {
-            throw CocoaError(.fileNoSuchFile, userInfo: [NSFilePathErrorKey: MacMulatorConstants.MACMULATOR_TOOLS_ARCHIVE])
+    static func macMulatorToolsImagePath(for vm: VirtualMachine) -> String {
+        let image = vm.os == QemuConstants.OS_LINUX ? MacMulatorConstants.MACMULATOR_TOOLS_LINUX_IMAGE : MacMulatorConstants.MACMULATOR_TOOLS_IMAGE
+        return NSTemporaryDirectory() + "MacMulator-tools/" + image
+    }
+
+    static func extractMacMulatorTools(for vm: VirtualMachine) throws {
+        let archive = macMulatorToolsArchive(for: vm)
+        guard let archivePath = Bundle.main.path(forResource: archive, ofType: nil) else {
+            throw CocoaError(.fileNoSuchFile, userInfo: [NSFilePathErrorKey: archive])
         }
         // Extracted again every time, so that the image always matches this version of MacMulator
-        let folder = (macMulatorToolsImagePath() as NSString).deletingLastPathComponent
-        try? FileManager.default.removeItem(atPath: folder)
-        try FileManager.default.unzipItem(at: URL(fileURLWithPath: archivePath), to: URL(fileURLWithPath: folder), skipCRC32: true)
+        let imagePath = macMulatorToolsImagePath(for: vm)
+        try? FileManager.default.removeItem(atPath: imagePath)
+        try FileManager.default.unzipItem(at: URL(fileURLWithPath: archivePath), to: URL(fileURLWithPath: (imagePath as NSString).deletingLastPathComponent), skipCRC32: true)
     }
 
     static func qmpSocketPath(forVMAt vmPath: String) -> String {
         socketPath("qm", vmPath)
+    }
+
+    static func guestAgentSocketPath(forVMAt vmPath: String) -> String {
+        socketPath("ga", vmPath)
     }
 
     static func usbImageDeviceId(_ imagePath: String) -> String {

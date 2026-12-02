@@ -26,6 +26,7 @@
 "AppDelegate.openTerminalSession" = "Terminal-Sitzung öffnen";
 "AppDelegate.showVMScreen" = "VM-Bildschirm anzeigen";
 "AppDelegate.toolsAttached" = "%@ ist jetzt als CD-Laufwerk in der VM verfügbar. Öffne es in Windows und führe macmulator-tools.exe aus.";
+"AppDelegate.toolsAttachedLinux" = "%@ ist jetzt als CD-Laufwerk in der VM verfügbar. Öffne es in Linux und führe aus: sudo sh install.sh";
 "AppDelegate.toolsNotFound" = "%@ fehlt in dieser Kopie von MacMulator.";
 "AppDelegate.youHaveRunningVMs" = "Es sind VMs aktiv.\nWenn du MacMulator schließt, werden alle laufenden VMs zwangsweise beendet.\nEs wird dringend empfohlen, sie ordnungsgemäß über das Gastbetriebssystem herunterzufahren, da du sonst ungespeicherte Daten verlieren könntest.\n\nMöchtest du fortfahren?";
 "EditVMViewControllerCloudInit.cloudInitLabel" = "VM mit cloud-init konfigurieren";

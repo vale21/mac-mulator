@@ -40,6 +40,7 @@ class QemuCommandBuilder {
     var portMappings: [PortMapping] = []
     var managementPort: Int32?
     var qmpSocketPath: String?
+    var guestAgentSocketPath: String?
     var nic: String?
     var networkDisabled = false
     var userModeNetwork = true
@@ -103,7 +104,6 @@ class QemuCommandBuilder {
                 glOption = ",gl=on"
             }
             spice = FORMATTER + "-spice unix=on,addr=" + Utils.escape(QemuUtils.spiceSocketPath(forVMAt: basePath)) + ",disable-ticketing=on" + glOption +
-                FORMATTER + "-device virtio-serial-pci" +
                 FORMATTER + "-chardev spicevmc,id=spicechannel0,name=vdagent" +
                 FORMATTER + "-device virtserialport,chardev=spicechannel0,name=com.redhat.spice.0" +
                 FORMATTER + "-chardev spiceport,id=webdav0,name=org.spice-space.webdav.0" +
@@ -267,6 +267,11 @@ class QemuCommandBuilder {
         return self
     }
 
+    func withGuestAgentSocket(_ guestAgentSocketPath: String) -> QemuCommandBuilder {
+        self.guestAgentSocketPath = guestAgentSocketPath
+        return self
+    }
+
     func withNetworkDisabled(_ networkDisabled: Bool) -> QemuCommandBuilder {
         self.networkDisabled = networkDisabled
         return self
@@ -377,8 +382,16 @@ class QemuCommandBuilder {
         if let network, !networkDisabled {
             cmd += " " + network
         }
+        if spice != nil || guestAgentSocketPath != nil {
+            // The SPICE agent, SPICE WebDAV and QEMU guest agent channels share one virtio serial controller
+            cmd += FORMATTER + "-device virtio-serial-pci"
+        }
         if let spice {
             cmd += " " + spice
+        }
+        if let guestAgentSocketPath {
+            cmd += FORMATTER + "-chardev socket,id=qga0,path=" + Utils.escape(guestAgentSocketPath) + ",server=on,wait=off"
+            cmd += FORMATTER + "-device virtserialport,chardev=qga0,name=org.qemu.guest_agent.0"
         }
         if addQmpString == true, let managementPort {
             cmd += FORMATTER + "-qmp tcp:127.0.0.1:" + String(managementPort) + ",server,nowait"

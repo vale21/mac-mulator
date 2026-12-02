@@ -158,11 +158,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     @IBAction func installToolsMenuBarClicked(_: Any) {
         guard let virtualMachine = rootController?.currentVm, let runner = rootController?.getRunnerForRunningVM(virtualMachine) as? QemuRunner else { return }
         let toolsName = MacMulatorConstants.MACMULATOR_TOOLS
-        guard Bundle.main.path(forResource: MacMulatorConstants.MACMULATOR_TOOLS_ARCHIVE, ofType: nil) != nil else {
+        guard Bundle.main.path(forResource: QemuUtils.macMulatorToolsArchive(for: virtualMachine), ofType: nil) != nil else {
             Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.toolsNotFound", comment: ""), toolsName), virtualMachine: virtualMachine)
             return
         }
-        let imagePath = QemuUtils.macMulatorToolsImagePath()
+        let imagePath = QemuUtils.macMulatorToolsImagePath(for: virtualMachine)
+        let attachedMessage = virtualMachine.os == QemuConstants.OS_LINUX ? "AppDelegate.toolsAttachedLinux" : "AppDelegate.toolsAttached"
         let showFailure = { (error: Error) in
             Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.couldNotAttachTools", comment: ""), toolsName, error.localizedDescription), virtualMachine: virtualMachine)
         }
@@ -172,7 +173,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let attach = {
             DispatchQueue.global(qos: .userInitiated).async {
                 do {
-                    try QemuUtils.extractMacMulatorTools()
+                    try QemuUtils.extractMacMulatorTools(for: virtualMachine)
                 } catch {
                     DispatchQueue.main.async { showFailure(error) }
                     return
@@ -182,7 +183,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                         if let error {
                             showFailure(error)
                         } else {
-                            Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.informational, message: String(format: NSLocalizedString("AppDelegate.toolsAttached", comment: ""), toolsName), virtualMachine: virtualMachine)
+                            Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.informational, message: String(format: NSLocalizedString(attachedMessage, comment: ""), toolsName), virtualMachine: virtualMachine)
                         }
                     }
                 }

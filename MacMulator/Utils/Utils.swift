@@ -957,8 +957,13 @@ class Utils {
         return vm.type == MacMulatorConstants.QEMU_VM && vm.qemuCommand == nil && architectures.contains(vm.architecture)
     }
 
+    static func isGuestAgentSupported(_ vm: VirtualMachine) -> Bool {
+        // The guest agent channel needs a virtio serial controller on a PCI bus, which the ARM (versatilepb) and m68k (q800) VMs lack
+        isQemuVirtualMachine(vm) && [QemuConstants.ARCH_X86, QemuConstants.ARCH_X64, QemuConstants.ARCH_ARM64, QemuConstants.ARCH_PPC, QemuConstants.ARCH_PPC64].contains(vm.architecture)
+    }
+
     static func isMacMulatorToolsSupported(_ vm: VirtualMachine) -> Bool {
-        vm.os == QemuConstants.OS_WIN && isQemuVirtualMachine(vm) && isUSBImageAttachSupported(vm)
+        [QemuConstants.OS_WIN, QemuConstants.OS_LINUX].contains(vm.os) && isQemuVirtualMachine(vm) && isUSBImageAttachSupported(vm)
     }
 
     static func isCloudInitSupported(_ vm: VirtualMachine) -> Bool {

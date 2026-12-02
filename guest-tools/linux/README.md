@@ -1,0 +1,43 @@
+# MacMulator Tools for Linux
+
+Sets up a Linux VM running in MacMulator:
+
+- the SPICE agent (`spice-vdagent`): copy and paste between the Mac and the VM, and a display resolution that follows
+  the size of the MacMulator window
+- the SPICE WebDAV daemon (`spice-webdavd`): the folders shared with the VM in MacMulator
+- the QEMU guest agent (`qemu-guest-agent`), which lets MacMulator talk to the VM
+- `davfs2` and a systemd automount, so that the shared folders are always in `/mnt/MacMulator`
+
+The packages come from the repositories of the distribution: nothing is compiled or bundled.
+
+## Install
+
+MacMulator attaches this disc to a running Linux VM with **VM → Install MacMulator Tools**. In the VM, open the disc
+(desktops mount it by themselves; otherwise `sudo mount /dev/sr0 /mnt`), then run:
+
+```sh
+sudo sh install.sh
+```
+
+Supported package managers: apt (Debian, Ubuntu), dnf (Fedora, RHEL and derivatives, which need EPEL for davfs2),
+zypper (openSUSE) and pacman (Arch). systemd is required.
+
+The shared folders are owned by the user who ran `sudo`, and show up in GNOME Files as "MacMulator". They are mounted
+the first time `/mnt/MacMulator` is opened, and only while the VM runs in a MacMulator window: the WebDAV server is
+part of the MacMulator SPICE viewer. Folders added or removed in MacMulator show up within a few seconds. The
+`lost+found` folder next to them belongs to davfs2, which keeps there the files it could not upload.
+
+Files deleted in the VM are deleted on the Mac too.
+
+## Uninstall
+
+```sh
+sudo sh install.sh --uninstall
+```
+
+removes the mount and its configuration, and keeps the packages.
+
+## Build
+
+`./build.sh` puts the disc in `build/out`, as `macmulator-tools-linux.iso` and `macmulator-tools-linux.iso.zip`. The
+"Embed MacMulator Tools" build phase of the app runs it (`scripts/embed_macmulator_tools.sh`).

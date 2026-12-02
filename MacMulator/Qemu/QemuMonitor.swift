@@ -15,27 +15,25 @@ struct QemuMonitorError: LocalizedError {
     }
 }
 
-class QemuMonitor {
+// QMP and the QEMU guest agent both exchange one JSON object per line over a unix socket
+class QemuJSONConnection {
     private let descriptor: Int32
     private var pending = Data()
 
-    private static let timeoutSeconds = 10
-
-    init(socketPath: String) throws {
+    init(socketPath: String, timeoutSeconds: Int) throws {
         descriptor = socket(AF_UNIX, SOCK_STREAM, 0)
         guard descriptor >= 0 else { throw QemuMonitorError(message: String(cString: strerror(errno))) }
 
         var noSigPipe: Int32 = 1
         setsockopt(descriptor, SOL_SOCKET, SO_NOSIGPIPE, &noSigPipe, socklen_t(MemoryLayout<Int32>.size))
-        // A Qemu that stops answering must not block the caller forever
-        var timeout = timeval(tv_sec: QemuMonitor.timeoutSeconds, tv_usec: 0)
+        // A Qemu, or a guest, that stops answering must not block the caller forever
+        var timeout = timeval(tv_sec: timeoutSeconds, tv_usec: 0)
         setsockopt(descriptor, SOL_SOCKET, SO_RCVTIMEO, &timeout, socklen_t(MemoryLayout<timeval>.size))
 
         var address = sockaddr_un()
         address.sun_family = sa_family_t(AF_UNIX)
         let pathBytes = Array(socketPath.utf8CString)
         guard pathBytes.count <= MemoryLayout.size(ofValue: address.sun_path) else {
-            Darwin.close(descriptor)
             throw QemuMonitorError(message: socketPath)
         }
         withUnsafeMutableBytes(of: &address.sun_path) { buffer in
@@ -47,18 +45,7 @@ class QemuMonitor {
             pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) { connect(descriptor, $0, socklen_t(MemoryLayout<sockaddr_un>.size)) }
         }
         guard connected == 0 else {
-            let message = String(cString: strerror(errno))
-            Darwin.close(descriptor)
-            throw QemuMonitorError(message: message)
-        }
-
-        do {
-            // Qemu greets every new client, which then has to leave the capabilities negotiation mode
-            _ = try readMessage()
-            _ = try execute("qmp_capabilities")
-        } catch {
-            Darwin.close(descriptor)
-            throw error
+            throw QemuMonitorError(message: String(cString: strerror(errno)))
         }
     }
 
@@ -66,8 +53,7 @@ class QemuMonitor {
         Darwin.close(descriptor)
     }
 
-    @discardableResult
-    func execute(_ command: String, arguments: [String: Any]? = nil, passing fileDescriptor: Int32? = nil) throws -> Any? {
+    func send(_ command: String, arguments: [String: Any]? = nil, passing fileDescriptor: Int32? = nil) throws {
         var request: [String: Any] = ["execute": command]
         if let arguments {
             request["arguments"] = arguments
@@ -79,37 +65,29 @@ class QemuMonitor {
         } else {
             try write(data)
         }
+    }
 
+    func readMessage() throws -> [String: Any] {
         while true {
-            let message = try readMessage()
-            // Asynchronous events can arrive before the reply to the command
-            if message["event"] != nil {
-                continue
+            if let newline = pending.firstIndex(of: UInt8(ascii: "\n")) {
+                let line = pending[pending.startIndex ..< newline]
+                pending.removeSubrange(pending.startIndex ... newline)
+                if line.allSatisfy({ $0 == UInt8(ascii: "\r") }) {
+                    continue
+                }
+                guard let message = try JSONSerialization.jsonObject(with: line) as? [String: Any] else {
+                    throw QemuMonitorError(message: String(decoding: line, as: UTF8.self))
+                }
+                return message
             }
-            if let error = message["error"] as? [String: Any] {
-                throw QemuMonitorError(message: error["desc"] as? String ?? command)
+
+            var buffer = [UInt8](repeating: 0, count: 4096)
+            let count = read(descriptor, &buffer, buffer.count)
+            guard count > 0 else {
+                throw QemuMonitorError(message: count == 0 ? NSLocalizedString("QemuMonitor.connectionClosed", comment: "") : String(cString: strerror(errno)))
             }
-            return message["return"]
+            pending.append(contentsOf: buffer[0 ..< count])
         }
-    }
-
-    func executeHumanMonitorCommand(_ commandLine: String) throws {
-        // Human monitor commands report their errors as text instead of a QMP error, and some print OK on success
-        let output = try (execute("human-monitor-command", arguments: ["command-line": commandLine]) as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        if !output.isEmpty, output != "OK" {
-            throw QemuMonitorError(message: output)
-        }
-    }
-
-    func addFileDescriptor(_ fileDescriptor: Int32) throws -> Int {
-        guard let result = try execute("add-fd", passing: fileDescriptor) as? [String: Any], let fdsetId = result["fdset-id"] as? Int else {
-            throw QemuMonitorError(message: "add-fd")
-        }
-        return fdsetId
-    }
-
-    func takeScreenshot(path: String) throws {
-        try execute("screendump", arguments: ["filename": path])
     }
 
     private func write(_ data: Data, passing fileDescriptor: Int32) throws {
@@ -143,27 +121,49 @@ class QemuMonitor {
             }
         }
     }
+}
 
-    private func readMessage() throws -> [String: Any] {
+final class QemuMonitor: QemuJSONConnection {
+    init(socketPath: String) throws {
+        try super.init(socketPath: socketPath, timeoutSeconds: 10)
+        // Qemu greets every new client, which then has to leave the capabilities negotiation mode
+        _ = try readMessage()
+        _ = try execute("qmp_capabilities")
+    }
+
+    @discardableResult
+    func execute(_ command: String, arguments: [String: Any]? = nil, passing fileDescriptor: Int32? = nil) throws -> Any? {
+        try send(command, arguments: arguments, passing: fileDescriptor)
+
         while true {
-            if let newline = pending.firstIndex(of: UInt8(ascii: "\n")) {
-                let line = pending[pending.startIndex ..< newline]
-                pending.removeSubrange(pending.startIndex ... newline)
-                if line.allSatisfy({ $0 == UInt8(ascii: "\r") }) {
-                    continue
-                }
-                guard let message = try JSONSerialization.jsonObject(with: line) as? [String: Any] else {
-                    throw QemuMonitorError(message: String(decoding: line, as: UTF8.self))
-                }
-                return message
+            let message = try readMessage()
+            // Asynchronous events can arrive before the reply to the command
+            if message["event"] != nil {
+                continue
             }
-
-            var buffer = [UInt8](repeating: 0, count: 4096)
-            let count = read(descriptor, &buffer, buffer.count)
-            guard count > 0 else {
-                throw QemuMonitorError(message: count == 0 ? NSLocalizedString("QemuMonitor.connectionClosed", comment: "") : String(cString: strerror(errno)))
+            if let error = message["error"] as? [String: Any] {
+                throw QemuMonitorError(message: error["desc"] as? String ?? command)
             }
-            pending.append(contentsOf: buffer[0 ..< count])
+            return message["return"]
         }
+    }
+
+    func executeHumanMonitorCommand(_ commandLine: String) throws {
+        // Human monitor commands report their errors as text instead of a QMP error, and some print OK on success
+        let output = try (execute("human-monitor-command", arguments: ["command-line": commandLine]) as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        if !output.isEmpty, output != "OK" {
+            throw QemuMonitorError(message: output)
+        }
+    }
+
+    func addFileDescriptor(_ fileDescriptor: Int32) throws -> Int {
+        guard let result = try execute("add-fd", passing: fileDescriptor) as? [String: Any], let fdsetId = result["fdset-id"] as? Int else {
+            throw QemuMonitorError(message: "add-fd")
+        }
+        return fdsetId
+    }
+
+    func takeScreenshot(path: String) throws {
+        try execute("screendump", arguments: ["filename": path])
     }
 }

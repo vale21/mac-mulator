@@ -116,6 +116,8 @@
 		3BBC26A9307A970600603BA6 /* ThirdPartyLicenses.txt in Resources */ = {isa = PBXBuildFile; fileRef = 3BBC26A8307A970600603BA6 /* ThirdPartyLicenses.txt */; };
 		3BBC26AA307A970600603BA6 /* ThirdPartyLicenses.txt in Resources */ = {isa = PBXBuildFile; fileRef = 3BBC26A8307A970600603BA6 /* ThirdPartyLicenses.txt */; };
 		3BBC4BB625DE74020001CA02 /* QemuUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBC4BB525DE74020001CA02 /* QemuUtils.swift */; };
+		3BBD5EB330C01A01008A88A5 /* QemuGuestAgent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBD5EB230C01A01008A88A5 /* QemuGuestAgent.swift */; };
+		3BBD5EB430C01A01008A88A5 /* QemuGuestAgent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBD5EB230C01A01008A88A5 /* QemuGuestAgent.swift */; };
 		3BBFB8A42808495C00DBCAAB /* VirtualizationFrameworkVirtualMachineRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBFB8A32808495C00DBCAAB /* VirtualizationFrameworkVirtualMachineRunner.swift */; };
 		3BC0C5A3307400000000A003 /* CocoaSpiceNoUsb in Frameworks */ = {isa = PBXBuildFile; productRef = 3BC0C5A2307400000000A002 /* CocoaSpiceNoUsb */; };
 		3BC4761D2CE4A71D00AEC13A /* EFI_ARM.fd in Resources */ = {isa = PBXBuildFile; fileRef = 3BC4761C2CE4A71D00AEC13A /* EFI_ARM.fd */; };
@@ -361,6 +363,7 @@
 		3BBC26A5307A83E200603BA6 /* SandboxBookmarks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SandboxBookmarks.swift; sourceTree = "<group>"; };
 		3BBC26A8307A970600603BA6 /* ThirdPartyLicenses.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = ThirdPartyLicenses.txt; sourceTree = "<group>"; };
 		3BBC4BB525DE74020001CA02 /* QemuUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QemuUtils.swift; sourceTree = "<group>"; };
+		3BBD5EB230C01A01008A88A5 /* QemuGuestAgent.swift */ = {isa = PBXFileReference; path = QemuGuestAgent.swift; sourceTree = "<group>"; };
 		3BBFB8A32808495C00DBCAAB /* VirtualizationFrameworkVirtualMachineRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VirtualizationFrameworkVirtualMachineRunner.swift; sourceTree = "<group>"; };
 		3BC4761C2CE4A71D00AEC13A /* EFI_ARM.fd */ = {isa = PBXFileReference; lastKnownFileType = file; path = EFI_ARM.fd; sourceTree = "<group>"; };
 		3BC4761E2CE4A77A00AEC13A /* EFI_VARS_ARM.fd */ = {isa = PBXFileReference; lastKnownFileType = file; path = EFI_VARS_ARM.fd; sourceTree = "<group>"; };
@@ -606,6 +609,7 @@
 				3BB10093266F52D8005D0E44 /* QemuMonitor.swift */,
 				3B246AF930738AB700EA2B5C /* QemuSpiceViewerViewController.swift */,
 				3BE52D9D30BDB4840085175B /* SpiceSharedFolders.swift */,
+				3BBD5EB230C01A01008A88A5 /* QemuGuestAgent.swift */,
 			);
 			path = Qemu;
 			sourceTree = "<group>";
@@ -1066,6 +1070,7 @@
 				3B7F944E25CD51800063F84D /* QemuImgCommandBuilder.swift in Sources */,
 				3BF6C70F3086091600089BDF /* QemuCapabilitiesViewController.swift in Sources */,
 				3B9B19E625C2C0B400AF3438 /* VirtualMachineTableCellView.swift in Sources */,
+				3BBD5EB330C01A01008A88A5 /* QemuGuestAgent.swift in Sources */,
 				3B095906295C8B2E006166AB /* VirtualizationFrameworkSupport.swift in Sources */,
 				3BB2A73E2AF68E260043D9B1 /* VirtualizationFrameworkPauseResumeVMViewController.swift in Sources */,
 				3BB10094266F52D8005D0E44 /* QemuMonitor.swift in Sources */,
@@ -1179,6 +1184,7 @@
 				3BFB2B5D3078F067005A4B51 /* QemuImgCommandBuilder.swift in Sources */,
 				3BF6C70E3086091600089BDF /* QemuCapabilitiesViewController.swift in Sources */,
 				3BFB2B5E3078F067005A4B51 /* VirtualMachineTableCellView.swift in Sources */,
+				3BBD5EB430C01A01008A88A5 /* QemuGuestAgent.swift in Sources */,
 				3BFB2B5F3078F067005A4B51 /* VirtualizationFrameworkSupport.swift in Sources */,
 				3BFB2B603078F067005A4B51 /* VirtualizationFrameworkPauseResumeVMViewController.swift in Sources */,
 				3BFB2B613078F067005A4B51 /* QemuMonitor.swift in Sources */,
