@@ -71,7 +71,6 @@ class MacMulatorConstants {
     static let PREFERENCE_KEY_VMNET_NETWORKS = "vmnetNetworks"
 
     static let APP_STATE_FILE = ".macmulator.plist"
-    static let DEFAULT_SHARED_FOLDER = "Shared Folder"
     static let MACMULATOR_TOOLS = "MacMulator Tools"
     static let MACMULATOR_TOOLS_IMAGE = "macmulator-tools.iso"
     static let MACMULATOR_TOOLS_ARCHIVE = "macmulator-tools.iso.zip"

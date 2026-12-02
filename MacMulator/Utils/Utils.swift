@@ -1369,10 +1369,6 @@ class Utils {
         return path + "/" + vmName + "." + MacMulatorConstants.VM_EXTENSION
     }
 
-    static func computeDefaultSharedFolderPath() -> String {
-        getParentDir(WorkspaceState.shared.filePath) + "/" + MacMulatorConstants.DEFAULT_SHARED_FOLDER
-    }
-
     static func truncateString(_ string: String, _ length: Int) -> String {
         if string.count <= length {
             string

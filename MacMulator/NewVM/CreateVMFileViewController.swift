@@ -125,9 +125,6 @@ class CreateVMFileViewController: NSViewController {
 
                 DispatchQueue.global().async {
                     do {
-                        if Utils.isSharedFoldersSupported(vm) {
-                            try self.addDefaultSharedFolder(vm)
-                        }
                         try self.vmCreator!.createVM(vm: vm, installMedia: installMedia)
                     } catch {
                         DispatchQueue.main.async {
@@ -143,12 +140,6 @@ class CreateVMFileViewController: NSViewController {
     private func computePath() -> String {
         let path = Utils.getParentDir(WorkspaceState.shared.filePath)
         return path + "/" + parentController!.vmName.stringValue + "." + MacMulatorConstants.VM_EXTENSION
-    }
-
-    private func addDefaultSharedFolder(_ vm: VirtualMachine) throws {
-        let path = Utils.computeDefaultSharedFolderPath()
-        try FileManager.default.createDirectory(atPath: path, withIntermediateDirectories: true)
-        vm.addSharedFolder(SharedFolder(path: path, readOnly: false))
     }
 
     private func computeDescription() -> String {
