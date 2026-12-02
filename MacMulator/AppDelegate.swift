@@ -28,6 +28,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     @IBOutlet var convertToFullCloneMenuItem: NSMenuItem!
     @IBOutlet var usbDevicesMenuItem: NSMenuItem!
     @IBOutlet var usbAttachImageMenuItem: NSMenuItem!
+    @IBOutlet var usbCreateImageFromFolderMenuItem: NSMenuItem!
     @IBOutlet var usbConfigureMenuItem: NSMenuItem!
     @IBOutlet var usbDetachImageMenuItem: NSMenuItem!
     @IBOutlet var snapshotsMenuItem: NSMenuItem!
@@ -70,29 +71,31 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     @IBAction func attachUSBImageMenuBarClicked(_: Any) {
         Utils.showFileSelector(fileTypes: Utils.IMAGE_TYPES_USB, uponSelection: { panel in
             if let path = panel.url?.path, let virtualMachine = rootController?.currentVm {
-                for virtualDrive in virtualMachine.drives {
-                    if virtualDrive.path == path {
-                        Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.informational, message: String(format: NSLocalizedString("EditVMViewControllerHardware.imageAlreadyLoaded", comment: ""), path), virtualMachine: nil)
-                        return
-                    }
-                }
-
-                // Qemu shows disc images to the guest as a USB CD-ROM drive
-                let isDiscImage = ["iso", "cdr"].contains((path as NSString).pathExtension.lowercased())
-                let mediaType = Utils.isQemuVirtualMachine(virtualMachine) && isDiscImage ? QemuConstants.MEDIATYPE_USB_CDROM : QemuConstants.MEDIATYPE_USB
-                let newDrive = VirtualDrive(
-                    path: path,
-                    name: mediaType + "-0",
-                    format: QemuConstants.FORMAT_RAW,
-                    mediaType: mediaType,
-                    size: 0
-                )
-                virtualMachine.drives.append(newDrive)
-                virtualMachine.writeToPlist()
-
-                rootController?.attachUSBImageToVM(MacMulatorConstants.mainMenuSender, newDrive)
-                refreshVMMenus()
+                attachUSBImage(path, to: virtualMachine)
             }
+        })
+    }
+
+    @IBAction func createImageFromFolderMenuBarClicked(_: Any) {
+        Utils.showDirectorySelector(uponSelection: { panel in
+            guard let folderPath = panel.url?.path, let virtualMachine = rootController?.currentVm, let window = NSApp.mainWindow else { return }
+
+            let creator = FolderImageCreator(folderPath: folderPath)
+            let message = String(format: NSLocalizedString("AppDelegate.createImageFromFolderConfirm", comment: ""), creator.imagePath, virtualMachine.displayName)
+            Utils.showPrompt(window: window, style: NSAlert.Style.informational, message: message, completionHandler: { response in
+                guard response == .alertFirstButtonReturn,
+                      let progressController = NSStoryboard(name: "EditVM", bundle: nil).instantiateController(withIdentifier: MacMulatorConstants.CREATE_IMAGE_FROM_FOLDER_CONTROLLER) as? CreateImageFromFolderViewController
+                else { return }
+
+                progressController.setCreator(creator, uponCompletion: { error in
+                    if let error {
+                        Utils.showAlert(window: window, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.createImageFromFolderFailed", comment: ""), folderPath, error), virtualMachine: virtualMachine)
+                    } else {
+                        self.attachUSBImage(creator.imagePath, to: virtualMachine)
+                    }
+                })
+                window.contentViewController?.presentAsSheet(progressController)
+            }, virtualMachine: virtualMachine)
         })
     }
 
@@ -757,9 +760,33 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         usbDevicesMenuItem.isEnabled = true
+        usbCreateImageFromFolderMenuItem.isHidden = !Utils.isFolderImageCreationSupported()
         let usbMediaTypes = Utils.isQemuVirtualMachine(vm) ? [QemuConstants.MEDIATYPE_USB, QemuConstants.MEDIATYPE_USB_CDROM] : [QemuConstants.MEDIATYPE_USB]
         let usbDrives = vm.drives.filter { usbMediaTypes.contains($0.mediaType) }.map(\.path)
         updateDetachImageMenu(usbDrives: usbDrives)
+    }
+
+    private func attachUSBImage(_ path: String, to virtualMachine: VirtualMachine) {
+        if virtualMachine.drives.contains(where: { $0.path == path }) {
+            Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.informational, message: String(format: NSLocalizedString("EditVMViewControllerHardware.imageAlreadyLoaded", comment: ""), path), virtualMachine: nil)
+            return
+        }
+
+        // Qemu shows disc images to the guest as a USB CD-ROM drive
+        let isDiscImage = ["iso", "cdr"].contains((path as NSString).pathExtension.lowercased())
+        let mediaType = Utils.isQemuVirtualMachine(virtualMachine) && isDiscImage ? QemuConstants.MEDIATYPE_USB_CDROM : QemuConstants.MEDIATYPE_USB
+        let newDrive = VirtualDrive(
+            path: path,
+            name: mediaType + "-0",
+            format: QemuConstants.FORMAT_RAW,
+            mediaType: mediaType,
+            size: 0
+        )
+        virtualMachine.drives.append(newDrive)
+        virtualMachine.writeToPlist()
+
+        rootController?.attachUSBImageToVM(MacMulatorConstants.mainMenuSender, newDrive)
+        refreshVMMenus()
     }
 
     private func updateDetachImageMenu(usbDrives: [String]) {

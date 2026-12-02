@@ -68,6 +68,8 @@
 "AppDelegate.changeWorkspace" = "Arbeitsordner wechseln";
 "AppDelegate.quit" = "Beenden";
 "AppDelegate.workspaceNotAccessible" = "Der Arbeitsordner %@ konnte nicht geöffnet werden: %@";
+"AppDelegate.createImageFromFolderConfirm" = "MacMulator erstellt aus diesem Ordner das Disk-Image %@ und bindet es in %@ ein.\n\nDas Image ist eine Kopie: Änderungen in der VM erreichen den Ordner nicht. Es bleibt, wo es ist, bis du es löschst: MacMulator löscht es nie, denk also daran, es zu löschen, wenn du es nicht mehr brauchst.";
+"AppDelegate.createImageFromFolderFailed" = "Aus %@ konnte kein Disk-Image erstellt werden: %@";
 "ConsoleViewController.loading" = "Wird geladen...";
 "ConsoleViewController.vmNotRunning" = "Die aktuelle VM wird nicht ausgeführt";
 "ConvertVMViewController.convertingVM" = "VM wird konvertiert. Bitte warten...";
@@ -183,8 +185,10 @@
 "EditVMViewControllerNetworkVF.portMappingsDescription" = "In der Tabelle unten kannst du Ports dieser VM Ports auf dem Host-Mac zuordnen. Eine Verbindung zum „Host-Mac-Port“ wird an den entsprechenden „VM-Port“ dieser VM weitergeleitet.";
 "EditVMViewControllerNetworkVF.vmnetNetwork" = "Netzwerk";
 "EditVMViewControllerSharedFolders.addSharedFolder" = "Freigegebenen Ordner hinzufügen...";
-"EditVMViewControllerSharedFolders.backendNone" = "Mit dieser VM können keine Ordner geteilt werden: Aktiviere die SPICE-Anzeige in den Video-Einstellungen oder verwende das NAT-Netzwerk.";
-"EditVMViewControllerSharedFolders.backendSMB" = "Ordner werden über SMB im NAT-Netzwerk der VM freigegeben.";
+"EditVMViewControllerSharedFolders.backendNone" = "Mit dieser VM können keine Ordner geteilt werden: Windows-VMs benötigen die SPICE-Anzeige, die in den Video-Einstellungen aktiviert wird, und macOS-VMs unterstützen keine geteilten Ordner.";
+"EditVMViewControllerSharedFolders.alternativeNetwork" = "Um Dateien auszutauschen, gib einen Ordner vom Mac im Netzwerk frei (Systemeinstellungen > Allgemein > Teilen > Dateifreigabe) und verbinde dich aus der VM damit; der Mac ist dort %@.";
+"EditVMViewControllerSharedFolders.alternativeImage" = "Ein Ordner kann auch in ein Disk-Image umgewandelt und in die VM eingebunden werden, mit VM > USB-Geräte > Image aus Ordner erstellen...";
+"EditVMViewControllerSharedFolders.alternativeImageManual" = "Ein Ordner kann auch in ein Disk-Image umgewandelt werden, mit „hdiutil makehybrid -iso -joliet -udf -o Ordner.iso <Ordner>“ im Terminal, und mit VM > USB-Geräte > Image einbinden eingebunden werden.";
 "EditVMViewControllerSharedFolders.backendSpice" = "Ordner werden über SPICE freigegeben und können hinzugefügt oder entfernt werden, während die VM läuft. Die VM benötigt den SPICE-WebDAV-Dienst (spice-webdavd).";
 "EditVMViewControllerSharedFolders.backendVirtFS" = "Ordner werden über VirtFS (9p) freigegeben, das Linux nativ unterstützt.";
 "EditVMViewControllerSharedFolders.folder" = "Ordner";
@@ -496,6 +500,7 @@
 "CloneVMViewController.linkedCloneDescription" = "Ein verknüpfter Klon teilt sich die Festplatten der Vorlage und speichert nur die Unterschiede. Er wird nahezu sofort erstellt und braucht sehr wenig Speicherplatz, setzt aber voraus, dass die ursprüngliche Vorlage verfügbar bleibt.";
 "CloneVMViewController.clone" = "Klonen";
 "CloneVMViewController.cancel" = "Abbrechen";
+"CreateImageFromFolderViewController.creatingImage" = "%@ wird erstellt...";
 
 "DiskImageManager.convertLinkedFailed" = "Die Disk-Images eines verknüpften Klons können nicht konvertiert werden, da sie von der Vorlage abhängen. Erstellen Sie stattdessen einen vollständigen Klon.";
 "DiskImageManager.linkedNotSupported" = "Verknüpfte Klone werden für diese Art von virtueller Maschine nicht unterstützt.";

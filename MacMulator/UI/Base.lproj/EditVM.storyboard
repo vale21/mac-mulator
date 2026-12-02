@@ -3334,6 +3334,48 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
             </objects>
             <point key="canvasLocation" x="2498" y="-1585"/>
         </scene>
+        <!--Create Image From Folder View Controller-->
+        <scene sceneID="cIF-Sn-001">
+            <objects>
+                <viewController storyboardIdentifier="createImageFromFolderViewController" id="cIF-Vc-001" customClass="CreateImageFromFolderViewController" customModule="MacMulator" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" id="cIF-Vw-001">
+                        <rect key="frame" x="0.0" y="0.0" width="379" height="107"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                        <subviews>
+                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="cIF-Lb-001">
+                                <rect key="frame" x="18" y="71" width="343" height="16"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <textFieldCell key="cell" lineBreakMode="truncatingMiddle" alignment="center" title="Creating image..." id="cIF-Lb-002">
+                                    <font key="font" usesAppearanceFont="YES"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <progressIndicator wantsLayer="YES" fixedFrame="YES" maxValue="100" doubleValue="50" indeterminate="YES" style="bar" translatesAutoresizingMaskIntoConstraints="NO" id="cIF-Pb-001">
+                                <rect key="frame" x="20" y="44" width="339" height="20"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                            </progressIndicator>
+                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="cIF-Lb-003">
+                                <rect key="frame" x="18" y="20" width="343" height="16"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <textFieldCell key="cell" lineBreakMode="clipping" alignment="center" title="Estimate time remaining: 10 minutes" id="cIF-Lb-004">
+                                    <font key="font" usesAppearanceFont="YES"/>
+                                    <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                        </subviews>
+                    </view>
+                    <connections>
+                        <outlet property="estimateTimeRemainingLabel" destination="cIF-Lb-003" id="cIF-Ot-001"/>
+                        <outlet property="creationProgressLabel" destination="cIF-Lb-001" id="cIF-Ot-002"/>
+                        <outlet property="progressBar" destination="cIF-Pb-001" id="cIF-Ot-003"/>
+                    </connections>
+                </viewController>
+                <customObject id="cIF-Fr-001" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="2498" y="-1385"/>
+        </scene>
         <!--Shared Folders-->
         <scene sceneID="sFd-Sc-001">
             <objects>
@@ -3352,7 +3394,7 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                             </textField>
                             <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="sFd-Bk-001">
                                 <rect key="frame" x="28" y="426" width="694" height="28"/>
-                                <textFieldCell key="cell" selectable="YES" title="Folders are shared through SPICE." id="sFd-Bk-002">
+                                <textFieldCell key="cell" lineBreakMode="wordWrapping" selectable="YES" title="Folders are shared through SPICE." id="sFd-Bk-002">
                                     <font key="font" metaFont="smallSystem"/>
                                     <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
                                     <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
@@ -3567,7 +3609,7 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                             <constraint firstItem="sFd-Bk-001" firstAttribute="top" secondItem="sFd-Lb-001" secondAttribute="bottom" constant="6" id="sFd-Ct-004"/>
                             <constraint firstItem="sFd-Bk-001" firstAttribute="leading" secondItem="sFd-Lb-001" secondAttribute="leading" id="sFd-Ct-005"/>
                             <constraint firstAttribute="trailing" secondItem="sFd-Bk-001" secondAttribute="trailing" constant="30" id="sFd-Ct-006"/>
-                            <constraint firstItem="sFd-Bk-001" firstAttribute="height" constant="28" id="sFd-Ct-007"/>
+                            <constraint firstItem="sFd-Bk-001" firstAttribute="height" relation="greaterThanOrEqual" constant="28" id="sFd-Ct-007"/>
                             <constraint firstItem="sFd-Sv-001" firstAttribute="top" secondItem="sFd-Bk-001" secondAttribute="bottom" constant="8" id="sFd-Ct-016"/>
                             <constraint firstItem="sFd-Sv-001" firstAttribute="leading" secondItem="sFd-Vw-001" secondAttribute="leading" constant="30" id="sFd-Ct-017"/>
                             <constraint firstAttribute="trailing" secondItem="sFd-Sv-001" secondAttribute="trailing" constant="30" id="sFd-Ct-018"/>

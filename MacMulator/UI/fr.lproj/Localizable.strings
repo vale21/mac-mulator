@@ -68,6 +68,8 @@
 "AppDelegate.changeWorkspace" = "Changer de dossier de travail";
 "AppDelegate.quit" = "Quitter";
 "AppDelegate.workspaceNotAccessible" = "Impossible d’ouvrir le dossier de travail %@ : %@";
+"AppDelegate.createImageFromFolderConfirm" = "MacMulator va créer l’image disque %@ à partir de ce dossier et la connecter à %@.\n\nL’image est une copie : les modifications faites dans la VM n’atteignent pas le dossier. Elle reste là où elle est jusqu’à ce que vous la supprimiez : MacMulator ne la supprimera jamais, pensez donc à le faire quand vous n’en aurez plus besoin.";
+"AppDelegate.createImageFromFolderFailed" = "Impossible de créer une image disque à partir de %@ : %@";
 "ConsoleViewController.loading" = "Chargement...";
 "ConsoleViewController.vmNotRunning" = "La machine virtuelle actuelle n’est pas en cours d’exécution";
 "ConvertVMViewController.convertingVM" = "Conversion de la machine virtuelle en cours. Veuillez patienter...";
@@ -183,8 +185,10 @@
 "EditVMViewControllerNetworkVF.portMappingsDescription" = "Dans le tableau ci-dessous, vous pouvez rediriger des ports de cette VM vers des ports du Mac hôte. Une connexion au « Port du Mac hôte » est redirigée vers le « Port de la machine virtuelle » correspondant de cette VM.";
 "EditVMViewControllerNetworkVF.vmnetNetwork" = "Réseau";
 "EditVMViewControllerSharedFolders.addSharedFolder" = "Ajouter un dossier partagé...";
-"EditVMViewControllerSharedFolders.backendNone" = "Impossible de partager des dossiers avec cette VM : activez l’affichage SPICE dans les réglages Vidéo, ou utilisez le réseau NAT.";
-"EditVMViewControllerSharedFolders.backendSMB" = "Les dossiers sont partagés via SMB, sur le réseau NAT de la VM.";
+"EditVMViewControllerSharedFolders.backendNone" = "Impossible de partager des dossiers avec cette VM : les VM Windows ont besoin de l’affichage SPICE, qui s’active dans les réglages Vidéo, et les VM macOS ne prennent pas en charge les dossiers partagés.";
+"EditVMViewControllerSharedFolders.alternativeNetwork" = "Pour échanger des fichiers, partagez un dossier sur le réseau depuis le Mac (Réglages Système > Général > Partage > Partage de fichiers) et connectez-vous-y depuis la VM, où le Mac est %@.";
+"EditVMViewControllerSharedFolders.alternativeImage" = "Un dossier peut aussi être transformé en image disque et connecté à la VM, avec VM > Périphériques USB > Créer une image à partir d’un dossier...";
+"EditVMViewControllerSharedFolders.alternativeImageManual" = "Un dossier peut aussi être transformé en image disque, avec « hdiutil makehybrid -iso -joliet -udf -o Dossier.iso <dossier> » dans le Terminal, et connecté avec VM > Périphériques USB > Connecter une image...";
 "EditVMViewControllerSharedFolders.backendSpice" = "Les dossiers sont partagés via SPICE et peuvent être ajoutés ou retirés pendant l’exécution de la VM. La VM nécessite le démon SPICE WebDAV (spice-webdavd).";
 "EditVMViewControllerSharedFolders.backendVirtFS" = "Les dossiers sont partagés via VirtFS (9p), pris en charge nativement par Linux.";
 "EditVMViewControllerSharedFolders.folder" = "Dossier";
@@ -496,6 +500,7 @@
 "CloneVMViewController.linkedCloneDescription" = "Un clone lié partage les disques du modèle et ne stocke que les différences. Il est créé presque instantanément et occupe très peu d'espace, mais nécessite que le modèle d'origine reste disponible.";
 "CloneVMViewController.clone" = "Cloner";
 "CloneVMViewController.cancel" = "Annuler";
+"CreateImageFromFolderViewController.creatingImage" = "Création de %@...";
 
 "DiskImageManager.convertLinkedFailed" = "Les images disque d'un clone lié ne peuvent pas être converties, car elles dépendent du modèle. Créez plutôt un clone complet.";
 "DiskImageManager.linkedNotSupported" = "Les clones liés ne sont pas pris en charge pour ce type de machine virtuelle.";

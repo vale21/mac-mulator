@@ -7,6 +7,7 @@
 
 import Cocoa
 import Foundation
+import Virtualization
 
 enum ValidationError: Error, CustomStringConvertible {
     case sudoNotAllowed
@@ -945,6 +946,15 @@ class Utils {
         return details.format != QemuConstants.FORMAT_ASIF && isQemuImgSupported(vm)
     }
 
+    static func isFolderImageCreationSupported() -> Bool {
+        #if APPSTORE
+            // The sandbox gives access to the chosen folder only, not to its parent, where the image is written
+            return false
+        #else
+            return true
+        #endif
+    }
+
     static func isUSBImageAttachSupported(_ vm: VirtualMachine) -> Bool {
         if vm.type == MacMulatorConstants.APPLE_VM {
             if #available(macOS 15.0, *) {
@@ -996,10 +1006,6 @@ class Utils {
         }
         if isVirtFSSupported(vm) {
             return .virtFS
-        }
-        // Qemu serves SMB only on its user mode network
-        if vm.isNetworkEnabled, (vm.networkMode ?? QemuConstants.NETWORK_MODE_USER) == QemuConstants.NETWORK_MODE_USER {
-            return .smb
         }
         return .none
     }
@@ -1199,6 +1205,36 @@ class Utils {
             }
             takenPorts.insert(mapping.hostPort)
         }
+    }
+
+    static func hostAddressForGuest(_ vm: VirtualMachine) -> String? {
+        guard vm.isNetworkEnabled else { return nil }
+        switch vm.networkMode ?? QemuConstants.NETWORK_MODE_USER {
+        case QemuConstants.NETWORK_MODE_BRIDGED:
+            // On a bridged network the VM reaches the Mac at the Mac's own address on the bridged interface
+            let interfaces = VZBridgedNetworkInterface.networkInterfaces
+            guard let interface = (interfaces.first { $0.identifier == vm.physicalBridgeNetworkDevice } ?? interfaces.first)?.identifier else { return nil }
+            return hostIPv4Address(ofInterface: interface)
+        case QemuConstants.NETWORK_MODE_VMNET:
+            // vmnet gives the Mac the first address of the subnet; an isolated network doesn't reach the Mac
+            guard let network = VmnetNetwork.effectiveNetwork(withId: vm.vmnetNetworkId), network.mode != .isolated, let (subnetAddress, _) = VmnetNetwork.parseSubnet(network.subnet) else { return nil }
+            return String(cString: inet_ntoa(in_addr(s_addr: (subnetAddress + 1).bigEndian)))
+        default:
+            return QemuConstants.USER_NETWORK_HOST_ADDRESS
+        }
+    }
+
+    static func hostIPv4Address(ofInterface interfaceName: String) -> String? {
+        var interfaces: UnsafeMutablePointer<ifaddrs>?
+        guard getifaddrs(&interfaces) == 0, let firstInterface = interfaces else { return nil }
+        defer { freeifaddrs(interfaces) }
+
+        for pointer in sequence(first: firstInterface, next: { $0.pointee.ifa_next }) {
+            let entry = pointer.pointee
+            guard String(cString: entry.ifa_name) == interfaceName, let address = entry.ifa_addr, address.pointee.sa_family == sa_family_t(AF_INET) else { continue }
+            return address.withMemoryRebound(to: sockaddr_in.self, capacity: 1) { String(cString: inet_ntoa($0.pointee.sin_addr)) }
+        }
+        return nil
     }
 
     static func hostInterfaceSubnets(excludingAddresses excludedAddresses: Set<UInt32> = []) -> [(interface: String, subnet: String)] {

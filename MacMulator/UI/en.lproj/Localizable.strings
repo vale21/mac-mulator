@@ -68,6 +68,8 @@
 "AppDelegate.changeWorkspace" = "Change workspace";
 "AppDelegate.quit" = "Quit";
 "AppDelegate.workspaceNotAccessible" = "Could not open the workspace folder %@: %@";
+"AppDelegate.createImageFromFolderConfirm" = "MacMulator will create the disc image %@ from this folder and attach it to %@.\n\nThe image is a copy: changes made in the VM don't reach the folder. It stays where it is until you delete it: MacMulator will never delete it, so remember to do it when you no longer need it.";
+"AppDelegate.createImageFromFolderFailed" = "Unable to create a disc image from %@: %@";
 "ConsoleViewController.loading" = "Loading...";
 "ConsoleViewController.vmNotRunning" = "Current VM is not running";
 "ConvertVMViewController.convertingVM" = "Converting VM. Please wait...";
@@ -183,8 +185,10 @@
 "EditVMViewControllerNetworkVF.portMappingsDescription" = "In the table below you can map ports of this VM to ports on the host Mac. A connection to the \"Host Mac Port\" on the host Mac is forwarded to the corresponding \"Virtual Machine Port\" on this VM.";
 "EditVMViewControllerNetworkVF.vmnetNetwork" = "Network";
 "EditVMViewControllerSharedFolders.addSharedFolder" = "Add shared folder...";
-"EditVMViewControllerSharedFolders.backendNone" = "Folders cannot be shared with this VM: enable the SPICE display in the Video settings, or use the NAT network.";
-"EditVMViewControllerSharedFolders.backendSMB" = "Folders are shared through SMB, on the NAT network of the VM.";
+"EditVMViewControllerSharedFolders.backendNone" = "Folders cannot be shared with this VM: Windows VMs need the SPICE display, which can be enabled in the Video settings, and macOS VMs do not support shared folders.";
+"EditVMViewControllerSharedFolders.alternativeNetwork" = "To exchange files, share a folder over the network from the Mac (System Settings > General > Sharing > File Sharing) and connect to it from the VM, where the Mac is %@.";
+"EditVMViewControllerSharedFolders.alternativeImage" = "A folder can also be turned into a disc image and attached to the VM, with VM > USB devices > Create image from folder...";
+"EditVMViewControllerSharedFolders.alternativeImageManual" = "A folder can also be turned into a disc image, with \"hdiutil makehybrid -iso -joliet -udf -o Folder.iso <folder>\" in Terminal, and attached with VM > USB devices > Attach image...";
 "EditVMViewControllerSharedFolders.backendSpice" = "Folders are shared through SPICE, and can be added or removed while the VM is running. The VM needs the SPICE WebDAV daemon (spice-webdavd).";
 "EditVMViewControllerSharedFolders.backendVirtFS" = "Folders are shared through VirtFS (9p), which Linux supports natively.";
 "EditVMViewControllerSharedFolders.folder" = "Folder";
@@ -496,6 +500,7 @@
 "CloneVMViewController.linkedCloneDescription" = "A linked clone shares the template's disks and only stores the differences. It is created almost instantly and uses very little disk space, but requires the original template to remain available.";
 "CloneVMViewController.clone" = "Clone";
 "CloneVMViewController.cancel" = "Cancel";
+"CreateImageFromFolderViewController.creatingImage" = "Creating %@...";
 
 "DiskImageManager.convertLinkedFailed" = "Disk images cannot be converted for a linked clone, since they depend on the template. Create a full clone instead.";
 "DiskImageManager.linkedNotSupported" = "Linked clones are not supported for this kind of virtual machine.";

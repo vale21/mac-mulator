@@ -92,6 +92,14 @@ class EditVMViewControllerSharedFolders: NSViewController, NSTableViewDataSource
         updateView()
     }
 
+    override func viewDidLayout() {
+        super.viewDidLayout()
+        // The description wraps to the width of the pane, and grows taller when it needs more lines
+        if backendText.preferredMaxLayoutWidth != backendText.frame.width {
+            backendText.preferredMaxLayoutWidth = backendText.frame.width
+        }
+    }
+
     func numberOfRows(in _: NSTableView) -> Int {
         virtualMachine?.sharedFolders?.count ?? 0
     }
@@ -164,10 +172,20 @@ class EditVMViewControllerSharedFolders: NSViewController, NSTableViewDataSource
             NSLocalizedString("EditVMViewControllerSharedFolders.backendSpice", comment: "")
         case .virtFS:
             NSLocalizedString("EditVMViewControllerSharedFolders.backendVirtFS", comment: "")
-        case .smb:
-            NSLocalizedString("EditVMViewControllerSharedFolders.backendSMB", comment: "")
         case .none:
-            NSLocalizedString("EditVMViewControllerSharedFolders.backendNone", comment: "")
+            noSharingDescription()
         }
+    }
+
+    private func noSharingDescription() -> String {
+        var lines = [NSLocalizedString("EditVMViewControllerSharedFolders.backendNone", comment: "")]
+        guard let virtualMachine else { return lines[0] }
+        if let hostAddress = Utils.hostAddressForGuest(virtualMachine) {
+            lines.append(String(format: NSLocalizedString("EditVMViewControllerSharedFolders.alternativeNetwork", comment: ""), hostAddress))
+        }
+        if Utils.isUSBImageAttachSupported(virtualMachine) {
+            lines.append(NSLocalizedString(Utils.isFolderImageCreationSupported() ? "EditVMViewControllerSharedFolders.alternativeImage" : "EditVMViewControllerSharedFolders.alternativeImageManual", comment: ""))
+        }
+        return lines.joined(separator: "\n")
     }
 }

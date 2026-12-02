@@ -10,7 +10,6 @@ import Foundation
 enum SharedFoldersBackend {
     case spice
     case virtFS
-    case smb
     case none
 }
 

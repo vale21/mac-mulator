@@ -118,6 +118,8 @@
 		3BBC4BB625DE74020001CA02 /* QemuUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBC4BB525DE74020001CA02 /* QemuUtils.swift */; };
 		3BBD5EB330C01A01008A88A5 /* QemuGuestAgent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBD5EB230C01A01008A88A5 /* QemuGuestAgent.swift */; };
 		3BBD5EB430C01A01008A88A5 /* QemuGuestAgent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBD5EB230C01A01008A88A5 /* QemuGuestAgent.swift */; };
+		3BBD5EB630C06B16008A88A5 /* CreateImageFromFolderViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBD5EB530C06B16008A88A5 /* CreateImageFromFolderViewController.swift */; };
+		3BBD5EB730C06B16008A88A5 /* CreateImageFromFolderViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBD5EB530C06B16008A88A5 /* CreateImageFromFolderViewController.swift */; };
 		3BBFB8A42808495C00DBCAAB /* VirtualizationFrameworkVirtualMachineRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBFB8A32808495C00DBCAAB /* VirtualizationFrameworkVirtualMachineRunner.swift */; };
 		3BC0C5A3307400000000A003 /* CocoaSpiceNoUsb in Frameworks */ = {isa = PBXBuildFile; productRef = 3BC0C5A2307400000000A002 /* CocoaSpiceNoUsb */; };
 		3BC4761D2CE4A71D00AEC13A /* EFI_ARM.fd in Resources */ = {isa = PBXBuildFile; fileRef = 3BC4761C2CE4A71D00AEC13A /* EFI_ARM.fd */; };
@@ -363,7 +365,8 @@
 		3BBC26A5307A83E200603BA6 /* SandboxBookmarks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SandboxBookmarks.swift; sourceTree = "<group>"; };
 		3BBC26A8307A970600603BA6 /* ThirdPartyLicenses.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = ThirdPartyLicenses.txt; sourceTree = "<group>"; };
 		3BBC4BB525DE74020001CA02 /* QemuUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QemuUtils.swift; sourceTree = "<group>"; };
-		3BBD5EB230C01A01008A88A5 /* QemuGuestAgent.swift */ = {isa = PBXFileReference; path = QemuGuestAgent.swift; sourceTree = "<group>"; };
+		3BBD5EB230C01A01008A88A5 /* QemuGuestAgent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QemuGuestAgent.swift; sourceTree = "<group>"; };
+		3BBD5EB530C06B16008A88A5 /* CreateImageFromFolderViewController.swift */ = {isa = PBXFileReference; path = CreateImageFromFolderViewController.swift; sourceTree = "<group>"; };
 		3BBFB8A32808495C00DBCAAB /* VirtualizationFrameworkVirtualMachineRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VirtualizationFrameworkVirtualMachineRunner.swift; sourceTree = "<group>"; };
 		3BC4761C2CE4A71D00AEC13A /* EFI_ARM.fd */ = {isa = PBXFileReference; lastKnownFileType = file; path = EFI_ARM.fd; sourceTree = "<group>"; };
 		3BC4761E2CE4A77A00AEC13A /* EFI_VARS_ARM.fd */ = {isa = PBXFileReference; lastKnownFileType = file; path = EFI_VARS_ARM.fd; sourceTree = "<group>"; };
@@ -719,6 +722,7 @@
 				3BFD6AA5289BD34400378325 /* NetworkMappingsTableCells.swift */,
 				3BD657ED289BFF07002A52EA /* NewPortMappingViewController.swift */,
 				3BE52D9A30BD96F40085175B /* EditVMViewControllerSharedFolders.swift */,
+				3BBD5EB530C06B16008A88A5 /* CreateImageFromFolderViewController.swift */,
 			);
 			path = EditVM;
 			sourceTree = "<group>";
@@ -1007,6 +1011,7 @@
 				3BBB474225CABDD000A4DBA7 /* VirtualMachine.swift in Sources */,
 				3BD88E0E26DCF0A500B4A0E5 /* AboutBoxViewController.swift in Sources */,
 				3BE72EDC3074F0D600599EBB /* RunningVMManagerViewController.swift in Sources */,
+				3BBD5EB630C06B16008A88A5 /* CreateImageFromFolderViewController.swift in Sources */,
 				3B2E0F7030ADE0340032F2CF /* ManageVmnetNetworksViewController.swift in Sources */,
 				3B7F94A225C2B4B700A13B26 /* VirtualMachinesListViewController.swift in Sources */,
 				3BAC69FE2A4AC89A00B6A027 /* VirtualizationFrameworkDiskImageManager.swift in Sources */,
@@ -1121,6 +1126,7 @@
 				3BFB2B373078F067005A4B51 /* VirtualMachine.swift in Sources */,
 				3BFB2B383078F067005A4B51 /* AboutBoxViewController.swift in Sources */,
 				3BFB2B393078F067005A4B51 /* RunningVMManagerViewController.swift in Sources */,
+				3BBD5EB730C06B16008A88A5 /* CreateImageFromFolderViewController.swift in Sources */,
 				3B2E0F7130ADE0340032F2CF /* ManageVmnetNetworksViewController.swift in Sources */,
 				3BFB2B3A3078F067005A4B51 /* VirtualMachinesListViewController.swift in Sources */,
 				3BFB2B3B3078F067005A4B51 /* VirtualizationFrameworkDiskImageManager.swift in Sources */,
