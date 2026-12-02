@@ -68,7 +68,6 @@
 "AppDelegate.changeWorkspace" = "Arbeitsordner wechseln";
 "AppDelegate.quit" = "Beenden";
 "AppDelegate.workspaceNotAccessible" = "Der Arbeitsordner %@ konnte nicht geöffnet werden: %@";
-"AppDelegate.createImageFromFolderConfirm" = "MacMulator erstellt aus diesem Ordner das Disk-Image %@ und bindet es in %@ ein.\n\nDas Image ist eine Kopie: Änderungen in der VM erreichen den Ordner nicht. Es bleibt, wo es ist, bis du es löschst: MacMulator löscht es nie, denk also daran, es zu löschen, wenn du es nicht mehr brauchst.";
 "AppDelegate.createImageFromFolderFailed" = "Aus %@ konnte kein Disk-Image erstellt werden: %@";
 "AppDelegate.createImageFromFolderSaveMessage" = "Erstellt aus dem Ordner ein Disk-Image und bindet es in %@ ein. Das Image ist eine Kopie, und MacMulator löscht es nie: Lösche es, wenn du es nicht mehr brauchst.";
 "ConsoleViewController.loading" = "Wird geladen...";

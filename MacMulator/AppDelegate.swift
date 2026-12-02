@@ -80,29 +80,19 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         Utils.showDirectorySelector(uponSelection: { panel in
             guard let folderPath = panel.url?.path, let virtualMachine = rootController?.currentVm, let window = NSApp.mainWindow else { return }
 
-            #if APPSTORE
-                // The sandbox gives access to the chosen folder only: the user grants access to the image's location
-                let defaultPath = FolderImageCreator.defaultImagePath(for: folderPath)
-                let savePanel = NSSavePanel()
-                savePanel.directoryURL = URL(fileURLWithPath: (defaultPath as NSString).deletingLastPathComponent)
-                savePanel.nameFieldStringValue = (defaultPath as NSString).lastPathComponent
-                savePanel.allowedContentTypes = [UTType(filenameExtension: "iso") ?? .diskImage]
-                savePanel.message = String(format: NSLocalizedString("AppDelegate.createImageFromFolderSaveMessage", comment: ""), virtualMachine.displayName)
-                savePanel.beginSheetModal(for: window, completionHandler: { response in
-                    guard response == .OK, let imageURL = savePanel.url else { return }
-                    // The save panel already asked whether to replace an existing file
-                    try? FileManager.default.removeItem(at: imageURL)
-                    self.createImage(FolderImageCreator(folderPath: folderPath, imagePath: imageURL.path), for: virtualMachine, in: window)
-                })
-            #else
-                let creator = FolderImageCreator(folderPath: folderPath)
-                let message = String(format: NSLocalizedString("AppDelegate.createImageFromFolderConfirm", comment: ""), creator.imagePath, virtualMachine.displayName)
-                Utils.showPrompt(window: window, style: NSAlert.Style.informational, message: message, completionHandler: { response in
-                    if response == .alertFirstButtonReturn {
-                        self.createImage(creator, for: virtualMachine, in: window)
-                    }
-                }, virtualMachine: virtualMachine)
-            #endif
+            // The user picks where the image goes; in the App Store flavor this also grants the sandbox access to it
+            let defaultPath = FolderImageCreator.defaultImagePath(for: folderPath)
+            let savePanel = NSSavePanel()
+            savePanel.directoryURL = URL(fileURLWithPath: (defaultPath as NSString).deletingLastPathComponent)
+            savePanel.nameFieldStringValue = (defaultPath as NSString).lastPathComponent
+            savePanel.allowedContentTypes = [UTType(filenameExtension: "iso") ?? .diskImage]
+            savePanel.message = String(format: NSLocalizedString("AppDelegate.createImageFromFolderSaveMessage", comment: ""), virtualMachine.displayName)
+            savePanel.beginSheetModal(for: window, completionHandler: { response in
+                guard response == .OK, let imageURL = savePanel.url else { return }
+                // The save panel already asked whether to replace an existing file
+                try? FileManager.default.removeItem(at: imageURL)
+                self.createImage(FolderImageCreator(folderPath: folderPath, imagePath: imageURL.path), for: virtualMachine, in: window)
+            })
         })
     }
 

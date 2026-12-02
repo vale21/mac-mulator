@@ -68,7 +68,6 @@
 "AppDelegate.changeWorkspace" = "Changer de dossier de travail";
 "AppDelegate.quit" = "Quitter";
 "AppDelegate.workspaceNotAccessible" = "Impossible d’ouvrir le dossier de travail %@ : %@";
-"AppDelegate.createImageFromFolderConfirm" = "MacMulator va créer l’image disque %@ à partir de ce dossier et la connecter à %@.\n\nL’image est une copie : les modifications faites dans la VM n’atteignent pas le dossier. Elle reste là où elle est jusqu’à ce que vous la supprimiez : MacMulator ne la supprimera jamais, pensez donc à le faire quand vous n’en aurez plus besoin.";
 "AppDelegate.createImageFromFolderFailed" = "Impossible de créer une image disque à partir de %@ : %@";
 "AppDelegate.createImageFromFolderSaveMessage" = "Crée une image disque à partir du dossier et la connecte à %@. L’image est une copie, et MacMulator ne la supprimera jamais : supprimez-la quand vous n’en aurez plus besoin.";
 "ConsoleViewController.loading" = "Chargement...";

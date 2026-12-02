@@ -68,7 +68,6 @@
 "AppDelegate.changeWorkspace" = "Cambia cartella di lavoro";
 "AppDelegate.quit" = "Esci";
 "AppDelegate.workspaceNotAccessible" = "Impossibile aprire la cartella di lavoro %@: %@";
-"AppDelegate.createImageFromFolderConfirm" = "MacMulator creerà l'immagine disco %@ da questa cartella e la collegherà a %@.\n\nL'immagine è una copia: le modifiche fatte nella VM non arrivano alla cartella. Resta dov'è finché non la elimini: MacMulator non la eliminerà mai, quindi ricordati di farlo quando non ti serve più.";
 "AppDelegate.createImageFromFolderFailed" = "Impossibile creare un'immagine disco da %@: %@";
 "AppDelegate.createImageFromFolderSaveMessage" = "Crea un'immagine disco dalla cartella e la collega a %@. L'immagine è una copia, e MacMulator non la eliminerà mai: eliminala quando non ti serve più.";
 "ConsoleViewController.loading" = "Caricamento...";

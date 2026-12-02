@@ -68,7 +68,6 @@
 "AppDelegate.changeWorkspace" = "Change workspace";
 "AppDelegate.quit" = "Quit";
 "AppDelegate.workspaceNotAccessible" = "Could not open the workspace folder %@: %@";
-"AppDelegate.createImageFromFolderConfirm" = "MacMulator will create the disc image %@ from this folder and attach it to %@.\n\nThe image is a copy: changes made in the VM don't reach the folder. It stays where it is until you delete it: MacMulator will never delete it, so remember to do it when you no longer need it.";
 "AppDelegate.createImageFromFolderFailed" = "Unable to create a disc image from %@: %@";
 "AppDelegate.createImageFromFolderSaveMessage" = "Creates a disc image from the folder and attaches it to %@. The image is a copy, and MacMulator will never delete it: delete it when you no longer need it.";
 "ConsoleViewController.loading" = "Loading...";

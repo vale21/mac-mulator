@@ -19,9 +19,9 @@ class FolderImageCreator {
         lock.withLock { cancelled }
     }
 
-    init(folderPath: String, imagePath: String? = nil) {
+    init(folderPath: String, imagePath: String) {
         self.folderPath = folderPath
-        self.imagePath = imagePath ?? FolderImageCreator.defaultImagePath(for: folderPath)
+        self.imagePath = imagePath
     }
 
     func create(progress: @escaping (Double) -> Void, uponCompletion: @escaping (String?) -> Void) {
