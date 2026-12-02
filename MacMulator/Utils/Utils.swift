@@ -957,6 +957,11 @@ class Utils {
         return vm.type == MacMulatorConstants.QEMU_VM && vm.qemuCommand == nil && architectures.contains(vm.architecture)
     }
 
+    static func isVirtFSSupported(_ vm: VirtualMachine) -> Bool {
+        // Windows and macOS have no 9p driver, and the 9p device needs a PCI bus, which the ARM (versatilepb) and m68k (q800) VMs lack
+        vm.os != QemuConstants.OS_WIN && vm.os != QemuConstants.OS_MAC && isGuestAgentSupported(vm)
+    }
+
     static func isGuestAgentSupported(_ vm: VirtualMachine) -> Bool {
         // The guest agent channel needs a virtio serial controller on a PCI bus, which the ARM (versatilepb) and m68k (q800) VMs lack
         isQemuVirtualMachine(vm) && [QemuConstants.ARCH_X86, QemuConstants.ARCH_X64, QemuConstants.ARCH_ARM64, QemuConstants.ARCH_PPC, QemuConstants.ARCH_PPC64].contains(vm.architecture)
@@ -984,7 +989,7 @@ class Utils {
         if QemuUtils.isSpiceDisplayEnabled(vm), !isHeadless(vm), vm.os != QemuConstants.OS_MAC {
             return .spice
         }
-        if vm.os != QemuConstants.OS_WIN, vm.os != QemuConstants.OS_MAC {
+        if isVirtFSSupported(vm) {
             return .virtFS
         }
         // Qemu serves SMB only on its user mode network

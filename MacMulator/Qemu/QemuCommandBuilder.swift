@@ -7,6 +7,13 @@
 
 import Foundation
 
+struct QemuVirtFSShare {
+    let path: String
+    let tag: String
+    let readOnly: Bool
+    let pciSlot: Int?
+}
+
 class QemuCommandBuilder {
     var qemuPath: String
     var executable: String
@@ -41,6 +48,7 @@ class QemuCommandBuilder {
     var managementPort: Int32?
     var qmpSocketPath: String?
     var guestAgentSocketPath: String?
+    var virtFSShares: [QemuVirtFSShare] = []
     var nic: String?
     var networkDisabled = false
     var userModeNetwork = true
@@ -267,6 +275,11 @@ class QemuCommandBuilder {
         return self
     }
 
+    func withVirtFSShares(_ virtFSShares: [QemuVirtFSShare]) -> QemuCommandBuilder {
+        self.virtFSShares = virtFSShares
+        return self
+    }
+
     func withGuestAgentSocket(_ guestAgentSocketPath: String) -> QemuCommandBuilder {
         self.guestAgentSocketPath = guestAgentSocketPath
         return self
@@ -388,6 +401,11 @@ class QemuCommandBuilder {
         }
         if let spice {
             cmd += " " + spice
+        }
+        for (index, share) in virtFSShares.enumerated() {
+            // With security_model=none, Qemu reads and writes as the Mac user and ignores the ownership set by the guest
+            cmd += FORMATTER + "-fsdev local,id=virtfs" + String(index) + ",path=" + Utils.escape(share.path.replacingOccurrences(of: ",", with: ",,")) + ",security_model=none" + (share.readOnly ? ",readonly=on" : "")
+            cmd += FORMATTER + "-device virtio-9p-pci,fsdev=virtfs" + String(index) + ",mount_tag=" + share.tag + (share.pciSlot.map { ",addr=0x" + String($0, radix: 16) } ?? "")
         }
         if let guestAgentSocketPath {
             cmd += FORMATTER + "-chardev socket,id=qga0,path=" + Utils.escape(guestAgentSocketPath) + ",server=on,wait=off"

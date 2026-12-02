@@ -98,6 +98,9 @@ class QemuRunner: VirtualMachineRunner {
             if Utils.isGuestAgentSupported(managedVm) {
                 builder = builder.withGuestAgentSocket(QemuUtils.guestAgentSocketPath(forVMAt: managedVm.path))
             }
+            if Utils.sharedFoldersBackend(managedVm) == .virtFS {
+                builder = builder.withVirtFSShares(QemuUtils.virtFSShares(for: managedVm))
+            }
             return builder.build()
         }
     }

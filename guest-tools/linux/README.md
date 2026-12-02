@@ -7,6 +7,7 @@ Sets up a Linux VM running in MacMulator:
 - the SPICE WebDAV daemon (`spice-webdavd`): the folders shared with the VM in MacMulator
 - the QEMU guest agent (`qemu-guest-agent`), which lets MacMulator talk to the VM
 - `davfs2` and a systemd automount, so that the shared folders are always in `/mnt/MacMulator`
+- `bindfs` and a boot service for the VMs without the SPICE display, which get the shared folders through 9p
 
 The packages come from the repositories of the distribution: nothing is compiled or bundled.
 
@@ -26,6 +27,12 @@ The shared folders are owned by the user who ran `sudo`, and show up in GNOME Fi
 the first time `/mnt/MacMulator` is opened, and only while the VM runs in a MacMulator window: the WebDAV server is
 part of the MacMulator SPICE viewer. Folders added or removed in MacMulator show up within a few seconds. The
 `lost+found` folder next to them belongs to davfs2, which keeps there the files it could not upload.
+
+Without the SPICE display, MacMulator shares the folders with 9p instead: at boot, the `macmulator-9p` service mounts
+each one at `/mnt/MacMulator/<name>`, with spaces and other special characters of the name replaced by `_`. bindfs
+shows the files as owned by the user who ran `sudo`; on the Mac they stay owned by the Mac user. These folders are
+fixed while the VM runs. 9p needs a kernel with 9p support: the standard kernels of the distributions have it, some
+cloud kernels (Debian's `cloud` flavor, for example) do not.
 
 Files deleted in the VM are deleted on the Mac too.
 

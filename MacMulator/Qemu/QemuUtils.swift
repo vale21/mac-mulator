@@ -233,6 +233,32 @@ class QemuUtils {
         socketPath("qm", vmPath)
     }
 
+    static func virtFSShares(for vm: VirtualMachine) -> [QemuVirtFSShare] {
+        // MacMulator Tools for Linux mounts every "mm." tag at /mnt/MacMulator/<name>. Tags are limited to 31 bytes
+        let prefix = "mm."
+        let maxNameLength = 31 - prefix.count
+        // Qemu creates the -drive disks after the -device ones: without a fixed, high PCI slot, adding or removing a
+        // shared folder would move the disks, and break the UEFI boot entries, which refer to their PCI path.
+        // Slots 0x10 to 0x17 are free on the virt, q35 and pc machines; the PowerPC ones keep automatic slots
+        let pinnedSlots = [QemuConstants.ARCH_PPC, QemuConstants.ARCH_PPC64].contains(vm.architecture) ? nil : Array(0x10 ... 0x17)
+        var shares: [QemuVirtFSShare] = []
+        for sharedFolder in vm.sharedFolders ?? [] where FileManager.default.fileExists(atPath: sharedFolder.path) {
+            if let pinnedSlots, shares.count == pinnedSlots.count {
+                break
+            }
+            let base = String(String(sharedFolder.name.unicodeScalars.map { CharacterSet.alphanumerics.contains($0) && $0.isASCII || "._-".unicodeScalars.contains($0) ? Character($0) : "_" }).prefix(maxNameLength))
+            var name = base
+            var counter = 2
+            while shares.contains(where: { $0.tag == prefix + name }) {
+                let suffix = "_" + String(counter)
+                name = String(base.prefix(maxNameLength - suffix.count)) + suffix
+                counter += 1
+            }
+            shares.append(QemuVirtFSShare(path: sharedFolder.path, tag: prefix + name, readOnly: sharedFolder.readOnly, pciSlot: pinnedSlots?[shares.count]))
+        }
+        return shares
+    }
+
     static func guestAgentSocketPath(forVMAt vmPath: String) -> String {
         socketPath("ga", vmPath)
     }
