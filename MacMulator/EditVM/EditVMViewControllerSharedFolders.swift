@@ -184,7 +184,7 @@ class EditVMViewControllerSharedFolders: NSViewController, NSTableViewDataSource
             lines.append(String(format: NSLocalizedString("EditVMViewControllerSharedFolders.alternativeNetwork", comment: ""), hostAddress))
         }
         if Utils.isUSBImageAttachSupported(virtualMachine) {
-            lines.append(NSLocalizedString(Utils.isFolderImageCreationSupported() ? "EditVMViewControllerSharedFolders.alternativeImage" : "EditVMViewControllerSharedFolders.alternativeImageManual", comment: ""))
+            lines.append(NSLocalizedString("EditVMViewControllerSharedFolders.alternativeImage", comment: ""))
         }
         return lines.joined(separator: "\n")
     }

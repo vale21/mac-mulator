@@ -70,6 +70,7 @@
 "AppDelegate.workspaceNotAccessible" = "Der Arbeitsordner %@ konnte nicht geöffnet werden: %@";
 "AppDelegate.createImageFromFolderConfirm" = "MacMulator erstellt aus diesem Ordner das Disk-Image %@ und bindet es in %@ ein.\n\nDas Image ist eine Kopie: Änderungen in der VM erreichen den Ordner nicht. Es bleibt, wo es ist, bis du es löschst: MacMulator löscht es nie, denk also daran, es zu löschen, wenn du es nicht mehr brauchst.";
 "AppDelegate.createImageFromFolderFailed" = "Aus %@ konnte kein Disk-Image erstellt werden: %@";
+"AppDelegate.createImageFromFolderSaveMessage" = "Erstellt aus dem Ordner ein Disk-Image und bindet es in %@ ein. Das Image ist eine Kopie, und MacMulator löscht es nie: Lösche es, wenn du es nicht mehr brauchst.";
 "ConsoleViewController.loading" = "Wird geladen...";
 "ConsoleViewController.vmNotRunning" = "Die aktuelle VM wird nicht ausgeführt";
 "ConvertVMViewController.convertingVM" = "VM wird konvertiert. Bitte warten...";
@@ -188,7 +189,6 @@
 "EditVMViewControllerSharedFolders.backendNone" = "Mit dieser VM können keine Ordner geteilt werden: Windows-VMs benötigen die SPICE-Anzeige, die in den Video-Einstellungen aktiviert wird, und macOS-VMs unterstützen keine geteilten Ordner.";
 "EditVMViewControllerSharedFolders.alternativeNetwork" = "Um Dateien auszutauschen, gib einen Ordner vom Mac im Netzwerk frei (Systemeinstellungen > Allgemein > Teilen > Dateifreigabe) und verbinde dich aus der VM damit; der Mac ist dort %@.";
 "EditVMViewControllerSharedFolders.alternativeImage" = "Ein Ordner kann auch in ein Disk-Image umgewandelt und in die VM eingebunden werden, mit VM > USB-Geräte > Image aus Ordner erstellen...";
-"EditVMViewControllerSharedFolders.alternativeImageManual" = "Ein Ordner kann auch in ein Disk-Image umgewandelt werden, mit „hdiutil makehybrid -iso -joliet -udf -o Ordner.iso <Ordner>“ im Terminal, und mit VM > USB-Geräte > Image einbinden eingebunden werden.";
 "EditVMViewControllerSharedFolders.backendSpice" = "Ordner werden über SPICE freigegeben und können hinzugefügt oder entfernt werden, während die VM läuft. Die VM benötigt den SPICE-WebDAV-Dienst (spice-webdavd).";
 "EditVMViewControllerSharedFolders.backendVirtFS" = "Ordner werden über VirtFS (9p) freigegeben, das Linux nativ unterstützt.";
 "EditVMViewControllerSharedFolders.folder" = "Ordner";

@@ -225,15 +225,16 @@
                                                             <action selector="attachUSBImageMenuBarClicked:" target="Voe-Tx-rLC" id="b1f-Bg-fc4"/>
                                                         </connections>
                                                     </menuItem>
+                                                    <menuItem title="Détacher l’image" hidden="YES" id="dtM-Mi-001">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <menu key="submenu" title="Détacher l’image" id="dtM-Mn-001"/>
+                                                    </menuItem>
+                                                    <menuItem isSeparatorItem="YES" id="cIF-Sp-001"/>
                                                     <menuItem title="Créer une image à partir d’un dossier..." id="cIF-Mi-001">
                                                         <modifierMask key="keyEquivalentModifierMask"/>
                                                         <connections>
                                                             <action selector="createImageFromFolderMenuBarClicked:" target="Voe-Tx-rLC" id="cIF-Ac-001"/>
                                                         </connections>
-                                                    </menuItem>
-                                                    <menuItem title="Détacher l’image" hidden="YES" id="dtM-Mi-001">
-                                                        <modifierMask key="keyEquivalentModifierMask"/>
-                                                        <menu key="submenu" title="Détacher l’image" id="dtM-Mn-001"/>
                                                     </menuItem>
                                                     <menuItem isSeparatorItem="YES" id="BWP-T9-TOD"/>
                                                     <menuItem title="Configurer les images disque..." id="vyi-Nn-ga9">
@@ -447,7 +448,6 @@
                         <outlet property="startVMMenuItem" destination="rPi-T3-q1r" id="CMy-19-2tg"/>
                         <outlet property="stopVMMenuItem" destination="Q3F-uG-aFl" id="F1f-9J-nqb"/>
                         <outlet property="usbAttachImageMenuItem" destination="Xwl-s4-O9v" id="vGj-Eo-3cR"/>
-                        <outlet property="usbCreateImageFromFolderMenuItem" destination="cIF-Mi-001" id="cIF-Ot-001"/>
                         <outlet property="usbConfigureMenuItem" destination="vyi-Nn-ga9" id="rXr-Sq-PvZ"/>
                         <outlet property="usbDetachImageMenuItem" destination="dtM-Mi-001" id="dtM-Ot-001"/>
                         <outlet property="usbDevicesMenuItem" destination="S7C-pL-vez" id="Cyf-X7-X0C"/>

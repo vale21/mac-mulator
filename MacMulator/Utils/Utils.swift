@@ -946,15 +946,6 @@ class Utils {
         return details.format != QemuConstants.FORMAT_ASIF && isQemuImgSupported(vm)
     }
 
-    static func isFolderImageCreationSupported() -> Bool {
-        #if APPSTORE
-            // The sandbox gives access to the chosen folder only, not to its parent, where the image is written
-            return false
-        #else
-            return true
-        #endif
-    }
-
     static func isUSBImageAttachSupported(_ vm: VirtualMachine) -> Bool {
         if vm.type == MacMulatorConstants.APPLE_VM {
             if #available(macOS 15.0, *) {

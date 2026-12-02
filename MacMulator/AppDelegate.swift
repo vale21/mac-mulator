@@ -6,6 +6,7 @@
 //
 
 import Cocoa
+import UniformTypeIdentifiers
 
 @main
 class AppDelegate: NSObject, NSApplicationDelegate {
@@ -28,7 +29,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     @IBOutlet var convertToFullCloneMenuItem: NSMenuItem!
     @IBOutlet var usbDevicesMenuItem: NSMenuItem!
     @IBOutlet var usbAttachImageMenuItem: NSMenuItem!
-    @IBOutlet var usbCreateImageFromFolderMenuItem: NSMenuItem!
     @IBOutlet var usbConfigureMenuItem: NSMenuItem!
     @IBOutlet var usbDetachImageMenuItem: NSMenuItem!
     @IBOutlet var snapshotsMenuItem: NSMenuItem!
@@ -80,22 +80,29 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         Utils.showDirectorySelector(uponSelection: { panel in
             guard let folderPath = panel.url?.path, let virtualMachine = rootController?.currentVm, let window = NSApp.mainWindow else { return }
 
-            let creator = FolderImageCreator(folderPath: folderPath)
-            let message = String(format: NSLocalizedString("AppDelegate.createImageFromFolderConfirm", comment: ""), creator.imagePath, virtualMachine.displayName)
-            Utils.showPrompt(window: window, style: NSAlert.Style.informational, message: message, completionHandler: { response in
-                guard response == .alertFirstButtonReturn,
-                      let progressController = NSStoryboard(name: "EditVM", bundle: nil).instantiateController(withIdentifier: MacMulatorConstants.CREATE_IMAGE_FROM_FOLDER_CONTROLLER) as? CreateImageFromFolderViewController
-                else { return }
-
-                progressController.setCreator(creator, uponCompletion: { error in
-                    if let error {
-                        Utils.showAlert(window: window, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.createImageFromFolderFailed", comment: ""), folderPath, error), virtualMachine: virtualMachine)
-                    } else {
-                        self.attachUSBImage(creator.imagePath, to: virtualMachine)
-                    }
+            #if APPSTORE
+                // The sandbox gives access to the chosen folder only: the user grants access to the image's location
+                let defaultPath = FolderImageCreator.defaultImagePath(for: folderPath)
+                let savePanel = NSSavePanel()
+                savePanel.directoryURL = URL(fileURLWithPath: (defaultPath as NSString).deletingLastPathComponent)
+                savePanel.nameFieldStringValue = (defaultPath as NSString).lastPathComponent
+                savePanel.allowedContentTypes = [UTType(filenameExtension: "iso") ?? .diskImage]
+                savePanel.message = String(format: NSLocalizedString("AppDelegate.createImageFromFolderSaveMessage", comment: ""), virtualMachine.displayName)
+                savePanel.beginSheetModal(for: window, completionHandler: { response in
+                    guard response == .OK, let imageURL = savePanel.url else { return }
+                    // The save panel already asked whether to replace an existing file
+                    try? FileManager.default.removeItem(at: imageURL)
+                    self.createImage(FolderImageCreator(folderPath: folderPath, imagePath: imageURL.path), for: virtualMachine, in: window)
                 })
-                window.contentViewController?.presentAsSheet(progressController)
-            }, virtualMachine: virtualMachine)
+            #else
+                let creator = FolderImageCreator(folderPath: folderPath)
+                let message = String(format: NSLocalizedString("AppDelegate.createImageFromFolderConfirm", comment: ""), creator.imagePath, virtualMachine.displayName)
+                Utils.showPrompt(window: window, style: NSAlert.Style.informational, message: message, completionHandler: { response in
+                    if response == .alertFirstButtonReturn {
+                        self.createImage(creator, for: virtualMachine, in: window)
+                    }
+                }, virtualMachine: virtualMachine)
+            #endif
         })
     }
 
@@ -760,10 +767,23 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         usbDevicesMenuItem.isEnabled = true
-        usbCreateImageFromFolderMenuItem.isHidden = !Utils.isFolderImageCreationSupported()
         let usbMediaTypes = Utils.isQemuVirtualMachine(vm) ? [QemuConstants.MEDIATYPE_USB, QemuConstants.MEDIATYPE_USB_CDROM] : [QemuConstants.MEDIATYPE_USB]
         let usbDrives = vm.drives.filter { usbMediaTypes.contains($0.mediaType) }.map(\.path)
         updateDetachImageMenu(usbDrives: usbDrives)
+    }
+
+    private func createImage(_ creator: FolderImageCreator, for virtualMachine: VirtualMachine, in window: NSWindow) {
+        guard let progressController = NSStoryboard(name: "EditVM", bundle: nil).instantiateController(withIdentifier: MacMulatorConstants.CREATE_IMAGE_FROM_FOLDER_CONTROLLER) as? CreateImageFromFolderViewController else { return }
+
+        progressController.setCreator(creator, uponCompletion: { error in
+            if let error {
+                Utils.showAlert(window: window, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.createImageFromFolderFailed", comment: ""), creator.folderPath, error), virtualMachine: virtualMachine)
+            } else {
+                SandboxBookmarks.remember(URL(fileURLWithPath: creator.imagePath))
+                self.attachUSBImage(creator.imagePath, to: virtualMachine)
+            }
+        })
+        window.contentViewController?.presentAsSheet(progressController)
     }
 
     private func attachUSBImage(_ path: String, to virtualMachine: VirtualMachine) {

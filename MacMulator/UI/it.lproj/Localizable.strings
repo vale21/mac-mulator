@@ -70,6 +70,7 @@
 "AppDelegate.workspaceNotAccessible" = "Impossibile aprire la cartella di lavoro %@: %@";
 "AppDelegate.createImageFromFolderConfirm" = "MacMulator creerà l'immagine disco %@ da questa cartella e la collegherà a %@.\n\nL'immagine è una copia: le modifiche fatte nella VM non arrivano alla cartella. Resta dov'è finché non la elimini: MacMulator non la eliminerà mai, quindi ricordati di farlo quando non ti serve più.";
 "AppDelegate.createImageFromFolderFailed" = "Impossibile creare un'immagine disco da %@: %@";
+"AppDelegate.createImageFromFolderSaveMessage" = "Crea un'immagine disco dalla cartella e la collega a %@. L'immagine è una copia, e MacMulator non la eliminerà mai: eliminala quando non ti serve più.";
 "ConsoleViewController.loading" = "Caricamento...";
 "ConsoleViewController.vmNotRunning" = "la VM corrente non è in esecuzione";
 "ConvertVMViewController.convertingVM" = "Conversione della VM in corso. Attendere...";
@@ -188,7 +189,6 @@
 "EditVMViewControllerSharedFolders.backendNone" = "Non è possibile condividere cartelle con questa VM: le VM Windows richiedono lo schermo SPICE, che si attiva nelle impostazioni Video, e le VM macOS non supportano le cartelle condivise.";
 "EditVMViewControllerSharedFolders.alternativeNetwork" = "Per scambiare file, condividi una cartella in rete dal Mac (Impostazioni di Sistema > Generali > Condivisione > Condivisione file) e collegati dalla VM, dove il Mac è %@.";
 "EditVMViewControllerSharedFolders.alternativeImage" = "Una cartella può anche essere trasformata in un'immagine disco e collegata alla VM, con VM > Dispositivi USB > Crea immagine da cartella...";
-"EditVMViewControllerSharedFolders.alternativeImageManual" = "Una cartella può anche essere trasformata in un'immagine disco, con \"hdiutil makehybrid -iso -joliet -udf -o Cartella.iso <cartella>\" nel Terminale, e collegata con VM > Dispositivi USB > Connetti immagine...";
 "EditVMViewControllerSharedFolders.backendSpice" = "Le cartelle sono condivise tramite SPICE e possono essere aggiunte o rimosse mentre la VM è in esecuzione. La VM richiede il demone SPICE WebDAV (spice-webdavd).";
 "EditVMViewControllerSharedFolders.backendVirtFS" = "Le cartelle sono condivise tramite VirtFS (9p), supportato nativamente da Linux.";
 "EditVMViewControllerSharedFolders.folder" = "Cartella";

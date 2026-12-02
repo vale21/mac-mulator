@@ -3352,9 +3352,20 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                                 </textFieldCell>
                             </textField>
                             <progressIndicator wantsLayer="YES" fixedFrame="YES" maxValue="100" doubleValue="50" indeterminate="YES" style="bar" translatesAutoresizingMaskIntoConstraints="NO" id="cIF-Pb-001">
-                                <rect key="frame" x="20" y="44" width="339" height="20"/>
+                                <rect key="frame" x="20" y="44" width="304" height="20"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                             </progressIndicator>
+                            <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="cIF-Bt-001">
+                                <rect key="frame" x="332" y="41" width="25" height="26"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="NSStopProgressFreestandingTemplate" imagePosition="overlaps" alignment="center" lineBreakMode="truncatingTail" state="on" imageScaling="proportionallyDown" inset="2" id="cIF-Bt-002">
+                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="system"/>
+                                </buttonCell>
+                                <connections>
+                                    <action selector="cancelButtonPressed:" target="cIF-Vc-001" id="cIF-Ac-001"/>
+                                </connections>
+                            </button>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="cIF-Lb-003">
                                 <rect key="frame" x="18" y="20" width="343" height="16"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
@@ -3370,6 +3381,7 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                         <outlet property="estimateTimeRemainingLabel" destination="cIF-Lb-003" id="cIF-Ot-001"/>
                         <outlet property="creationProgressLabel" destination="cIF-Lb-001" id="cIF-Ot-002"/>
                         <outlet property="progressBar" destination="cIF-Pb-001" id="cIF-Ot-003"/>
+                        <outlet property="cancelButton" destination="cIF-Bt-001" id="cIF-Ot-004"/>
                     </connections>
                 </viewController>
                 <customObject id="cIF-Fr-001" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
@@ -3646,6 +3658,7 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
     <resources>
         <image name="HD Icon" width="25" height="25"/>
         <image name="NSAddTemplate" width="18" height="17"/>
+        <image name="NSStopProgressFreestandingTemplate" width="20" height="20"/>
         <image name="arrow.counterclockwise" catalog="system" width="14" height="16"/>
         <image name="cloud" catalog="system" width="18" height="13"/>
         <image name="cpu" catalog="system" width="16" height="15"/>

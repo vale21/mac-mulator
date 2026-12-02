@@ -12,10 +12,16 @@ class FolderImageCreator {
     let imagePath: String
 
     private let process = Process()
+    private let lock = NSLock()
+    private var cancelled = false
 
-    init(folderPath: String) {
+    var isCancelled: Bool {
+        lock.withLock { cancelled }
+    }
+
+    init(folderPath: String, imagePath: String? = nil) {
         self.folderPath = folderPath
-        imagePath = FolderImageCreator.freeImagePath(for: folderPath)
+        self.imagePath = imagePath ?? FolderImageCreator.defaultImagePath(for: folderPath)
     }
 
     func create(progress: @escaping (Double) -> Void, uponCompletion: @escaping (String?) -> Void) {
@@ -28,7 +34,11 @@ class FolderImageCreator {
             self.process.standardOutput = FileHandle.nullDevice
             self.process.standardError = errorPipe
             do {
-                try self.process.run()
+                try self.lock.withLock {
+                    if !self.cancelled {
+                        try self.process.run()
+                    }
+                }
             } catch {
                 uponCompletion(error.localizedDescription)
                 return
@@ -43,7 +53,10 @@ class FolderImageCreator {
                 Thread.sleep(forTimeInterval: 0.5)
             }
 
-            if self.process.terminationStatus == 0 {
+            if self.isCancelled {
+                try? FileManager.default.removeItem(atPath: self.imagePath)
+                uponCompletion(nil)
+            } else if self.process.terminationStatus == 0 {
                 uponCompletion(nil)
             } else {
                 let message = String(data: errorPipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -53,7 +66,16 @@ class FolderImageCreator {
         }
     }
 
-    private static func freeImagePath(for folderPath: String) -> String {
+    func cancel() {
+        lock.withLock {
+            cancelled = true
+            if process.isRunning {
+                process.terminate()
+            }
+        }
+    }
+
+    static func defaultImagePath(for folderPath: String) -> String {
         let parent = (folderPath as NSString).deletingLastPathComponent
         let name = (folderPath as NSString).lastPathComponent
         var path = parent + "/" + name + ".iso"
@@ -81,6 +103,7 @@ class CreateImageFromFolderViewController: NSViewController {
     @IBOutlet var creationProgressLabel: NSTextField!
     @IBOutlet var progressBar: NSProgressIndicator!
     @IBOutlet var estimateTimeRemainingLabel: NSTextField!
+    @IBOutlet var cancelButton: NSButton!
 
     var creator: FolderImageCreator?
     var completion: ((String?) -> Void)?
@@ -88,6 +111,11 @@ class CreateImageFromFolderViewController: NSViewController {
     func setCreator(_ creator: FolderImageCreator, uponCompletion completion: @escaping (String?) -> Void) {
         self.creator = creator
         self.completion = completion
+    }
+
+    @IBAction func cancelButtonPressed(_: Any) {
+        cancelButton.isEnabled = false
+        creator?.cancel()
     }
 
     override func viewDidAppear() {
@@ -121,7 +149,9 @@ class CreateImageFromFolderViewController: NSViewController {
                 timer.invalidate()
                 self.progressBar.stopAnimation(self)
                 self.dismiss(self)
-                self.completion?(error)
+                if self.creator?.isCancelled != true {
+                    self.completion?(error)
+                }
             }
         })
     }
