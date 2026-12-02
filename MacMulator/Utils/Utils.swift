@@ -962,6 +962,11 @@ class Utils {
         vm.os != QemuConstants.OS_WIN && vm.os != QemuConstants.OS_MAC && isGuestAgentSupported(vm)
     }
 
+    static func isRtcInLocalTime(_ vm: VirtualMachine) -> Bool {
+        // Windows and the PowerPC and 68k Mac systems keep the hardware clock in local time, Linux and the others in UTC
+        vm.os == QemuConstants.OS_WIN || vm.os == QemuConstants.OS_MAC && [QemuConstants.ARCH_PPC, QemuConstants.ARCH_PPC64, QemuConstants.ARCH_68K].contains(vm.architecture)
+    }
+
     static func isGuestAgentSupported(_ vm: VirtualMachine) -> Bool {
         // The guest agent channel needs a virtio serial controller on a PCI bus, which the ARM (versatilepb) and m68k (q800) VMs lack
         isQemuVirtualMachine(vm) && [QemuConstants.ARCH_X86, QemuConstants.ARCH_X64, QemuConstants.ARCH_ARM64, QemuConstants.ARCH_PPC, QemuConstants.ARCH_PPC64].contains(vm.architecture)

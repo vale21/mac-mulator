@@ -49,6 +49,7 @@ class QemuCommandBuilder {
     var qmpSocketPath: String?
     var guestAgentSocketPath: String?
     var virtFSShares: [QemuVirtFSShare] = []
+    var rtcLocalTime = true
     var nic: String?
     var networkDisabled = false
     var userModeNetwork = true
@@ -280,6 +281,11 @@ class QemuCommandBuilder {
         return self
     }
 
+    func withRtcLocalTime(_ rtcLocalTime: Bool) -> QemuCommandBuilder {
+        self.rtcLocalTime = rtcLocalTime
+        return self
+    }
+
     func withGuestAgentSocket(_ guestAgentSocketPath: String) -> QemuCommandBuilder {
         self.guestAgentSocketPath = guestAgentSocketPath
         return self
@@ -417,7 +423,7 @@ class QemuCommandBuilder {
         if let qmpSocketPath {
             cmd += FORMATTER + "-qmp unix:" + Utils.escape(qmpSocketPath) + ",server=on,wait=off"
         }
-        cmd += FORMATTER + "-rtc base=localtime,clock=host"
+        cmd += FORMATTER + "-rtc base=" + (rtcLocalTime ? "localtime" : "utc") + ",clock=host"
         if let tpmPath {
             let device = tpmDevice != nil ? tpmDevice! : QemuConstants.TPM_TIS_DEVICE
             cmd += FORMATTER + "-chardev socket,id=chrtpm,path=" + Utils.escape(QemuUtils.tpmSocketPath(forVMAt: tpmPath)) + " -tpmdev emulator,id=tpm0,chardev=chrtpm -device " + device + ",tpmdev=tpm0"

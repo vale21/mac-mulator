@@ -95,6 +95,7 @@ class QemuRunner: VirtualMachineRunner {
             }
             builder = builder.withNetworkDisabled(!managedVm.isNetworkEnabled)
             builder = builder.withQmpSocket(QemuUtils.qmpSocketPath(forVMAt: managedVm.path))
+            builder = builder.withRtcLocalTime(Utils.isRtcInLocalTime(managedVm))
             if Utils.isGuestAgentSupported(managedVm) {
                 builder = builder.withGuestAgentSocket(QemuUtils.guestAgentSocketPath(forVMAt: managedVm.path))
             }
