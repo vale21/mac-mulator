@@ -960,7 +960,7 @@ class Utils {
 
     static func isVirtFSSupported(_ vm: VirtualMachine) -> Bool {
         // Windows and macOS have no 9p driver, and the 9p device needs a PCI bus, which the ARM (versatilepb) and m68k (q800) VMs lack
-        vm.os != QemuConstants.OS_WIN && vm.os != QemuConstants.OS_MAC && isGuestAgentSupported(vm)
+        vm.qemuCommand == nil && vm.os != QemuConstants.OS_WIN && vm.os != QemuConstants.OS_MAC && isGuestAgentSupported(vm)
     }
 
     static func isRtcInLocalTime(_ vm: VirtualMachine) -> Bool {
