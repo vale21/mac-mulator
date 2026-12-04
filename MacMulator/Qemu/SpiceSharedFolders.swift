@@ -8,6 +8,9 @@
 import Foundation
 
 enum SpiceSharedFolders {
+    // Empty and read only: what the guest sees when MacMulator can't prepare its folders
+    static let fallbackRoot = "/var/empty"
+
     private static let rootPermissions = 0o555
     private static let writablePermissions = 0o755
 

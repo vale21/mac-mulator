@@ -456,15 +456,17 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
 
     private func updateSharedFolders() {
         guard let virtualMachine, let session = connection?.session else { return }
+        // Always share a directory chosen by MacMulator, even when empty: CocoaSpice shares ~/Documents/Public by default
+        var root = SpiceSharedFolders.fallbackRoot
+        var readOnly = true
         do {
-            // Always share MacMulator's directory, even when empty: CocoaSpice shares ~/Documents/Public by default
-            let root = try SpiceSharedFolders.sync(for: virtualMachine)
-            let readOnly = virtualMachine.sharedFoldersReadOnly == true
-            CSMain.shared.sync {
-                session.setSharedDirectory(root, readOnly: readOnly)
-            }
+            root = try SpiceSharedFolders.sync(for: virtualMachine)
+            readOnly = virtualMachine.sharedFoldersReadOnly == true
         } catch {
             NSLog("Could not share the folders of %@: %@", virtualMachine.displayName, error.localizedDescription)
+        }
+        CSMain.shared.sync {
+            session.setSharedDirectory(root, readOnly: readOnly)
         }
     }
 
