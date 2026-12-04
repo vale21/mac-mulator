@@ -33,15 +33,28 @@ class FolderImageCreator {
             self.process.arguments = ["makehybrid", "-iso", "-joliet", "-udf", "-default-volume-name", (self.folderPath as NSString).lastPathComponent, "-o", self.imagePath, self.folderPath]
             self.process.standardOutput = FileHandle.nullDevice
             self.process.standardError = errorPipe
+            var launched = false
             do {
                 try self.lock.withLock {
                     if !self.cancelled {
                         try self.process.run()
+                        launched = true
                     }
                 }
             } catch {
                 uponCompletion(error.localizedDescription)
                 return
+            }
+
+            // Read stderr while hdiutil runs: a full pipe would block it
+            var errorData = Data()
+            let errorRead = DispatchGroup()
+            if launched {
+                errorRead.enter()
+                DispatchQueue.global(qos: .utility).async {
+                    errorData = errorPipe.fileHandleForReading.readDataToEndOfFile()
+                    errorRead.leave()
+                }
             }
 
             // hdiutil reports no progress: the image grows to about the size of the folder
@@ -53,13 +66,15 @@ class FolderImageCreator {
                 Thread.sleep(forTimeInterval: 0.5)
             }
 
+            errorRead.wait()
+
             if self.isCancelled {
                 try? FileManager.default.removeItem(atPath: self.imagePath)
                 uponCompletion(nil)
             } else if self.process.terminationStatus == 0 {
                 uponCompletion(nil)
             } else {
-                let message = String(data: errorPipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines)
+                let message = String(data: errorData, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines)
                 try? FileManager.default.removeItem(atPath: self.imagePath)
                 uponCompletion(message?.isEmpty == false ? message : String(self.process.terminationStatus))
             }
