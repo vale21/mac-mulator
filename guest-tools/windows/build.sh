@@ -51,8 +51,17 @@ VIRTIO_WIN_ISO="$BUILD/virtio-win-${VIRTIO_WIN_VERSION}.iso"
 OUT="$BUILD/out"
 RESOURCES="${HERE:h:h}/MacMulator/Resources"
 
-for tool in makensis 7zz hdiutil zip; do
-    command -v "$tool" >/dev/null || { echo "Missing $tool: brew install makensis sevenzip" >&2; exit 1; }
+# "error:" lines show up in Xcode's issues: the "Embed MacMulator Tools" build phase runs this script
+missing=()
+command -v makensis >/dev/null || missing+=(makensis)
+command -v 7zz >/dev/null || missing+=(sevenzip)
+if (( ${#missing} )); then
+    (( ${#missing} == 1 )) && verb="is" || verb="are"
+    echo "error: MacMulator Tools for Windows needs Homebrew's ${(j: and :)missing}, which $verb not installed. Install with: brew install ${missing}" >&2
+    exit 1
+fi
+for tool in hdiutil zip; do
+    command -v "$tool" >/dev/null || { echo "error: MacMulator Tools for Windows needs $tool, which is part of macOS but was not found" >&2; exit 1; }
 done
 
 download() {
