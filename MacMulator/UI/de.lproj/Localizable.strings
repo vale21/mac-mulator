@@ -192,6 +192,9 @@
 "EditVMViewControllerSharedFolders.backendVirtFS" = "Ordner werden über VirtFS (9p) freigegeben, das Linux nativ unterstützt.";
 "EditVMViewControllerSharedFolders.folder" = "Ordner";
 "EditVMViewControllerSharedFolders.folderAlreadyShared" = "Der Ordner %@ ist bereits für diese VM freigegeben.";
+"EditVMViewControllerSharedFolders.limitReached" = "Diese VM kann bis zu %d Ordner teilen: Entferne einen, bevor du einen weiteren hinzufügst.";
+"EditVMViewControllerSharedFolders.overLimit" = "Diese VM kann bis zu %d Ordner teilen: Die rot markierten werden nicht geteilt. Entferne sie oder aktiviere die SPICE-Anzeige, um alle zu teilen.";
+"EditVMViewControllerSharedFolders.folderNotShared" = "Nicht geteilt: Diese VM kann bis zu %d Ordner teilen.";
 "EditVMViewControllerSharedFolders.path" = "Pfad";
 "EditVMViewControllerSharedFolders.readOnly" = "Schreibgeschützt";
 "EditVMViewControllerSharedFolders.shareReadOnly" = "Alle Ordner schreibgeschützt freigeben";

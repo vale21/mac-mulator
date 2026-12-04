@@ -192,6 +192,9 @@
 "EditVMViewControllerSharedFolders.backendVirtFS" = "Folders are shared through VirtFS (9p), which Linux supports natively.";
 "EditVMViewControllerSharedFolders.folder" = "Folder";
 "EditVMViewControllerSharedFolders.folderAlreadyShared" = "The folder %@ is already shared with this VM.";
+"EditVMViewControllerSharedFolders.limitReached" = "This VM can share up to %d folders: remove one before adding another.";
+"EditVMViewControllerSharedFolders.overLimit" = "This VM can share up to %d folders: the ones marked in red are not shared. Remove them, or enable the SPICE display to share them all.";
+"EditVMViewControllerSharedFolders.folderNotShared" = "Not shared: this VM can share up to %d folders.";
 "EditVMViewControllerSharedFolders.path" = "Path";
 "EditVMViewControllerSharedFolders.readOnly" = "Read only";
 "EditVMViewControllerSharedFolders.shareReadOnly" = "Share all folders read only";

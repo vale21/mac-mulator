@@ -212,6 +212,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     @IBAction func addSharedFolderMenuBarClicked(_: Any) {
         Utils.showDirectorySelector(uponSelection: { panel in
             if let path = panel.url?.path, let virtualMachine = rootController?.currentVm {
+                if Utils.isSharedFoldersLimitReached(virtualMachine, window: NSApp.mainWindow!) {
+                    return
+                }
                 if virtualMachine.containsSharedFolder(path) {
                     Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.informational, message: String(format: NSLocalizedString("EditVMViewControllerSharedFolders.folderAlreadyShared", comment: ""), path), virtualMachine: virtualMachine)
                     return

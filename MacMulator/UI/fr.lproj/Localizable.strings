@@ -192,6 +192,9 @@
 "EditVMViewControllerSharedFolders.backendVirtFS" = "Les dossiers sont partagés via VirtFS (9p), pris en charge nativement par Linux.";
 "EditVMViewControllerSharedFolders.folder" = "Dossier";
 "EditVMViewControllerSharedFolders.folderAlreadyShared" = "Le dossier %@ est déjà partagé avec cette VM.";
+"EditVMViewControllerSharedFolders.limitReached" = "Cette VM peut partager jusqu’à %d dossiers : supprimez-en un avant d’en ajouter un autre.";
+"EditVMViewControllerSharedFolders.overLimit" = "Cette VM peut partager jusqu’à %d dossiers : ceux marqués en rouge ne sont pas partagés. Supprimez-les, ou activez l’affichage SPICE pour les partager tous.";
+"EditVMViewControllerSharedFolders.folderNotShared" = "Non partagé : cette VM peut partager jusqu’à %d dossiers.";
 "EditVMViewControllerSharedFolders.path" = "Chemin";
 "EditVMViewControllerSharedFolders.readOnly" = "Lecture seule";
 "EditVMViewControllerSharedFolders.shareReadOnly" = "Partager tous les dossiers en lecture seule";

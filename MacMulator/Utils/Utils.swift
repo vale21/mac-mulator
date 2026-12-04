@@ -968,6 +968,20 @@ class Utils {
         vm.os == QemuConstants.OS_WIN || vm.os == QemuConstants.OS_MAC && [QemuConstants.ARCH_PPC, QemuConstants.ARCH_PPC64, QemuConstants.ARCH_68K].contains(vm.architecture)
     }
 
+    static func virtFSSharesLimit(_ vm: VirtualMachine) -> Int? {
+        [QemuConstants.ARCH_PPC, QemuConstants.ARCH_PPC64].contains(vm.architecture) ? nil : QemuUtils.virtFSPinnedSlots.count
+    }
+
+    static func sharedFoldersLimit(_ vm: VirtualMachine) -> Int? {
+        sharedFoldersBackend(vm) == .virtFS ? virtFSSharesLimit(vm) : nil
+    }
+
+    static func isSharedFoldersLimitReached(_ vm: VirtualMachine, window: NSWindow) -> Bool {
+        guard let limit = sharedFoldersLimit(vm), (vm.sharedFolders?.count ?? 0) >= limit else { return false }
+        showAlert(window: window, style: NSAlert.Style.informational, message: String(format: NSLocalizedString("EditVMViewControllerSharedFolders.limitReached", comment: ""), limit), virtualMachine: vm)
+        return true
+    }
+
     static func isGuestAgentSupported(_ vm: VirtualMachine) -> Bool {
         // The guest agent channel needs a virtio serial controller on a PCI bus, which the ARM (versatilepb) and m68k (q800) VMs lack
         isQemuVirtualMachine(vm) && [QemuConstants.ARCH_X86, QemuConstants.ARCH_X64, QemuConstants.ARCH_ARM64, QemuConstants.ARCH_PPC, QemuConstants.ARCH_PPC64].contains(vm.architecture)

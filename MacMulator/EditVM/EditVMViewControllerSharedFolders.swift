@@ -46,6 +46,9 @@ class EditVMViewControllerSharedFolders: NSViewController, NSTableViewDataSource
     @IBAction func addSharedFolder(_: Any) {
         Utils.showDirectorySelector(uponSelection: { panel in
             guard let path = panel.url?.path, let virtualMachine else { return }
+            if Utils.isSharedFoldersLimitReached(virtualMachine, window: view.window!) {
+                return
+            }
             if virtualMachine.containsSharedFolder(path) {
                 Utils.showAlert(window: view.window!, style: NSAlert.Style.informational, message: String(format: NSLocalizedString("EditVMViewControllerSharedFolders.folderAlreadyShared", comment: ""), path), virtualMachine: virtualMachine)
                 return
@@ -110,13 +113,21 @@ class EditVMViewControllerSharedFolders: NSViewController, NSTableViewDataSource
         guard let tableColumn, let sharedFolder = virtualMachine?.sharedFolders?[row] else { return nil }
         let cell = tableView.makeView(withIdentifier: tableColumn.identifier, owner: self) as? NSTableCellView
 
+        let overLimitTooltip = isOverLimit(row: row) ? String(format: NSLocalizedString("EditVMViewControllerSharedFolders.folderNotShared", comment: ""), Utils.sharedFoldersLimit(virtualMachine!) ?? 0) : nil
+        // Cells are reused: reset the colors of the folders that are shared
+        cell?.textField?.textColor = overLimitTooltip != nil ? .systemRed : .labelColor
         switch tableColumn.identifier.rawValue {
         case "Folder":
             cell?.textField?.stringValue = sharedFolder.name
-            cell?.imageView?.image = NSWorkspace.shared.icon(forFile: sharedFolder.path)
+            if overLimitTooltip != nil {
+                cell?.imageView?.image = NSImage(systemSymbolName: "exclamationmark.triangle.fill", accessibilityDescription: overLimitTooltip)?.withSymbolConfiguration(NSImage.SymbolConfiguration(paletteColors: [.white, .systemRed]))
+            } else {
+                cell?.imageView?.image = NSWorkspace.shared.icon(forFile: sharedFolder.path)
+            }
+            cell?.toolTip = overLimitTooltip
         case "Path":
             cell?.textField?.stringValue = sharedFolder.path
-            cell?.toolTip = sharedFolder.path
+            cell?.toolTip = overLimitTooltip ?? sharedFolder.path
         case "ReadOnly":
             let checkbox = cell?.subviews.first(where: { $0 is NSButton }) as? NSButton
             checkbox?.state = virtualMachine?.isSharedFolderReadOnly(sharedFolder) == true ? .on : .off
@@ -137,6 +148,11 @@ class EditVMViewControllerSharedFolders: NSViewController, NSTableViewDataSource
         DispatchQueue.main.async {
             self.updateView()
         }
+    }
+
+    private func isOverLimit(row: Int) -> Bool {
+        guard let virtualMachine, let limit = Utils.sharedFoldersLimit(virtualMachine) else { return false }
+        return row >= limit
     }
 
     private func sharedFolder(for sender: Any) -> SharedFolder? {
@@ -173,10 +189,16 @@ class EditVMViewControllerSharedFolders: NSViewController, NSTableViewDataSource
         case .spice:
             NSLocalizedString("EditVMViewControllerSharedFolders.backendSpice", comment: "")
         case .virtFS:
-            NSLocalizedString("EditVMViewControllerSharedFolders.backendVirtFS", comment: "")
+            virtFSDescription()
         case .none:
             noSharingDescription()
         }
+    }
+
+    private func virtFSDescription() -> String {
+        let description = NSLocalizedString("EditVMViewControllerSharedFolders.backendVirtFS", comment: "")
+        guard let virtualMachine, let limit = Utils.sharedFoldersLimit(virtualMachine), (virtualMachine.sharedFolders?.count ?? 0) > limit else { return description }
+        return description + "\n" + String(format: NSLocalizedString("EditVMViewControllerSharedFolders.overLimit", comment: ""), limit)
     }
 
     private func noSharingDescription() -> String {

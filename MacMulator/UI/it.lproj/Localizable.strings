@@ -192,6 +192,9 @@
 "EditVMViewControllerSharedFolders.backendVirtFS" = "Le cartelle sono condivise tramite VirtFS (9p), supportato nativamente da Linux.";
 "EditVMViewControllerSharedFolders.folder" = "Cartella";
 "EditVMViewControllerSharedFolders.folderAlreadyShared" = "La cartella %@ è già condivisa con questa VM.";
+"EditVMViewControllerSharedFolders.limitReached" = "Questa VM può condividere fino a %d cartelle: rimuovine una prima di aggiungerne un'altra.";
+"EditVMViewControllerSharedFolders.overLimit" = "Questa VM può condividere fino a %d cartelle: quelle segnate in rosso non sono condivise. Rimuovile, oppure attiva lo schermo SPICE per condividerle tutte.";
+"EditVMViewControllerSharedFolders.folderNotShared" = "Non condivisa: questa VM può condividere fino a %d cartelle.";
 "EditVMViewControllerSharedFolders.path" = "Percorso";
 "EditVMViewControllerSharedFolders.readOnly" = "Sola lettura";
 "EditVMViewControllerSharedFolders.shareReadOnly" = "Condividi tutte le cartelle in sola lettura";

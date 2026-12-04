@@ -14,6 +14,10 @@ class QemuUtils {
     #endif
 
     static let macMulatorToolsQueue = DispatchQueue(label: "MacMulator.tools")
+    // Qemu creates the -drive disks after the -device ones: without a fixed, high PCI slot, adding or removing a
+    // shared folder would move the disks, and break the UEFI boot entries, which refer to their PCI path.
+    // Slots 0x10 to 0x17 are free on the virt, q35 and pc machines; the PowerPC ones keep automatic slots
+    static let virtFSPinnedSlots = Array(0x10 ... 0x17)
 
     private static var extractedMacMulatorTools = Set<String>()
 
@@ -245,15 +249,11 @@ class QemuUtils {
         // MacMulator Tools for Linux mounts every "mm." tag at /mnt/MacMulator/<name>. Tags are limited to 31 bytes
         let prefix = "mm."
         let maxNameLength = 31 - prefix.count
-        // Qemu creates the -drive disks after the -device ones: without a fixed, high PCI slot, adding or removing a
-        // shared folder would move the disks, and break the UEFI boot entries, which refer to their PCI path.
-        // Slots 0x10 to 0x17 are free on the virt, q35 and pc machines; the PowerPC ones keep automatic slots
-        let pinnedSlots = [QemuConstants.ARCH_PPC, QemuConstants.ARCH_PPC64].contains(vm.architecture) ? nil : Array(0x10 ... 0x17)
+        let limit = Utils.virtFSSharesLimit(vm)
+        let pinnedSlots = limit != nil ? virtFSPinnedSlots : nil
         var shares: [QemuVirtFSShare] = []
-        for sharedFolder in vm.sharedFolders ?? [] where FileManager.default.fileExists(atPath: sharedFolder.path) {
-            if let pinnedSlots, shares.count == pinnedSlots.count {
-                break
-            }
+        // The first folders of the list, as the Shared Folders pane says
+        for sharedFolder in (vm.sharedFolders ?? []).prefix(limit ?? Int.max) where FileManager.default.fileExists(atPath: sharedFolder.path) {
             let base = String(String(sharedFolder.name.unicodeScalars.map { CharacterSet.alphanumerics.contains($0) && $0.isASCII || "._-".unicodeScalars.contains($0) ? Character($0) : "_" }).prefix(maxNameLength))
             var name = base
             var counter = 2
