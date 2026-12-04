@@ -13,6 +13,10 @@ class QemuUtils {
         static let bundledQemuDataPath = Bundle.main.resourcePath! + "/qemu"
     #endif
 
+    static let macMulatorToolsQueue = DispatchQueue(label: "MacMulator.tools")
+
+    private static var extractedMacMulatorTools = Set<String>()
+
     static func getDriveFormatDescription(_ format: String) -> String {
         if format == QemuConstants.FORMAT_RAW {
             return "(Plain data)"
@@ -219,14 +223,18 @@ class QemuUtils {
     }
 
     static func extractMacMulatorTools(for vm: VirtualMachine) throws {
+        dispatchPrecondition(condition: .onQueue(macMulatorToolsQueue))
         let archive = macMulatorToolsArchive(for: vm)
         guard let archivePath = Bundle.main.path(forResource: archive, ofType: nil) else {
             throw CocoaError(.fileNoSuchFile, userInfo: [NSFilePathErrorKey: archive])
         }
-        // Extracted again every time, so that the image always matches this version of MacMulator
+        // Extracted once per launch, so that the image matches this version of MacMulator, and never again while
+        // other VMs may have it attached. All the VMs of the same OS share it, so extractions run one at a time
         let imagePath = macMulatorToolsImagePath(for: vm)
+        guard !extractedMacMulatorTools.contains(imagePath) || !FileManager.default.fileExists(atPath: imagePath) else { return }
         try? FileManager.default.removeItem(atPath: imagePath)
         try FileManager.default.unzipItem(at: URL(fileURLWithPath: archivePath), to: URL(fileURLWithPath: (imagePath as NSString).deletingLastPathComponent), skipCRC32: true)
+        extractedMacMulatorTools.insert(imagePath)
     }
 
     static func qmpSocketPath(forVMAt vmPath: String) -> String {

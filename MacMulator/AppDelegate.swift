@@ -47,6 +47,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     @IBOutlet var configureSharedFoldersMenuItem: NSMenuItem!
 
     private var savedVMs: [String]? = []
+    private var toolsInstallsInProgress = Set<String>()
     private(set) var rootController: RootViewController?
     private var fileName: String?
     private(set) var initialized = false
@@ -156,7 +157,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @IBAction func installToolsMenuBarClicked(_: Any) {
-        guard let virtualMachine = rootController?.currentVm, let runner = rootController?.getRunnerForRunningVM(virtualMachine) as? QemuRunner else { return }
+        guard let virtualMachine = rootController?.currentVm, let runner = rootController?.getRunnerForRunningVM(virtualMachine) as? QemuRunner,
+              !toolsInstallsInProgress.contains(virtualMachine.id)
+        else { return }
         let toolsName = MacMulatorConstants.MACMULATOR_TOOLS
         guard Bundle.main.path(forResource: QemuUtils.macMulatorToolsArchive(for: virtualMachine), ofType: nil) != nil else {
             Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.toolsNotFound", comment: ""), toolsName), virtualMachine: virtualMachine)
@@ -165,13 +168,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let imagePath = QemuUtils.macMulatorToolsImagePath(for: virtualMachine)
         let attachedMessage = virtualMachine.os == QemuConstants.OS_LINUX ? "AppDelegate.toolsAttachedLinux" : "AppDelegate.toolsAttached"
         let showFailure = { (error: Error) in
+            self.toolsInstallsInProgress.remove(virtualMachine.id)
             Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.couldNotAttachTools", comment: ""), toolsName, error.localizedDescription), virtualMachine: virtualMachine)
         }
 
         // Not added to the drives of the VM: the image is only needed until the tools are installed
         let toolsDrive = VirtualDrive(path: imagePath, name: QemuConstants.MEDIATYPE_USB_CDROM + "-tools", format: QemuConstants.FORMAT_RAW, mediaType: QemuConstants.MEDIATYPE_USB_CDROM, size: 0)
         let attach = {
-            DispatchQueue.global(qos: .userInitiated).async {
+            QemuUtils.macMulatorToolsQueue.async {
                 do {
                     try QemuUtils.extractMacMulatorTools(for: virtualMachine)
                 } catch {
@@ -183,12 +187,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                         if let error {
                             showFailure(error)
                         } else {
+                            self.toolsInstallsInProgress.remove(virtualMachine.id)
                             Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.informational, message: String(format: NSLocalizedString(attachedMessage, comment: ""), toolsName), virtualMachine: virtualMachine)
                         }
                     }
                 }
             }
         }
+        toolsInstallsInProgress.insert(virtualMachine.id)
         if runner.isUSBImageAttachedLive(imagePath) {
             // The guest may have ejected the disc: insert it again
             runner.detachUSBImageFromVM(virtualDrive: toolsDrive) { _ in attach() }
