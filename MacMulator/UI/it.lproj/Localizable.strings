@@ -185,7 +185,9 @@
 "EditVMViewControllerNetworkVF.portMappingsDescription" = "Nella tabella qui sotto puoi mappare le porte di questa VM su porte del Mac host. Una connessione alla \"Porta Host Mac\" sul Mac host viene inoltrata alla corrispondente \"Porta Macchina Virtuale\" di questa VM.";
 "EditVMViewControllerNetworkVF.vmnetNetwork" = "Rete";
 "EditVMViewControllerSharedFolders.addSharedFolder" = "Aggiungi cartella condivisa...";
-"EditVMViewControllerSharedFolders.backendNone" = "Non è possibile condividere cartelle con questa VM: le VM Windows richiedono lo schermo SPICE, che si attiva nelle impostazioni Video, e le VM macOS non supportano le cartelle condivise.";
+"EditVMViewControllerSharedFolders.backendNone" = "Non è possibile condividere cartelle con questa VM: attiva lo schermo SPICE nelle impostazioni Video.";
+"EditVMViewControllerSharedFolders.backendNoneMac" = "Non è possibile condividere cartelle con le VM macOS.";
+"EditVMViewControllerSharedFolders.backendNoneWindows" = "Non è possibile condividere cartelle con questa VM: le VM Windows richiedono lo schermo SPICE, che si attiva nelle impostazioni Video.";
 "EditVMViewControllerSharedFolders.alternativeNetwork" = "Per scambiare file, condividi una cartella in rete dal Mac (Impostazioni di Sistema > Generali > Condivisione > Condivisione file) e collegati dalla VM, dove il Mac è %@.";
 "EditVMViewControllerSharedFolders.alternativeImage" = "Una cartella può anche essere trasformata in un'immagine disco e collegata alla VM, con VM > Dispositivi USB > Crea immagine da cartella...";
 "EditVMViewControllerSharedFolders.backendSpice" = "Le cartelle sono condivise tramite SPICE e possono essere aggiunte o rimosse mentre la VM è in esecuzione. La VM richiede il demone SPICE WebDAV (spice-webdavd).";

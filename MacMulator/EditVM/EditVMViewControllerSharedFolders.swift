@@ -202,8 +202,16 @@ class EditVMViewControllerSharedFolders: NSViewController, NSTableViewDataSource
     }
 
     private func noSharingDescription() -> String {
-        var lines = [NSLocalizedString("EditVMViewControllerSharedFolders.backendNone", comment: "")]
-        guard let virtualMachine else { return lines[0] }
+        guard let virtualMachine else { return NSLocalizedString("EditVMViewControllerSharedFolders.backendNone", comment: "") }
+        let reason = switch virtualMachine.os {
+        case QemuConstants.OS_MAC:
+            "EditVMViewControllerSharedFolders.backendNoneMac"
+        case QemuConstants.OS_WIN:
+            "EditVMViewControllerSharedFolders.backendNoneWindows"
+        default:
+            "EditVMViewControllerSharedFolders.backendNone"
+        }
+        var lines = [NSLocalizedString(reason, comment: "")]
         if let hostAddress = Utils.hostAddressForGuest(virtualMachine) {
             lines.append(String(format: NSLocalizedString("EditVMViewControllerSharedFolders.alternativeNetwork", comment: ""), hostAddress))
         }

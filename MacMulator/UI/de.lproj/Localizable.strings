@@ -185,7 +185,9 @@
 "EditVMViewControllerNetworkVF.portMappingsDescription" = "In der Tabelle unten kannst du Ports dieser VM Ports auf dem Host-Mac zuordnen. Eine Verbindung zum „Host-Mac-Port“ wird an den entsprechenden „VM-Port“ dieser VM weitergeleitet.";
 "EditVMViewControllerNetworkVF.vmnetNetwork" = "Netzwerk";
 "EditVMViewControllerSharedFolders.addSharedFolder" = "Freigegebenen Ordner hinzufügen...";
-"EditVMViewControllerSharedFolders.backendNone" = "Mit dieser VM können keine Ordner geteilt werden: Windows-VMs benötigen die SPICE-Anzeige, die in den Video-Einstellungen aktiviert wird, und macOS-VMs unterstützen keine geteilten Ordner.";
+"EditVMViewControllerSharedFolders.backendNone" = "Mit dieser VM können keine Ordner geteilt werden: Aktiviere die SPICE-Anzeige in den Video-Einstellungen.";
+"EditVMViewControllerSharedFolders.backendNoneMac" = "Mit macOS-VMs können keine Ordner geteilt werden.";
+"EditVMViewControllerSharedFolders.backendNoneWindows" = "Mit dieser VM können keine Ordner geteilt werden: Windows-VMs benötigen die SPICE-Anzeige, die in den Video-Einstellungen aktiviert wird.";
 "EditVMViewControllerSharedFolders.alternativeNetwork" = "Um Dateien auszutauschen, gib einen Ordner vom Mac im Netzwerk frei (Systemeinstellungen > Allgemein > Teilen > Dateifreigabe) und verbinde dich aus der VM damit; der Mac ist dort %@.";
 "EditVMViewControllerSharedFolders.alternativeImage" = "Ein Ordner kann auch in ein Disk-Image umgewandelt und in die VM eingebunden werden, mit VM > USB-Geräte > Image aus Ordner erstellen...";
 "EditVMViewControllerSharedFolders.backendSpice" = "Ordner werden über SPICE freigegeben und können hinzugefügt oder entfernt werden, während die VM läuft. Die VM benötigt den SPICE-WebDAV-Dienst (spice-webdavd).";

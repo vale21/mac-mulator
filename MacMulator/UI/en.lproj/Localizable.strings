@@ -185,7 +185,9 @@
 "EditVMViewControllerNetworkVF.portMappingsDescription" = "In the table below you can map ports of this VM to ports on the host Mac. A connection to the \"Host Mac Port\" on the host Mac is forwarded to the corresponding \"Virtual Machine Port\" on this VM.";
 "EditVMViewControllerNetworkVF.vmnetNetwork" = "Network";
 "EditVMViewControllerSharedFolders.addSharedFolder" = "Add shared folder...";
-"EditVMViewControllerSharedFolders.backendNone" = "Folders cannot be shared with this VM: Windows VMs need the SPICE display, which can be enabled in the Video settings, and macOS VMs do not support shared folders.";
+"EditVMViewControllerSharedFolders.backendNone" = "Folders cannot be shared with this VM: enable the SPICE display in the Video settings.";
+"EditVMViewControllerSharedFolders.backendNoneMac" = "Folders cannot be shared with macOS VMs.";
+"EditVMViewControllerSharedFolders.backendNoneWindows" = "Folders cannot be shared with this VM: Windows VMs need the SPICE display, which can be enabled in the Video settings.";
 "EditVMViewControllerSharedFolders.alternativeNetwork" = "To exchange files, share a folder over the network from the Mac (System Settings > General > Sharing > File Sharing) and connect to it from the VM, where the Mac is %@.";
 "EditVMViewControllerSharedFolders.alternativeImage" = "A folder can also be turned into a disc image and attached to the VM, with VM > USB devices > Create image from folder...";
 "EditVMViewControllerSharedFolders.backendSpice" = "Folders are shared through SPICE, and can be added or removed while the VM is running. The VM needs the SPICE WebDAV daemon (spice-webdavd).";
