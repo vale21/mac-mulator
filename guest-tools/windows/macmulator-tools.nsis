@@ -66,9 +66,25 @@ SetCompressor /SOLID lzma
 !define DISPLAYED_VERSION "${VERSION}"
 !endif
 
+!ifndef FILE_VERSION
+!define FILE_VERSION "0.0.0.0"
+!endif
+
+!ifndef FILENAME_VERSION
+!define FILENAME_VERSION "${FILE_VERSION}"
+!endif
+
 Name "${NAME}"
 Caption "${NAME} Installer"
-OutFile "${FILENAME}-${VERSION}.exe"
+OutFile "${FILENAME}-${FILENAME_VERSION}.exe"
+VIProductVersion "${FILE_VERSION}"
+VIFileVersion "${FILE_VERSION}"
+VIAddVersionKey "ProductName" "${NAME}"
+VIAddVersionKey "ProductVersion" "${DISPLAYED_VERSION}"
+VIAddVersionKey "FileVersion" "${DISPLAYED_VERSION}"
+VIAddVersionKey "FileDescription" "${NAME} Installer"
+VIAddVersionKey "CompanyName" "${PUBLISHER}"
+VIAddVersionKey "LegalCopyright" "${PUBLISHER}"
 InstallDir "$PROGRAMFILES\${NAME}"
 BrandingText " "
 
@@ -98,6 +114,8 @@ Section "install"
 
   SetOutPath "$INSTDIR"
   File "version.txt"
+  ; Read by MacMulator through the QEMU guest agent
+  File "VERSION"
 
   File "bin\vc_redist.arm64.exe"
   File "bin\spice-webdavd-x86-2.2.msi"
@@ -289,6 +307,7 @@ Section "Uninstall"
   SetOutPath "$TEMP"
 
   Delete /rebootok "$INSTDIR\version.txt"
+  Delete /rebootok "$INSTDIR\VERSION"
   Delete /rebootok "$INSTDIR\Uninstall ${FILENAME}.exe"
   Delete /rebootok "$INSTDIR\32\vdagent.exe"
   Delete /rebootok "$INSTDIR\32\vdservice.exe"

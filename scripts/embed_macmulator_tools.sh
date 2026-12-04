@@ -11,8 +11,13 @@
 # inputs (UTM Guest Tools and Fedora's virtio-win, about 1 GB, cached in
 # guest-tools/windows/build); later builds only copy the archives.
 #
+# The discs carry the version of MacMulator (MARKETING_VERSION and CURRENT_PROJECT_VERSION of the target), in a
+# VERSION file at their root: an archive built for another version is built again.
+#
 # The Windows build needs Homebrew's makensis and sevenzip: brew install makensis sevenzip
 set -e
+
+TOOLS_VERSION="${MARKETING_VERSION:-0.0.0} (${CURRENT_PROJECT_VERSION:-0})"
 
 DEST_DIR="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}"
 
@@ -25,7 +30,7 @@ embed() {
     ARCHIVE="${TOOLS_DIR}/build/out/$2"
 
     NEEDS_BUILD=false
-    if [ ! -f "${ARCHIVE}" ]; then
+    if [ ! -f "${ARCHIVE}" ] || [ "$(cat "${TOOLS_DIR}/build/out/VERSION" 2>/dev/null)" != "${TOOLS_VERSION}" ]; then
         NEEDS_BUILD=true
     else
         for source in $3; do
@@ -36,8 +41,8 @@ embed() {
     fi
 
     if [ "${NEEDS_BUILD}" = true ]; then
-        echo "Building $2"
-        if ! "${TOOLS_DIR}/build.sh"; then
+        echo "Building $2 ${TOOLS_VERSION}"
+        if ! "${TOOLS_DIR}/build.sh" "${MARKETING_VERSION:-0.0.0}" "${CURRENT_PROJECT_VERSION:-0}"; then
             echo "error: could not build $2: see guest-tools/$1/README.md" >&2
             exit 1
         fi

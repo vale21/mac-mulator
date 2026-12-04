@@ -41,6 +41,34 @@ final class QemuGuestAgent: QemuJSONConnection {
         return addresses
     }
 
+    func installedMacMulatorToolsVersion(os: String) throws -> String? {
+        let paths = os == QemuConstants.OS_WIN ? MacMulatorConstants.MACMULATOR_TOOLS_VERSION_FILES_WINDOWS : MacMulatorConstants.MACMULATOR_TOOLS_VERSION_FILES_LINUX
+        for path in paths {
+            if let contents = try readFile(path) {
+                let version = String(decoding: contents, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+                return version.isEmpty ? nil : version
+            }
+        }
+        return nil
+    }
+
+    private func readFile(_ path: String) throws -> Data? {
+        try send("guest-file-open", arguments: ["path": path, "mode": "r"])
+        let opened = try readMessage()
+        // A missing file is an error reply, not a failure of the agent
+        guard let handle = opened["return"] as? Int else { return nil }
+        defer {
+            try? send("guest-file-close", arguments: ["handle": handle])
+            _ = try? readMessage()
+        }
+        try send("guest-file-read", arguments: ["handle": handle, "count": 4096])
+        let read = try readMessage()
+        guard let result = read["return"] as? [String: Any], let encoded = result["buf-b64"] as? String else {
+            throw QemuMonitorError(message: (read["error"] as? [String: Any])?["desc"] as? String ?? "guest-file-read")
+        }
+        return Data(base64Encoded: encoded)
+    }
+
     private static func macBytes(_ macAddress: String) -> [UInt8]? {
         let bytes = macAddress.split(separator: ":").compactMap { UInt8($0, radix: 16) }
         return bytes.count == 6 ? bytes : nil

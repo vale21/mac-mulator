@@ -273,6 +273,11 @@ class QemuRunner: VirtualMachineRunner {
         return try? QemuGuestAgent(socketPath: QemuUtils.guestAgentSocketPath(forVMAt: managedVm.path)).ipv4Addresses(forMACAddress: macAddress).first
     }
 
+    func installedMacMulatorToolsVersion() -> String? {
+        guard Utils.isGuestAgentSupported(managedVm), Utils.isMacMulatorToolsSupported(managedVm) else { return nil }
+        return try? QemuGuestAgent(socketPath: QemuUtils.guestAgentSocketPath(forVMAt: managedVm.path)).installedMacMulatorToolsVersion(os: managedVm.os)
+    }
+
     func isUSBImageAttachedLive(_ path: String) -> Bool {
         liveAttachedImagePaths.contains(path)
     }

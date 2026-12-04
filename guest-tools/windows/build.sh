@@ -8,7 +8,11 @@
 #   - windows-11-drivers.iso.zip, attached to new Windows 11 VMs: Autounattend.xml and the drivers Windows Setup
 #     needs. It is small and kept in git: --update-setup-disc copies it to MacMulator/Resources
 #
-#   ./build.sh [--update-setup-disc] [version]
+#   ./build.sh [--update-setup-disc] [version] [build number]
+#
+# The version is the one of MacMulator, e.g. "1.0.0 Beta 29" and 484: the installer, macmulator-tools-1.0.0-beta-29.exe,
+# shows "1.0.0 Beta 29 (484)", has 1.0.0.484 as file version, and writes it in its install folder as VERSION, the file MacMulator reads in the guest.
+# The ISO has the same VERSION file at its root
 #
 # Requires: brew install makensis sevenzip
 
@@ -22,7 +26,14 @@ if [[ "${1:-}" == "--update-setup-disc" ]]; then
     UPDATE_SETUP_DISC=true
     shift
 fi
-VERSION="${1:-1.0.0}"
+MARKETING_VERSION="${1:-0.0.0}"
+BUILD_NUMBER="${2:-0}"
+VERSION="$MARKETING_VERSION ($BUILD_NUMBER)"
+# Windows file versions are four numbers: the numeric part of the version, padded to three, and the build number
+NUMBERS=(${(s:.:)${MARKETING_VERSION%%[^0-9.]*}} 0 0 0)
+FILE_VERSION="${NUMBERS[1]:-0}.${NUMBERS[2]:-0}.${NUMBERS[3]:-0}.${BUILD_NUMBER//[^0-9]/}"
+# For the name of the installer: "1.0.0 Beta 29" becomes 1.0.0-beta-29
+FILENAME_VERSION="${${(L)MARKETING_VERSION}//[^a-z0-9.]/-}"
 UTM_VERSION="0.1.271"
 UTM_URL="https://github.com/utmapp/qemu/releases/download/v10.0.2-utm/utm-guest-tools-${UTM_VERSION}.iso"
 UTM_SHA256="65b6a69b392ee01dd314c10f3dad9ebbf9c4160be43f5f0dd6bb715944d9095b"
@@ -87,19 +98,21 @@ cp -R "$BUILD/virtio-win/viogpudo" "$STAGE/drivers/virtio/viogpudo"
 cp "$HERE/macmulator-tools.nsis" "$HERE/driver.nsh" "$HERE/drvsetup.nsh" "$HERE/DumpLog.nsh" "$HERE/virtio-win_license.txt" "$STAGE/"
 printf '%s\n' "MacMulator Tools $VERSION" "Based on UTM Guest Tools $UTM_VERSION" \
     "virtio GPU display-only driver (viogpudo) from virtio-win $VIRTIO_WIN_VERSION" > "$STAGE/version.txt"
+printf '%s\n' "$VERSION" > "$STAGE/VERSION"
 
-echo "Building the installer"
-(cd "$STAGE" && makensis -V2 -DVERSION="$VERSION" macmulator-tools.nsis)
-INSTALLER="$STAGE/macmulator-tools-$VERSION.exe"
+echo "Building the installer $VERSION"
+(cd "$STAGE" && makensis -V2 -DVERSION="$VERSION" -DFILE_VERSION="$FILE_VERSION" -DFILENAME_VERSION="$FILENAME_VERSION" macmulator-tools.nsis)
+INSTALLER="$STAGE/macmulator-tools-$FILENAME_VERSION.exe"
 
 mkdir -p "$OUT"
 cp "$INSTALLER" "$OUT/"
+cp "$STAGE/VERSION" "$OUT/VERSION"
 
 echo "Building the MacMulator Tools ISO"
 ISO_STAGE="$BUILD/iso-stage"
 mkdir -p "$ISO_STAGE"
 cp "$INSTALLER" "$ISO_STAGE/macmulator-tools.exe"
-cp "$HERE/virtio-win_license.txt" "$HERE/README.md" "$ISO_STAGE/"
+cp "$HERE/virtio-win_license.txt" "$HERE/README.md" "$STAGE/VERSION" "$ISO_STAGE/"
 make_iso "$ISO_STAGE" "$OUT/macmulator-tools.iso" "MacMulator Tools" "MMTOOLS"
 # AppDelegate.installToolsMenuBarClicked expects macmulator-tools.iso inside the zip
 (cd "$OUT" && zip -q -X macmulator-tools.iso.zip macmulator-tools.iso)

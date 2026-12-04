@@ -221,6 +221,13 @@ class QemuUtils {
         vm.os == QemuConstants.OS_LINUX ? MacMulatorConstants.MACMULATOR_TOOLS_LINUX_ARCHIVE : MacMulatorConstants.MACMULATOR_TOOLS_ARCHIVE
     }
 
+    static func macMulatorToolsVersion() -> String {
+        // The tools are built with the app and stamped with its version (scripts/embed_macmulator_tools.sh)
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.0.0"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "0"
+        return version + " (" + build + ")"
+    }
+
     static func macMulatorToolsImagePath(for vm: VirtualMachine) -> String {
         let image = vm.os == QemuConstants.OS_LINUX ? MacMulatorConstants.MACMULATOR_TOOLS_LINUX_IMAGE : MacMulatorConstants.MACMULATOR_TOOLS_IMAGE
         return NSTemporaryDirectory() + "MacMulator-tools/" + image

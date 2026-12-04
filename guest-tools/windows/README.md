@@ -17,7 +17,7 @@ Requires Homebrew's `makensis` and `sevenzip`:
 
 ```sh
 brew install makensis sevenzip
-./build.sh [--update-setup-disc] [version]
+./build.sh [--update-setup-disc] [version] [build number]
 ```
 
 The script downloads UTM Guest Tools and Fedora's virtio-win at pinned versions, checks their SHA-256, takes
@@ -57,3 +57,11 @@ The sources of the GPL components are available from their projects (spice-space
 ## License
 
 The installer script is under the zlib/libpng license, see `COPYING`.
+
+## Version
+
+MacMulator Tools has the version of the MacMulator build that embeds it: the "Embed MacMulator Tools" build phase
+passes `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` to `build.sh`, and builds the disc again when they change.
+The installer shows it as `1.0.0 Beta 29 (484)`, with `1.0.0.484` as file version, the disc has it in a `VERSION`
+file at its root, and the installer copies that file to its install folder (`C:\Program Files (x86)\MacMulator
+Tools\VERSION` on 64 bit Windows), where MacMulator reads it through the QEMU guest agent.

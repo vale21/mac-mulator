@@ -46,5 +46,12 @@ removes the mount and its configuration, and keeps the packages.
 
 ## Build
 
-`./build.sh` puts the disc in `build/out`, as `macmulator-tools-linux.iso` and `macmulator-tools-linux.iso.zip`. The
-"Embed MacMulator Tools" build phase of the app runs it (`scripts/embed_macmulator_tools.sh`).
+`./build.sh [version] [build number]` puts the disc in `build/out`, as `macmulator-tools-linux.iso` and
+`macmulator-tools-linux.iso.zip`. The "Embed MacMulator Tools" build phase of the app runs it
+(`scripts/embed_macmulator_tools.sh`) with the version of MacMulator, and builds the disc again when it changes.
+
+## Version
+
+The disc has the version of the MacMulator build that embeds it, e.g. `1.0.0 Beta 29 (484)`, in a `VERSION` file at
+its root. `install.sh` copies it to `/usr/local/share/macmulator-tools/VERSION`, where MacMulator reads it through
+the QEMU guest agent; `--uninstall` removes it.
