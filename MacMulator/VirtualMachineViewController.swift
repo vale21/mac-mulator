@@ -466,8 +466,8 @@ class VirtualMachineViewController: NSViewController {
         startVM(sender: sender, inRecovery: true)
     }
 
-    func attachUSBImageToVM(sender: Any, virtualDrive: VirtualDrive) {
-        guard sender as? String == MacMulatorConstants.mainMenuSender, let rootController, let vm = rootController.currentVm, rootController.isVMRunning(vm) else { return }
+    func attachUSBImageToVM(sender: Any, virtualDrive: VirtualDrive, vm: VirtualMachine) {
+        guard sender as? String == MacMulatorConstants.mainMenuSender, let rootController, rootController.isVMRunning(vm) else { return }
 
         let runner = rootController.getRunnerForRunningVM(vm)
         if let runner = runner as? QemuRunner {

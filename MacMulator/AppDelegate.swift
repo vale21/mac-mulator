@@ -795,7 +795,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         virtualMachine.drives.append(newDrive)
         virtualMachine.writeToPlist()
 
-        rootController?.attachUSBImageToVM(MacMulatorConstants.mainMenuSender, newDrive)
+        rootController?.attachUSBImageToVM(MacMulatorConstants.mainMenuSender, newDrive, to: virtualMachine)
         refreshVMMenus()
     }
 

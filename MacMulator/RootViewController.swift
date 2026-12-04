@@ -105,8 +105,8 @@ class RootViewController: NSSplitViewController, NSWindowDelegate {
         vmController?.openTerminalSession()
     }
 
-    func attachUSBImageToVM(_ sender: Any, _ virtualDrive: VirtualDrive) {
-        vmController?.attachUSBImageToVM(sender: sender, virtualDrive: virtualDrive)
+    func attachUSBImageToVM(_ sender: Any, _ virtualDrive: VirtualDrive, to vm: VirtualMachine) {
+        vmController?.attachUSBImageToVM(sender: sender, virtualDrive: virtualDrive, vm: vm)
     }
 
     func showConsoleMenubarClicked(_: Any) {
