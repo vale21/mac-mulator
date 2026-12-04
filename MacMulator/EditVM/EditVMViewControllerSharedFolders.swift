@@ -65,7 +65,9 @@ class EditVMViewControllerSharedFolders: NSViewController, NSTableViewDataSource
     }
 
     @IBAction func readOnlyToggleChanged(_ sender: NSButton) {
-        sharedFolder(for: sender)?.readOnly = sender.state == .on
+        if let virtualMachine, let sharedFolder = sharedFolder(for: sender) {
+            virtualMachine.setSharedFolder(sharedFolder, readOnly: sender.state == .on)
+        }
     }
 
     @IBAction func readOnlySwitchChanged(_: Any) {
@@ -117,7 +119,7 @@ class EditVMViewControllerSharedFolders: NSViewController, NSTableViewDataSource
             cell?.toolTip = sharedFolder.path
         case "ReadOnly":
             let checkbox = cell?.subviews.first(where: { $0 is NSButton }) as? NSButton
-            checkbox?.state = sharedFolder.readOnly ? .on : .off
+            checkbox?.state = virtualMachine?.isSharedFolderReadOnly(sharedFolder) == true ? .on : .off
             checkbox?.isEnabled = !editsLocked
         default:
             let deleteButton = cell?.subviews.first(where: { ($0 as? NSButton)?.action == #selector(deleteSharedFolder(_:)) }) as? NSButton
@@ -159,7 +161,7 @@ class EditVMViewControllerSharedFolders: NSViewController, NSTableViewDataSource
         }
         readOnlyLabel.isHidden = !singleReadOnlySwitch
         readOnlySwitch.isHidden = !singleReadOnlySwitch
-        readOnlySwitch.state = virtualMachine?.sharedFoldersReadOnly == true ? .on : .off
+        readOnlySwitch.state = virtualMachine?.isSharedFoldersShareReadOnly == true ? .on : .off
         readOnlySwitch.isEnabled = !editsLocked
 
         addSharedFolderButton.isEnabled = !editsLocked

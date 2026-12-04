@@ -154,8 +154,32 @@ class VirtualMachine: Codable, Hashable {
         notifySharedFoldersChanged()
     }
 
+    var isSharedFoldersShareReadOnly: Bool {
+        // SPICE has one read-only flag for the whole share: a folder that is read only on its own keeps the share read only
+        sharedFoldersReadOnly == true || (sharedFolders ?? []).contains(where: \.readOnly)
+    }
+
+    func isSharedFolderReadOnly(_ sharedFolder: SharedFolder) -> Bool {
+        sharedFolder.readOnly || sharedFoldersReadOnly == true
+    }
+
     func setSharedFoldersReadOnly(_ readOnly: Bool) {
         sharedFoldersReadOnly = readOnly
+        for sharedFolder in sharedFolders ?? [] {
+            sharedFolder.readOnly = readOnly
+        }
+        notifySharedFoldersChanged()
+    }
+
+    func setSharedFolder(_ sharedFolder: SharedFolder, readOnly: Bool) {
+        if sharedFoldersReadOnly == true {
+            // The flag for the whole share also covers the other folders: keep them read only one by one
+            for other in sharedFolders ?? [] {
+                other.readOnly = true
+            }
+            sharedFoldersReadOnly = false
+        }
+        sharedFolder.readOnly = readOnly
         notifySharedFoldersChanged()
     }
 

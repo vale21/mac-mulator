@@ -461,7 +461,7 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
         var readOnly = true
         do {
             root = try SpiceSharedFolders.sync(for: virtualMachine)
-            readOnly = virtualMachine.sharedFoldersReadOnly == true
+            readOnly = virtualMachine.isSharedFoldersShareReadOnly
         } catch {
             NSLog("Could not share the folders of %@: %@", virtualMachine.displayName, error.localizedDescription)
         }

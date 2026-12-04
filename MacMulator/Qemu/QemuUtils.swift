@@ -254,7 +254,7 @@ class QemuUtils {
                 name = String(base.prefix(maxNameLength - suffix.count)) + suffix
                 counter += 1
             }
-            shares.append(QemuVirtFSShare(path: sharedFolder.path, tag: prefix + name, readOnly: sharedFolder.readOnly, pciSlot: pinnedSlots?[shares.count]))
+            shares.append(QemuVirtFSShare(path: sharedFolder.path, tag: prefix + name, readOnly: vm.isSharedFolderReadOnly(sharedFolder), pciSlot: pinnedSlots?[shares.count]))
         }
         return shares
     }
