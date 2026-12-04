@@ -65,7 +65,7 @@ enum SpiceSharedFolders {
         for sharedFolder in vm.sharedFolders ?? [] where FileManager.default.fileExists(atPath: sharedFolder.path) {
             var name = sharedFolder.name
             var counter = 2
-            while targets[name] != nil {
+            while targets.keys.contains(where: { $0.caseInsensitiveCompare(name) == .orderedSame }) {
                 name = sharedFolder.name + " " + String(counter)
                 counter += 1
             }
