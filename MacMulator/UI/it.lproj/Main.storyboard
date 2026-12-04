@@ -175,6 +175,25 @@
                                                 <action selector="pauseVMMenuBarClicked:" target="Voe-Tx-rLC" id="s59-NA-j1r"/>
                                             </connections>
                                         </menuItem>
+                                        <menuItem isSeparatorItem="YES" id="ssM-Sp-001"/>
+                                        <menuItem title="Apri una sessione SPICE" id="ssM-Sc-001">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="openScreenSessionMenuBarClicked:" target="Voe-Tx-rLC" id="ssM-Ac-001"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Apri una sessione SSH" id="ssM-Sh-001">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="openSSHSessionMenuBarClicked:" target="Voe-Tx-rLC" id="ssM-Ac-002"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Apri una sessione Terminale" id="ssM-Tm-001">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="openTerminalSessionMenuBarClicked:" target="Voe-Tx-rLC" id="ssM-Ac-003"/>
+                                            </connections>
+                                        </menuItem>
                                         <menuItem isSeparatorItem="YES" id="Cqf-f6-wTR"/>
                                         <menuItem title="Configura..." id="Qce-a5-l81">
                                             <modifierMask key="keyEquivalentModifierMask"/>
@@ -206,11 +225,47 @@
                                                             <action selector="attachUSBImageMenuBarClicked:" target="Voe-Tx-rLC" id="b1f-Bg-fc4"/>
                                                         </connections>
                                                     </menuItem>
+                                                    <menuItem title="Disconnetti Immagine" hidden="YES" id="dtM-Mi-001">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <menu key="submenu" title="Disconnetti Immagine" id="dtM-Mn-001"/>
+                                                    </menuItem>
+                                                    <menuItem isSeparatorItem="YES" id="cIF-Sp-001"/>
+                                                    <menuItem title="Crea immagine da cartella..." id="cIF-Mi-001">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="createImageFromFolderMenuBarClicked:" target="Voe-Tx-rLC" id="cIF-Ac-001"/>
+                                                        </connections>
+                                                    </menuItem>
                                                     <menuItem isSeparatorItem="YES" id="BWP-T9-TOD"/>
                                                     <menuItem title="Configura immagini disco..." id="vyi-Nn-ga9">
                                                         <modifierMask key="keyEquivalentModifierMask"/>
                                                         <connections>
                                                             <action selector="editVMmenuBarClicked:" target="Voe-Tx-rLC" id="Jzh-OX-vA0"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                </items>
+                                            </menu>
+                                        </menuItem>
+                                        <menuItem title="Cartelle condivise" id="sfM-Mi-001">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <menu key="submenu" title="Cartelle condivise" autoenablesItems="NO" id="sfM-Mn-001">
+                                                <items>
+                                                    <menuItem isSeparatorItem="YES" id="sfM-Sp-001"/>
+                                                    <menuItem title="Aggiungi cartella condivisa..." id="sfM-Ad-001">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="addSharedFolderMenuBarClicked:" target="Voe-Tx-rLC" id="sfM-Ac-001"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="Elimina cartella condivisa" id="sfM-De-001">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <menu key="submenu" title="Elimina cartella condivisa" autoenablesItems="NO" id="sfM-Dm-001"/>
+                                                    </menuItem>
+                                                    <menuItem isSeparatorItem="YES" id="sfM-Sp-002"/>
+                                                    <menuItem title="Configura cartelle condivise..." id="sfM-Cf-001">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="editVMmenuBarClicked:" target="Voe-Tx-rLC" id="sfM-Ac-002"/>
                                                         </connections>
                                                     </menuItem>
                                                 </items>
@@ -282,6 +337,13 @@
                                             </connections>
                                         </menuItem>
                                         <menuItem isSeparatorItem="YES" id="vnV-cF-84l"/>
+                                        <menuItem title="Installa MacMulator Tools" id="mmT-In-001">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="installToolsMenuBarClicked:" target="Voe-Tx-rLC" id="mmT-Ac-001"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem isSeparatorItem="YES" id="mmT-Sp-001"/>
                                         <menuItem title="Elimina" id="2oN-iL-L2D">
                                             <modifierMask key="keyEquivalentModifierMask"/>
                                             <connections>
@@ -355,19 +417,28 @@
                 </application>
                 <customObject id="Voe-Tx-rLC" customClass="AppDelegate" customModule="MacMulator" customModuleProvider="target">
                     <connections>
+                        <outlet property="addSharedFolderMenuItem" destination="sfM-Ad-001" id="sfM-Ot-001"/>
                         <outlet property="cloneVMMemuItem" destination="HJ6-jY-EPi" id="zMl-j5-LMX"/>
+                        <outlet property="configureSharedFoldersMenuItem" destination="sfM-Cf-001" id="sfM-Ot-002"/>
                         <outlet property="convertToAppleMenuItem" destination="lrY-sV-Nll" id="6Td-Bn-QAx"/>
                         <outlet property="convertToFullCloneMenuItem" destination="Fc1-Cl-n01" id="Fc1-Cl-o03"/>
                         <outlet property="convertToQemuMenuItem" destination="R2R-CL-gW6" id="MRo-sO-Qa3"/>
                         <outlet property="convertToTemplateMenuItem" destination="hUm-Xx-R4z" id="sGk-v2-rWm"/>
+                        <outlet property="deleteSharedFolderMenuItem" destination="sfM-De-001" id="sfM-Ot-003"/>
                         <outlet property="deleteVMMenuItem" destination="2oN-iL-L2D" id="Hn3-Qp-d6e"/>
                         <outlet property="exportMenuItem" destination="cZp-mO-IqY" id="1ge-FO-b1M"/>
                         <outlet property="exportToParallelsMenuItem" destination="FzN-3M-7zL" id="WsJ-pa-zEs"/>
                         <outlet property="importFromParallelsMenuItem" destination="BlF-ys-fL5" id="dCY-FF-mSN"/>
+                        <outlet property="installToolsMenuItem" destination="mmT-In-001" id="mmT-Ot-001"/>
+                        <outlet property="installToolsSeparator" destination="mmT-Sp-001" id="mmT-Ot-002"/>
+                        <outlet property="openSSHSessionMenuItem" destination="ssM-Sh-001" id="ssM-Ot-002"/>
+                        <outlet property="openScreenSessionMenuItem" destination="ssM-Sc-001" id="ssM-Ot-001"/>
+                        <outlet property="openTerminalSessionMenuItem" destination="ssM-Tm-001" id="ssM-Ot-003"/>
                         <outlet property="pauseVMMenuItem" destination="ETl-HI-ZzZ" id="qqr-9h-89r"/>
                         <outlet property="preferencesMenuItem" destination="BOF-NM-1cW" id="tk6-8Y-asl"/>
                         <outlet property="preferencesSeparator" destination="wFC-TO-SCJ" id="EGA-Jd-0Ek"/>
                         <outlet property="settingsMenuItem" destination="Qce-a5-l81" id="OCY-GK-bbE"/>
+                        <outlet property="sharedFoldersMenuItem" destination="sfM-Mi-001" id="sfM-Ot-004"/>
                         <outlet property="showConsoleOutputmenuItem" destination="7ko-iP-uk6" id="J05-Cq-FMh"/>
                         <outlet property="showVMInFinderMenuItem" destination="kcm-AV-ZBa" id="LKi-S3-iuz"/>
                         <outlet property="snapshotCreateMenuItem" destination="6O5-2K-XTT" id="3Hn-wT-YwE"/>
@@ -378,6 +449,7 @@
                         <outlet property="stopVMMenuItem" destination="Q3F-uG-aFl" id="F1f-9J-nqb"/>
                         <outlet property="usbAttachImageMenuItem" destination="Xwl-s4-O9v" id="vGj-Eo-3cR"/>
                         <outlet property="usbConfigureMenuItem" destination="vyi-Nn-ga9" id="rXr-Sq-PvZ"/>
+                        <outlet property="usbDetachImageMenuItem" destination="dtM-Mi-001" id="dtM-Ot-001"/>
                         <outlet property="usbDevicesMenuItem" destination="S7C-pL-vez" id="Cyf-X7-X0C"/>
                         <outlet property="vmMenu" destination="Ah7-Df-n96" id="XtM-qV-UmM"/>
                     </connections>

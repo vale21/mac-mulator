@@ -771,6 +771,7 @@ class QemuConstants {
     static let NETWORK_MODE_USER = "user"
     static let NETWORK_MODE_BRIDGED = "bridged"
     static let NETWORK_MODE_VMNET = "vmnet"
+    static let USER_NETWORK_HOST_ADDRESS = "10.0.2.2"
 
     static let NETWORK_VIRTIO_NET_DEVICE = "virtio-net-device"
     static let NETWORK_VIRTIO_NET_PCI = "virtio-net-pci"

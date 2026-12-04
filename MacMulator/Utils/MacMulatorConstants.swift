@@ -35,6 +35,7 @@ class MacMulatorConstants {
     static let EDIT_VM_SEGUE = "editVMSegue"
     static let NEW_DISK_SEGUE = "newDiskSegue"
     static let IMPORT_DRIVE_CONTROLLER = "importDriveViewController"
+    static let CREATE_IMAGE_FROM_FOLDER_CONTROLLER = "createImageFromFolderViewController"
     static let EDIT_DISK_SEGUE = "editDiskSegue"
     static let CREATE_DISK_FILE_SEGUE = "createDiskFileSegue"
     static let CREATE_VM_FILE_SEGUE = "createVmFileSegue"
@@ -57,6 +58,7 @@ class MacMulatorConstants {
     static let EDIT_VMNET_NETWORK_SEGUE = "editVmnetNetworkSegue"
 
     static let SNAPSHOTS_CHANGED_NOTIFICATION = Notification.Name("MacMulator.snapshotsChanged")
+    static let SHARED_FOLDERS_CHANGED_NOTIFICATION = Notification.Name("MacMulator.sharedFoldersChanged")
     static let VMNET_NETWORKS_CHANGED_NOTIFICATION = Notification.Name("MacMulator.vmnetNetworksChanged")
     static let VM_PAUSE_STATE_CHANGED_NOTIFICATION = Notification.Name("MacMulator.vmPauseStateChanged")
     static let VM_RUN_STATE_CHANGED_NOTIFICATION = Notification.Name("MacMulator.vmRunStateChanged")
@@ -69,6 +71,15 @@ class MacMulatorConstants {
     static let PREFERENCE_KEY_VMNET_NETWORKS = "vmnetNetworks"
 
     static let APP_STATE_FILE = ".macmulator.plist"
+    static let MACMULATOR_TOOLS = "MacMulator Tools"
+    static let MACMULATOR_TOOLS_IMAGE = "macmulator-tools.iso"
+    static let MACMULATOR_TOOLS_ARCHIVE = "macmulator-tools.iso.zip"
+    static let MACMULATOR_TOOLS_LINUX_IMAGE = "macmulator-tools-linux.iso"
+    static let MACMULATOR_TOOLS_LINUX_ARCHIVE = "macmulator-tools-linux.iso.zip"
+    // Where the installers of MacMulator Tools write their version in the guest. The Windows installer is 32 bit: on
+    // 64 bit Windows its Program Files folder is the x86 one
+    static let MACMULATOR_TOOLS_VERSION_FILES_LINUX = ["/usr/local/share/macmulator-tools/VERSION"]
+    static let MACMULATOR_TOOLS_VERSION_FILES_WINDOWS = ["C:\\Program Files (x86)\\MacMulator Tools\\VERSION", "C:\\Program Files\\MacMulator Tools\\VERSION"]
 
     static let VMNET_SHARED_SUBNET = "192.168.129.0/24"
     static let VMNET_HOST_ONLY_SUBNET = "192.168.128.0/24"

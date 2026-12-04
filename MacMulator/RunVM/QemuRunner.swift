@@ -16,6 +16,7 @@ class QemuRunner: VirtualMachineRunner {
     let managedVm: VirtualMachine
 
     private var bridgedForwarder: VmnetBridgedForwarder?
+    private var liveAttachedImagePaths = Set<String>()
     private var vmnetNetworkAcquired = false
 
     private var spiceServerEnabled: Bool {
@@ -94,6 +95,13 @@ class QemuRunner: VirtualMachineRunner {
             }
             builder = builder.withNetworkDisabled(!managedVm.isNetworkEnabled)
             builder = builder.withQmpSocket(QemuUtils.qmpSocketPath(forVMAt: managedVm.path))
+            builder = builder.withRtcLocalTime(Utils.isRtcInLocalTime(managedVm))
+            if Utils.isGuestAgentSupported(managedVm) {
+                builder = builder.withGuestAgentSocket(QemuUtils.guestAgentSocketPath(forVMAt: managedVm.path))
+            }
+            if Utils.sharedFoldersBackend(managedVm) == .virtFS {
+                builder = builder.withVirtFSShares(QemuUtils.virtFSShares(for: managedVm))
+            }
             return builder.build()
         }
     }
@@ -260,6 +268,20 @@ class QemuRunner: VirtualMachineRunner {
 
     func abort() {}
 
+    func guestIPv4Address() -> String? {
+        guard Utils.isGuestAgentSupported(managedVm), let macAddress = managedVm.macAddress else { return nil }
+        return try? QemuGuestAgent(socketPath: QemuUtils.guestAgentSocketPath(forVMAt: managedVm.path)).ipv4Addresses(forMACAddress: macAddress).first
+    }
+
+    func installedMacMulatorToolsVersion() -> String? {
+        guard Utils.isGuestAgentSupported(managedVm), Utils.isMacMulatorToolsSupported(managedVm) else { return nil }
+        return try? QemuGuestAgent(socketPath: QemuUtils.guestAgentSocketPath(forVMAt: managedVm.path)).installedMacMulatorToolsVersion(os: managedVm.os)
+    }
+
+    func isUSBImageAttachedLive(_ path: String) -> Bool {
+        liveAttachedImagePaths.contains(path)
+    }
+
     func attachUSBImageToVM(virtualDrive: VirtualDrive, uponCompletion: @escaping (Error?) -> Void) {
         let deviceId = QemuUtils.usbImageDeviceId(virtualDrive.path)
         let driveId = deviceId + "-drive"
@@ -283,14 +305,24 @@ class QemuRunner: VirtualMachineRunner {
                 try? monitor.executeHumanMonitorCommand("drive_del " + driveId)
                 throw error
             }
-        }, uponCompletion: uponCompletion)
+        }, uponCompletion: { error in
+            if error == nil {
+                self.liveAttachedImagePaths.insert(path)
+            }
+            uponCompletion(error)
+        })
     }
 
     func detachUSBImageFromVM(virtualDrive: VirtualDrive, uponCompletion: @escaping (Error?) -> Void) {
         // Qemu deletes the drive of a device added with the legacy drive syntax when the device goes away
         runMonitorCommands({ monitor in
             try monitor.execute("device_del", arguments: ["id": QemuUtils.usbImageDeviceId(virtualDrive.path)])
-        }, uponCompletion: uponCompletion)
+        }, uponCompletion: { error in
+            if error == nil {
+                self.liveAttachedImagePaths.remove(virtualDrive.path)
+            }
+            uponCompletion(error)
+        })
     }
 
     private static func quotedHumanMonitorArgument(_ argument: String) -> String {

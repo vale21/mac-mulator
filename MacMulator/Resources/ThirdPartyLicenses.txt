@@ -126,9 +126,12 @@ OpenCore (OPENCORE.zip)        -         BSD-3-Clause          both        https
   Lilu (in the OpenCore image) 1.5.0     BSD-3-Clause          both        https://github.com/acidanthera/Lilu
   VirtualSMC (in the OpenCore
   image)                       1.1.9     BSD-3-Clause          both        https://github.com/acidanthera/VirtualSMC
-virtio-win drivers
-  (windows-11-drivers.iso.zip) 0.1.262   BSD-3-Clause; GPL-2.0 both        https://github.com/virtio-win/kvm-guest-drivers-windows,
-                                         (QXL, see the ISO)                https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/archive-virtio/virtio-win-0.1.262-2/
+virtio-win drivers, Windows
+  11 setup disc
+  (windows-11-drivers.iso.zip) 0.1.271   BSD-3-Clause          both        https://github.com/virtio-win/kvm-guest-drivers-windows,
+                                                                           as shipped in UTM Guest Tools 0.1.271 (see below)
+MacMulator Tools for Windows
+  (macmulator-tools.iso.zip)   1.0.0     see below             both        guest-tools/windows of the MacMulator repository
 spice-vdagent for macOS
   (macos-guest-tools.img.zip)  0.22.1    GPL-3.0-or-later      both        https://github.com/utmapp/vd_agent (tag spice-vdagent-0.22.1-macOS)
 SwiftTerm (Swift package,
@@ -137,6 +140,37 @@ ZIPFoundation (Swift package,
   linked into the app)         0.9.18    MIT                   both        https://github.com/weichsel/ZIPFoundation
 Socket.swift (Swift package,
   linked into the app)         2.4.0     MIT                   both        https://github.com/BiAtoms/Socket.swift
+
+MacMulator Tools for Windows (macmulator-tools.iso.zip) is a Windows installer
+built, together with the application, by guest-tools/windows/build.sh of the
+MacMulator repository. Its binaries are
+taken unchanged from UTM Guest Tools 0.1.271 (utm-guest-tools-0.1.271.iso,
+release v10.0.2-utm of https://github.com/utmapp/qemu), except the virtio GPU
+driver, taken from virtio-win 0.1.302:
+
+Component                      Version   License               Origin
+-----------------------------  --------  --------------------  --------------------------------------------
+Installer script (altered
+  win-guest-tools.nsis)        -         Zlib                  https://github.com/utmapp/spice-nsis
+NSIS installer runtime         3.13      Zlib                  https://nsis.sourceforge.io
+virtio-win drivers             0.1.271   BSD-3-Clause; GPL-2.0 https://github.com/virtio-win/kvm-guest-drivers-windows
+                                         (QXL)
+virtio GPU display-only
+  driver (viogpudo, vgpusrv)   0.1.302   BSD-3-Clause          https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/archive-virtio/virtio-win-0.1.302-1/
+spice-vdagent for Windows      -         GPL-3.0-or-later      https://gitlab.freedesktop.org/spice/win32/vd_agent
+spice-webdavd (part of phodav) 2.4       GPL-2.0-or-later      https://gitlab.gnome.org/GNOME/phodav,
+                                                               https://github.com/utmapp/spice-webdavd-arm64 (ARM64)
+QEMU guest agent (qemu-ga)     -         GPL-2.0               https://www.qemu.org
+Microsoft Visual C++
+  Redistributable (ARM64)      -         Microsoft Software    https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist
+                                         License Terms
+
+The installer script is Copyright (c) 2012-2017 Red Hat, Inc, Lev Veyde and
+Grant Williamson, with changes by UTM and by MacMulator; NSIS is Copyright (c)
+the NSIS contributors; spice-vdagent and spice-webdavd are Copyright (C) Red
+Hat, Inc. and their contributors; the QEMU guest agent is Copyright (c) the
+QEMU Project developers. The Visual C++ Redistributable is distributed by
+Microsoft as a redistributable component, under its own license terms.
 
 EDK2 is Copyright (c) TianoCore contributors and Intel Corporation; OpenCore is
 Copyright (c) the Acidanthera team; the virtio-win drivers are Copyright (c)
@@ -169,9 +203,16 @@ authors. Their complete corresponding source code is:
 
   * spice-vdagent for macOS: https://github.com/utmapp/vd_agent at the tag
     spice-vdagent-0.22.1-macOS;
-  * virtio-win drivers: the virtio-win-0.1.262 sources, published at
-    https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/archive-virtio/virtio-win-0.1.262-2/
-    and https://github.com/virtio-win/kvm-guest-drivers-windows.
+  * virtio-win drivers: the virtio-win-0.1.271 and 0.1.302 sources, published at
+    https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/archive-virtio/
+    and https://github.com/virtio-win/kvm-guest-drivers-windows;
+  * MacMulator Tools for Windows: spice-vdagent for Windows at
+    https://gitlab.freedesktop.org/spice/win32/vd_agent, spice-webdavd in the
+    phodav sources at https://gitlab.gnome.org/GNOME/phodav (ARM64 build:
+    https://github.com/utmapp/spice-webdavd-arm64), and the QEMU guest agent in
+    the QEMU sources at https://www.qemu.org, as packaged by UTM Guest Tools
+    0.1.271 (https://github.com/utmapp/spice-nsis); the installer script is in
+    guest-tools/windows of the MacMulator repository.
 
 MacMulator's own source code, including the way these components are embedded
 (scripts/embed_sysroot_frameworks.sh) and launched, is available at
@@ -191,8 +232,8 @@ distribution, for at least three years from the distribution of the binaries.
 The following license texts apply to the components above:
 
   * Apache License 2.0 (MacMulator, UTM, CocoaSpice, Vulkan-Loader)
-  * GNU General Public License version 2 (QEMU, qemu-img, iPXE, OpenBIOS, VOF, QemuMacDrivers, QXL driver for Windows)
-  * GNU General Public License version 3 (spice-vdagent; also referenced by the LGPL version 3)
+  * GNU General Public License version 2 (QEMU, qemu-img, iPXE, OpenBIOS, VOF, QemuMacDrivers, QXL driver for Windows, spice-webdavd, QEMU guest agent)
+  * GNU General Public License version 3 (spice-vdagent, for macOS and for Windows; also referenced by the LGPL version 3)
   * GNU Lesser General Public License version 2.1 (SPICE, GLib, GStreamer, gettext, libiconv, json-glib, libsoup, phodav, libusb, usbredir)
   * GNU Lesser General Public License version 3 (SeaBIOS, SeaVGABIOS)
   * BSD 3-Clause License (spice-protocol, Opus, libslirp, zstd, swtpm, libtpms, ANGLE, SLOF, OpenCore, Lilu, VirtualSMC, virtio-win, parts of libjpeg-turbo)
@@ -202,6 +243,7 @@ The following license texts apply to the components above:
   * OpenSSL License and SSLeay License (OpenSSL)
   * Independent JPEG Group License (libjpeg-turbo)
   * libpng License (libpng)
+  * zlib License (NSIS, the MacMulator Tools installer script)
 
 
 
@@ -1365,3 +1407,27 @@ subject to the following restrictions:
 
  3. This Copyright notice may not be removed or altered from any
     source or altered source distribution.
+
+
+================================================================================
+zlib License
+(SPDX identifier: Zlib)
+================================================================================
+
+This software is provided 'as-is', without any express or implied warranty. In
+no event will the authors be held liable for any damages arising from the use
+of this software.
+
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute it freely,
+subject to the following restrictions:
+
+ 1. The origin of this software must not be misrepresented; you must not claim
+    that you wrote the original software. If you use this software in a
+    product, an acknowledgment in the product documentation would be
+    appreciated but is not required.
+
+ 2. Altered source versions must be plainly marked as such, and must not be
+    misrepresented as being the original software.
+
+ 3. This notice may not be removed or altered from any source distribution.

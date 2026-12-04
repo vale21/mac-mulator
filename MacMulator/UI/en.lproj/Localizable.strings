@@ -9,9 +9,10 @@
 "AboutBoxViewController.thirdPartyText" = "MacMulator includes software from UTM, CocoaSpice, QEMU, SPICE, GLib, GStreamer, OpenSSL and other open source projects, under their own licenses. ";
 "AboutBoxViewController.version" = "Version";
 "AppDelegate.cannotOpenFile" = "Could not open file %@. It migh be corrupted.";
+"AppDelegate.couldNotAttachTools" = "Could not attach %1$@ to the VM: %2$@";
 "AppDelegate.couldNotFindExistingVMs" = "Could not find some Virtual Machines that were configured in MacMulator: %@";
 "AppDelegate.couldNotDetachImage" = "Could not detach %@ from the running VM: %@. It will not be attached at the next start.";
-"AppDelegate.detachImage" = "Detach Image";
+"AppDelegate.noSharedFolders" = "No shared folders";
 "AppDelegate.deviceInUse" = "%@ (in use by %@)";
 "AppDelegate.deviceNotConnected" = "%@ (not assigned to MacMulator)";
 "AppDelegate.errorDeleting" = "Error while deleting %@: %@";
@@ -24,6 +25,9 @@
 "AppDelegate.openSpiceSession" = "Open a SPICE session";
 "AppDelegate.openTerminalSession" = "Open a Terminal session";
 "AppDelegate.showVMScreen" = "Show VM screen";
+"AppDelegate.toolsAttached" = "%@ is now in the VM as a CD drive. In Windows, open it and run macmulator-tools.exe.";
+"AppDelegate.toolsAttachedLinux" = "%@ is now in the VM as a CD drive. In Linux, open it and run: sudo sh install.sh";
+"AppDelegate.toolsNotFound" = "%@ is missing from this copy of MacMulator.";
 "AppDelegate.youHaveRunningVMs" = "You have running VMs.\nClosing MacMulator will forcibly kill any running VM.\nIt is strogly suggested to shut them down gracefully using the guest OS shut down procedure, or you might loose your unsaved work.\n\nDo you want to continue?";
 "EditVMViewControllerCloudInit.cloudInitLabel" = "Configure the VM with cloud-init";
 "EditVMViewControllerCloudInit.description" = "MacMulator can pre-configure the VM user and some VM settings. The settings are applied by cloud-init when the VM boots.";
@@ -64,6 +68,8 @@
 "AppDelegate.changeWorkspace" = "Change workspace";
 "AppDelegate.quit" = "Quit";
 "AppDelegate.workspaceNotAccessible" = "Could not open the workspace folder %@: %@";
+"AppDelegate.createImageFromFolderFailed" = "Unable to create a disc image from %@: %@";
+"AppDelegate.createImageFromFolderSaveMessage" = "Creates a disc image from the folder and attaches it to %@. The image is a copy, and MacMulator will never delete it: delete it when you no longer need it.";
 "ConsoleViewController.loading" = "Loading...";
 "ConsoleViewController.vmNotRunning" = "Current VM is not running";
 "ConvertVMViewController.convertingVM" = "Converting VM. Please wait...";
@@ -93,6 +99,7 @@
 "EditVMViewController.general" = "General";
 "EditVMViewController.hardware" = "Hardware";
 "EditVMViewController.network" = "Network";
+"EditVMViewController.sharedFolders" = "Shared Folders";
 "EditVMViewController.snapshots" = "Snapshots";
 "EditVMViewController.video" = "Video";
 "EditVMViewController.windowTitle" = "Configure %@ VM";
@@ -177,6 +184,23 @@
 "EditVMViewControllerNetworkVF.phisicalDevice" = "Phisical device";
 "EditVMViewControllerNetworkVF.portMappingsDescription" = "In the table below you can map ports of this VM to ports on the host Mac. A connection to the \"Host Mac Port\" on the host Mac is forwarded to the corresponding \"Virtual Machine Port\" on this VM.";
 "EditVMViewControllerNetworkVF.vmnetNetwork" = "Network";
+"EditVMViewControllerSharedFolders.addSharedFolder" = "Add shared folder...";
+"EditVMViewControllerSharedFolders.backendNone" = "Folders cannot be shared with this VM: enable the SPICE display in the Video settings.";
+"EditVMViewControllerSharedFolders.backendNoneMac" = "Folders cannot be shared with macOS VMs.";
+"EditVMViewControllerSharedFolders.backendNoneWindows" = "Folders cannot be shared with this VM: Windows VMs need the SPICE display, which can be enabled in the Video settings.";
+"EditVMViewControllerSharedFolders.alternativeNetwork" = "To exchange files, share a folder over the network from the Mac (System Settings > General > Sharing > File Sharing) and connect to it from the VM, where the Mac is %@.";
+"EditVMViewControllerSharedFolders.alternativeImage" = "A folder can also be turned into a disc image and attached to the VM, with VM > USB devices > Create image from folder...";
+"EditVMViewControllerSharedFolders.backendSpice" = "Folders are shared through SPICE, and can be added or removed while the VM is running. The VM needs the SPICE WebDAV daemon (spice-webdavd).";
+"EditVMViewControllerSharedFolders.backendVirtFS" = "Folders are shared through VirtFS (9p), which Linux supports natively.";
+"EditVMViewControllerSharedFolders.folder" = "Folder";
+"EditVMViewControllerSharedFolders.folderAlreadyShared" = "The folder %@ is already shared with this VM.";
+"EditVMViewControllerSharedFolders.limitReached" = "This VM can share up to %d folders: remove one before adding another.";
+"EditVMViewControllerSharedFolders.overLimit" = "This VM can share up to %d folders: the ones marked in red are not shared. Remove them, or enable the SPICE display to share them all.";
+"EditVMViewControllerSharedFolders.folderNotShared" = "Not shared: this VM can share up to %d folders.";
+"EditVMViewControllerSharedFolders.path" = "Path";
+"EditVMViewControllerSharedFolders.readOnly" = "Read only";
+"EditVMViewControllerSharedFolders.shareReadOnly" = "Share all folders read only";
+"EditVMViewControllerSharedFolders.title" = "Folders shared with the VM";
 "EditVMViewControllerSnapshots.atRest" = "At rest";
 "EditVMViewControllerSnapshots.atRestSnapshot" = "At rest snapshot";
 "EditVMViewControllerSnapshots.availableSnapshots" = "Available Snapshots";
@@ -480,6 +504,7 @@
 "CloneVMViewController.linkedCloneDescription" = "A linked clone shares the template's disks and only stores the differences. It is created almost instantly and uses very little disk space, but requires the original template to remain available.";
 "CloneVMViewController.clone" = "Clone";
 "CloneVMViewController.cancel" = "Cancel";
+"CreateImageFromFolderViewController.creatingImage" = "Creating %@...";
 
 "DiskImageManager.convertLinkedFailed" = "Disk images cannot be converted for a linked clone, since they depend on the template. Create a full clone instead.";
 "DiskImageManager.linkedNotSupported" = "Linked clones are not supported for this kind of virtual machine.";

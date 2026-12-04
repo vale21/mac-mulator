@@ -6,6 +6,7 @@
 //
 
 import Cocoa
+import UniformTypeIdentifiers
 
 @main
 class AppDelegate: NSObject, NSApplicationDelegate {
@@ -29,22 +30,30 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     @IBOutlet var usbDevicesMenuItem: NSMenuItem!
     @IBOutlet var usbAttachImageMenuItem: NSMenuItem!
     @IBOutlet var usbConfigureMenuItem: NSMenuItem!
+    @IBOutlet var usbDetachImageMenuItem: NSMenuItem!
     @IBOutlet var snapshotsMenuItem: NSMenuItem!
     @IBOutlet var snapshotCreateMenuItem: NSMenuItem!
     @IBOutlet var snapshotsViewRestoreMenuItem: NSMenuItem!
     @IBOutlet var showConsoleOutputmenuItem: NSMenuItem!
+    @IBOutlet var openScreenSessionMenuItem: NSMenuItem!
+    @IBOutlet var openSSHSessionMenuItem: NSMenuItem!
+    @IBOutlet var openTerminalSessionMenuItem: NSMenuItem!
     @IBOutlet var deleteVMMenuItem: NSMenuItem!
+    @IBOutlet var installToolsMenuItem: NSMenuItem!
+    @IBOutlet var installToolsSeparator: NSMenuItem!
+    @IBOutlet var sharedFoldersMenuItem: NSMenuItem!
+    @IBOutlet var addSharedFolderMenuItem: NSMenuItem!
+    @IBOutlet var deleteSharedFolderMenuItem: NSMenuItem!
+    @IBOutlet var configureSharedFoldersMenuItem: NSMenuItem!
 
     private var savedVMs: [String]? = []
+    private var toolsInstallsInProgress = Set<String>()
     private(set) var rootController: RootViewController?
     private var fileName: String?
     private(set) var initialized = false
 
-    private var openScreenSessionMenuItem: NSMenuItem?
-    private var openSSHSessionMenuItem: NSMenuItem?
-    private var openTerminalSessionMenuItem: NSMenuItem?
-
     private static let usbPassthroughMenuTag = 2701
+    private static let sharedFolderMenuTag = 2702
 
     @IBAction func preferencesMenuBarClicked(_: Any) {
         showPreferences(nil)
@@ -63,29 +72,28 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     @IBAction func attachUSBImageMenuBarClicked(_: Any) {
         Utils.showFileSelector(fileTypes: Utils.IMAGE_TYPES_USB, uponSelection: { panel in
             if let path = panel.url?.path, let virtualMachine = rootController?.currentVm {
-                for virtualDrive in virtualMachine.drives {
-                    if virtualDrive.path == path {
-                        Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.informational, message: String(format: NSLocalizedString("EditVMViewControllerHardware.imageAlreadyLoaded", comment: ""), path), virtualMachine: nil)
-                        return
-                    }
-                }
-
-                // Qemu shows disc images to the guest as a USB CD-ROM drive
-                let isDiscImage = ["iso", "cdr"].contains((path as NSString).pathExtension.lowercased())
-                let mediaType = Utils.isQemuVirtualMachine(virtualMachine) && isDiscImage ? QemuConstants.MEDIATYPE_USB_CDROM : QemuConstants.MEDIATYPE_USB
-                let newDrive = VirtualDrive(
-                    path: path,
-                    name: mediaType + "-0",
-                    format: QemuConstants.FORMAT_RAW,
-                    mediaType: mediaType,
-                    size: 0
-                )
-                virtualMachine.drives.append(newDrive)
-                virtualMachine.writeToPlist()
-
-                rootController?.attachUSBImageToVM(MacMulatorConstants.mainMenuSender, newDrive)
-                refreshVMMenus()
+                attachUSBImage(path, to: virtualMachine)
             }
+        })
+    }
+
+    @IBAction func createImageFromFolderMenuBarClicked(_: Any) {
+        Utils.showDirectorySelector(uponSelection: { panel in
+            guard let folderPath = panel.url?.path, let virtualMachine = rootController?.currentVm, let window = NSApp.mainWindow else { return }
+
+            // The user picks where the image goes; in the App Store flavor this also grants the sandbox access to it
+            let defaultPath = FolderImageCreator.defaultImagePath(for: folderPath)
+            let savePanel = NSSavePanel()
+            savePanel.directoryURL = URL(fileURLWithPath: (defaultPath as NSString).deletingLastPathComponent)
+            savePanel.nameFieldStringValue = (defaultPath as NSString).lastPathComponent
+            savePanel.allowedContentTypes = [UTType(filenameExtension: "iso") ?? .diskImage]
+            savePanel.message = String(format: NSLocalizedString("AppDelegate.createImageFromFolderSaveMessage", comment: ""), virtualMachine.displayName)
+            savePanel.beginSheetModal(for: window, completionHandler: { response in
+                guard response == .OK, let imageURL = savePanel.url else { return }
+                // The save panel already asked whether to replace an existing file
+                try? FileManager.default.removeItem(at: imageURL)
+                self.createImage(FolderImageCreator(folderPath: folderPath, imagePath: imageURL.path), for: virtualMachine, in: window)
+            })
         })
     }
 
@@ -146,6 +154,82 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         virtualMachine.usbPassthroughDeviceNames = names
         virtualMachine.writeToPlist()
         refreshUSBPassthroughMenu()
+    }
+
+    @IBAction func installToolsMenuBarClicked(_: Any) {
+        guard let virtualMachine = rootController?.currentVm, let runner = rootController?.getRunnerForRunningVM(virtualMachine) as? QemuRunner,
+              !toolsInstallsInProgress.contains(virtualMachine.id)
+        else { return }
+        let toolsName = MacMulatorConstants.MACMULATOR_TOOLS
+        guard Bundle.main.path(forResource: QemuUtils.macMulatorToolsArchive(for: virtualMachine), ofType: nil) != nil else {
+            Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.toolsNotFound", comment: ""), toolsName), virtualMachine: virtualMachine)
+            return
+        }
+        let imagePath = QemuUtils.macMulatorToolsImagePath(for: virtualMachine)
+        let attachedMessage = virtualMachine.os == QemuConstants.OS_LINUX ? "AppDelegate.toolsAttachedLinux" : "AppDelegate.toolsAttached"
+        let showFailure = { (error: Error) in
+            self.toolsInstallsInProgress.remove(virtualMachine.id)
+            Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.couldNotAttachTools", comment: ""), toolsName, error.localizedDescription), virtualMachine: virtualMachine)
+        }
+
+        // Not added to the drives of the VM: the image is only needed until the tools are installed
+        let toolsDrive = VirtualDrive(path: imagePath, name: QemuConstants.MEDIATYPE_USB_CDROM + "-tools", format: QemuConstants.FORMAT_RAW, mediaType: QemuConstants.MEDIATYPE_USB_CDROM, size: 0)
+        let attach = {
+            QemuUtils.macMulatorToolsQueue.async {
+                do {
+                    try QemuUtils.extractMacMulatorTools(for: virtualMachine)
+                } catch {
+                    DispatchQueue.main.async { showFailure(error) }
+                    return
+                }
+                DispatchQueue.main.async {
+                    runner.attachUSBImageToVM(virtualDrive: toolsDrive) { error in
+                        if let error {
+                            showFailure(error)
+                        } else {
+                            self.toolsInstallsInProgress.remove(virtualMachine.id)
+                            Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.informational, message: String(format: NSLocalizedString(attachedMessage, comment: ""), toolsName), virtualMachine: virtualMachine)
+                        }
+                    }
+                }
+            }
+        }
+        toolsInstallsInProgress.insert(virtualMachine.id)
+        if runner.isUSBImageAttachedLive(imagePath) {
+            // The guest may have ejected the disc: insert it again
+            runner.detachUSBImageFromVM(virtualDrive: toolsDrive) { _ in attach() }
+        } else {
+            attach()
+        }
+    }
+
+    @IBAction func showSharedFolderInFinderMenuBarClicked(_ sender: NSMenuItem) {
+        if let path = sender.representedObject as? String {
+            NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: path)
+        }
+    }
+
+    @IBAction func addSharedFolderMenuBarClicked(_: Any) {
+        Utils.showDirectorySelector(uponSelection: { panel in
+            if let path = panel.url?.path, let virtualMachine = rootController?.currentVm {
+                if Utils.isSharedFoldersLimitReached(virtualMachine, window: NSApp.mainWindow!) {
+                    return
+                }
+                if virtualMachine.containsSharedFolder(path) {
+                    Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.informational, message: String(format: NSLocalizedString("EditVMViewControllerSharedFolders.folderAlreadyShared", comment: ""), path), virtualMachine: virtualMachine)
+                    return
+                }
+                virtualMachine.addSharedFolder(SharedFolder(path: path, readOnly: false))
+                virtualMachine.writeToPlist()
+            }
+        })
+    }
+
+    @IBAction func deleteSharedFolderMenuBarClicked(_ sender: NSMenuItem) {
+        if let path = sender.representedObject as? String, let virtualMachine = rootController?.currentVm {
+            virtualMachine.removeSharedFolder(path)
+            virtualMachine.writeToPlist()
+        }
     }
 
     @IBAction func createNewSnapshotMenuBarClicked(_: Any) {
@@ -226,6 +310,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             tabIdentifier = "hardware"
         } else if sender as? NSMenuItem == snapshotsViewRestoreMenuItem {
             tabIdentifier = "snapshots"
+        } else if sender as? NSMenuItem == configureSharedFoldersMenuItem {
+            tabIdentifier = "sharedFolders"
         }
 
         rootController?.editVMmenuBarClicked(tabIdentifier) // The sender here determines which tab to show
@@ -300,6 +386,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                     self?.refreshUSBPassthroughMenu()
                 }
             #endif
+        }
+        NotificationCenter.default.addObserver(forName: MacMulatorConstants.SHARED_FOLDERS_CHANGED_NOTIFICATION, object: nil, queue: .main) { [weak self] _ in
+            self?.refreshVMMenus()
         }
         let userDefaults = UserDefaults.standard
 
@@ -450,7 +539,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     func refreshVMMenus() {
         defer { refreshUSBPassthroughMenu() }
         vmMenu.autoenablesItems = false
-        setupSessionMenuItems()
         preferencesMenuItem.isHidden = !PreferencesTabViewController.hasTabs()
         preferencesSeparator.isHidden = !PreferencesTabViewController.hasTabs()
 
@@ -537,23 +625,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         return nil
     }
 
-    private func setupSessionMenuItems() {
-        guard openScreenSessionMenuItem == nil, let index = vmMenu.items.firstIndex(of: pauseVMMenuItem) else { return }
-
-        let screenItem = NSMenuItem(title: NSLocalizedString("AppDelegate.openSpiceSession", comment: ""), action: #selector(openScreenSessionMenuBarClicked(_:)), keyEquivalent: "")
-        let terminalItem = NSMenuItem(title: NSLocalizedString("AppDelegate.openTerminalSession", comment: ""), action: #selector(openTerminalSessionMenuBarClicked(_:)), keyEquivalent: "")
-        let sshItem = NSMenuItem(title: NSLocalizedString("AppDelegate.openSSHSession", comment: ""), action: #selector(openSSHSessionMenuBarClicked(_:)), keyEquivalent: "")
-        var items = [NSMenuItem.separator(), screenItem, sshItem, terminalItem]
-        for (offset, item) in items.enumerated() {
-            item.target = self
-            vmMenu.insertItem(item, at: index + 1 + offset)
-        }
-
-        openSSHSessionMenuItem = sshItem
-        openScreenSessionMenuItem = screenItem
-        openTerminalSessionMenuItem = terminalItem
-    }
-
     private func updateMenusForNoVM() {
         pauseVMMenuItem.isEnabled = false
         startVMMenuItem.isEnabled = false
@@ -571,10 +642,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         snapshotCreateMenuItem.isEnabled = false
         snapshotsViewRestoreMenuItem.isEnabled = false
         usbDevicesMenuItem.isEnabled = false
+        sharedFoldersMenuItem.isEnabled = false
+        installToolsMenuItem.isHidden = true
+        installToolsSeparator.isHidden = true
         showConsoleOutputmenuItem.isEnabled = false
-        openScreenSessionMenuItem?.isEnabled = false
-        openSSHSessionMenuItem?.isEnabled = false
-        openTerminalSessionMenuItem?.isEnabled = false
+        openScreenSessionMenuItem.isEnabled = false
+        openSSHSessionMenuItem.isEnabled = false
+        openTerminalSessionMenuItem.isEnabled = false
     }
 
     private func updateMenusForTemplate() {
@@ -595,10 +669,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         snapshotCreateMenuItem.isEnabled = false
         snapshotsViewRestoreMenuItem.isEnabled = false
         usbDevicesMenuItem.isEnabled = false
+        sharedFoldersMenuItem.isEnabled = false
+        installToolsMenuItem.isHidden = true
+        installToolsSeparator.isHidden = true
         showConsoleOutputmenuItem.isEnabled = false
-        openScreenSessionMenuItem?.isEnabled = false
-        openSSHSessionMenuItem?.isEnabled = false
-        openTerminalSessionMenuItem?.isEnabled = false
+        openScreenSessionMenuItem.isEnabled = false
+        openSSHSessionMenuItem.isEnabled = false
+        openTerminalSessionMenuItem.isEnabled = false
     }
 
     private func updateMenusForVM(_ vm: VirtualMachine, rootController: RootViewController) {
@@ -616,12 +693,16 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         updateExportImportMenus(for: vm, isStopped: canConvert)
         updateConversionMenus(for: vm, canConvert: canConvert, rootController: rootController)
         updateUSBMenus(for: vm)
+        updateSharedFoldersMenu(for: vm, canEdit: canConvert || Utils.isSharedFoldersLiveEditSupported(vm))
+        installToolsMenuItem.isHidden = !Utils.isMacMulatorToolsSupported(vm)
+        installToolsSeparator.isHidden = !Utils.isMacMulatorToolsSupported(vm)
+        installToolsMenuItem.isEnabled = isRunning
         updateSessionMenus(for: vm, isRunning: isRunning)
     }
 
     private func updateSessionMenus(for vm: VirtualMachine, isRunning running: Bool) {
         let actions = VMSessionActions(vm: vm, isRunning: running)
-        openScreenSessionMenuItem?.title = actions.screenTitle
+        openScreenSessionMenuItem.title = actions.screenTitle
         for (item, action) in [(openScreenSessionMenuItem, actions.screen), (openSSHSessionMenuItem, actions.ssh), (openTerminalSessionMenuItem, actions.terminal)] {
             item?.isHidden = action.isHidden
             item?.isEnabled = action.isEnabled
@@ -690,30 +771,88 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         updateDetachImageMenu(usbDrives: usbDrives)
     }
 
-    private func updateDetachImageMenu(usbDrives: [String]) {
-        guard let usbSubmenu = usbDevicesMenuItem.submenu else { return }
-        let detachTitle = NSLocalizedString("AppDelegate.detachImage", comment: "")
-        let existingItem = usbSubmenu.items.first(where: { $0.title == detachTitle })
+    private func createImage(_ creator: FolderImageCreator, for virtualMachine: VirtualMachine, in window: NSWindow) {
+        guard let progressController = NSStoryboard(name: "EditVM", bundle: nil).instantiateController(withIdentifier: MacMulatorConstants.CREATE_IMAGE_FROM_FOLDER_CONTROLLER) as? CreateImageFromFolderViewController else { return }
 
-        if usbDrives.isEmpty {
-            if let existingItem {
-                usbSubmenu.removeItem(existingItem)
+        progressController.setCreator(creator, uponCompletion: { error in
+            if let error {
+                Utils.showAlert(window: window, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.createImageFromFolderFailed", comment: ""), creator.folderPath, error), virtualMachine: virtualMachine)
+            } else {
+                SandboxBookmarks.remember(URL(fileURLWithPath: creator.imagePath))
+                self.attachUSBImage(creator.imagePath, to: virtualMachine)
             }
+        })
+        window.contentViewController?.presentAsSheet(progressController)
+    }
+
+    private func attachUSBImage(_ path: String, to virtualMachine: VirtualMachine) {
+        if virtualMachine.drives.contains(where: { $0.path == path }) {
+            Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.informational, message: String(format: NSLocalizedString("EditVMViewControllerHardware.imageAlreadyLoaded", comment: ""), path), virtualMachine: nil)
             return
         }
 
-        let detachMenuItem: NSMenuItem
-        if let existingItem {
-            detachMenuItem = existingItem
-        } else {
-            detachMenuItem = NSMenuItem(title: detachTitle, action: nil, keyEquivalent: "")
-            detachMenuItem.submenu = NSMenu(title: detachTitle)
-            usbSubmenu.insertItem(detachMenuItem, at: usbSubmenu.index(of: usbAttachImageMenuItem) + 1)
+        // Qemu shows disc images to the guest as a USB CD-ROM drive
+        let isDiscImage = ["iso", "cdr"].contains((path as NSString).pathExtension.lowercased())
+        let mediaType = Utils.isQemuVirtualMachine(virtualMachine) && isDiscImage ? QemuConstants.MEDIATYPE_USB_CDROM : QemuConstants.MEDIATYPE_USB
+        let newDrive = VirtualDrive(
+            path: path,
+            name: mediaType + "-0",
+            format: QemuConstants.FORMAT_RAW,
+            mediaType: mediaType,
+            size: 0
+        )
+        virtualMachine.drives.append(newDrive)
+        virtualMachine.writeToPlist()
+
+        rootController?.attachUSBImageToVM(MacMulatorConstants.mainMenuSender, newDrive, to: virtualMachine)
+        refreshVMMenus()
+    }
+
+    private func updateDetachImageMenu(usbDrives: [String]) {
+        usbDetachImageMenuItem.isHidden = usbDrives.isEmpty
+        usbDetachImageMenuItem.submenu?.removeAllItems()
+        for title in usbDrives where !(usbDetachImageMenuItem.submenu?.items.contains(where: { $0.title == title }) ?? false) {
+            usbDetachImageMenuItem.submenu?.addItem(NSMenuItem(title: title, action: #selector(detachUSBImageMenuBarClicked(_:)), keyEquivalent: ""))
+        }
+    }
+
+    private func updateSharedFoldersMenu(for vm: VirtualMachine, canEdit: Bool) {
+        guard let submenu = sharedFoldersMenuItem.submenu else { return }
+        sharedFoldersMenuItem.isEnabled = Utils.isSharedFoldersSupported(vm)
+        for item in submenu.items where item.tag == AppDelegate.sharedFolderMenuTag {
+            submenu.removeItem(item)
         }
 
-        detachMenuItem.submenu?.removeAllItems()
-        for title in usbDrives where !(detachMenuItem.submenu?.items.contains(where: { $0.title == title }) ?? false) {
-            detachMenuItem.submenu?.addItem(NSMenuItem(title: title, action: #selector(detachUSBImageMenuBarClicked(_:)), keyEquivalent: ""))
+        let sharedFolders = vm.sharedFolders ?? []
+        var folderItems: [NSMenuItem] = []
+        if sharedFolders.isEmpty {
+            let emptyItem = NSMenuItem(title: NSLocalizedString("AppDelegate.noSharedFolders", comment: ""), action: nil, keyEquivalent: "")
+            emptyItem.isEnabled = false
+            folderItems.append(emptyItem)
+        }
+        for sharedFolder in sharedFolders {
+            let item = NSMenuItem(title: sharedFolder.name, action: #selector(showSharedFolderInFinderMenuBarClicked(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = sharedFolder.path
+            item.toolTip = sharedFolder.path
+            let icon = NSWorkspace.shared.icon(forFile: sharedFolder.path)
+            icon.size = NSSize(width: 16, height: 16)
+            item.image = icon
+            folderItems.append(item)
+        }
+        for (index, item) in folderItems.enumerated() {
+            item.tag = AppDelegate.sharedFolderMenuTag
+            submenu.insertItem(item, at: index)
+        }
+
+        addSharedFolderMenuItem.isEnabled = canEdit
+        deleteSharedFolderMenuItem.isEnabled = canEdit && !sharedFolders.isEmpty
+        deleteSharedFolderMenuItem.submenu?.removeAllItems()
+        for sharedFolder in sharedFolders {
+            let item = NSMenuItem(title: sharedFolder.path, action: #selector(deleteSharedFolderMenuBarClicked(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = sharedFolder.path
+            deleteSharedFolderMenuItem.submenu?.addItem(item)
         }
     }
 

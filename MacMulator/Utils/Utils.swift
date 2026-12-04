@@ -7,6 +7,7 @@
 
 import Cocoa
 import Foundation
+import Virtualization
 
 enum ValidationError: Error, CustomStringConvertible {
     case sudoNotAllowed
@@ -957,9 +958,61 @@ class Utils {
         return vm.type == MacMulatorConstants.QEMU_VM && vm.qemuCommand == nil && architectures.contains(vm.architecture)
     }
 
+    static func isVirtFSSupported(_ vm: VirtualMachine) -> Bool {
+        // Windows and macOS have no 9p driver, and the 9p device needs a PCI bus, which the ARM (versatilepb) and m68k (q800) VMs lack
+        vm.qemuCommand == nil && vm.os != QemuConstants.OS_WIN && vm.os != QemuConstants.OS_MAC && isGuestAgentSupported(vm)
+    }
+
+    static func isRtcInLocalTime(_ vm: VirtualMachine) -> Bool {
+        // Windows and the PowerPC and 68k Mac systems keep the hardware clock in local time, Linux and the others in UTC
+        vm.os == QemuConstants.OS_WIN || vm.os == QemuConstants.OS_MAC && [QemuConstants.ARCH_PPC, QemuConstants.ARCH_PPC64, QemuConstants.ARCH_68K].contains(vm.architecture)
+    }
+
+    static func virtFSSharesLimit(_ vm: VirtualMachine) -> Int? {
+        [QemuConstants.ARCH_PPC, QemuConstants.ARCH_PPC64].contains(vm.architecture) ? nil : QemuUtils.virtFSPinnedSlots.count
+    }
+
+    static func sharedFoldersLimit(_ vm: VirtualMachine) -> Int? {
+        sharedFoldersBackend(vm) == .virtFS ? virtFSSharesLimit(vm) : nil
+    }
+
+    static func isSharedFoldersLimitReached(_ vm: VirtualMachine, window: NSWindow) -> Bool {
+        guard let limit = sharedFoldersLimit(vm), (vm.sharedFolders?.count ?? 0) >= limit else { return false }
+        showAlert(window: window, style: NSAlert.Style.informational, message: String(format: NSLocalizedString("EditVMViewControllerSharedFolders.limitReached", comment: ""), limit), virtualMachine: vm)
+        return true
+    }
+
+    static func isGuestAgentSupported(_ vm: VirtualMachine) -> Bool {
+        // The guest agent channel needs a virtio serial controller on a PCI bus, which the ARM (versatilepb) and m68k (q800) VMs lack
+        isQemuVirtualMachine(vm) && [QemuConstants.ARCH_X86, QemuConstants.ARCH_X64, QemuConstants.ARCH_ARM64, QemuConstants.ARCH_PPC, QemuConstants.ARCH_PPC64].contains(vm.architecture)
+    }
+
+    static func isMacMulatorToolsSupported(_ vm: VirtualMachine) -> Bool {
+        [QemuConstants.OS_WIN, QemuConstants.OS_LINUX].contains(vm.os) && isQemuVirtualMachine(vm) && isUSBImageAttachSupported(vm)
+    }
+
     static func isCloudInitSupported(_ vm: VirtualMachine) -> Bool {
         vm.os == QemuConstants.OS_LINUX &&
             [QemuConstants.ARCH_X64, QemuConstants.ARCH_X86, QemuConstants.ARCH_ARM64].contains(vm.architecture)
+    }
+
+    static func isSharedFoldersSupported(_ vm: VirtualMachine) -> Bool {
+        vm.type == MacMulatorConstants.QEMU_VM
+    }
+
+    static func isSharedFoldersLiveEditSupported(_ vm: VirtualMachine) -> Bool {
+        sharedFoldersBackend(vm) == .spice
+    }
+
+    static func sharedFoldersBackend(_ vm: VirtualMachine) -> SharedFoldersBackend {
+        // The SPICE WebDAV server runs in the MacMulator viewer, and macOS guests have no SPICE WebDAV daemon
+        if QemuUtils.isSpiceDisplayEnabled(vm), !isHeadless(vm), vm.os != QemuConstants.OS_MAC {
+            return .spice
+        }
+        if isVirtFSSupported(vm) {
+            return .virtFS
+        }
+        return .none
     }
 
     static func getUnavailabilityMessage(_ vm: VirtualMachine) -> String {
@@ -1157,6 +1210,36 @@ class Utils {
             }
             takenPorts.insert(mapping.hostPort)
         }
+    }
+
+    static func hostAddressForGuest(_ vm: VirtualMachine) -> String? {
+        guard vm.isNetworkEnabled else { return nil }
+        switch vm.networkMode ?? QemuConstants.NETWORK_MODE_USER {
+        case QemuConstants.NETWORK_MODE_BRIDGED:
+            // On a bridged network the VM reaches the Mac at the Mac's own address on the bridged interface
+            let interfaces = VZBridgedNetworkInterface.networkInterfaces
+            guard let interface = (interfaces.first { $0.identifier == vm.physicalBridgeNetworkDevice } ?? interfaces.first)?.identifier else { return nil }
+            return hostIPv4Address(ofInterface: interface)
+        case QemuConstants.NETWORK_MODE_VMNET:
+            // vmnet gives the Mac the first address of the subnet; an isolated network doesn't reach the Mac
+            guard let network = VmnetNetwork.effectiveNetwork(withId: vm.vmnetNetworkId), network.mode != .isolated, let (subnetAddress, _) = VmnetNetwork.parseSubnet(network.subnet) else { return nil }
+            return String(cString: inet_ntoa(in_addr(s_addr: (subnetAddress + 1).bigEndian)))
+        default:
+            return QemuConstants.USER_NETWORK_HOST_ADDRESS
+        }
+    }
+
+    static func hostIPv4Address(ofInterface interfaceName: String) -> String? {
+        var interfaces: UnsafeMutablePointer<ifaddrs>?
+        guard getifaddrs(&interfaces) == 0, let firstInterface = interfaces else { return nil }
+        defer { freeifaddrs(interfaces) }
+
+        for pointer in sequence(first: firstInterface, next: { $0.pointee.ifa_next }) {
+            let entry = pointer.pointee
+            guard String(cString: entry.ifa_name) == interfaceName, let address = entry.ifa_addr, address.pointee.sa_family == sa_family_t(AF_INET) else { continue }
+            return address.withMemoryRebound(to: sockaddr_in.self, capacity: 1) { String(cString: inet_ntoa($0.pointee.sin_addr)) }
+        }
+        return nil
     }
 
     static func hostInterfaceSubnets(excludingAddresses excludedAddresses: Set<UInt32> = []) -> [(interface: String, subnet: String)] {

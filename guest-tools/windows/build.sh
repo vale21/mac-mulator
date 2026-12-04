@@ -1,0 +1,151 @@
+#!/bin/zsh
+#
+# Builds MacMulator Tools for Windows from UTM Guest Tools, with the standard virtio GPU driver of
+# Fedora's virtio-win instead of UTM's, and the Windows 11 setup disc, in build/out:
+#   - macmulator-tools.iso.zip, unzipped and attached live by VM > Install MacMulator Tools. Not in git: the
+#     "Embed MacMulator Tools" build phase (scripts/embed_macmulator_tools.sh) runs this script and copies it
+#     into the app
+#   - windows-11-drivers.iso.zip, attached to new Windows 11 VMs: Autounattend.xml and the drivers Windows Setup
+#     needs. It is small and kept in git: --update-setup-disc copies it to MacMulator/Resources
+#
+#   ./build.sh [--update-setup-disc] [version] [build number]
+#
+# The version is the one of MacMulator, e.g. "1.0.0 Beta 29" and 484: the installer, macmulator-tools-1.0.0-beta-29.exe,
+# shows "1.0.0 Beta 29 (484)", has 1.0.0.484 as file version, and writes it in its install folder as VERSION, the file MacMulator reads in the guest.
+# The ISO has the same VERSION file at its root
+#
+# Requires: brew install makensis sevenzip
+
+set -euo pipefail
+
+# makensis aborts with std::bad_alloc unless the locale is UTF-8
+export LC_ALL=en_US.UTF-8
+
+UPDATE_SETUP_DISC=false
+if [[ "${1:-}" == "--update-setup-disc" ]]; then
+    UPDATE_SETUP_DISC=true
+    shift
+fi
+MARKETING_VERSION="${1:-0.0.0}"
+BUILD_NUMBER="${2:-0}"
+VERSION="$MARKETING_VERSION ($BUILD_NUMBER)"
+# Windows file versions are four numbers: the numeric part of the version, padded to three, and the build number
+NUMBERS=(${(s:.:)${MARKETING_VERSION%%[^0-9.]*}} 0 0 0)
+FILE_VERSION="${NUMBERS[1]:-0}.${NUMBERS[2]:-0}.${NUMBERS[3]:-0}.${BUILD_NUMBER//[^0-9]/}"
+# For the name of the installer: "1.0.0 Beta 29" becomes 1.0.0-beta-29
+FILENAME_VERSION="${${(L)MARKETING_VERSION}//[^a-z0-9.]/-}"
+UTM_VERSION="0.1.271"
+UTM_URL="https://github.com/utmapp/qemu/releases/download/v10.0.2-utm/utm-guest-tools-${UTM_VERSION}.iso"
+UTM_SHA256="65b6a69b392ee01dd314c10f3dad9ebbf9c4160be43f5f0dd6bb715944d9095b"
+VIRTIO_WIN_VERSION="0.1.302"
+VIRTIO_WIN_URL="https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/archive-virtio/virtio-win-${VIRTIO_WIN_VERSION}-1/virtio-win-${VIRTIO_WIN_VERSION}.iso"
+VIRTIO_WIN_SHA256="303f7ae40dad495d6ae474fdc571df58958a4dbc5c37a522d80f9a203867949d"
+EXCLUDED_DRIVERS=(viogpudo viogpu3d)
+# Loaded by Windows Setup through setup/Autounattend.xml: no display driver, MacMulator Tools installs it later
+SETUP_DRIVERS=(qemufwcfg vioscsi viostor vioserial viorng NetKVM Balloon)
+
+HERE="${0:A:h}"
+BUILD="$HERE/build"
+UTM_ISO="$BUILD/utm-guest-tools-${UTM_VERSION}.iso"
+VIRTIO_WIN_ISO="$BUILD/virtio-win-${VIRTIO_WIN_VERSION}.iso"
+OUT="$BUILD/out"
+RESOURCES="${HERE:h:h}/MacMulator/Resources"
+
+# "error:" lines show up in Xcode's issues: the "Embed MacMulator Tools" build phase runs this script
+missing=()
+command -v makensis >/dev/null || missing+=(makensis)
+command -v 7zz >/dev/null || missing+=(sevenzip)
+if (( ${#missing} )); then
+    (( ${#missing} == 1 )) && verb="is" || verb="are"
+    echo "error: MacMulator Tools for Windows needs Homebrew's ${(j: and :)missing}, which $verb not installed. Install with: brew install ${missing}" >&2
+    exit 1
+fi
+for tool in hdiutil zip; do
+    command -v "$tool" >/dev/null || { echo "error: MacMulator Tools for Windows needs $tool, which is part of macOS but was not found" >&2; exit 1; }
+done
+
+download() {
+    local url="$1" file="$2" sha256="$3"
+    if [[ ! -f "$file" ]]; then
+        echo "Downloading ${file:t}"
+        curl -fL --progress-bar -o "$file.part" "$url"
+        mv "$file.part" "$file"
+    fi
+    echo "$sha256  $file" | shasum -a 256 -c - >/dev/null || { echo "Checksum mismatch for $file" >&2; exit 1; }
+}
+
+make_iso() {
+    local source="$1" output="$2" name="$3" short_name="$4"
+    rm -f "$output"
+    # Joliet volume names are limited to 16 characters
+    hdiutil makehybrid -quiet -iso -joliet -udf \
+        -default-volume-name "$short_name" -joliet-volume-name "${name[1,16]}" -udf-volume-name "$name" \
+        -o "$output" "$source"
+}
+
+mkdir -p "$BUILD"
+download "$UTM_URL" "$UTM_ISO" "$UTM_SHA256"
+download "$VIRTIO_WIN_URL" "$VIRTIO_WIN_ISO" "$VIRTIO_WIN_SHA256"
+
+rm -rf "$BUILD/iso" "$BUILD/payload" "$BUILD/virtio-win" "$BUILD/stage" "$BUILD/iso-stage" "$BUILD/setup-stage" "$BUILD/out"
+7zz x -y -bso0 -bsp0 -o"$BUILD/iso" "$UTM_ISO"
+7zz x -y -bso0 -bsp0 -o"$BUILD/payload" "$BUILD/iso/utm-guest-tools-${UTM_VERSION}.exe"
+7zz x -y -bso0 -bsp0 -o"$BUILD/virtio-win" "$VIRTIO_WIN_ISO" 'viogpudo/*'
+
+# Same layout as the bin/ and drivers/ trees of upstream spice-nsis
+STAGE="$BUILD/stage"
+mkdir -p "$STAGE/bin/vdagent_x86" "$STAGE/bin/vdagent_x64" "$STAGE/bin/vdagent_arm64" "$STAGE/drivers"
+cp "$BUILD/payload/"*.msi "$BUILD/payload/vc_redist.arm64.exe" "$STAGE/bin/"
+cp "$BUILD/payload/32/"* "$STAGE/bin/vdagent_x86/"
+cp "$BUILD/payload/64/"* "$STAGE/bin/vdagent_x64/"
+cp "$BUILD/payload/ARM64/"* "$STAGE/bin/vdagent_arm64/"
+cp -R "$BUILD/payload/drivers" "$STAGE/drivers/virtio"
+for driver in $EXCLUDED_DRIVERS; do
+    rm -rf "$STAGE/drivers/virtio/$driver"
+done
+cp -R "$BUILD/virtio-win/viogpudo" "$STAGE/drivers/virtio/viogpudo"
+cp "$HERE/macmulator-tools.nsis" "$HERE/driver.nsh" "$HERE/drvsetup.nsh" "$HERE/DumpLog.nsh" "$HERE/virtio-win_license.txt" "$STAGE/"
+printf '%s\n' "MacMulator Tools $VERSION" "Based on UTM Guest Tools $UTM_VERSION" \
+    "virtio GPU display-only driver (viogpudo) from virtio-win $VIRTIO_WIN_VERSION" > "$STAGE/version.txt"
+printf '%s\n' "$VERSION" > "$STAGE/VERSION"
+
+echo "Building the installer $VERSION"
+(cd "$STAGE" && makensis -V2 -DVERSION="$VERSION" -DFILE_VERSION="$FILE_VERSION" -DFILENAME_VERSION="$FILENAME_VERSION" macmulator-tools.nsis)
+INSTALLER="$STAGE/macmulator-tools-$FILENAME_VERSION.exe"
+
+mkdir -p "$OUT"
+cp "$INSTALLER" "$OUT/"
+cp "$STAGE/VERSION" "$OUT/VERSION"
+
+echo "Building the MacMulator Tools ISO"
+ISO_STAGE="$BUILD/iso-stage"
+mkdir -p "$ISO_STAGE"
+cp "$INSTALLER" "$ISO_STAGE/macmulator-tools.exe"
+cp "$HERE/virtio-win_license.txt" "$HERE/README.md" "$STAGE/VERSION" "$ISO_STAGE/"
+make_iso "$ISO_STAGE" "$OUT/macmulator-tools.iso" "MacMulator Tools" "MMTOOLS"
+# AppDelegate.installToolsMenuBarClicked expects macmulator-tools.iso inside the zip
+(cd "$OUT" && zip -q -X macmulator-tools.iso.zip macmulator-tools.iso)
+
+echo "Building the Windows 11 setup disc"
+SETUP_STAGE="$BUILD/setup-stage"
+for driver in $SETUP_DRIVERS; do
+    for arch in amd64 ARM64; do
+        if [[ -d "$STAGE/drivers/virtio/$driver/w11/$arch" ]]; then
+            mkdir -p "$SETUP_STAGE/Drivers/$driver/w11"
+            cp -R "$STAGE/drivers/virtio/$driver/w11/$arch" "$SETUP_STAGE/Drivers/$driver/w11/"
+        fi
+    done
+done
+find "$SETUP_STAGE/Drivers" -name '*.pdb' -delete
+cp "$HERE/setup/Autounattend.xml" "$HERE/virtio-win_license.txt" "$SETUP_STAGE/"
+make_iso "$SETUP_STAGE" "$OUT/windows-11-drivers.iso" "MacMulator Setup" "MMSETUP"
+# QemuUtils.createAuxiliaryDriveFilesOnDisk expects windows-11-drivers.iso inside the zip
+(cd "$OUT" && zip -q -X windows-11-drivers.iso.zip windows-11-drivers.iso)
+
+if $UPDATE_SETUP_DISC; then
+    cp "$OUT/windows-11-drivers.iso.zip" "$RESOURCES/"
+    echo "Copied windows-11-drivers.iso.zip to $RESOURCES"
+fi
+
+echo "Built in $OUT:"
+ls -lh "$OUT"

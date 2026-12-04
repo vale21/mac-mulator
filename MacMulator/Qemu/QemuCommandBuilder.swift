@@ -7,6 +7,13 @@
 
 import Foundation
 
+struct QemuVirtFSShare {
+    let path: String
+    let tag: String
+    let readOnly: Bool
+    let pciSlot: Int?
+}
+
 class QemuCommandBuilder {
     var qemuPath: String
     var executable: String
@@ -40,6 +47,9 @@ class QemuCommandBuilder {
     var portMappings: [PortMapping] = []
     var managementPort: Int32?
     var qmpSocketPath: String?
+    var guestAgentSocketPath: String?
+    var virtFSShares: [QemuVirtFSShare] = []
+    var rtcLocalTime = true
     var nic: String?
     var networkDisabled = false
     var userModeNetwork = true
@@ -103,7 +113,6 @@ class QemuCommandBuilder {
                 glOption = ",gl=on"
             }
             spice = FORMATTER + "-spice unix=on,addr=" + Utils.escape(QemuUtils.spiceSocketPath(forVMAt: basePath)) + ",disable-ticketing=on" + glOption +
-                FORMATTER + "-device virtio-serial-pci" +
                 FORMATTER + "-chardev spicevmc,id=spicechannel0,name=vdagent" +
                 FORMATTER + "-device virtserialport,chardev=spicechannel0,name=com.redhat.spice.0" +
                 FORMATTER + "-chardev spiceport,id=webdav0,name=org.spice-space.webdav.0" +
@@ -267,6 +276,21 @@ class QemuCommandBuilder {
         return self
     }
 
+    func withVirtFSShares(_ virtFSShares: [QemuVirtFSShare]) -> QemuCommandBuilder {
+        self.virtFSShares = virtFSShares
+        return self
+    }
+
+    func withRtcLocalTime(_ rtcLocalTime: Bool) -> QemuCommandBuilder {
+        self.rtcLocalTime = rtcLocalTime
+        return self
+    }
+
+    func withGuestAgentSocket(_ guestAgentSocketPath: String) -> QemuCommandBuilder {
+        self.guestAgentSocketPath = guestAgentSocketPath
+        return self
+    }
+
     func withNetworkDisabled(_ networkDisabled: Bool) -> QemuCommandBuilder {
         self.networkDisabled = networkDisabled
         return self
@@ -377,8 +401,21 @@ class QemuCommandBuilder {
         if let network, !networkDisabled {
             cmd += " " + network
         }
+        if spice != nil || guestAgentSocketPath != nil {
+            // The SPICE agent, SPICE WebDAV and QEMU guest agent channels share one virtio serial controller
+            cmd += FORMATTER + "-device virtio-serial-pci"
+        }
         if let spice {
             cmd += " " + spice
+        }
+        for (index, share) in virtFSShares.enumerated() {
+            // With security_model=none, Qemu reads and writes as the Mac user and ignores the ownership set by the guest
+            cmd += FORMATTER + "-fsdev local,id=virtfs" + String(index) + ",path=" + Utils.escape(share.path.replacingOccurrences(of: ",", with: ",,")) + ",security_model=none" + (share.readOnly ? ",readonly=on" : "")
+            cmd += FORMATTER + "-device virtio-9p-pci,fsdev=virtfs" + String(index) + ",mount_tag=" + share.tag + (share.pciSlot.map { ",addr=0x" + String($0, radix: 16) } ?? "")
+        }
+        if let guestAgentSocketPath {
+            cmd += FORMATTER + "-chardev socket,id=qga0,path=" + Utils.escape(guestAgentSocketPath) + ",server=on,wait=off"
+            cmd += FORMATTER + "-device virtserialport,chardev=qga0,name=org.qemu.guest_agent.0"
         }
         if addQmpString == true, let managementPort {
             cmd += FORMATTER + "-qmp tcp:127.0.0.1:" + String(managementPort) + ",server,nowait"
@@ -386,7 +423,7 @@ class QemuCommandBuilder {
         if let qmpSocketPath {
             cmd += FORMATTER + "-qmp unix:" + Utils.escape(qmpSocketPath) + ",server=on,wait=off"
         }
-        cmd += FORMATTER + "-rtc base=localtime,clock=host"
+        cmd += FORMATTER + "-rtc base=" + (rtcLocalTime ? "localtime" : "utc") + ",clock=host"
         if let tpmPath {
             let device = tpmDevice != nil ? tpmDevice! : QemuConstants.TPM_TIS_DEVICE
             cmd += FORMATTER + "-chardev socket,id=chrtpm,path=" + Utils.escape(QemuUtils.tpmSocketPath(forVMAt: tpmPath)) + " -tpmdev emulator,id=tpm0,chardev=chrtpm -device " + device + ",tpmdev=tpm0"

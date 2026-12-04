@@ -9,9 +9,10 @@
 "AboutBoxViewController.thirdPartyText" = "MacMulator include software di UTM, CocoaSpice, QEMU, SPICE, GLib, GStreamer, OpenSSL e di altri progetti open source, con le rispettive licenze. ";
 "AboutBoxViewController.version" = "Versione";
 "AppDelegate.cannotOpenFile" = "Non ho potuto aprire il file %@. Potrebbe essere corrotto.";
+"AppDelegate.couldNotAttachTools" = "Non è stato possibile collegare %1$@ alla VM: %2$@";
 "AppDelegate.couldNotFindExistingVMs" = "Le seguenti VM che erano configurate in MacMulator non sono state trovate: %@";
 "AppDelegate.couldNotDetachImage" = "Non è stato possibile scollegare %@ dalla VM in esecuzione: %@. Non sarà collegata al prossimo avvio.";
-"AppDelegate.detachImage" = "Disconnetti Immagine";
+"AppDelegate.noSharedFolders" = "Nessuna cartella condivisa";
 "AppDelegate.deviceInUse" = "%@ (in uso su %@)";
 "AppDelegate.deviceNotConnected" = "%@ (non assegnato a MacMulator)";
 "AppDelegate.errorDeleting" = "Errore durante la cancellazione di %@: %@";
@@ -24,6 +25,9 @@
 "AppDelegate.openSpiceSession" = "Apri una sessione SPICE";
 "AppDelegate.openTerminalSession" = "Apri una sessione Terminale";
 "AppDelegate.showVMScreen" = "Mostra lo schermo della VM";
+"AppDelegate.toolsAttached" = "%@ è ora disponibile nella VM come unità CD. In Windows, aprila ed esegui macmulator-tools.exe.";
+"AppDelegate.toolsAttachedLinux" = "%@ è ora disponibile nella VM come unità CD. In Linux, aprila ed esegui: sudo sh install.sh";
+"AppDelegate.toolsNotFound" = "%@ non è presente in questa copia di MacMulator.";
 "AppDelegate.youHaveRunningVMs" = "Ci sono VM in esecuzione.\nChiudendo MacMulator forzerai la terminazione di ciascuna.\nÉ fortemente raccomandato che siano spente correttamente, utilizzando la procedura di spegnimento nel sistema operativo guest, altrimenti potresti perdere il lavoro non salvato.\n\nVuoi continuare?";
 "EditVMViewControllerCloudInit.cloudInitLabel" = "Configura la VM con cloud-init";
 "EditVMViewControllerCloudInit.description" = "MacMulator può preconfigurare l'utente della VM e alcune impostazioni della VM. Le impostazioni vengono applicate da cloud-init all'avvio della VM.";
@@ -64,6 +68,8 @@
 "AppDelegate.changeWorkspace" = "Cambia cartella di lavoro";
 "AppDelegate.quit" = "Esci";
 "AppDelegate.workspaceNotAccessible" = "Impossibile aprire la cartella di lavoro %@: %@";
+"AppDelegate.createImageFromFolderFailed" = "Impossibile creare un'immagine disco da %@: %@";
+"AppDelegate.createImageFromFolderSaveMessage" = "Crea un'immagine disco dalla cartella e la collega a %@. L'immagine è una copia, e MacMulator non la eliminerà mai: eliminala quando non ti serve più.";
 "ConsoleViewController.loading" = "Caricamento...";
 "ConsoleViewController.vmNotRunning" = "la VM corrente non è in esecuzione";
 "ConvertVMViewController.convertingVM" = "Conversione della VM in corso. Attendere...";
@@ -93,6 +99,7 @@
 "EditVMViewController.general" = "Generali";
 "EditVMViewController.hardware" = "Hardware";
 "EditVMViewController.network" = "Network";
+"EditVMViewController.sharedFolders" = "Cartelle condivise";
 "EditVMViewController.snapshots" = "Istantanee";
 "EditVMViewController.video" = "Video";
 "EditVMViewController.windowTitle" = "Configura la VM %@";
@@ -177,6 +184,23 @@
 "EditVMViewControllerNetworkVF.phisicalDevice" = "Dispositivo";
 "EditVMViewControllerNetworkVF.portMappingsDescription" = "Nella tabella qui sotto puoi mappare le porte di questa VM su porte del Mac host. Una connessione alla \"Porta Host Mac\" sul Mac host viene inoltrata alla corrispondente \"Porta Macchina Virtuale\" di questa VM.";
 "EditVMViewControllerNetworkVF.vmnetNetwork" = "Rete";
+"EditVMViewControllerSharedFolders.addSharedFolder" = "Aggiungi cartella condivisa...";
+"EditVMViewControllerSharedFolders.backendNone" = "Non è possibile condividere cartelle con questa VM: attiva lo schermo SPICE nelle impostazioni Video.";
+"EditVMViewControllerSharedFolders.backendNoneMac" = "Non è possibile condividere cartelle con le VM macOS.";
+"EditVMViewControllerSharedFolders.backendNoneWindows" = "Non è possibile condividere cartelle con questa VM: le VM Windows richiedono lo schermo SPICE, che si attiva nelle impostazioni Video.";
+"EditVMViewControllerSharedFolders.alternativeNetwork" = "Per scambiare file, condividi una cartella in rete dal Mac (Impostazioni di Sistema > Generali > Condivisione > Condivisione file) e collegati dalla VM, dove il Mac è %@.";
+"EditVMViewControllerSharedFolders.alternativeImage" = "Una cartella può anche essere trasformata in un'immagine disco e collegata alla VM, con VM > Dispositivi USB > Crea immagine da cartella...";
+"EditVMViewControllerSharedFolders.backendSpice" = "Le cartelle sono condivise tramite SPICE e possono essere aggiunte o rimosse mentre la VM è in esecuzione. La VM richiede il demone SPICE WebDAV (spice-webdavd).";
+"EditVMViewControllerSharedFolders.backendVirtFS" = "Le cartelle sono condivise tramite VirtFS (9p), supportato nativamente da Linux.";
+"EditVMViewControllerSharedFolders.folder" = "Cartella";
+"EditVMViewControllerSharedFolders.folderAlreadyShared" = "La cartella %@ è già condivisa con questa VM.";
+"EditVMViewControllerSharedFolders.limitReached" = "Questa VM può condividere fino a %d cartelle: rimuovine una prima di aggiungerne un'altra.";
+"EditVMViewControllerSharedFolders.overLimit" = "Questa VM può condividere fino a %d cartelle: quelle segnate in rosso non sono condivise. Rimuovile, oppure attiva lo schermo SPICE per condividerle tutte.";
+"EditVMViewControllerSharedFolders.folderNotShared" = "Non condivisa: questa VM può condividere fino a %d cartelle.";
+"EditVMViewControllerSharedFolders.path" = "Percorso";
+"EditVMViewControllerSharedFolders.readOnly" = "Sola lettura";
+"EditVMViewControllerSharedFolders.shareReadOnly" = "Condividi tutte le cartelle in sola lettura";
+"EditVMViewControllerSharedFolders.title" = "Cartelle condivise con la VM";
 "EditVMViewControllerSnapshots.atRest" = "Da fermo";
 "EditVMViewControllerSnapshots.atRestSnapshot" = "Istantanea da fermo";
 "EditVMViewControllerSnapshots.availableSnapshots" = "Istantanee disponibili";
@@ -480,6 +504,7 @@
 "CloneVMViewController.linkedCloneDescription" = "Un clone collegato condivide i dischi del template e salva solo le differenze. Viene creato quasi istantaneamente e occupa pochissimo spazio, ma richiede che il template originale rimanga disponibile.";
 "CloneVMViewController.clone" = "Clona";
 "CloneVMViewController.cancel" = "Annulla";
+"CreateImageFromFolderViewController.creatingImage" = "Creazione di %@...";
 
 "DiskImageManager.convertLinkedFailed" = "Le immagini disco di un clone collegato non possono essere convertite, perché dipendono dal template. Crea invece un clone completo.";
 "DiskImageManager.linkedNotSupported" = "I cloni collegati non sono supportati per questo tipo di macchina virtuale.";

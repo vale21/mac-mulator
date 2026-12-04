@@ -13,6 +13,14 @@ class QemuUtils {
         static let bundledQemuDataPath = Bundle.main.resourcePath! + "/qemu"
     #endif
 
+    static let macMulatorToolsQueue = DispatchQueue(label: "MacMulator.tools")
+    // Qemu creates the -drive disks after the -device ones: without a fixed, high PCI slot, adding or removing a
+    // shared folder would move the disks, and break the UEFI boot entries, which refer to their PCI path.
+    // Slots 0x10 to 0x17 are free on the virt, q35 and pc machines; the PowerPC ones keep automatic slots
+    static let virtFSPinnedSlots = Array(0x10 ... 0x17)
+
+    private static var extractedMacMulatorTools = Set<String>()
+
     static func getDriveFormatDescription(_ format: String) -> String {
         if format == QemuConstants.FORMAT_RAW {
             return "(Plain data)"
@@ -209,8 +217,65 @@ class QemuUtils {
         socketPath("tp", vmPath)
     }
 
+    static func macMulatorToolsArchive(for vm: VirtualMachine) -> String {
+        vm.os == QemuConstants.OS_LINUX ? MacMulatorConstants.MACMULATOR_TOOLS_LINUX_ARCHIVE : MacMulatorConstants.MACMULATOR_TOOLS_ARCHIVE
+    }
+
+    static func macMulatorToolsVersion() -> String {
+        // The tools are built with the app and stamped with its version (scripts/embed_macmulator_tools.sh)
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.0.0"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "0"
+        return version + " (" + build + ")"
+    }
+
+    static func macMulatorToolsImagePath(for vm: VirtualMachine) -> String {
+        let image = vm.os == QemuConstants.OS_LINUX ? MacMulatorConstants.MACMULATOR_TOOLS_LINUX_IMAGE : MacMulatorConstants.MACMULATOR_TOOLS_IMAGE
+        return NSTemporaryDirectory() + "MacMulator-tools/" + image
+    }
+
+    static func extractMacMulatorTools(for vm: VirtualMachine) throws {
+        dispatchPrecondition(condition: .onQueue(macMulatorToolsQueue))
+        let archive = macMulatorToolsArchive(for: vm)
+        guard let archivePath = Bundle.main.path(forResource: archive, ofType: nil) else {
+            throw CocoaError(.fileNoSuchFile, userInfo: [NSFilePathErrorKey: archive])
+        }
+        // Extracted once per launch, so that the image matches this version of MacMulator, and never again while
+        // other VMs may have it attached. All the VMs of the same OS share it, so extractions run one at a time
+        let imagePath = macMulatorToolsImagePath(for: vm)
+        guard !extractedMacMulatorTools.contains(imagePath) || !FileManager.default.fileExists(atPath: imagePath) else { return }
+        try? FileManager.default.removeItem(atPath: imagePath)
+        try FileManager.default.unzipItem(at: URL(fileURLWithPath: archivePath), to: URL(fileURLWithPath: (imagePath as NSString).deletingLastPathComponent), skipCRC32: true)
+        extractedMacMulatorTools.insert(imagePath)
+    }
+
     static func qmpSocketPath(forVMAt vmPath: String) -> String {
         socketPath("qm", vmPath)
+    }
+
+    static func virtFSShares(for vm: VirtualMachine) -> [QemuVirtFSShare] {
+        // MacMulator Tools for Linux mounts every "mm." tag at /mnt/MacMulator/<name>. Tags are limited to 31 bytes
+        let prefix = "mm."
+        let maxNameLength = 31 - prefix.count
+        let limit = Utils.virtFSSharesLimit(vm)
+        let pinnedSlots = limit != nil ? virtFSPinnedSlots : nil
+        var shares: [QemuVirtFSShare] = []
+        // The first folders of the list, as the Shared Folders pane says
+        for sharedFolder in (vm.sharedFolders ?? []).prefix(limit ?? Int.max) where FileManager.default.fileExists(atPath: sharedFolder.path) {
+            let base = String(String(sharedFolder.name.unicodeScalars.map { CharacterSet.alphanumerics.contains($0) && $0.isASCII || "._-".unicodeScalars.contains($0) ? Character($0) : "_" }).prefix(maxNameLength))
+            var name = base
+            var counter = 2
+            while shares.contains(where: { $0.tag == prefix + name }) {
+                let suffix = "_" + String(counter)
+                name = String(base.prefix(maxNameLength - suffix.count)) + suffix
+                counter += 1
+            }
+            shares.append(QemuVirtFSShare(path: sharedFolder.path, tag: prefix + name, readOnly: vm.isSharedFolderReadOnly(sharedFolder), pciSlot: pinnedSlots?[shares.count]))
+        }
+        return shares
+    }
+
+    static func guestAgentSocketPath(forVMAt vmPath: String) -> String {
+        socketPath("ga", vmPath)
     }
 
     static func usbImageDeviceId(_ imagePath: String) -> String {
