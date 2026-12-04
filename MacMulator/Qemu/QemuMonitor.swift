@@ -67,27 +67,49 @@ class QemuJSONConnection {
         }
     }
 
-    func readMessage() throws -> [String: Any] {
+    func sendBytes(_ bytes: [UInt8]) throws {
+        try write(Data(bytes))
+    }
+
+    func readMessage(skippingInvalidLines: Bool = false) throws -> [String: Any] {
         while true {
             if let newline = pending.firstIndex(of: UInt8(ascii: "\n")) {
-                let line = pending[pending.startIndex ..< newline]
+                // The guest agent puts 0xFF before the reply to guest-sync-delimited: a stale one can precede a line
+                let line = pending[pending.startIndex ..< newline].drop(while: { $0 == 0xFF })
                 pending.removeSubrange(pending.startIndex ... newline)
                 if line.allSatisfy({ $0 == UInt8(ascii: "\r") }) {
                     continue
                 }
-                guard let message = try JSONSerialization.jsonObject(with: line) as? [String: Any] else {
+                guard let message = (try? JSONSerialization.jsonObject(with: line)) as? [String: Any] else {
+                    if skippingInvalidLines {
+                        continue
+                    }
                     throw QemuMonitorError(message: String(decoding: line, as: UTF8.self))
                 }
                 return message
             }
-
-            var buffer = [UInt8](repeating: 0, count: 4096)
-            let count = read(descriptor, &buffer, buffer.count)
-            guard count > 0 else {
-                throw QemuMonitorError(message: count == 0 ? NSLocalizedString("QemuMonitor.connectionClosed", comment: "") : String(cString: strerror(errno)))
-            }
-            pending.append(contentsOf: buffer[0 ..< count])
+            try readMore()
         }
+    }
+
+    func discardInput(through byte: UInt8) throws {
+        while true {
+            if let index = pending.firstIndex(of: byte) {
+                pending.removeSubrange(pending.startIndex ... index)
+                return
+            }
+            pending.removeAll()
+            try readMore()
+        }
+    }
+
+    private func readMore() throws {
+        var buffer = [UInt8](repeating: 0, count: 4096)
+        let count = read(descriptor, &buffer, buffer.count)
+        guard count > 0 else {
+            throw QemuMonitorError(message: count == 0 ? NSLocalizedString("QemuMonitor.connectionClosed", comment: "") : String(cString: strerror(errno)))
+        }
+        pending.append(contentsOf: buffer[0 ..< count])
     }
 
     private func write(_ data: Data, passing fileDescriptor: Int32) throws {

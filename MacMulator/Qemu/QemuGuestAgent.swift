@@ -11,11 +11,14 @@ final class QemuGuestAgent: QemuJSONConnection {
     init(socketPath: String) throws {
         // Without a guest agent running in the VM, nothing ever answers: give up quickly
         try super.init(socketPath: socketPath, timeoutSeconds: 3)
-        // Replies to an earlier client, whose commands timed out, can still be queued: skip them up to the answer to
-        // a sync with a new id
+        // An earlier client that timed out can leave half a command in the agent and half a reply in the socket. 0xFF
+        // makes the agent drop its partial input, and it sends 0xFF before the reply to guest-sync-delimited: what
+        // comes before it is stale, and so is every reply that doesn't carry the new id
         let id = Int.random(in: 1 ... Int(Int32.max))
-        try send("guest-sync", arguments: ["id": id])
-        while try (readMessage()["return"] as? Int) != id {}
+        try sendBytes([0xFF])
+        try send("guest-sync-delimited", arguments: ["id": id])
+        try discardInput(through: 0xFF)
+        while try (readMessage(skippingInvalidLines: true)["return"] as? Int) != id {}
     }
 
     func ipv4Addresses(forMACAddress macAddress: String) throws -> [String] {
