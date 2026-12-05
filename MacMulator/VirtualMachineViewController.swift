@@ -110,7 +110,6 @@ class VirtualMachineViewController: NSViewController {
     @IBOutlet var startVMButton: NSButton!
     @IBOutlet var stopVMButton: NSButton!
 
-    var listenPort: Int32 = 4444
     var rootController: RootViewController?
 
     private weak var spiceViewer: QemuSpiceViewerViewController?
@@ -857,8 +856,7 @@ class VirtualMachineViewController: NSViewController {
     private func startCurrentVM(inRecovery: Bool) {
         if let rootController {
             if let vm = rootController.currentVm {
-                listenPort += 1
-                let runner: VirtualMachineRunner = VirtualMachineRunnerFactory().create(listenPort: listenPort, vm: vm)
+                let runner: VirtualMachineRunner = VirtualMachineRunnerFactory().create(vm: vm)
 
                 rootController.setRunningVM(vm, runner)
                 setRunningStatus(vm, true)

@@ -1523,7 +1523,7 @@ class Utils {
     }
 
     static func createDummyRunnerForStoppedVM(_ vm: VirtualMachine) -> VirtualMachineRunner {
-        VirtualMachineRunnerFactory().create(listenPort: 0, vm: vm)
+        VirtualMachineRunnerFactory().create(vm: vm)
     }
 
     private static func sshKnownHostsFile(for vm: VirtualMachine) -> String? {

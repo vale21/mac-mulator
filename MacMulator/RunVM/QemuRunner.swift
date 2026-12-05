@@ -9,10 +9,8 @@ import Cocoa
 import Virtualization
 
 class QemuRunner: VirtualMachineRunner {
-    let listenPort: Int32
     let shell = Shell()
     let qemuPath: String
-    let livePreviewEnabled: Bool
     let managedVm: VirtualMachine
 
     private var bridgedForwarder: VmnetBridgedForwarder?
@@ -29,10 +27,6 @@ class QemuRunner: VirtualMachineRunner {
 
     func getManagedVM() -> VirtualMachine {
         managedVm
-    }
-
-    func getListenPort() -> Int32 {
-        listenPort
     }
 
     func getQemuCommand() -> String {
@@ -85,10 +79,6 @@ class QemuRunner: VirtualMachineRunner {
             if Utils.isCloudInitSupported(managedVm), managedVm.provisioningInformation != nil {
                 builder = builder.withCloudInitVolume(CloudInitVolume.path(for: managedVm))
             }
-            if livePreviewEnabled {
-                builder = builder.withQmpString(true)
-                builder = builder.withManagementPort(listenPort)
-            }
             if managedVm.os == QemuConstants.OS_LINUX {
                 // Expose the serial console on a socket, so that a Terminal session can be opened on it
                 builder = builder.withSerial("unix:" + Utils.shellQuote(QemuUtils.serialSocketPath(forVMAt: managedVm.path)) + ",server=on,wait=off")
@@ -118,10 +108,8 @@ class QemuRunner: VirtualMachineRunner {
         shell.readFromConsole()
     }
 
-    init(listenPort: Int32, virtualMachine: VirtualMachine) {
+    init(virtualMachine: VirtualMachine) {
         qemuPath = QemuUtils.getQemuPath()
-        livePreviewEnabled = WorkspaceState.shared.livePreviewEnabled
-        self.listenPort = listenPort
         managedVm = virtualMachine
     }
 

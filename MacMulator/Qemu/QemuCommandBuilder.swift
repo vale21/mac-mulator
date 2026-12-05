@@ -17,7 +17,6 @@ struct QemuVirtFSShare {
 class QemuCommandBuilder {
     var qemuPath: String
     var executable: String
-    var addQmpString: Bool?
     var showCursor: Bool?
     var serial: String?
     var bios: String?
@@ -45,7 +44,6 @@ class QemuCommandBuilder {
     var network: String?
     var spice: String?
     var portMappings: [PortMapping] = []
-    var managementPort: Int32?
     var qmpSocketPath: String?
     var guestAgentSocketPath: String?
     var virtFSShares: [QemuVirtFSShare] = []
@@ -261,16 +259,6 @@ class QemuCommandBuilder {
         return self
     }
 
-    func withQmpString(_ addQmpString: Bool?) -> QemuCommandBuilder {
-        self.addQmpString = addQmpString
-        return self
-    }
-
-    func withManagementPort(_ managementPort: Int32) -> QemuCommandBuilder {
-        self.managementPort = managementPort
-        return self
-    }
-
     func withQmpSocket(_ qmpSocketPath: String) -> QemuCommandBuilder {
         self.qmpSocketPath = qmpSocketPath
         return self
@@ -416,9 +404,6 @@ class QemuCommandBuilder {
         if let guestAgentSocketPath {
             cmd += FORMATTER + "-chardev socket,id=qga0,path=" + Utils.shellQuote(guestAgentSocketPath) + ",server=on,wait=off"
             cmd += FORMATTER + "-device virtserialport,chardev=qga0,name=org.qemu.guest_agent.0"
-        }
-        if addQmpString == true, let managementPort {
-            cmd += FORMATTER + "-qmp tcp:127.0.0.1:" + String(managementPort) + ",server,nowait"
         }
         if let qmpSocketPath {
             cmd += FORMATTER + "-qmp unix:" + Utils.shellQuote(qmpSocketPath) + ",server=on,wait=off"

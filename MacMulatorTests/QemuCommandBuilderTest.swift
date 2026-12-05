@@ -371,20 +371,11 @@ class QemuCommandBuilderTest: XCTestCase {
         XCTAssertEqual(1, try values(of: "-device", in: arguments(of: builder)).filter { $0 == "virtio-serial-pci" }.count)
     }
 
-    func testQmpManagementPortNeedsBothOptions() throws {
-        let portOnly = QemuCommandBuilder(qemuPath: qemuPath, architecture: QemuConstants.ARCH_X64)
-            .withManagementPort(4444)
-        XCTAssertTrue(try values(of: "-qmp", in: arguments(of: portOnly)).isEmpty)
-
-        let flagOnly = QemuCommandBuilder(qemuPath: qemuPath, architecture: QemuConstants.ARCH_X64)
-            .withQmpString(true)
-        XCTAssertTrue(try values(of: "-qmp", in: arguments(of: flagOnly)).isEmpty)
-
-        let both = QemuCommandBuilder(qemuPath: qemuPath, architecture: QemuConstants.ARCH_X64)
-            .withQmpString(true)
-            .withManagementPort(4444)
+    func testQmpSocket() throws {
+        let builder = QemuCommandBuilder(qemuPath: qemuPath, architecture: QemuConstants.ARCH_X64)
             .withQmpSocket("/tmp/qmp.sock")
-        XCTAssertEqual(["tcp:127.0.0.1:4444,server,nowait", "unix:/tmp/qmp.sock,server=on,wait=off"], try values(of: "-qmp", in: arguments(of: both)))
+
+        XCTAssertEqual(["unix:/tmp/qmp.sock,server=on,wait=off"], try values(of: "-qmp", in: arguments(of: builder)))
     }
 
     func testVirtFSShares() throws {
