@@ -186,9 +186,9 @@ class QemuRunner: VirtualMachineRunner {
             throw ValidationError.unsupportedCommandSyntax(command: command)
         }
 
-        let qemuPath = configuredQemuPath != nil ? configuredQemuPath! : globalQemuPath
-        let qemuFolder = Utils.unescape(qemuPath)
-        if !executable.starts(with: qemuFolder + "/") {
+        // Preferences stores the folder escaped: both the executable check and the version lookup need the real path
+        let qemuPath = Utils.unescape(configuredQemuPath ?? globalQemuPath)
+        if !executable.starts(with: qemuPath + "/") {
             throw ValidationError.workingPathError(qemuPath: qemuPath, command: command)
         }
 
@@ -202,7 +202,7 @@ class QemuRunner: VirtualMachineRunner {
             QemuConstants.ARCH_68K,
             QemuConstants.ARCH_RISCV32,
             QemuConstants.ARCH_RISCV64,
-        ].map { qemuFolder + "/" + $0 }
+        ].map { qemuPath + "/" + $0 }
 
         if !allowedExecutables.contains(executable) {
             throw ValidationError.executableError(allowed: allowedExecutables.joined(separator: ",\n"), command: command)

@@ -746,6 +746,28 @@ class QemuRunnerTest: XCTestCase {
         wait(for: [completed], timeout: 10)
     }
 
+    func testValidationSucceedsWithAWorkingQemuInAnEscapedFolder() throws {
+        // Preferences stores the Qemu folder escaped (e.g. "Qemu\ folder")
+        try makeFakeExecutable(QemuConstants.QEMU_IMG, output: "qemu-img version 9.2.0")
+        let vm = makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_X64)
+        let command = QemuRunner(virtualMachine: vm).getQemuCommand()
+        let configured = expectation(description: "configured folder")
+        let global = expectation(description: "global folder")
+
+        try validate(command, configuredQemuPath: Utils.escape(qemuDirectory.path)) { valid, error in
+            XCTAssertTrue(valid)
+            XCTAssertNil(error)
+            configured.fulfill()
+        }
+        try validate(command, configuredQemuPath: nil, globalQemuPath: Utils.escape(qemuDirectory.path)) { valid, error in
+            XCTAssertTrue(valid)
+            XCTAssertNil(error)
+            global.fulfill()
+        }
+
+        wait(for: [configured, global], timeout: 10)
+    }
+
     func testValidationFailsWithoutAWorkingQemu() throws {
         let vm = makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_X64)
         let command = QemuRunner(virtualMachine: vm).getQemuCommand()
