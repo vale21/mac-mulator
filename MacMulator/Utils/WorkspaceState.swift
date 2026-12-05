@@ -17,8 +17,6 @@ final class WorkspaceState {
     private static let legacyKeys = [
         MacMulatorConstants.PREFERENCE_KEY_SAVED_VMS,
         MacMulatorConstants.PREFERENCE_KEY_QEMU_PATH,
-        MacMulatorConstants.PREFERENCE_KEY_LIVE_PREVIEW_RATE,
-        MacMulatorConstants.PREFERENCE_KEY_LIVE_PREVIEW_ENABLED,
     ]
 
     private var lockHandle: FileHandle?
@@ -26,8 +24,6 @@ final class WorkspaceState {
 
     var savedVMs: [String] = []
     var qemuPath: String = Utils.getDefaultQemuFolderPath()
-    var livePreviewRate: Int = 10
-    var livePreviewEnabled: Bool = false
 
     private init() {}
 
@@ -63,8 +59,6 @@ final class WorkspaceState {
         let state: [String: Any] = [
             MacMulatorConstants.PREFERENCE_KEY_SAVED_VMS: savedVMs,
             MacMulatorConstants.PREFERENCE_KEY_QEMU_PATH: qemuPath,
-            MacMulatorConstants.PREFERENCE_KEY_LIVE_PREVIEW_RATE: livePreviewRate,
-            MacMulatorConstants.PREFERENCE_KEY_LIVE_PREVIEW_ENABLED: livePreviewEnabled,
         ]
         do {
             let data = try PropertyListSerialization.data(fromPropertyList: state, format: .xml, options: 0)
@@ -102,8 +96,6 @@ final class WorkspaceState {
 
         savedVMs = state[MacMulatorConstants.PREFERENCE_KEY_SAVED_VMS] as? [String] ?? []
         qemuPath = state[MacMulatorConstants.PREFERENCE_KEY_QEMU_PATH] as? String ?? Utils.getDefaultQemuFolderPath()
-        livePreviewRate = state[MacMulatorConstants.PREFERENCE_KEY_LIVE_PREVIEW_RATE] as? Int ?? 10
-        livePreviewEnabled = state[MacMulatorConstants.PREFERENCE_KEY_LIVE_PREVIEW_ENABLED] as? Bool ?? false
 
         if migrated, save() {
             for key in WorkspaceState.legacyKeys {

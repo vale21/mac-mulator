@@ -1,0 +1,213 @@
+//
+//  ShellTest.swift
+//  MacMulatorTests
+//
+//  Created by Vale on 05/12/26.
+//
+
+@testable import MacMulator
+import XCTest
+
+class ShellTest: XCTestCase {
+    var temporaryDirectory: URL!
+
+    override func setUpWithError() throws {
+        temporaryDirectory = FileManager.default.temporaryDirectory.appendingPathComponent("ShellTest-" + UUID().uuidString)
+        try FileManager.default.createDirectory(at: temporaryDirectory, withIntermediateDirectories: true)
+    }
+
+    override func tearDownWithError() throws {
+        try? FileManager.default.removeItem(at: temporaryDirectory)
+        temporaryDirectory = nil
+    }
+
+    func testSplitArgumentsSplitsOnWhitespace() throws {
+        XCTAssertEqual(["cp", "-c", "-R", "source", "destination"], Shell.splitArguments("cp -c  -R\tsource\n destination"))
+    }
+
+    func testSplitArgumentsOfEmptyCommand() throws {
+        XCTAssertEqual([], Shell.splitArguments(""))
+        XCTAssertEqual([], Shell.splitArguments("  \t\n "))
+    }
+
+    func testSplitArgumentsHandlesQuotingAndLineContinuations() throws {
+        let command = "/opt/qemu/qemu-system-x86_64 \\\n    -drive file=/VMs/My\\ VM/disk.qcow2,index=0 \\\n    -prom-env 'auto-boot?=true' -name \"a \\\"b\\\"\" ''"
+
+        XCTAssertEqual(["/opt/qemu/qemu-system-x86_64", "-drive", "file=/VMs/My VM/disk.qcow2,index=0", "-prom-env", "auto-boot?=true", "-name", "a \"b\"", ""], Shell.splitArguments(command))
+    }
+
+    func testSplitArgumentsKeepsBackslashEscapedCharacters() throws {
+        XCTAssertEqual(["a;b", "$HOME", "(x)", "a|b", "`c`", "a\\b"], Shell.splitArguments("a\\;b \\$HOME \\(x\\) a\\|b \\`c\\` a\\\\b"))
+    }
+
+    func testSplitArgumentsKeepsSingleQuotedTextLiteral() throws {
+        XCTAssertEqual(["$(touch pwned); rm -rf ~ | `id` & \\n \"x\""], Shell.splitArguments("'$(touch pwned); rm -rf ~ | `id` & \\n \"x\"'"))
+    }
+
+    func testSplitArgumentsHandlesEscapesInDoubleQuotes() throws {
+        XCTAssertEqual(["a\"b", "a\\b", "a$b", "a`b", "ab", "a\\nb"], Shell.splitArguments("\"a\\\"b\" \"a\\\\b\" \"a\\$b\" \"a\\`b\" \"a\\\nb\" \"a\\nb\""))
+    }
+
+    func testSplitArgumentsJoinsAdjacentQuotedParts() throws {
+        XCTAssertEqual(["file='/VMs/Bob's'.img,format=raw"], Shell.splitArguments("file=\"'\"'/VMs/Bob'\"'\"'s'\"'\".img,format=raw"))
+        XCTAssertEqual(["-drive", "file=/VMs/My VM/disk.img,format=raw"], Shell.splitArguments("-drive file='/VMs/My VM/disk.img',format=raw"))
+    }
+
+    func testSplitArgumentsKeepsEmptyQuotedArguments() throws {
+        XCTAssertEqual(["a", "", "", "b"], Shell.splitArguments("a '' \"\" b"))
+    }
+
+    func testSplitArgumentsKeepsGlobsAndTildesLiteral() throws {
+        XCTAssertEqual(["ls", "*.img", "~", "disk?.qcow2", "#comment"], Shell.splitArguments("ls *.img ~ disk?.qcow2 #comment"))
+    }
+
+    func testSplitArgumentsRejectsShellSyntax() throws {
+        XCTAssertNil(Shell.splitArguments("/opt/qemu/qemu-system-x86_64 ; touch /tmp/pwned"))
+        XCTAssertNil(Shell.splitArguments("/opt/qemu/qemu-system-x86_64 -drive file=$(touch /tmp/pwned)"))
+        XCTAssertNil(Shell.splitArguments("/opt/qemu/qemu-system-x86_64 -drive \"file=`touch /tmp/pwned`\""))
+        XCTAssertNil(Shell.splitArguments("/opt/qemu/qemu-system-x86_64 | cat"))
+        XCTAssertNil(Shell.splitArguments("/opt/qemu/qemu-system-x86_64 > /tmp/out"))
+        XCTAssertNil(Shell.splitArguments("/opt/qemu/qemu-system-x86_64 -name 'unclosed"))
+    }
+
+    func testSplitArgumentsRejectsEveryUnquotedOperator() throws {
+        for character in [";", "&", "|", "<", ">", "(", ")", "$", "`"] {
+            XCTAssertNil(Shell.splitArguments("echo a" + character + "b"), character)
+        }
+    }
+
+    func testSplitArgumentsRejectsExpansionsInDoubleQuotes() throws {
+        XCTAssertNil(Shell.splitArguments("echo \"$HOME\""))
+        XCTAssertNil(Shell.splitArguments("echo \"$(id)\""))
+        XCTAssertNil(Shell.splitArguments("echo \"`id`\""))
+    }
+
+    func testSplitArgumentsRejectsUnterminatedInput() throws {
+        XCTAssertNil(Shell.splitArguments("echo \"unclosed"))
+        XCTAssertNil(Shell.splitArguments("echo 'unclosed"))
+        XCTAssertNil(Shell.splitArguments("echo trailing\\"))
+    }
+
+    func testShellQuotedPathsAreSplitBack() throws {
+        let paths = [
+            "/VMs/Bob's Linux.macvm/disk.qcow2",
+            "/VMs/$(touch pwned)/disk.img",
+            "/VMs/a;b|c&d`e`/\"f\" (g)/disk.img",
+            "/VMs/back\\slash/new\nline/disk.img",
+            "/VMs/''/'/disk.img",
+            "",
+        ]
+
+        for path in paths {
+            XCTAssertEqual(["cp", path, "file=" + path + ",format=raw"], Shell.splitArguments("cp " + Utils.shellQuote(path) + " file=" + Utils.shellQuote(path) + ",format=raw"), path)
+        }
+    }
+
+    func testQemuCommandKeepsMaliciousDrivePathsAsSingleArguments() throws {
+        let diskPath = "/VMs/Bob's VM/$(touch pwned).qcow2"
+        let usbPath = "/VMs/\"; touch pwned; \"/usb.img"
+        let cdromPath = "/VMs/`touch pwned`/cd.iso"
+        let command = QemuCommandBuilder(qemuPath: "/opt/qemu dir", architecture: QemuConstants.ARCH_X64)
+            .withDrive(file: diskPath, format: QemuConstants.FORMAT_QCOW2, index: 0, media: QemuConstants.MEDIATYPE_DISK)
+            .withDrive(file: usbPath, format: QemuConstants.FORMAT_RAW, index: 1, media: QemuConstants.MEDIATYPE_USB)
+            .withDrive(file: cdromPath, format: QemuConstants.FORMAT_RAW, index: 2, media: QemuConstants.MEDIATYPE_USB_CDROM)
+            .build()
+
+        let arguments = try XCTUnwrap(Shell.splitArguments(command))
+
+        XCTAssertEqual("/opt/qemu dir/" + QemuConstants.ARCH_X64, arguments.first)
+        XCTAssertTrue(arguments.contains("file=" + diskPath + ",format=qcow2,index=0,media=disk"))
+        XCTAssertTrue(arguments.contains("if=none,media=disk,id=drive1,file=" + usbPath + ",cache=writethrough"))
+        XCTAssertTrue(arguments.contains("if=none,format=raw,media=cdrom,id=drive2,file.filename=" + cdromPath + ",file.locking=off,readonly=on"))
+    }
+
+    func testQemuImgCommandKeepsPathsAsSingleArguments() throws {
+        let sourcePath = "/VMs/Bob's VM/disk.qcow2"
+        let targetPath = "/VMs/$(touch pwned)/disk.img"
+        let command = QemuImgCommandBuilder(qemuPath: "/opt/qemu dir")
+            .withCommand(QemuConstants.IMAGE_CMD_CONVERT)
+            .withFormat(QemuConstants.FORMAT_QCOW2)
+            .withTargetFormat(QemuConstants.FORMAT_RAW)
+            .withName(sourcePath)
+            .withTargetName(targetPath)
+            .build()
+
+        XCTAssertEqual(["/opt/qemu dir/" + QemuConstants.QEMU_IMG, "convert", "-f", "qcow2", "-O", "raw", sourcePath, targetPath], Shell.splitArguments(command))
+    }
+
+    func testRunCommandDoesNotInterpretSubstitutions() throws {
+        let fileName = "$(touch injected)'s `touch injected` file"
+
+        let result = runCommand("touch " + Utils.shellQuote(fileName))
+
+        XCTAssertEqual(0, result.code)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: temporaryDirectory.appendingPathComponent(fileName).path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: temporaryDirectory.appendingPathComponent("injected").path))
+    }
+
+    func testRunCommandRefusesShellSyntaxWithoutRunningAnything() throws {
+        let result = runCommand("touch first ; touch second")
+
+        XCTAssertEqual(-1, result.code)
+        XCTAssertNotNil(result.message)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: temporaryDirectory.appendingPathComponent("first").path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: temporaryDirectory.appendingPathComponent("second").path))
+    }
+
+    func testRunCommandRunsInTheGivenDirectory() throws {
+        let result = runCommand("touch relative-file")
+
+        XCTAssertEqual(0, result.code)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: temporaryDirectory.appendingPathComponent("relative-file").path))
+    }
+
+    func testRunCommandAcceptsAbsoluteExecutablePaths() throws {
+        let result = runCommand("/usr/bin/touch " + Utils.shellQuote(temporaryDirectory.appendingPathComponent("absolute file").path))
+
+        XCTAssertEqual(0, result.code)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: temporaryDirectory.appendingPathComponent("absolute file").path))
+    }
+
+    func testRunCommandRunsRelativeExecutablesFromTheGivenDirectory() throws {
+        let script = temporaryDirectory.appendingPathComponent("script.sh")
+        try "#!/bin/sh\ntouch \"$1\"\n".write(to: script, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: script.path)
+
+        let result = runCommand("./script.sh 'created by script'")
+
+        XCTAssertEqual(0, result.code)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: temporaryDirectory.appendingPathComponent("created by script").path))
+    }
+
+    func testRunCommandReportsFailures() throws {
+        let result = runCommand("ls " + Utils.shellQuote(temporaryDirectory.appendingPathComponent("missing").path))
+
+        XCTAssertNotEqual(0, result.code)
+        XCTAssertNotNil(result.message)
+    }
+
+    func testRunCommandReportsMissingExecutables() throws {
+        let result = runCommand("/nonexistent/executable --flag")
+
+        XCTAssertEqual(-1, result.code)
+        XCTAssertNotNil(result.message)
+    }
+
+    func testRunCommandReportsEmptyCommands() throws {
+        let result = runCommand("   ")
+
+        XCTAssertEqual(-1, result.code)
+        XCTAssertNotNil(result.message)
+    }
+
+    private func runCommand(_ command: String) -> (code: Int32, message: String?) {
+        let completed = expectation(description: command)
+        var result: (code: Int32, message: String?) = (0, nil)
+        Shell().runCommand(command, temporaryDirectory.path, uponCompletion: { code, message in
+            result = (code, message)
+            completed.fulfill()
+        })
+        wait(for: [completed], timeout: 10)
+        return result
+    }
+}

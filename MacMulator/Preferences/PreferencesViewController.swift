@@ -47,15 +47,6 @@ class PreferencesViewController: NSViewController, NSTextFieldDelegate {
         })
     }
 
-    @IBAction func sliderChanged(_ sender: Any) {
-        let slider = sender as! NSSlider
-
-        let value = slider.intValue
-
-        WorkspaceState.shared.livePreviewRate = Int(value)
-        dirty = true
-    }
-
     override func viewWillAppear() {
         // Loaded once per opening: switching tabs must not discard a workspace folder not applied yet
         guard !loaded else { return }

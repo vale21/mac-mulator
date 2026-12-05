@@ -395,6 +395,8 @@
 "Utils.calcel" = "Cancel";
 "Utils.executableError" = "Incorrect Qemu command provided: The provided executable Is not a Qemu Executable. \n\nAllowed executables are: %@.\n\nProvided command was: %@";
 "Utils.genericError" = "The provided Qemu executable is broken or unsupported";
+"Utils.unsupportedCommandSyntax" = "Incorrect Qemu command provided: it must be a plain Qemu command line, with all quotes closed and without shell operators, substitutions or variables (such as ;, |, &, $ or `).\n\nProvided command was: %@";
+"Shell.unsupportedCommand" = "The command cannot be run, because it contains unsupported shell syntax: %@";
 "Utils.hostArchitectureNotGood" = "The VM cannot be started because it is an %@ VM and cannot run on an %@ Mac.";
 "Utils.hour" = "hour";
 "Utils.hours" = "hours";
@@ -437,6 +439,7 @@
 "VirtualizationFrameworkVirtualMachineRunner.macOSLimitReached" = "%1$@ cannot start: macOS allows at most 2 macOS virtual machines running at the same time on a Mac, and these are already running: %2$@.\n\nShut one of them down and try again.";
 "VirtualizationFrameworkVirtualMachineRunner.macOSLimitReachedElsewhere" = "%@ cannot start: macOS allows at most 2 macOS virtual machines running at the same time on a Mac, and that limit has been reached by VMs running in other apps.\n\nShut down one of those VMs and try again.";
 "VirtualizationFrameworkVirtualMachineRunner.portMappingsInactive" = "The port mappings of %1$@ will not work yet: the network %2$@ is already running for %3$@, and its port forwarding can only be set up when it starts.\n\nTo use them, stop those VMs and start %1$@ again. Do you want to start it anyway?";
+"VirtualMachineViewController.untrustedQemuCommand" = "%1$@ uses a custom Qemu command that was not set on this Mac, for example because the VM was made by someone else. Start it only if you trust this command:\n\n%2$@\n\nDo you want to start the VM with this command?";
 "VirtualizationFrameworkVirtualMachineRunner.provisioningFailed" = "Guest provisioning failed: %@";
 "VirtualizationFrameworkPauseResumeVMViewController.creatingSnapshot" = "Creating VM snapshot...";
 "VirtualizationFrameworkPauseResumeVMViewController.operating" = "Operating...";
@@ -510,6 +513,7 @@
 "DiskImageManager.linkedNotSupported" = "Linked clones are not supported for this kind of virtual machine.";
 "DiskImageManager.createLinkedFailed" = "Unable to create the linked disk: %@";
 "RootViewController.linkedCloneFailed" = "Linked clone creation failed: %@";
+"RootViewController.fullCloneFailed" = "Clone creation failed: %@";
 "RootViewController.linkedCloneUnsupportedDrives" = "The template drives are not in a format that supports linked clones.";
 "NewDiskViewController.linkedCowDisabled" = "The format of a linked clone drive cannot be changed, since it depends on the template drive.";
 "RootViewController.templateHasLinkedClones" = "Template \"%@\" cannot be deleted because it has linked clones depending on it:\n\n%@\n\nDelete the linked clones or convert them to full clones first.";

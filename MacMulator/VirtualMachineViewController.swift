@@ -110,7 +110,6 @@ class VirtualMachineViewController: NSViewController {
     @IBOutlet var startVMButton: NSButton!
     @IBOutlet var stopVMButton: NSButton!
 
-    var listenPort: Int32 = 4444
     var rootController: RootViewController?
 
     private weak var spiceViewer: QemuSpiceViewerViewController?
@@ -811,7 +810,7 @@ class VirtualMachineViewController: NSViewController {
             if vm.subtype == QemuConstants.SUB_WINDOWS_11 {
                 let swTpmPath = QemuUtils.getQemuPath(for: vm)
                 let shell = Shell()
-                shell.runCommand(Utils.escape(swTpmPath) + "/swtpm socket --tpmstate dir=" + Utils.escape(vm.path) + "/tpm  --ctrl type=unixio,path=" + Utils.escape(QemuUtils.tpmSocketPath(forVMAt: vm.path)) + "  --log level=20 --tpm2", vm.path, uponCompletion: { _, _ in
+                shell.runCommand(Utils.shellQuote(Utils.unescape(swTpmPath) + "/swtpm") + " socket --tpmstate dir=" + Utils.shellQuote(vm.path + "/tpm") + "  --ctrl type=unixio,path=" + Utils.shellQuote(QemuUtils.tpmSocketPath(forVMAt: vm.path)) + "  --log level=20 --tpm2", vm.path, uponCompletion: { _, _ in
                     print("swtpm done")
                 })
             }
@@ -826,7 +825,19 @@ class VirtualMachineViewController: NSViewController {
         }
     }
 
-    private func startVM(sender _: Any, inRecovery: Bool) {
+    private func startVM(sender: Any, inRecovery: Bool) {
+        if let vm = rootController?.currentVm, Utils.isQemuVirtualMachine(vm), !QemuUtils.isQemuCommandTrusted(vm), let window = view.window {
+            // The custom command was not set in this Mac (e.g. the VM was made by someone else): it runs only if the user accepts it
+            let message = String(format: NSLocalizedString("VirtualMachineViewController.untrustedQemuCommand", comment: ""), vm.displayName, vm.qemuCommand ?? "")
+            Utils.showPrompt(window: window, style: NSAlert.Style.warning, message: message, completionHandler: { response in
+                if response.rawValue == Utils.ALERT_RESP_OK {
+                    guard self.rootController?.currentVm === vm else { return }
+                    QemuUtils.trustQemuCommand(of: vm)
+                    self.startVM(sender: sender, inRecovery: inRecovery)
+                }
+            }, virtualMachine: vm)
+            return
+        }
         if let vm = rootController?.currentVm, Utils.isQemuVirtualMachine(vm), vm.usesVmnetNetwork, #available(macOS 26.0, *), let window = view.window,
            let blocking = VmnetNetworkManager.shared.virtualMachinesBlockingPortMappings(of: vm)
         {
@@ -845,8 +856,7 @@ class VirtualMachineViewController: NSViewController {
     private func startCurrentVM(inRecovery: Bool) {
         if let rootController {
             if let vm = rootController.currentVm {
-                listenPort += 1
-                let runner: VirtualMachineRunner = VirtualMachineRunnerFactory().create(listenPort: listenPort, vm: vm)
+                let runner: VirtualMachineRunner = VirtualMachineRunnerFactory().create(vm: vm)
 
                 rootController.setRunningVM(vm, runner)
                 setRunningStatus(vm, true)

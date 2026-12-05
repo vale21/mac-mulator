@@ -377,7 +377,14 @@ class RootViewController: NSSplitViewController, NSWindowDelegate {
         let uniqueName = cloneName(of: vmToClone.displayName, linked: false)
         let newVMPath = Utils.computeVMPath(vmName: uniqueName)
         let shell = Shell()
-        shell.runCommand("cp -c -R " + Utils.escape(vmToClone.path) + " " + Utils.escape(newVMPath), NSHomeDirectory(), uponCompletion: { _, _ in
+        shell.runCommand("cp -c -R " + Utils.shellQuote(vmToClone.path) + " " + Utils.shellQuote(newVMPath), NSHomeDirectory(), uponCompletion: { terminationCode, errorMessage in
+            guard terminationCode == 0 else {
+                try? FileManager.default.removeItem(atPath: newVMPath)
+                DispatchQueue.main.async {
+                    Utils.showAlert(window: self.view.window!, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("RootViewController.fullCloneFailed", comment: ""), errorMessage ?? ""), virtualMachine: vmToClone)
+                }
+                return
+            }
             self.registerClone(at: newVMPath, displayName: uniqueName)
         })
     }

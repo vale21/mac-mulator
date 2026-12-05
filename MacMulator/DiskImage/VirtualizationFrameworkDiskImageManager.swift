@@ -80,15 +80,15 @@ class VirtualizationFrameworkDiskImageManager: DiskImageManager {
                 callback(code, message)
             }
 
-            Shell().runCommand("/usr/sbin/diskutil image create blank --fs None --format ASIF --size " + String(stackSize) + " " + Utils.escape(tempPath), path, uponCompletion: { code, message in
+            Shell().runCommand("/usr/sbin/diskutil image create blank --fs None --format ASIF --size " + String(stackSize) + " " + Utils.shellQuote(tempPath), path, uponCompletion: { code, message in
                 guard code == 0 else { return fail(code, message) }
 
                 // The base layer comes first, followed by every layer above it as a shadow, the drive being the topmost one.
                 let chain = Utils.backingChain(endingAt: backingPath)
-                let stackCommand = "/usr/sbin/diskutil image attach --noMount --readOnly " + Utils.escape(chain[0]) + (chain.dropFirst() + [drivePath]).map { " --shadow " + Utils.escape($0) }.joined()
+                let stackCommand = "/usr/sbin/diskutil image attach --noMount --readOnly " + Utils.shellQuote(chain[0]) + (chain.dropFirst() + [drivePath]).map { " --shadow " + Utils.shellQuote($0) }.joined()
                 self.attachDevice(stackCommand, path, uponCompletion: { stackDevice, message in
                     guard let stackDevice else { return fail(-1, message) }
-                    self.attachDevice("/usr/sbin/diskutil image attach --noMount " + Utils.escape(tempPath), path, uponCompletion: { targetDevice, message in
+                    self.attachDevice("/usr/sbin/diskutil image attach --noMount " + Utils.shellQuote(tempPath), path, uponCompletion: { targetDevice, message in
                         guard let targetDevice else {
                             Shell().runCommand("/usr/sbin/diskutil eject " + stackDevice, path, uponCompletion: { _, _ in fail(-1, message) })
                             return
@@ -158,7 +158,7 @@ class VirtualizationFrameworkDiskImageManager: DiskImageManager {
                 } else {
                     let shell = Shell()
 
-                    let command = "/usr/sbin/diskutil image resize --size " + String(virtualDrive.size) + "GiB " + Utils.escape(virtualDrive.path)
+                    let command = "/usr/sbin/diskutil image resize --size " + String(virtualDrive.size) + "GiB " + Utils.shellQuote(virtualDrive.path)
 
                     shell.runCommand(command, path, uponCompletion: callback)
                 }
@@ -195,7 +195,7 @@ class VirtualizationFrameworkDiskImageManager: DiskImageManager {
             #endif
         } else {
             let shell = Shell()
-            let command = "/usr/sbin/diskutil image create blank --fs none --format ASIF --size " + String(virtualDrive.size) + "GiB " + Utils.escape(drivePath)
+            let command = "/usr/sbin/diskutil image create blank --fs none --format ASIF --size " + String(virtualDrive.size) + "GiB " + Utils.shellQuote(drivePath)
 
             shell.runCommand(command, path, uponCompletion: callback)
         }
@@ -298,7 +298,7 @@ class VirtualizationFrameworkDiskImageManager: DiskImageManager {
             #else
                 let shell = Shell()
 
-                let command = "/usr/sbin/diskutil image info " + Utils.escape(drivePath)
+                let command = "/usr/sbin/diskutil image info " + Utils.shellQuote(drivePath)
 
                 shell.runCommand(command, path, uponCompletion: { terminationCcode, errorMessage in
                     callback(terminationCcode, terminationCcode == 0 ? shell.readFromStandardOutput() : errorMessage ?? shell.readFromStandardError())

@@ -120,6 +120,9 @@
 		3BBD5EB430C01A01008A88A5 /* QemuGuestAgent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBD5EB230C01A01008A88A5 /* QemuGuestAgent.swift */; };
 		3BBD5EB630C06B16008A88A5 /* CreateImageFromFolderViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBD5EB530C06B16008A88A5 /* CreateImageFromFolderViewController.swift */; };
 		3BBD5EB730C06B16008A88A5 /* CreateImageFromFolderViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBD5EB530C06B16008A88A5 /* CreateImageFromFolderViewController.swift */; };
+		3BBD5EB930C3E604008A88A5 /* ShellTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBD5EB830C3E604008A88A5 /* ShellTest.swift */; };
+		3BBD5EBB30C3EED8008A88A5 /* QemuRunnerTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBD5EBA30C3EED8008A88A5 /* QemuRunnerTest.swift */; };
+		3BBD5EBD30C3F0B1008A88A5 /* QemuCommandBuilderTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBD5EBC30C3F0B1008A88A5 /* QemuCommandBuilderTest.swift */; };
 		3BBFB8A42808495C00DBCAAB /* VirtualizationFrameworkVirtualMachineRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBFB8A32808495C00DBCAAB /* VirtualizationFrameworkVirtualMachineRunner.swift */; };
 		3BC0C5A3307400000000A003 /* CocoaSpiceNoUsb in Frameworks */ = {isa = PBXBuildFile; productRef = 3BC0C5A2307400000000A002 /* CocoaSpiceNoUsb */; };
 		3BC4761D2CE4A71D00AEC13A /* EFI_ARM.fd in Resources */ = {isa = PBXBuildFile; fileRef = 3BC4761C2CE4A71D00AEC13A /* EFI_ARM.fd */; };
@@ -366,7 +369,10 @@
 		3BBC26A8307A970600603BA6 /* ThirdPartyLicenses.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = ThirdPartyLicenses.txt; sourceTree = "<group>"; };
 		3BBC4BB525DE74020001CA02 /* QemuUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QemuUtils.swift; sourceTree = "<group>"; };
 		3BBD5EB230C01A01008A88A5 /* QemuGuestAgent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QemuGuestAgent.swift; sourceTree = "<group>"; };
-		3BBD5EB530C06B16008A88A5 /* CreateImageFromFolderViewController.swift */ = {isa = PBXFileReference; path = CreateImageFromFolderViewController.swift; sourceTree = "<group>"; };
+		3BBD5EB530C06B16008A88A5 /* CreateImageFromFolderViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateImageFromFolderViewController.swift; sourceTree = "<group>"; };
+		3BBD5EB830C3E604008A88A5 /* ShellTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellTest.swift; sourceTree = "<group>"; };
+		3BBD5EBA30C3EED8008A88A5 /* QemuRunnerTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QemuRunnerTest.swift; sourceTree = "<group>"; };
+		3BBD5EBC30C3F0B1008A88A5 /* QemuCommandBuilderTest.swift */ = {isa = PBXFileReference; path = QemuCommandBuilderTest.swift; sourceTree = "<group>"; };
 		3BBFB8A32808495C00DBCAAB /* VirtualizationFrameworkVirtualMachineRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VirtualizationFrameworkVirtualMachineRunner.swift; sourceTree = "<group>"; };
 		3BC4761C2CE4A71D00AEC13A /* EFI_ARM.fd */ = {isa = PBXFileReference; lastKnownFileType = file; path = EFI_ARM.fd; sourceTree = "<group>"; };
 		3BC4761E2CE4A77A00AEC13A /* EFI_VARS_ARM.fd */ = {isa = PBXFileReference; lastKnownFileType = file; path = EFI_VARS_ARM.fd; sourceTree = "<group>"; };
@@ -544,6 +550,9 @@
 				3B391F0125C075F50030E914 /* Info.plist */,
 				3BFF48E226C2D4AF0093408E /* MacMulatorTests-Bridging-Header.h */,
 				3B59CBA630B601F600EF86EC /* VirtualMachineFactory.swift */,
+				3BBD5EB830C3E604008A88A5 /* ShellTest.swift */,
+				3BBD5EBA30C3EED8008A88A5 /* QemuRunnerTest.swift */,
+				3BBD5EBC30C3F0B1008A88A5 /* QemuCommandBuilderTest.swift */,
 			);
 			path = MacMulatorTests;
 			sourceTree = "<group>";
@@ -1100,6 +1109,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3BBD5EB930C3E604008A88A5 /* ShellTest.swift in Sources */,
+				3BBD5EBD30C3F0B1008A88A5 /* QemuCommandBuilderTest.swift in Sources */,
+				3BBD5EBB30C3EED8008A88A5 /* QemuRunnerTest.swift in Sources */,
 				3B59CBA730B601F600EF86EC /* VirtualMachineFactory.swift in Sources */,
 				3BFF48DF26C2D2AD0093408E /* UtilsTest.swift in Sources */,
 			);

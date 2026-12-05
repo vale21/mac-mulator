@@ -104,7 +104,7 @@ class EditVMViewControllerAdvanced: NSViewController, NSTextFieldDelegate, NSTex
     func textDidChange(_ notification: Notification) {
         if (notification.object as? NSTextView) == fullCommandView {
             if let virtualMachine {
-                let runner = QemuRunner(listenPort: 4444, virtualMachine: virtualMachine)
+                let runner = QemuRunner(virtualMachine: virtualMachine)
                 let originalCommand = runner.getQemuCommand()
 
                 if fullCommandView.string != originalCommand {
@@ -116,6 +116,7 @@ class EditVMViewControllerAdvanced: NSViewController, NSTextFieldDelegate, NSTex
                 } else {
                     virtualMachine.qemuCommand = nil
                 }
+                QemuUtils.trustQemuCommand(of: virtualMachine)
             }
         }
     }
@@ -139,7 +140,7 @@ class EditVMViewControllerAdvanced: NSViewController, NSTextFieldDelegate, NSTex
     #endif
 
     private func updateQemuCommand(_ virtualMachine: VirtualMachine) {
-        let runner = QemuRunner(listenPort: 4444, virtualMachine: virtualMachine)
+        let runner = QemuRunner(virtualMachine: virtualMachine)
         fullCommandView.string = runner.getQemuCommand()
         qemuPathView.stringValue = QemuUtils.getQemuPath(for: virtualMachine)
     }

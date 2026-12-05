@@ -17,7 +17,6 @@ struct QemuVirtFSShare {
 class QemuCommandBuilder {
     var qemuPath: String
     var executable: String
-    var addQmpString: Bool?
     var showCursor: Bool?
     var serial: String?
     var bios: String?
@@ -45,7 +44,6 @@ class QemuCommandBuilder {
     var network: String?
     var spice: String?
     var portMappings: [PortMapping] = []
-    var managementPort: Int32?
     var qmpSocketPath: String?
     var guestAgentSocketPath: String?
     var virtFSShares: [QemuVirtFSShare] = []
@@ -112,7 +110,7 @@ class QemuCommandBuilder {
             if enable3d ?? false {
                 glOption = ",gl=on"
             }
-            spice = FORMATTER + "-spice unix=on,addr=" + Utils.escape(QemuUtils.spiceSocketPath(forVMAt: basePath)) + ",disable-ticketing=on" + glOption +
+            spice = FORMATTER + "-spice unix=on,addr=" + Utils.shellQuote(QemuUtils.spiceSocketPath(forVMAt: basePath)) + ",disable-ticketing=on" + glOption +
                 FORMATTER + "-chardev spicevmc,id=spicechannel0,name=vdagent" +
                 FORMATTER + "-device virtserialport,chardev=spicechannel0,name=com.redhat.spice.0" +
                 FORMATTER + "-chardev spiceport,id=webdav0,name=org.spice-space.webdav.0" +
@@ -184,26 +182,26 @@ class QemuCommandBuilder {
     func withDrive(file: String, format: String, index: Int, media: String) -> QemuCommandBuilder {
         if media == QemuConstants.MEDIATYPE_USB_CDROM {
             var driveString = FORMATTER + "-device usb-storage,id=" + QemuUtils.usbImageDeviceId(file) + ",drive=drive" + String(index) + ",removable=true,bootindex=" + String(index) + ",bus=usb-bus.0"
-            driveString.append(FORMATTER + " -drive \"if=none,format=raw,media=cdrom,id=drive" + String(index) + ",file.filename=" + file + ",file.locking=off,readonly=on\"")
+            driveString.append(FORMATTER + " -drive if=none,format=raw,media=cdrom,id=drive" + String(index) + ",file.filename=" + Utils.shellQuote(file) + ",file.locking=off,readonly=on")
             drives.append(driveString)
         } else if media == QemuConstants.MEDIATYPE_USB {
             var driveString = FORMATTER + "-device usb-storage,id=" + QemuUtils.usbImageDeviceId(file) + ",drive=drive" + String(index) + ",removable=false"
-            driveString.append(" -drive \"if=none,media=disk,id=drive" + String(index) + ",file=" + file + ",cache=writethrough\"")
+            driveString.append(" -drive if=none,media=disk,id=drive" + String(index) + ",file=" + Utils.shellQuote(file) + ",cache=writethrough")
             drives.append(driveString)
         } else if media == QemuConstants.MEDIATYPE_NVME {
-            var driveString = FORMATTER + "-drive file=" + Utils.escape(file)
+            var driveString = FORMATTER + "-drive file=" + Utils.shellQuote(file)
             driveString.append(",if=none,id=nvme_" + String(index) + ",index=" + String(index) + ",cache=writethrough")
             driveString.append(" -device nvme,drive=nvme_" + String(index) + ",serial=MACMULATOR_NVME_" + String(index))
             drives.append(driveString)
         } else if media == QemuConstants.MEDIATYPE_NVRAM {
-            var driveString = FORMATTER + "-drive file=" + Utils.escape(file)
+            var driveString = FORMATTER + "-drive file=" + Utils.shellQuote(file)
             if format != QemuConstants.FORMAT_UNKNOWN {
                 driveString.append(",format=" + format)
             }
             driveString.append(",if=pflash,index=1")
             drives.append(driveString)
         } else {
-            var driveString = FORMATTER + "-drive file=" + Utils.escape(file)
+            var driveString = FORMATTER + "-drive file=" + Utils.shellQuote(file)
             if format != QemuConstants.FORMAT_UNKNOWN {
                 driveString.append(",format=" + format)
             }
@@ -220,17 +218,17 @@ class QemuCommandBuilder {
     }
 
     func withEfi(file: String) -> QemuCommandBuilder {
-        efi = Utils.escape(file)
+        efi = Utils.shellQuote(file)
         return self
     }
 
     func withEfiSecure(file: String) -> QemuCommandBuilder {
-        efiSecure = Utils.escape(file)
+        efiSecure = Utils.shellQuote(file)
         return self
     }
 
     func withEfiVars(file: String, global: Bool) -> QemuCommandBuilder {
-        efiVars = Utils.escape(file)
+        efiVars = Utils.shellQuote(file)
         globalClause = global ? FORMATTER + "-global driver=cfi.pflash01,property=secure,value=on" : ""
         return self
     }
@@ -258,16 +256,6 @@ class QemuCommandBuilder {
         } else {
             network = network! + FORMATTER + "-device " + device + ",netdev=" + name
         }
-        return self
-    }
-
-    func withQmpString(_ addQmpString: Bool?) -> QemuCommandBuilder {
-        self.addQmpString = addQmpString
-        return self
-    }
-
-    func withManagementPort(_ managementPort: Int32) -> QemuCommandBuilder {
-        self.managementPort = managementPort
         return self
     }
 
@@ -308,10 +296,10 @@ class QemuCommandBuilder {
     }
 
     func build() -> String {
-        var cmd = Utils.escape(qemuPath) + "/" + executable
+        var cmd = Utils.shellQuote(Utils.unescape(qemuPath) + "/" + executable)
         #if APPSTORE
             // The bundled Qemu cannot locate its firmware relative to the executable: point it to the app's copy.
-            cmd += FORMATTER + "-L " + Utils.escape(QemuUtils.bundledQemuDataPath)
+            cmd += FORMATTER + "-L " + Utils.shellQuote(QemuUtils.bundledQemuDataPath)
             cmd += FORMATTER + "-audio coreaudio"
         #endif
         if let serial {
@@ -393,7 +381,7 @@ class QemuCommandBuilder {
             cmd += " " + drive
         }
         if let cloudInitVolume {
-            cmd += FORMATTER + "-drive if=none,id=cidata,format=raw,readonly=on,file=" + Utils.escape(cloudInitVolume)
+            cmd += FORMATTER + "-drive if=none,id=cidata,format=raw,readonly=on,file=" + Utils.shellQuote(cloudInitVolume)
             // A CD-ROM (/dev/sr0 in Linux) does not take the name of a disk: a virtio disk would become vda, and the VM disk vdb
             cmd += FORMATTER + "-device virtio-scsi-pci,id=cidata-scsi"
             cmd += FORMATTER + "-device scsi-cd,drive=cidata,bus=cidata-scsi.0"
@@ -410,23 +398,20 @@ class QemuCommandBuilder {
         }
         for (index, share) in virtFSShares.enumerated() {
             // With security_model=none, Qemu reads and writes as the Mac user and ignores the ownership set by the guest
-            cmd += FORMATTER + "-fsdev local,id=virtfs" + String(index) + ",path=" + Utils.escape(share.path.replacingOccurrences(of: ",", with: ",,")) + ",security_model=none" + (share.readOnly ? ",readonly=on" : "")
+            cmd += FORMATTER + "-fsdev local,id=virtfs" + String(index) + ",path=" + Utils.shellQuote(share.path.replacingOccurrences(of: ",", with: ",,")) + ",security_model=none" + (share.readOnly ? ",readonly=on" : "")
             cmd += FORMATTER + "-device virtio-9p-pci,fsdev=virtfs" + String(index) + ",mount_tag=" + share.tag + (share.pciSlot.map { ",addr=0x" + String($0, radix: 16) } ?? "")
         }
         if let guestAgentSocketPath {
-            cmd += FORMATTER + "-chardev socket,id=qga0,path=" + Utils.escape(guestAgentSocketPath) + ",server=on,wait=off"
+            cmd += FORMATTER + "-chardev socket,id=qga0,path=" + Utils.shellQuote(guestAgentSocketPath) + ",server=on,wait=off"
             cmd += FORMATTER + "-device virtserialport,chardev=qga0,name=org.qemu.guest_agent.0"
         }
-        if addQmpString == true, let managementPort {
-            cmd += FORMATTER + "-qmp tcp:127.0.0.1:" + String(managementPort) + ",server,nowait"
-        }
         if let qmpSocketPath {
-            cmd += FORMATTER + "-qmp unix:" + Utils.escape(qmpSocketPath) + ",server=on,wait=off"
+            cmd += FORMATTER + "-qmp unix:" + Utils.shellQuote(qmpSocketPath) + ",server=on,wait=off"
         }
         cmd += FORMATTER + "-rtc base=" + (rtcLocalTime ? "localtime" : "utc") + ",clock=host"
         if let tpmPath {
             let device = tpmDevice != nil ? tpmDevice! : QemuConstants.TPM_TIS_DEVICE
-            cmd += FORMATTER + "-chardev socket,id=chrtpm,path=" + Utils.escape(QemuUtils.tpmSocketPath(forVMAt: tpmPath)) + " -tpmdev emulator,id=tpm0,chardev=chrtpm -device " + device + ",tpmdev=tpm0"
+            cmd += FORMATTER + "-chardev socket,id=chrtpm,path=" + Utils.shellQuote(QemuUtils.tpmSocketPath(forVMAt: tpmPath)) + " -tpmdev emulator,id=tpm0,chardev=chrtpm -device " + device + ",tpmdev=tpm0"
         }
 
         return cmd

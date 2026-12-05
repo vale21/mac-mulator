@@ -144,7 +144,7 @@ extension DiskImageManager {
             }
         #endif
         let shell = Shell()
-        shell.runCommand("/usr/sbin/diskutil image info --plist " + Utils.escape(imagePath), (imagePath as NSString).deletingLastPathComponent, uponCompletion: { terminationCode, _ in
+        shell.runCommand("/usr/sbin/diskutil image info --plist " + Utils.shellQuote(imagePath), (imagePath as NSString).deletingLastPathComponent, uponCompletion: { terminationCode, _ in
             guard terminationCode == 0, let info = try? PropertyListSerialization.propertyList(from: Data(shell.readFromStandardOutput().utf8), format: nil) as? [String: Any] else {
                 callback(nil, self.asifHeaderHasParent(imagePath))
                 return

@@ -46,12 +46,12 @@ class QemuImgCommandBuilder {
     }
 
     func withName(_ name: String) -> QemuImgCommandBuilder {
-        self.name = Utils.escape(name)
+        self.name = Utils.shellQuote(name)
         return self
     }
 
     func withTargetName(_ targetName: String) -> QemuImgCommandBuilder {
-        self.targetName = targetName
+        self.targetName = Utils.shellQuote(targetName)
         return self
     }
 
@@ -61,7 +61,7 @@ class QemuImgCommandBuilder {
     }
 
     func withBackingFile(_ backingFile: String) -> QemuImgCommandBuilder {
-        self.backingFile = Utils.escape(backingFile)
+        self.backingFile = Utils.shellQuote(backingFile)
         return self
     }
 
@@ -76,7 +76,7 @@ class QemuImgCommandBuilder {
     }
 
     func build() -> String {
-        var cmd = Utils.escape(qemuPath) + "/" + executable
+        var cmd = Utils.shellQuote(Utils.unescape(qemuPath) + "/" + executable)
 
         if let command {
             cmd += " " + command
