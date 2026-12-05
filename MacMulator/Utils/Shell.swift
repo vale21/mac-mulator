@@ -146,7 +146,7 @@ class Shell {
         return arguments
     }
 
-    private static func resolveExecutable(_ executable: String, _ currentDirectoryPath: String) -> URL {
+    private static func resolveExecutable(_ executable: String, _ currentDirectoryPath: String) -> URL? {
         if !executable.contains("/") {
             let searchPath = ProcessInfo.processInfo.environment["PATH"] ?? "/usr/bin:/bin:/usr/sbin:/sbin"
             for directory in searchPath.split(separator: ":") {
@@ -155,6 +155,7 @@ class Shell {
                     return URL(fileURLWithPath: candidate)
                 }
             }
+            return nil
         }
         return URL(fileURLWithPath: executable, relativeTo: URL(fileURLWithPath: currentDirectoryPath, isDirectory: true))
     }
