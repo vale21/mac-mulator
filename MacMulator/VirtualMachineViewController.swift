@@ -832,6 +832,7 @@ class VirtualMachineViewController: NSViewController {
             let message = String(format: NSLocalizedString("VirtualMachineViewController.untrustedQemuCommand", comment: ""), vm.displayName, vm.qemuCommand ?? "")
             Utils.showPrompt(window: window, style: NSAlert.Style.warning, message: message, completionHandler: { response in
                 if response.rawValue == Utils.ALERT_RESP_OK {
+                    guard self.rootController?.currentVm === vm else { return }
                     QemuUtils.trustQemuCommand(of: vm)
                     self.startVM(sender: sender, inRecovery: inRecovery)
                 }
