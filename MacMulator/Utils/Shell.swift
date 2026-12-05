@@ -48,6 +48,7 @@ class Shell {
                 }
             } catch {
                 print(error.localizedDescription)
+                self.stderr.append(contentsOf: error.localizedDescription)
                 callback(-1, error.localizedDescription)
             }
         }
