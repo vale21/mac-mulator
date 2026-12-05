@@ -116,6 +116,7 @@ class EditVMViewControllerAdvanced: NSViewController, NSTextFieldDelegate, NSTex
                 } else {
                     virtualMachine.qemuCommand = nil
                 }
+                QemuUtils.trustQemuCommand(of: virtualMachine)
             }
         }
     }

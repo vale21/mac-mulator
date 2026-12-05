@@ -91,7 +91,7 @@ class QemuRunner: VirtualMachineRunner {
             }
             if managedVm.os == QemuConstants.OS_LINUX {
                 // Expose the serial console on a socket, so that a Terminal session can be opened on it
-                builder = builder.withSerial("unix:" + Utils.escape(QemuUtils.serialSocketPath(forVMAt: managedVm.path)) + ",server=on,wait=off")
+                builder = builder.withSerial("unix:" + Utils.shellQuote(QemuUtils.serialSocketPath(forVMAt: managedVm.path)) + ",server=on,wait=off")
             }
             builder = builder.withNetworkDisabled(!managedVm.isNetworkEnabled)
             builder = builder.withQmpSocket(QemuUtils.qmpSocketPath(forVMAt: managedVm.path))
@@ -193,34 +193,30 @@ class QemuRunner: VirtualMachineRunner {
             throw ValidationError.sudoNotAllowed
         }
 
+        // A custom command may come from the plist of a VM made by someone else: it must be a plain Qemu invocation
+        guard let arguments = Shell.splitArguments(command), let executable = arguments.first else {
+            throw ValidationError.unsupportedCommandSyntax(command: command)
+        }
+
         let qemuPath = configuredQemuPath != nil ? configuredQemuPath! : globalQemuPath
-        // The command runs through a shell, so the directory appears escaped in it (see QemuCommandBuilder).
-        let escapedQemuPath = Utils.escape(qemuPath)
-        if !command.starts(with: escapedQemuPath) {
+        let qemuFolder = Utils.unescape(qemuPath)
+        if !executable.starts(with: qemuFolder + "/") {
             throw ValidationError.workingPathError(qemuPath: qemuPath, command: command)
         }
 
         let allowedExecutables: [String] = [
-            String(escapedQemuPath + "/" + QemuConstants.ARCH_PPC),
-            String(escapedQemuPath + "/" + QemuConstants.ARCH_PPC64),
-            String(escapedQemuPath + "/" + QemuConstants.ARCH_X86),
-            String(escapedQemuPath + "/" + QemuConstants.ARCH_X64),
-            String(escapedQemuPath + "/" + QemuConstants.ARCH_ARM),
-            String(escapedQemuPath + "/" + QemuConstants.ARCH_ARM64),
-            String(escapedQemuPath + "/" + QemuConstants.ARCH_68K),
-            String(escapedQemuPath + "/" + QemuConstants.ARCH_RISCV32),
-            String(escapedQemuPath + "/" + QemuConstants.ARCH_RISCV64),
-        ]
+            QemuConstants.ARCH_PPC,
+            QemuConstants.ARCH_PPC64,
+            QemuConstants.ARCH_X86,
+            QemuConstants.ARCH_X64,
+            QemuConstants.ARCH_ARM,
+            QemuConstants.ARCH_ARM64,
+            QemuConstants.ARCH_68K,
+            QemuConstants.ARCH_RISCV32,
+            QemuConstants.ARCH_RISCV64,
+        ].map { qemuFolder + "/" + $0 }
 
-        var matched = false
-        for executable in allowedExecutables {
-            if command.starts(with: executable) {
-                matched = true
-                break
-            }
-        }
-
-        if !matched {
+        if !allowedExecutables.contains(executable) {
             throw ValidationError.executableError(allowed: allowedExecutables.joined(separator: ",\n"), command: command)
         }
 
@@ -577,7 +573,7 @@ class QemuRunner: VirtualMachineRunner {
         let socketPaths = QemuUtils.networkSocketPaths(forVMAt: managedVm.path)
 
         // vmnet runs in MacMulator, which has the com.apple.vm.networking entitlement: Qemu only exchanges frames with it
-        return "dgram,local.type=unix,local.path=" + Utils.escape(socketPaths.qemu) + ",remote.type=unix,remote.path=" + Utils.escape(socketPaths.macMulator)
+        return "dgram,local.type=unix,local.path=" + Utils.shellQuote(socketPaths.qemu) + ",remote.type=unix,remote.path=" + Utils.shellQuote(socketPaths.macMulator)
     }
 
     private func startNetwork() throws {

@@ -13,6 +13,7 @@ enum ValidationError: Error, CustomStringConvertible {
     case sudoNotAllowed
     case workingPathError(qemuPath: String, command: String)
     case executableError(allowed: String, command: String)
+    case unsupportedCommandSyntax(command: String)
     case snapshotError(vmType: String)
     case genericError
 
@@ -24,6 +25,8 @@ enum ValidationError: Error, CustomStringConvertible {
             String(format: NSLocalizedString("Utils.workingPathError", comment: ""), qemuPath, Utils.truncateString(command, 25))
         case let .executableError(allowed, command):
             String(format: NSLocalizedString("Utils.executableError", comment: ""), allowed, Utils.truncateString(command, 50))
+        case let .unsupportedCommandSyntax(command):
+            String(format: NSLocalizedString("Utils.unsupportedCommandSyntax", comment: ""), Utils.truncateString(command, 50))
         case let .snapshotError(vmType):
             String(format: NSLocalizedString("Utils.snapshotError", comment: ""), vmType)
         case .genericError:

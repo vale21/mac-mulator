@@ -6,6 +6,7 @@
 //
 
 import Cocoa
+import CryptoKit
 
 class QemuUtils {
     #if APPSTORE
@@ -278,6 +279,19 @@ class QemuUtils {
         socketPath("ga", vmPath)
     }
 
+    static func isQemuCommandTrusted(_ vm: VirtualMachine) -> Bool {
+        guard let command = vm.qemuCommand else { return true }
+        // Trust is kept in the user defaults, out of the VM bundle: a VM made by someone else cannot mark its own command as trusted
+        let trustedCommands = UserDefaults.standard.dictionary(forKey: MacMulatorConstants.PREFERENCE_KEY_TRUSTED_QEMU_COMMANDS) as? [String: String]
+        return trustedCommands?[vm.path] == qemuCommandDigest(command)
+    }
+
+    static func trustQemuCommand(of vm: VirtualMachine) {
+        var trustedCommands = UserDefaults.standard.dictionary(forKey: MacMulatorConstants.PREFERENCE_KEY_TRUSTED_QEMU_COMMANDS) as? [String: String] ?? [:]
+        trustedCommands[vm.path] = vm.qemuCommand.map(qemuCommandDigest)
+        UserDefaults.standard.set(trustedCommands, forKey: MacMulatorConstants.PREFERENCE_KEY_TRUSTED_QEMU_COMMANDS)
+    }
+
     static func usbImageDeviceId(_ imagePath: String) -> String {
         let hash = Utils.stableHash(imagePath)
         return "usbimg-" + String(UInt32(truncatingIfNeeded: hash ^ (hash >> 32)), radix: 16)
@@ -368,7 +382,7 @@ class QemuUtils {
         try? fileManager.moveItem(atPath: virtualMachine.path + "/" + QemuConstants.OPENCORE + ".img", toPath: virtualMachine.path + "/opencore-0.img")
         try? fileManager.removeItem(at: URL(fileURLWithPath: virtualMachine.path + "/__MACOSX"))
         let shell = Shell()
-        shell.runCommand("hdiutil attach -noverify " + Utils.escape(virtualMachine.path) + "/opencore-0.img", virtualMachine.path) { terminationCode, errorMessage in
+        shell.runCommand("hdiutil attach -noverify " + Utils.shellQuote(virtualMachine.path + "/opencore-0.img"), virtualMachine.path) { terminationCode, errorMessage in
 
             let shell2 = Shell()
             shell2.runCommand("system_profiler SPHardwareDataType -json", virtualMachine.path, uponCompletion: { terminationCode, errorMessage in
@@ -513,6 +527,10 @@ class QemuUtils {
 
     static func requiresOpenCore(_ vm: VirtualMachine) -> Bool {
         vm.os == QemuConstants.OS_MAC && vm.architecture == QemuConstants.ARCH_X64 // || (vm.subtype == QemuConstants.SUB_WINDOWS_11 && vm.architecture == QemuConstants.ARCH_X64)
+    }
+
+    private static func qemuCommandDigest(_ command: String) -> String {
+        SHA256.hash(data: Data(command.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
     private static func socketPath(_ prefix: String, _ vmPath: String) -> String {

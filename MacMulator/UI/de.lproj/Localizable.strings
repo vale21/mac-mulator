@@ -395,6 +395,8 @@
 "Utils.calcel" = "Abbrechen";
 "Utils.executableError" = "Falscher Qemu-Befehl angegeben: Das angegebene Programm ist kein Qemu-Programm. \n\nZulässige Programme sind: %@.\n\nAngegebener Befehl: %@";
 "Utils.genericError" = "Das angegebene Qemu-Programm ist beschädigt oder nicht unterstützt";
+"Utils.unsupportedCommandSyntax" = "Falscher Qemu-Befehl angegeben: Er muss eine einfache Qemu-Befehlszeile sein, mit geschlossenen Anführungszeichen und ohne Shell-Operatoren, Ersetzungen oder Variablen (wie ;, |, &, $ oder `).\n\nAngegebener Befehl: %@";
+"Shell.unsupportedCommand" = "Der Befehl kann nicht ausgeführt werden, da er nicht unterstützte Shell-Syntax enthält: %@";
 "Utils.hostArchitectureNotGood" = "Die VM kann nicht gestartet werden, da es sich um eine %@-VM handelt, die nicht auf einem %@-Mac laufen kann.";
 "Utils.hour" = "Stunde";
 "Utils.hours" = "Stunden";
@@ -437,6 +439,7 @@
 "VirtualizationFrameworkVirtualMachineRunner.macOSLimitReached" = "%1$@ kann nicht gestartet werden: macOS erlaubt auf einem Mac höchstens 2 gleichzeitig laufende macOS-VMs, und diese laufen bereits: %2$@.\n\nFahre eine davon herunter und versuche es erneut.";
 "VirtualizationFrameworkVirtualMachineRunner.macOSLimitReachedElsewhere" = "%@ kann nicht gestartet werden: macOS erlaubt auf einem Mac höchstens 2 gleichzeitig laufende macOS-VMs, und dieses Limit ist durch VMs in anderen Apps erreicht.\n\nFahre eine dieser VMs herunter und versuche es erneut.";
 "VirtualizationFrameworkVirtualMachineRunner.portMappingsInactive" = "Die Port-Zuordnungen von %1$@ funktionieren noch nicht: Das Netzwerk %2$@ wird bereits von %3$@ verwendet, und seine Portweiterleitung kann nur beim Start eingerichtet werden.\n\nUm sie zu nutzen, stoppe diese VMs und starte %1$@ erneut. Trotzdem starten?";
+"VirtualMachineViewController.untrustedQemuCommand" = "%1$@ verwendet einen eigenen Qemu-Befehl, der nicht auf diesem Mac festgelegt wurde, zum Beispiel weil die VM von jemand anderem erstellt wurde. Starte sie nur, wenn du diesem Befehl vertraust:\n\n%2$@\n\nMöchtest du die VM mit diesem Befehl starten?";
 "VirtualizationFrameworkVirtualMachineRunner.provisioningFailed" = "Gastbereitstellung fehlgeschlagen: %@";
 "VirtualizationFrameworkPauseResumeVMViewController.creatingSnapshot" = "VM-Snapshot wird erstellt...";
 "VirtualizationFrameworkPauseResumeVMViewController.operating" = "Vorgang läuft...";
@@ -510,6 +513,7 @@
 "DiskImageManager.linkedNotSupported" = "Verknüpfte Klone werden für diese Art von virtueller Maschine nicht unterstützt.";
 "DiskImageManager.createLinkedFailed" = "Das verknüpfte Laufwerk konnte nicht erstellt werden: %@";
 "RootViewController.linkedCloneFailed" = "Erstellen des verknüpften Klons fehlgeschlagen: %@";
+"RootViewController.fullCloneFailed" = "Erstellen des Klons fehlgeschlagen: %@";
 "RootViewController.linkedCloneUnsupportedDrives" = "Die Laufwerke der Vorlage haben kein Format, das verknüpfte Klone unterstützt.";
 "NewDiskViewController.linkedCowDisabled" = "Das Format eines Laufwerks eines verknüpften Klons kann nicht geändert werden, da es vom Laufwerk der Vorlage abhängt.";
 "RootViewController.templateHasLinkedClones" = "Die Vorlage \"%@\" kann nicht gelöscht werden, da verknüpfte Klone von ihr abhängen:\n\n%@\n\nLösche zuerst die verknüpften Klone oder wandle sie in vollständige Klone um.";

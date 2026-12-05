@@ -69,6 +69,7 @@ class MacMulatorConstants {
     static let PREFERENCE_KEY_LIVE_PREVIEW_RATE = "livePreviewRate"
     static let PREFERENCE_KEY_LIVE_PREVIEW_ENABLED = "livePreviewEnabled"
     static let PREFERENCE_KEY_VMNET_NETWORKS = "vmnetNetworks"
+    static let PREFERENCE_KEY_TRUSTED_QEMU_COMMANDS = "trustedQemuCommands"
 
     static let APP_STATE_FILE = ".macmulator.plist"
     static let MACMULATOR_TOOLS = "MacMulator Tools"

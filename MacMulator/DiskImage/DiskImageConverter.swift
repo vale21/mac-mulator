@@ -105,7 +105,7 @@ class DiskImageConverter {
             }
         }
 
-        let command = "/usr/sbin/diskutil image create from --format " + targetFormat + " " + Utils.escape(sourcePath) + " " + Utils.escape(destinationPath)
+        let command = "/usr/sbin/diskutil image create from --format " + targetFormat + " " + Utils.shellQuote(sourcePath) + " " + Utils.shellQuote(destinationPath)
         shell.runCommand(command, (destinationPath as NSString).deletingLastPathComponent, uponCompletion: { terminationCode, errorMessage in
             callback(terminationCode, terminationCode == 0 ? nil : self.pruneDiskutilProgress(errorMessage ?? shell.readFromStandardError()))
         })
@@ -119,7 +119,7 @@ class DiskImageConverter {
         let path = (destinationPath as NSString).deletingLastPathComponent
 
         let createShell = Shell()
-        let createCommand = "/usr/sbin/diskutil image create blank --fs None --format ASIF --size " + String(sourceSize) + " " + Utils.escape(destinationPath)
+        let createCommand = "/usr/sbin/diskutil image create blank --fs None --format ASIF --size " + String(sourceSize) + " " + Utils.shellQuote(destinationPath)
         createShell.runCommand(createCommand, path, uponCompletion: { terminationCode, errorMessage in
             guard terminationCode == 0 else {
                 callback(terminationCode, errorMessage)
@@ -127,7 +127,7 @@ class DiskImageConverter {
             }
 
             let attachShell = Shell()
-            let attachCommand = "/usr/sbin/diskutil image attach --noMount " + Utils.escape(destinationPath)
+            let attachCommand = "/usr/sbin/diskutil image attach --noMount " + Utils.shellQuote(destinationPath)
             attachShell.runCommand(attachCommand, path, uponCompletion: { terminationCode, errorMessage in
                 // The first token of the output is the /dev node of the attached image (e.g. /dev/disk8).
                 guard terminationCode == 0,
@@ -149,7 +149,7 @@ class DiskImageConverter {
 
                 // Write through the raw device node, which is much faster than the buffered one.
                 let rawDevice = device.replacingOccurrences(of: "/dev/disk", with: "/dev/rdisk")
-                let copyCommand = "/bin/dd if=" + Utils.escape(sourcePath) + " of=" + rawDevice + " bs=1m conv=sparse status=progress"
+                let copyCommand = "/bin/dd if=" + Utils.shellQuote(sourcePath) + " of=" + rawDevice + " bs=1m conv=sparse status=progress"
                 copyShell.runCommand(copyCommand, path, uponCompletion: { copyTerminationCode, copyErrorMessage in
                     // Always detach the image, even if the copy failed.
                     let detachShell = Shell()
@@ -181,7 +181,7 @@ class DiskImageConverter {
             .withFormat(sourceFormat)
             .withTargetFormat(targetFormat)
             .withName(sourcePath)
-            .withTargetName(Utils.escape(destinationPath))
+            .withTargetName(destinationPath)
             .build()
 
         shell.runCommand(command, (destinationPath as NSString).deletingLastPathComponent, uponCompletion: { terminationCode, errorMessage in

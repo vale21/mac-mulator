@@ -395,6 +395,8 @@
 "Utils.calcel" = "Annuler";
 "Utils.executableError" = "Commande Qemu incorrecte fournie : L’exécutable fourni n’est pas un exécutable Qemu valide.\n\nExécutables autorisés : %@.\n\nCommande fournie : %@";
 "Utils.genericError" = "L’exécutable Qemu fourni est défectueux ou non pris en charge";
+"Utils.unsupportedCommandSyntax" = "Commande Qemu incorrecte fournie : elle doit être une simple ligne de commande Qemu, avec tous les guillemets fermés et sans opérateurs, substitutions ou variables du shell (comme ;, |, &, $ ou `).\n\nCommande fournie : %@";
+"Shell.unsupportedCommand" = "Impossible d’exécuter la commande, car elle contient une syntaxe du shell non prise en charge : %@";
 "Utils.hostArchitectureNotGood" = "La VM ne peut pas démarrer car il s’agit d’une VM %@ qui ne peut pas fonctionner sur un Mac %@.";
 "Utils.hour" = "heure";
 "Utils.hours" = "heures";
@@ -437,6 +439,7 @@
 "VirtualizationFrameworkVirtualMachineRunner.macOSLimitReached" = "Impossible de démarrer %1$@ : macOS autorise au maximum 2 machines virtuelles macOS en même temps sur un Mac, et celles-ci sont déjà en cours d'exécution : %2$@.\n\nArrêtez-en une et réessayez.";
 "VirtualizationFrameworkVirtualMachineRunner.macOSLimitReachedElsewhere" = "Impossible de démarrer %@ : macOS autorise au maximum 2 machines virtuelles macOS en même temps sur un Mac, et cette limite est atteinte par des VM exécutées dans d'autres apps.\n\nArrêtez l'une de ces VM et réessayez.";
 "VirtualizationFrameworkVirtualMachineRunner.portMappingsInactive" = "Les redirections de ports de %1$@ ne fonctionneront pas encore : le réseau %2$@ est déjà utilisé par %3$@, et ses redirections ne peuvent être configurées qu'à son démarrage.\n\nPour les utiliser, arrêtez ces VM et redémarrez %1$@. Voulez-vous la démarrer quand même ?";
+"VirtualMachineViewController.untrustedQemuCommand" = "%1$@ utilise une commande Qemu personnalisée qui n’a pas été définie sur ce Mac, par exemple parce que la VM a été créée par quelqu’un d’autre. Ne la démarrez que si vous faites confiance à cette commande :\n\n%2$@\n\nVoulez-vous démarrer la VM avec cette commande ?";
 "VirtualizationFrameworkVirtualMachineRunner.provisioningFailed" = "Échec du provisionnement de l’invité : %@";
 "VirtualizationFrameworkPauseResumeVMViewController.creatingSnapshot" = "Création de l’instantané de la VM...";
 "VirtualizationFrameworkPauseResumeVMViewController.operating" = "Opération en cours...";
@@ -510,6 +513,7 @@
 "DiskImageManager.linkedNotSupported" = "Les clones liés ne sont pas pris en charge pour ce type de machine virtuelle.";
 "DiskImageManager.createLinkedFailed" = "Impossible de créer le disque lié : %@";
 "RootViewController.linkedCloneFailed" = "Échec de la création du clone lié : %@";
+"RootViewController.fullCloneFailed" = "Échec de la création du clone : %@";
 "RootViewController.linkedCloneUnsupportedDrives" = "Les disques du modèle ne sont pas dans un format compatible avec les clones liés.";
 "NewDiskViewController.linkedCowDisabled" = "Le format d'un disque de clone lié ne peut pas être modifié, car il dépend du disque du modèle.";
 "RootViewController.templateHasLinkedClones" = "Le modèle \"%@\" ne peut pas être supprimé car des clones liés en dépendent :\n\n%@\n\nSupprimez d'abord les clones liés ou convertissez-les en clones complets.";
