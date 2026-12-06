@@ -190,6 +190,8 @@ class EditVMViewControllerSharedFolders: NSViewController, NSTableViewDataSource
             NSLocalizedString("EditVMViewControllerSharedFolders.backendSpice", comment: "")
         case .virtFS:
             virtFSDescription()
+        case .virtioFS:
+            NSLocalizedString(virtualMachine?.os == QemuConstants.OS_MAC ? "EditVMViewControllerSharedFolders.backendVirtioFSMac" : "EditVMViewControllerSharedFolders.backendVirtioFSLinux", comment: "")
         case .none:
             noSharingDescription()
         }
@@ -203,6 +205,9 @@ class EditVMViewControllerSharedFolders: NSViewController, NSTableViewDataSource
 
     private func noSharingDescription() -> String {
         guard let virtualMachine else { return NSLocalizedString("EditVMViewControllerSharedFolders.backendNone", comment: "") }
+        if virtualMachine.type == MacMulatorConstants.APPLE_VM {
+            return NSLocalizedString("EditVMViewControllerSharedFolders.backendNoneAppleMac", comment: "")
+        }
         let reason = switch virtualMachine.os {
         case QemuConstants.OS_MAC:
             "EditVMViewControllerSharedFolders.backendNoneMac"

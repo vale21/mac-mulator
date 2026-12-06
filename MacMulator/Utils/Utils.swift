@@ -1000,14 +1000,22 @@ class Utils {
     }
 
     static func isSharedFoldersSupported(_ vm: VirtualMachine) -> Bool {
-        vm.type == MacMulatorConstants.QEMU_VM
+        vm.type == MacMulatorConstants.QEMU_VM || vm.type == MacMulatorConstants.APPLE_VM
+    }
+
+    static func isVirtioFSSupported(_ vm: VirtualMachine) -> Bool {
+        // macOS guests mount VirtioFS shares from macOS 13
+        vm.type == MacMulatorConstants.APPLE_VM && (vm.os != QemuConstants.OS_MAC || isMacVersionGreaterOrEqualThan(subtype: vm.subtype, target: QemuConstants.SUB_MAC_VENTURA))
     }
 
     static func isSharedFoldersLiveEditSupported(_ vm: VirtualMachine) -> Bool {
-        sharedFoldersBackend(vm) == .spice
+        [.spice, .virtioFS].contains(sharedFoldersBackend(vm))
     }
 
     static func sharedFoldersBackend(_ vm: VirtualMachine) -> SharedFoldersBackend {
+        if vm.type == MacMulatorConstants.APPLE_VM {
+            return isVirtioFSSupported(vm) ? .virtioFS : .none
+        }
         // The SPICE WebDAV server runs in the MacMulator viewer, and macOS guests have no SPICE WebDAV daemon
         if QemuUtils.isSpiceDisplayEnabled(vm), !isHeadless(vm), vm.os != QemuConstants.OS_MAC {
             return .spice

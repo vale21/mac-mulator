@@ -186,12 +186,15 @@
 "EditVMViewControllerNetworkVF.vmnetNetwork" = "Réseau";
 "EditVMViewControllerSharedFolders.addSharedFolder" = "Ajouter un dossier partagé...";
 "EditVMViewControllerSharedFolders.backendNone" = "Impossible de partager des dossiers avec cette VM : activez l’affichage SPICE dans les réglages Vidéo.";
+"EditVMViewControllerSharedFolders.backendNoneAppleMac" = "Impossible de partager des dossiers avec cette VM : elle nécessite macOS 13 Ventura ou une version ultérieure.";
 "EditVMViewControllerSharedFolders.backendNoneMac" = "Impossible de partager des dossiers avec les VM macOS.";
 "EditVMViewControllerSharedFolders.backendNoneWindows" = "Impossible de partager des dossiers avec cette VM : les VM Windows ont besoin de l’affichage SPICE, qui s’active dans les réglages Vidéo.";
 "EditVMViewControllerSharedFolders.alternativeNetwork" = "Pour échanger des fichiers, partagez un dossier sur le réseau depuis le Mac (Réglages Système > Général > Partage > Partage de fichiers) et connectez-vous-y depuis la VM, où le Mac est %@.";
 "EditVMViewControllerSharedFolders.alternativeImage" = "Un dossier peut aussi être transformé en image disque et connecté à la VM, avec VM > Périphériques USB > Créer une image à partir d’un dossier...";
 "EditVMViewControllerSharedFolders.backendSpice" = "Les dossiers sont partagés via SPICE et peuvent être ajoutés ou retirés pendant l’exécution de la VM. La VM nécessite le démon SPICE WebDAV (spice-webdavd).";
 "EditVMViewControllerSharedFolders.backendVirtFS" = "Les dossiers sont partagés via VirtFS (9p), pris en charge nativement par Linux.";
+"EditVMViewControllerSharedFolders.backendVirtioFSLinux" = "Les dossiers sont partagés via VirtioFS et peuvent être ajoutés ou supprimés pendant que la VM est en cours d'exécution. Pour les utiliser sous Linux, montez-les avec : sudo mount -t virtiofs MacMulator /mnt/MacMulator";
+"EditVMViewControllerSharedFolders.backendVirtioFSMac" = "Les dossiers sont partagés via VirtioFS et peuvent être ajoutés ou supprimés pendant que la VM est en cours d'exécution. macOS les monte automatiquement dans /Volumes/My Shared Files.";
 "EditVMViewControllerSharedFolders.folder" = "Dossier";
 "EditVMViewControllerSharedFolders.folderAlreadyShared" = "Le dossier %@ est déjà partagé avec cette VM.";
 "EditVMViewControllerSharedFolders.limitReached" = "Cette VM peut partager jusqu’à %d dossiers : supprimez-en un avant d’en ajouter un autre.";

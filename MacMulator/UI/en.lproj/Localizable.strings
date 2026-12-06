@@ -186,12 +186,15 @@
 "EditVMViewControllerNetworkVF.vmnetNetwork" = "Network";
 "EditVMViewControllerSharedFolders.addSharedFolder" = "Add shared folder...";
 "EditVMViewControllerSharedFolders.backendNone" = "Folders cannot be shared with this VM: enable the SPICE display in the Video settings.";
+"EditVMViewControllerSharedFolders.backendNoneAppleMac" = "Folders cannot be shared with this VM: it needs macOS 13 Ventura or later.";
 "EditVMViewControllerSharedFolders.backendNoneMac" = "Folders cannot be shared with macOS VMs.";
 "EditVMViewControllerSharedFolders.backendNoneWindows" = "Folders cannot be shared with this VM: Windows VMs need the SPICE display, which can be enabled in the Video settings.";
 "EditVMViewControllerSharedFolders.alternativeNetwork" = "To exchange files, share a folder over the network from the Mac (System Settings > General > Sharing > File Sharing) and connect to it from the VM, where the Mac is %@.";
 "EditVMViewControllerSharedFolders.alternativeImage" = "A folder can also be turned into a disc image and attached to the VM, with VM > USB devices > Create image from folder...";
 "EditVMViewControllerSharedFolders.backendSpice" = "Folders are shared through SPICE, and can be added or removed while the VM is running. The VM needs the SPICE WebDAV daemon (spice-webdavd).";
 "EditVMViewControllerSharedFolders.backendVirtFS" = "Folders are shared through VirtFS (9p), which Linux supports natively.";
+"EditVMViewControllerSharedFolders.backendVirtioFSLinux" = "Folders are shared through VirtioFS, and can be added or removed while the VM is running. To use them in Linux, mount them with: sudo mount -t virtiofs MacMulator /mnt/MacMulator";
+"EditVMViewControllerSharedFolders.backendVirtioFSMac" = "Folders are shared through VirtioFS, and can be added or removed while the VM is running. macOS mounts them automatically in /Volumes/My Shared Files.";
 "EditVMViewControllerSharedFolders.folder" = "Folder";
 "EditVMViewControllerSharedFolders.folderAlreadyShared" = "The folder %@ is already shared with this VM.";
 "EditVMViewControllerSharedFolders.limitReached" = "This VM can share up to %d folders: remove one before adding another.";

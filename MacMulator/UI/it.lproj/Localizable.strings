@@ -186,12 +186,15 @@
 "EditVMViewControllerNetworkVF.vmnetNetwork" = "Rete";
 "EditVMViewControllerSharedFolders.addSharedFolder" = "Aggiungi cartella condivisa...";
 "EditVMViewControllerSharedFolders.backendNone" = "Non è possibile condividere cartelle con questa VM: attiva lo schermo SPICE nelle impostazioni Video.";
+"EditVMViewControllerSharedFolders.backendNoneAppleMac" = "Non è possibile condividere cartelle con questa VM: è necessario macOS 13 Ventura o successivo.";
 "EditVMViewControllerSharedFolders.backendNoneMac" = "Non è possibile condividere cartelle con le VM macOS.";
 "EditVMViewControllerSharedFolders.backendNoneWindows" = "Non è possibile condividere cartelle con questa VM: le VM Windows richiedono lo schermo SPICE, che si attiva nelle impostazioni Video.";
 "EditVMViewControllerSharedFolders.alternativeNetwork" = "Per scambiare file, condividi una cartella in rete dal Mac (Impostazioni di Sistema > Generali > Condivisione > Condivisione file) e collegati dalla VM, dove il Mac è %@.";
 "EditVMViewControllerSharedFolders.alternativeImage" = "Una cartella può anche essere trasformata in un'immagine disco e collegata alla VM, con VM > Dispositivi USB > Crea immagine da cartella...";
 "EditVMViewControllerSharedFolders.backendSpice" = "Le cartelle sono condivise tramite SPICE e possono essere aggiunte o rimosse mentre la VM è in esecuzione. La VM richiede il demone SPICE WebDAV (spice-webdavd).";
 "EditVMViewControllerSharedFolders.backendVirtFS" = "Le cartelle sono condivise tramite VirtFS (9p), supportato nativamente da Linux.";
+"EditVMViewControllerSharedFolders.backendVirtioFSLinux" = "Le cartelle sono condivise tramite VirtioFS e possono essere aggiunte o rimosse mentre la VM è in esecuzione. Per usarle in Linux, montale con: sudo mount -t virtiofs MacMulator /mnt/MacMulator";
+"EditVMViewControllerSharedFolders.backendVirtioFSMac" = "Le cartelle sono condivise tramite VirtioFS e possono essere aggiunte o rimosse mentre la VM è in esecuzione. macOS le monta automaticamente in /Volumes/My Shared Files.";
 "EditVMViewControllerSharedFolders.folder" = "Cartella";
 "EditVMViewControllerSharedFolders.folderAlreadyShared" = "La cartella %@ è già condivisa con questa VM.";
 "EditVMViewControllerSharedFolders.limitReached" = "Questa VM può condividere fino a %d cartelle: rimuovine una prima di aggiungerne un'altra.";
