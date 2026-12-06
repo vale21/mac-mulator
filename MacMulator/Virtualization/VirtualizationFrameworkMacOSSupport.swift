@@ -68,6 +68,9 @@ class VirtualizationFrameworkMacOSSupport: VirtualizationFrameworkSupport {
             }
 
             virtualMachineConfiguration.storageDevices = disks
+            if #available(macOS 13.0, *) {
+                virtualMachineConfiguration.directorySharingDevices = createDirectorySharingDevices(vm: vm)
+            }
 
             // Resolve bridged network interface identifier to pass as String?
             let selectedBridgedInterfaceIdentifier: String? = {

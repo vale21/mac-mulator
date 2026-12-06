@@ -1000,12 +1000,19 @@ class Utils {
     }
 
     static func isSharedFoldersSupported(_ vm: VirtualMachine) -> Bool {
-        vm.type == MacMulatorConstants.QEMU_VM || vm.type == MacMulatorConstants.APPLE_VM
+        if vm.type == MacMulatorConstants.APPLE_VM {
+            // macOS 12 hosts run only Monterey guests, which can't mount VirtioFS shares, and no Linux guests
+            if #available(macOS 13.0, *) {
+                return true
+            }
+            return false
+        }
+        return vm.type == MacMulatorConstants.QEMU_VM
     }
 
     static func isVirtioFSSupported(_ vm: VirtualMachine) -> Bool {
         // macOS guests mount VirtioFS shares from macOS 13
-        vm.type == MacMulatorConstants.APPLE_VM && (vm.os != QemuConstants.OS_MAC || isMacVersionGreaterOrEqualThan(subtype: vm.subtype, target: QemuConstants.SUB_MAC_VENTURA))
+        isSharedFoldersSupported(vm) && vm.type == MacMulatorConstants.APPLE_VM && (vm.os != QemuConstants.OS_MAC || isMacVersionGreaterOrEqualThan(subtype: vm.subtype, target: QemuConstants.SUB_MAC_VENTURA))
     }
 
     static func isSharedFoldersLiveEditSupported(_ vm: VirtualMachine) -> Bool {

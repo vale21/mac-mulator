@@ -6,6 +6,7 @@
 //
 
 @testable import MacMulator
+import Virtualization
 import XCTest
 
 class UtilsTest: XCTestCase {
@@ -291,5 +292,50 @@ class UtilsTest: XCTestCase {
         cdrom.isBootDrive = true
 
         XCTAssertTrue(Utils.findMainDrive([efi, cdrom, disk, bootDisk]) === bootDisk)
+    }
+
+    func testAppleVMsShareFoldersThroughVirtioFS() throws {
+        let linux = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, type: MacMulatorConstants.APPLE_VM)
+        let ventura = VirtualMachineFactory.makeVirtualMachine(subtype: QemuConstants.SUB_MAC_VENTURA, type: MacMulatorConstants.APPLE_VM)
+        let monterey = VirtualMachineFactory.makeVirtualMachine(subtype: QemuConstants.SUB_MAC_MONTEREY, type: MacMulatorConstants.APPLE_VM)
+
+        XCTAssertEqual(.virtioFS, Utils.sharedFoldersBackend(linux))
+        XCTAssertEqual(.virtioFS, Utils.sharedFoldersBackend(ventura))
+        XCTAssertEqual(.none, Utils.sharedFoldersBackend(monterey))
+        XCTAssertTrue(Utils.isSharedFoldersSupported(monterey))
+        XCTAssertTrue(Utils.isSharedFoldersLiveEditSupported(ventura))
+        XCTAssertFalse(Utils.isSharedFoldersLiveEditSupported(monterey))
+    }
+
+    func testVirtioFSDirectoryShare() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("UtilsTest-" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let first = root.appendingPathComponent("a/Projects")
+        let second = root.appendingPathComponent("b/projects")
+        try FileManager.default.createDirectory(at: first, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: second, withIntermediateDirectories: true)
+        let vm = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, type: MacMulatorConstants.APPLE_VM)
+        vm.sharedFolders = [
+            SharedFolder(path: first.path, readOnly: false),
+            SharedFolder(path: second.path, readOnly: true),
+            SharedFolder(path: root.appendingPathComponent("missing").path, readOnly: false),
+            SharedFolder(path: "/", readOnly: true),
+        ]
+
+        let directories = VirtualizationFrameworkSupport.createDirectoryShare(vm: vm).directories
+
+        XCTAssertEqual(3, directories.count)
+        XCTAssertEqual(first.path, directories["Projects"]?.url.path)
+        XCTAssertEqual(false, directories["Projects"]?.isReadOnly)
+        XCTAssertEqual(second.path, directories["projects 2"]?.url.path)
+        XCTAssertEqual(true, directories["projects 2"]?.isReadOnly)
+        XCTAssertEqual("/", directories[FileManager.default.displayName(atPath: "/")]?.url.path)
+    }
+
+    func testVirtioFSDirectoryShareIsEmptyForQemuVMs() throws {
+        let vm = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN)
+        vm.sharedFolders = [SharedFolder(path: FileManager.default.temporaryDirectory.path, readOnly: false)]
+
+        XCTAssertTrue(VirtualizationFrameworkSupport.createDirectoryShare(vm: vm).directories.isEmpty)
     }
 }

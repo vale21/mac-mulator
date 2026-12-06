@@ -55,6 +55,12 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
         managedVm = virtualMachine
         saveFileURL = URL(fileURLWithPath: managedVm.path).appendingPathComponent(MacMulatorConstants.SAVE_FILE_NAME)
         screenshotFileURL = URL(fileURLWithPath: managedVm.path).appendingPathComponent(MacMulatorConstants.SCREENSHOT_FILE_NAME)
+        super.init()
+        NotificationCenter.default.addObserver(self, selector: #selector(sharedFoldersChanged(_:)), name: MacMulatorConstants.SHARED_FOLDERS_CHANGED_NOTIFICATION, object: managedVm)
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
     }
 
     func guestDidStop(_ virtualMachine: VZVirtualMachine) {
@@ -471,6 +477,14 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
                 }
             }
         #endif
+    }
+
+    @objc private func sharedFoldersChanged(_: Notification) {
+        // The VM runs on the main queue, where its devices must be changed
+        DispatchQueue.main.async {
+            guard let device = self.vzVirtualMachine?.directorySharingDevices.first as? VZVirtioFileSystemDevice else { return }
+            device.share = VirtualizationFrameworkSupport.createDirectoryShare(vm: self.managedVm)
+        }
     }
 
     private func stopVM(guestStopped: Bool, keepingVirtualMachine: Bool, uponCompletion: (((any Error)?) -> Void)?) {
