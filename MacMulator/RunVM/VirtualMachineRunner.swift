@@ -46,6 +46,14 @@ protocol VirtualMachineRunner {
     func getConsoleOutput() -> String
 }
 
+protocol LiveUSBImageAttaching: AnyObject {
+    func isUSBImageAttachedLive(_ path: String) -> Bool
+
+    func attachUSBImageToVM(virtualDrive: VirtualDrive, uponCompletion: @escaping (Error?) -> Void)
+
+    func detachUSBImageFromVM(virtualDrive: VirtualDrive, uponCompletion: @escaping (Error?) -> Void)
+}
+
 extension VirtualMachineRunner {
     func createVMSnapshot() throws {
         try createVMSnapshot(nil)

@@ -8,7 +8,7 @@
 import Cocoa
 import Virtualization
 
-class QemuRunner: VirtualMachineRunner {
+class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching {
     let shell = Shell()
     let qemuPath: String
     let managedVm: VirtualMachine

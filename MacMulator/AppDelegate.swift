@@ -157,7 +157,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @IBAction func installToolsMenuBarClicked(_: Any) {
-        guard let virtualMachine = rootController?.currentVm, let runner = rootController?.getRunnerForRunningVM(virtualMachine) as? QemuRunner,
+        guard let virtualMachine = rootController?.currentVm, let runner = liveUSBImageRunner(for: virtualMachine),
               !toolsInstallsInProgress.contains(virtualMachine.id)
         else { return }
         let toolsName = MacMulatorConstants.MACMULATOR_TOOLS
@@ -166,7 +166,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
         let imagePath = QemuUtils.macMulatorToolsImagePath(for: virtualMachine)
-        let attachedMessage = virtualMachine.os == QemuConstants.OS_LINUX ? "AppDelegate.toolsAttachedLinux" : "AppDelegate.toolsAttached"
+        let attachedMessage = switch (virtualMachine.os, virtualMachine.type) {
+        case (QemuConstants.OS_LINUX, MacMulatorConstants.APPLE_VM):
+            "AppDelegate.toolsAttachedLinuxUSB"
+        case (QemuConstants.OS_LINUX, _):
+            "AppDelegate.toolsAttachedLinux"
+        default:
+            "AppDelegate.toolsAttached"
+        }
         let showFailure = { (error: Error) in
             self.toolsInstallsInProgress.remove(virtualMachine.id)
             Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.couldNotAttachTools", comment: ""), toolsName, error.localizedDescription), virtualMachine: virtualMachine)
@@ -612,6 +619,17 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         rootController?.removeAllVirtualMachines()
         setupSavedVMs()
         rootController?.startupCompleted()
+    }
+
+    private func liveUSBImageRunner(for vm: VirtualMachine) -> LiveUSBImageAttaching? {
+        let runner = rootController?.getRunnerForRunningVM(vm)
+        if let runner = runner as? QemuRunner {
+            return runner
+        }
+        if #available(macOS 15.0, *), let runner = runner as? VirtualizationFrameworkVirtualMachineRunner {
+            return runner
+        }
+        return nil
     }
 
     @available(macOS 27.0, *)

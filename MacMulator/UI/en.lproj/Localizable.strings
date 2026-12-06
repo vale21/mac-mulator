@@ -27,6 +27,7 @@
 "AppDelegate.showVMScreen" = "Show VM screen";
 "AppDelegate.toolsAttached" = "%@ is now in the VM as a CD drive. In Windows, open it and run macmulator-tools.exe.";
 "AppDelegate.toolsAttachedLinux" = "%@ is now in the VM as a CD drive. In Linux, open it and run: sudo sh install.sh";
+"AppDelegate.toolsAttachedLinuxUSB" = "%@ is now in the VM as a USB drive. In Linux, open it and run: sudo sh install.sh";
 "AppDelegate.toolsNotFound" = "%@ is missing from this copy of MacMulator.";
 "AppDelegate.youHaveRunningVMs" = "You have running VMs.\nClosing MacMulator will forcibly kill any running VM.\nIt is strogly suggested to shut them down gracefully using the guest OS shut down procedure, or you might loose your unsaved work.\n\nDo you want to continue?";
 "EditVMViewControllerCloudInit.cloudInitLabel" = "Configure the VM with cloud-init";
@@ -193,7 +194,8 @@
 "EditVMViewControllerSharedFolders.alternativeImage" = "A folder can also be turned into a disc image and attached to the VM, with VM > USB devices > Create image from folder...";
 "EditVMViewControllerSharedFolders.backendSpice" = "Folders are shared through SPICE, and can be added or removed while the VM is running. The VM needs the SPICE WebDAV daemon (spice-webdavd).";
 "EditVMViewControllerSharedFolders.backendVirtFS" = "Folders are shared through VirtFS (9p), which Linux supports natively.";
-"EditVMViewControllerSharedFolders.backendVirtioFSLinux" = "Folders are shared through VirtioFS, and can be added or removed while the VM is running. To use them in Linux, mount them with: sudo mount -t virtiofs MacMulator /mnt/MacMulator";
+"EditVMViewControllerSharedFolders.backendVirtioFSLinux" = "Folders are shared through VirtioFS, and can be added or removed while the VM is running. MacMulator Tools (VM > Install MacMulator Tools) mount them in /mnt/MacMulator; without them, mount them with: sudo mount -t virtiofs MacMulator /mnt/MacMulator";
+"EditVMViewControllerSharedFolders.backendVirtioFSLinuxNoTools" = "Folders are shared through VirtioFS, and can be added or removed while the VM is running. To use them in Linux, mount them with: sudo mount -t virtiofs MacMulator /mnt/MacMulator";
 "EditVMViewControllerSharedFolders.backendVirtioFSMac" = "Folders are shared through VirtioFS, and can be added or removed while the VM is running. macOS mounts them automatically in /Volumes/My Shared Files.";
 "EditVMViewControllerSharedFolders.folder" = "Folder";
 "EditVMViewControllerSharedFolders.folderAlreadyShared" = "The folder %@ is already shared with this VM.";

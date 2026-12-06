@@ -191,7 +191,7 @@ class EditVMViewControllerSharedFolders: NSViewController, NSTableViewDataSource
         case .virtFS:
             virtFSDescription()
         case .virtioFS:
-            NSLocalizedString(virtualMachine?.os == QemuConstants.OS_MAC ? "EditVMViewControllerSharedFolders.backendVirtioFSMac" : "EditVMViewControllerSharedFolders.backendVirtioFSLinux", comment: "")
+            virtioFSDescription()
         case .none:
             noSharingDescription()
         }
@@ -201,6 +201,12 @@ class EditVMViewControllerSharedFolders: NSViewController, NSTableViewDataSource
         let description = NSLocalizedString("EditVMViewControllerSharedFolders.backendVirtFS", comment: "")
         guard let virtualMachine, let limit = Utils.sharedFoldersLimit(virtualMachine), (virtualMachine.sharedFolders?.count ?? 0) > limit else { return description }
         return description + "\n" + String(format: NSLocalizedString("EditVMViewControllerSharedFolders.overLimit", comment: ""), limit)
+    }
+
+    private func virtioFSDescription() -> String {
+        guard let virtualMachine, virtualMachine.os != QemuConstants.OS_MAC else { return NSLocalizedString("EditVMViewControllerSharedFolders.backendVirtioFSMac", comment: "") }
+        let key = Utils.isMacMulatorToolsSupported(virtualMachine) ? "EditVMViewControllerSharedFolders.backendVirtioFSLinux" : "EditVMViewControllerSharedFolders.backendVirtioFSLinuxNoTools"
+        return NSLocalizedString(key, comment: "")
     }
 
     private func noSharingDescription() -> String {

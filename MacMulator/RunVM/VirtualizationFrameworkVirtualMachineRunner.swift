@@ -16,6 +16,7 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
     var vzVirtualMachine: VZVirtualMachine?
     var passthroughDevices: [UInt64: AnyObject] = [:]
     var pendingPassthroughIDs: Set<UInt64> = []
+    var liveAttachedImages: [String: AnyObject] = [:]
     var vmView: VZVirtualMachineView?
     var vmViewController: VirtualMachineContainerViewController?
     weak var vmController: VirtualMachineViewController?
@@ -338,6 +339,39 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
         }
     }
 
+    func isUSBImageAttachedLive(_ path: String) -> Bool {
+        liveAttachedImages[path] != nil
+    }
+
+    @available(macOS 15.0, *)
+    func attachUSBImageToVM(virtualDrive: VirtualDrive, uponCompletion: @escaping (Error?) -> Void) {
+        do {
+            guard let controller = vzVirtualMachine?.usbControllers.first else { throw VZError(.usbControllerNotFound) }
+            let readOnly = virtualDrive.mediaType == QemuConstants.MEDIATYPE_USB_CDROM
+            let attachment = try VZDiskImageStorageDeviceAttachment(url: URL(fileURLWithPath: virtualDrive.path), readOnly: readOnly)
+            let device = VZUSBMassStorageDevice(configuration: VZUSBMassStorageDeviceConfiguration(attachment: attachment))
+            controller.attach(device: device) { error in
+                if error == nil {
+                    self.liveAttachedImages[virtualDrive.path] = device
+                }
+                uponCompletion(error)
+            }
+        } catch {
+            uponCompletion(error)
+        }
+    }
+
+    @available(macOS 15.0, *)
+    func detachUSBImageFromVM(virtualDrive: VirtualDrive, uponCompletion: @escaping (Error?) -> Void) {
+        guard let device = liveAttachedImages.removeValue(forKey: virtualDrive.path) as? VZUSBMassStorageDevice, let controller = vzVirtualMachine?.usbControllers.first else {
+            uponCompletion(nil)
+            return
+        }
+        controller.detach(device: device) { error in
+            uponCompletion(error)
+        }
+    }
+
     @available(macOS 27.0, *)
     func passthroughAccessoryRemoved(registryID: UInt64) {
         #if arch(arm64)
@@ -646,6 +680,7 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
         }
         stoppedVirtualMachine.delegate = nil
         vzVirtualMachine = nil
+        liveAttachedImages.removeAll()
         releaseNetworking()
     }
 
@@ -700,6 +735,9 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
         }
     #endif
 }
+
+@available(macOS 15.0, *)
+extension VirtualizationFrameworkVirtualMachineRunner: LiveUSBImageAttaching {}
 
 #if arch(arm64)
     @available(macOS 27.0, *)

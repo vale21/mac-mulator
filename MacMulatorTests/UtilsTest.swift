@@ -338,4 +338,12 @@ class UtilsTest: XCTestCase {
 
         XCTAssertTrue(VirtualizationFrameworkSupport.createDirectoryShare(vm: vm).directories.isEmpty)
     }
+
+    func testMacMulatorToolsInAppleVMs() throws {
+        let linux = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, type: MacMulatorConstants.APPLE_VM)
+        let mac = VirtualMachineFactory.makeVirtualMachine(subtype: QemuConstants.SUB_MAC_VENTURA, type: MacMulatorConstants.APPLE_VM)
+
+        XCTAssertEqual(Utils.isUSBImageAttachSupported(linux), Utils.isMacMulatorToolsSupported(linux))
+        XCTAssertFalse(Utils.isMacMulatorToolsSupported(mac))
+    }
 }

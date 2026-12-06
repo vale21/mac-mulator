@@ -4,7 +4,7 @@
 #
 # Installs the SPICE agent (clipboard, display resolution following the window), the SPICE WebDAV daemon
 # (folders shared by MacMulator) and the QEMU guest agent, and mounts the shared folders at /mnt/MacMulator:
-# with SPICE WebDAV when the VM has the SPICE display, with 9p and bindfs otherwise.
+# with VirtioFS in Apple VMs, with SPICE WebDAV in QEMU VMs with the SPICE display, with 9p and bindfs otherwise.
 #
 #   sudo sh install.sh               install, or update an existing installation
 #   sudo sh install.sh --uninstall   remove the mount and its configuration, keeping the packages
@@ -22,6 +22,13 @@ CHECK_UNIT="macmulator-webdav-check.service"
 CHECK_SCRIPT="/usr/local/libexec/macmulator-webdav-check"
 VIRTFS_UNIT="macmulator-9p.service"
 VIRTFS_SCRIPT="/usr/local/libexec/macmulator-9p-mount"
+VIRTIOFS_UNIT="macmulator-virtiofs.service"
+VIRTIOFS_SCRIPT="/usr/local/libexec/macmulator-virtiofs-mount"
+# The tag of the VirtioFS device of Apple VMs (VirtualizationFrameworkSupport.SHARED_FOLDERS_TAG)
+VIRTIOFS_TAG="MacMulator"
+KDE_PLACES=".local/share/user-places.xbel"
+XML_BEGIN_MARK="<!-- BEGIN MacMulator Tools -->"
+XML_END_MARK="<!-- END MacMulator Tools -->"
 UNIT_DIR="/etc/systemd/system"
 DAVFS_CONF="/etc/davfs2/davfs2.conf"
 DAVFS_SECRETS="/etc/davfs2/secrets"
@@ -101,6 +108,10 @@ install_packages() {
     modprobe 9p >/dev/null 2>&1 || true
     if ! grep -qw 9p /proc/filesystems; then
         info "Warning: this kernel has no 9p support: the folders shared with VMs without the SPICE display will not be available"
+    fi
+    modprobe virtiofs >/dev/null 2>&1 || true
+    if ! grep -qw virtiofs /proc/filesystems; then
+        info "Warning: this kernel has no VirtioFS support: the folders shared with Apple VMs will not be available"
     fi
 }
 
@@ -193,10 +204,59 @@ EOF
     systemctl enable --now "$AUTOMOUNT_UNIT"
 
     install_virtfs_mount "$owner_uid" "$owner_gid"
+    install_virtiofs_mount
 
     if [ "$owner" != root ]; then
-        add_file_manager_bookmark "$owner"
+        add_file_manager_bookmarks "$owner"
     fi
+}
+
+install_virtiofs_mount() {
+    # Apple VMs share every folder through one VirtioFS device, whose folders MacMulator changes while the VM runs.
+    # VirtioFS shows the files as owned by whoever looks at them: no bindfs needed
+    cat >"$VIRTIOFS_SCRIPT" <<EOF
+#!/bin/sh
+# Mounts the folders that MacMulator shares with VirtioFS, which it does in Apple VMs
+TAG="$VIRTIOFS_TAG"
+MOUNT_POINT="$MOUNT_POINT"
+EOF
+    cat >>"$VIRTIOFS_SCRIPT" <<'EOF'
+
+modprobe virtiofs >/dev/null 2>&1 || true
+if [ -d /sys/fs/virtiofs ]; then
+    grep -qsx "$TAG" /sys/fs/virtiofs/*/tag || exit 0
+else
+    # Kernels older than 6.9 don't list the tags: a test mount tells whether the device is there
+    mkdir -p /run/macmulator-virtiofs
+    mount -t virtiofs "$TAG" /run/macmulator-virtiofs 2>/dev/null || exit 0
+    umount /run/macmulator-virtiofs
+fi
+if mountpoint -q "$MOUNT_POINT" && [ "$(stat -f -c %T "$MOUNT_POINT")" = virtiofs ]; then
+    exit 0
+fi
+
+# The folders come with VirtioFS in this VM: the WebDAV automount would hide them
+systemctl stop mnt-MacMulator.automount mnt-MacMulator.mount >/dev/null 2>&1 || true
+mkdir -p "$MOUNT_POINT"
+mount -t virtiofs "$TAG" "$MOUNT_POINT"
+EOF
+    chmod 755 "$VIRTIOFS_SCRIPT"
+    cat >"$UNIT_DIR/$VIRTIOFS_UNIT" <<EOF
+[Unit]
+Description=Folders shared by MacMulator with VirtioFS
+After=local-fs.target $AUTOMOUNT_UNIT
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=$VIRTIOFS_SCRIPT
+
+[Install]
+WantedBy=multi-user.target
+EOF
+    systemctl daemon-reload
+    systemctl enable "$VIRTIOFS_UNIT" >/dev/null 2>&1
+    systemctl restart "$VIRTIOFS_UNIT" || true
 }
 
 install_virtfs_mount() {
@@ -253,6 +313,9 @@ EOF
 }
 
 unmount_virtfs() {
+    if mountpoint -q "$MOUNT_POINT" && [ "$(stat -f -c %T "$MOUNT_POINT")" = virtiofs ]; then
+        umount "$MOUNT_POINT" || true
+    fi
     for directory in "$MOUNT_POINT"/* /run/macmulator-9p/*; do
         if mountpoint -q "$directory" 2>/dev/null; then
             umount "$directory" || true
@@ -260,20 +323,39 @@ unmount_virtfs() {
     done
 }
 
-add_file_manager_bookmark() {
+add_file_manager_bookmarks() {
     home="$(getent passwd "$1" | cut -d: -f6)"
     [ -n "$home" ] || return 0
+    # GNOME Files, Nemo, Caja, Thunar and PCManFM list the GTK bookmarks in their sidebar
     bookmarks="$home/.config/gtk-3.0/bookmarks"
     if ! grep -qs "^file://$MOUNT_POINT " "$bookmarks"; then
         mkdir -p "$(dirname "$bookmarks")"
         printf 'file://%s MacMulator\n' "$MOUNT_POINT" >>"$bookmarks"
         chown -R "$1": "$home/.config/gtk-3.0"
     fi
+    # Dolphin lists its own places. Only added to an existing file: Dolphin fills a missing one with its defaults
+    places="$home/$KDE_PLACES"
+    if [ -f "$places" ] && ! grep -qs "$XML_BEGIN_MARK" "$places"; then
+        sed -i "s|</xbel>|$XML_BEGIN_MARK\n <bookmark href=\"file://$MOUNT_POINT\"><title>MacMulator</title><info><metadata owner=\"http://freedesktop.org\"><bookmark:icon name=\"folder-remote\"/></metadata></info></bookmark>\n$XML_END_MARK\n</xbel>|" "$places"
+    fi
+}
+
+remove_file_manager_bookmarks() {
+    home="$(getent passwd "$1" | cut -d: -f6)"
+    [ -n "$home" ] || return 0
+    if [ -f "$home/.config/gtk-3.0/bookmarks" ]; then
+        sed -i "\|^file://$MOUNT_POINT MacMulator\$|d" "$home/.config/gtk-3.0/bookmarks"
+    fi
+    if [ -f "$home/$KDE_PLACES" ]; then
+        sed -i "/^${XML_BEGIN_MARK}\$/,/^${XML_END_MARK}\$/d" "$home/$KDE_PLACES"
+    fi
 }
 
 install_version() {
-    # build.sh puts the version of MacMulator that built the disc next to this script
+    # build.sh puts the version of MacMulator that built the disc next to this script. Linux shows the names of the
+    # disc in lower case when it ignores its Joliet names
     source_file="$(dirname "$0")/VERSION"
+    [ -f "$source_file" ] || source_file="$(dirname "$0")/version"
     [ -f "$source_file" ] || return 0
     mkdir -p "$(dirname "$VERSION_FILE")"
     cp "$source_file" "$VERSION_FILE"
@@ -283,14 +365,17 @@ install_version() {
 
 uninstall() {
     info "Removing the MacMulator shared folders mount"
-    systemctl disable --now "$AUTOMOUNT_UNIT" "$VIRTFS_UNIT" >/dev/null 2>&1 || true
+    systemctl disable --now "$AUTOMOUNT_UNIT" "$VIRTFS_UNIT" "$VIRTIOFS_UNIT" >/dev/null 2>&1 || true
     systemctl stop "$MOUNT_UNIT" >/dev/null 2>&1 || true
     unmount_virtfs
-    rm -f "$UNIT_DIR/$AUTOMOUNT_UNIT" "$UNIT_DIR/$MOUNT_UNIT" "$UNIT_DIR/$CHECK_UNIT" "$CHECK_SCRIPT" "$UNIT_DIR/$VIRTFS_UNIT" "$VIRTFS_SCRIPT"
+    rm -f "$UNIT_DIR/$AUTOMOUNT_UNIT" "$UNIT_DIR/$MOUNT_UNIT" "$UNIT_DIR/$CHECK_UNIT" "$CHECK_SCRIPT" "$UNIT_DIR/$VIRTFS_UNIT" "$VIRTFS_SCRIPT" "$UNIT_DIR/$VIRTIOFS_UNIT" "$VIRTIOFS_SCRIPT"
     rm -rf "$(dirname "$VERSION_FILE")"
     systemctl daemon-reload
     remove_block "$DAVFS_CONF"
     remove_block "$DAVFS_SECRETS"
+    if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
+        remove_file_manager_bookmarks "$SUDO_USER"
+    fi
     info "Done. The SPICE packages and davfs2 are still installed."
 }
 

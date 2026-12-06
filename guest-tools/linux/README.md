@@ -8,13 +8,15 @@ Sets up a Linux VM running in MacMulator:
 - the QEMU guest agent (`qemu-guest-agent`), which lets MacMulator talk to the VM
 - `davfs2` and a systemd automount, so that the shared folders are always in `/mnt/MacMulator`
 - `bindfs` and a boot service for the VMs without the SPICE display, which get the shared folders through 9p
+- a boot service for Apple VMs (Virtualization framework), which get the shared folders through VirtioFS
 
 The packages come from the repositories of the distribution: nothing is compiled or bundled.
 
 ## Install
 
-MacMulator attaches this disc to a running Linux VM with **VM → Install MacMulator Tools**. In the VM, open the disc
-(desktops mount it by themselves; otherwise `sudo mount /dev/sr0 /mnt`), then run:
+MacMulator attaches this disc to a running Linux VM with **VM → Install MacMulator Tools**: as a CD drive in QEMU VMs,
+as a USB drive in Apple VMs (macOS 15 or later on the Mac). In the VM, open the disc (desktops mount it by themselves;
+otherwise `sudo mount /dev/sr0 /mnt` in QEMU VMs, `sudo mount /dev/sda /mnt` in Apple VMs), then run:
 
 ```sh
 sudo sh install.sh
@@ -23,7 +25,9 @@ sudo sh install.sh
 Supported package managers: apt (Debian, Ubuntu), dnf (Fedora, RHEL and derivatives, which need EPEL for davfs2),
 zypper (openSUSE) and pacman (Arch). systemd is required.
 
-The shared folders are owned by the user who ran `sudo`, and show up in GNOME Files as "MacMulator". They are mounted
+The shared folders are owned by the user who ran `sudo`, and show up as "MacMulator" in the sidebar of the file
+managers that use the GTK bookmarks (GNOME Files, Nemo, Caja, Thunar, PCManFM) and of Dolphin, when it has already
+been opened once. They are mounted
 the first time `/mnt/MacMulator` is opened, and only while the VM runs in a MacMulator window: the WebDAV server is
 part of the MacMulator SPICE viewer. Folders added or removed in MacMulator show up within a few seconds. The
 `lost+found` folder next to them belongs to davfs2, which keeps there the files it could not upload.
@@ -33,6 +37,11 @@ each one at `/mnt/MacMulator/<name>`, with spaces and other special characters o
 shows the files as owned by the user who ran `sudo`; on the Mac they stay owned by the Mac user. These folders are
 fixed while the VM runs. 9p needs a kernel with 9p support: the standard kernels of the distributions have it, some
 cloud kernels (Debian's `cloud` flavor, for example) do not.
+
+In Apple VMs, MacMulator shares the folders with VirtioFS: at boot, the `macmulator-virtiofs` service mounts them all
+at `/mnt/MacMulator`, each with its name in MacMulator. Folders added or removed in MacMulator, and changes to their
+read-only setting, show up at once, while the VM runs. VirtioFS shows the files as owned by whoever looks at them, so
+bindfs is not needed. The kernel needs VirtioFS support (`CONFIG_VIRTIO_FS`), which the standard kernels have.
 
 Files deleted in the VM are deleted on the Mac too.
 

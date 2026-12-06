@@ -27,6 +27,7 @@
 "AppDelegate.showVMScreen" = "Afficher l’écran de la VM";
 "AppDelegate.toolsAttached" = "%@ est maintenant disponible dans la VM comme lecteur de CD. Dans Windows, ouvrez-le et lancez macmulator-tools.exe.";
 "AppDelegate.toolsAttachedLinux" = "%@ est maintenant disponible dans la VM comme lecteur de CD. Dans Linux, ouvrez-le et lancez : sudo sh install.sh";
+"AppDelegate.toolsAttachedLinuxUSB" = "%@ est maintenant disponible dans la VM comme clé USB. Dans Linux, ouvrez-la et lancez : sudo sh install.sh";
 "AppDelegate.toolsNotFound" = "%@ est absent de cette copie de MacMulator.";
 "AppDelegate.youHaveRunningVMs" = "Vous avez des machines virtuelles en cours d'exécution.\nFermer MacMulator forcera l'arrêt de toute VM active.\nIl est fortement recommandé de les éteindre proprement via le système d’exploitation invité, sinon vous risquez de perdre votre travail non sauvegardé.\n\nVoulez-vous continuer ?";
 "EditVMViewControllerCloudInit.cloudInitLabel" = "Configurer la VM avec cloud-init";
@@ -193,7 +194,8 @@
 "EditVMViewControllerSharedFolders.alternativeImage" = "Un dossier peut aussi être transformé en image disque et connecté à la VM, avec VM > Périphériques USB > Créer une image à partir d’un dossier...";
 "EditVMViewControllerSharedFolders.backendSpice" = "Les dossiers sont partagés via SPICE et peuvent être ajoutés ou retirés pendant l’exécution de la VM. La VM nécessite le démon SPICE WebDAV (spice-webdavd).";
 "EditVMViewControllerSharedFolders.backendVirtFS" = "Les dossiers sont partagés via VirtFS (9p), pris en charge nativement par Linux.";
-"EditVMViewControllerSharedFolders.backendVirtioFSLinux" = "Les dossiers sont partagés via VirtioFS et peuvent être ajoutés ou supprimés pendant que la VM est en cours d'exécution. Pour les utiliser sous Linux, montez-les avec : sudo mount -t virtiofs MacMulator /mnt/MacMulator";
+"EditVMViewControllerSharedFolders.backendVirtioFSLinux" = "Les dossiers sont partagés via VirtioFS et peuvent être ajoutés ou supprimés pendant que la VM est en cours d'exécution. MacMulator Tools (VM > Installer MacMulator Tools) les montent dans /mnt/MacMulator ; sans eux, montez-les avec : sudo mount -t virtiofs MacMulator /mnt/MacMulator";
+"EditVMViewControllerSharedFolders.backendVirtioFSLinuxNoTools" = "Les dossiers sont partagés via VirtioFS et peuvent être ajoutés ou supprimés pendant que la VM est en cours d'exécution. Pour les utiliser sous Linux, montez-les avec : sudo mount -t virtiofs MacMulator /mnt/MacMulator";
 "EditVMViewControllerSharedFolders.backendVirtioFSMac" = "Les dossiers sont partagés via VirtioFS et peuvent être ajoutés ou supprimés pendant que la VM est en cours d'exécution. macOS les monte automatiquement dans /Volumes/My Shared Files.";
 "EditVMViewControllerSharedFolders.folder" = "Dossier";
 "EditVMViewControllerSharedFolders.folderAlreadyShared" = "Le dossier %@ est déjà partagé avec cette VM.";

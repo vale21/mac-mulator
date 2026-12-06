@@ -27,6 +27,7 @@
 "AppDelegate.showVMScreen" = "Mostra lo schermo della VM";
 "AppDelegate.toolsAttached" = "%@ è ora disponibile nella VM come unità CD. In Windows, aprila ed esegui macmulator-tools.exe.";
 "AppDelegate.toolsAttachedLinux" = "%@ è ora disponibile nella VM come unità CD. In Linux, aprila ed esegui: sudo sh install.sh";
+"AppDelegate.toolsAttachedLinuxUSB" = "%@ è ora disponibile nella VM come unità USB. In Linux, aprila ed esegui: sudo sh install.sh";
 "AppDelegate.toolsNotFound" = "%@ non è presente in questa copia di MacMulator.";
 "AppDelegate.youHaveRunningVMs" = "Ci sono VM in esecuzione.\nChiudendo MacMulator forzerai la terminazione di ciascuna.\nÉ fortemente raccomandato che siano spente correttamente, utilizzando la procedura di spegnimento nel sistema operativo guest, altrimenti potresti perdere il lavoro non salvato.\n\nVuoi continuare?";
 "EditVMViewControllerCloudInit.cloudInitLabel" = "Configura la VM con cloud-init";
@@ -193,7 +194,8 @@
 "EditVMViewControllerSharedFolders.alternativeImage" = "Una cartella può anche essere trasformata in un'immagine disco e collegata alla VM, con VM > Dispositivi USB > Crea immagine da cartella...";
 "EditVMViewControllerSharedFolders.backendSpice" = "Le cartelle sono condivise tramite SPICE e possono essere aggiunte o rimosse mentre la VM è in esecuzione. La VM richiede il demone SPICE WebDAV (spice-webdavd).";
 "EditVMViewControllerSharedFolders.backendVirtFS" = "Le cartelle sono condivise tramite VirtFS (9p), supportato nativamente da Linux.";
-"EditVMViewControllerSharedFolders.backendVirtioFSLinux" = "Le cartelle sono condivise tramite VirtioFS e possono essere aggiunte o rimosse mentre la VM è in esecuzione. Per usarle in Linux, montale con: sudo mount -t virtiofs MacMulator /mnt/MacMulator";
+"EditVMViewControllerSharedFolders.backendVirtioFSLinux" = "Le cartelle sono condivise tramite VirtioFS e possono essere aggiunte o rimosse mentre la VM è in esecuzione. MacMulator Tools (VM > Installa MacMulator Tools) le montano in /mnt/MacMulator; senza, montale con: sudo mount -t virtiofs MacMulator /mnt/MacMulator";
+"EditVMViewControllerSharedFolders.backendVirtioFSLinuxNoTools" = "Le cartelle sono condivise tramite VirtioFS e possono essere aggiunte o rimosse mentre la VM è in esecuzione. Per usarle in Linux, montale con: sudo mount -t virtiofs MacMulator /mnt/MacMulator";
 "EditVMViewControllerSharedFolders.backendVirtioFSMac" = "Le cartelle sono condivise tramite VirtioFS e possono essere aggiunte o rimosse mentre la VM è in esecuzione. macOS le monta automaticamente in /Volumes/My Shared Files.";
 "EditVMViewControllerSharedFolders.folder" = "Cartella";
 "EditVMViewControllerSharedFolders.folderAlreadyShared" = "La cartella %@ è già condivisa con questa VM.";
