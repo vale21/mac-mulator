@@ -13,6 +13,10 @@ In an Apple VM (Virtualization framework), which it recognizes by the VirtioFS d
 installs the SPICE agent, for copy and paste, and bindfs, for the mount of the shared folders: Apple VMs have nothing
 else of SPICE or QEMU.
 
+It also turns on natural scrolling for the mouse of the user who ran `sudo`, so that the wheel scrolls as on the Mac,
+in GNOME, Cinnamon and KDE Plasma (for each pointing device of the VM, as Plasma keeps the setting per device).
+`--uninstall` puts back the default of the desktop.
+
 The packages come from the repositories of the distribution: nothing is compiled or bundled.
 
 ## Install

@@ -406,6 +406,63 @@ remove_home_link() {
     fi
 }
 
+user_gsettings() {
+    user="$1"
+    uid="$(id -u "$user")"
+    shift
+    # Applied at once when the user is logged in, at the next login otherwise
+    if [ -S "/run/user/$uid/bus" ]; then
+        runuser -u "$user" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" gsettings "$@" >/dev/null 2>&1 || true
+    elif command -v dbus-run-session >/dev/null 2>&1; then
+        runuser -u "$user" -- dbus-run-session gsettings "$@" >/dev/null 2>&1 || true
+    fi
+}
+
+set_mouse_scrolling() {
+    # $2 is "true" for the natural scrolling of the Mac, "reset" for the default of the desktop
+    set_kde_mouse_scrolling "$1" "$2"
+    command -v gsettings >/dev/null 2>&1 || return 0
+    for schema in org.gnome.desktop.peripherals.mouse org.cinnamon.desktop.peripherals.mouse; do
+        gsettings list-keys "$schema" 2>/dev/null | grep -qx natural-scroll || continue
+        if [ "$2" = reset ]; then
+            user_gsettings "$1" reset "$schema" natural-scroll
+        else
+            user_gsettings "$1" set "$schema" natural-scroll "$2"
+        fi
+    done
+}
+
+set_kde_mouse_scrolling() {
+    kwriteconfig="$(command -v kwriteconfig6 || command -v kwriteconfig5)" || return 0
+    uid="$(id -u "$1")"
+    home="$(getent passwd "$1" | cut -d: -f6)"
+    # Plasma 5 on X11 has one setting for all the mice
+    if [ "$2" = reset ]; then
+        runuser -u "$1" -- env HOME="$home" "$kwriteconfig" --file kcminputrc --group Mouse --key XLbInptNaturalScroll --delete >/dev/null 2>&1 || true
+    else
+        runuser -u "$1" -- env HOME="$home" "$kwriteconfig" --file kcminputrc --group Mouse --key XLbInptNaturalScroll "$2" >/dev/null 2>&1 || true
+    fi
+    # On Wayland, KWin keeps it per device, by decimal vendor and product ids and name: set for the pointing devices of the VM
+    for event in /sys/class/input/event*; do
+        [ -r "$event/device/name" ] || continue
+        udevadm info -q property -n "/dev/input/${event##*/}" 2>/dev/null | grep -qE '^ID_INPUT_(MOUSE|TABLET)=1$' || continue
+        name="$(cat "$event/device/name")"
+        vendor="$(printf '%d' "0x$(cat "$event/device/id/vendor")")"
+        product="$(printf '%d' "0x$(cat "$event/device/id/product")")"
+        if [ "$2" = reset ]; then
+            runuser -u "$1" -- env HOME="$home" "$kwriteconfig" --file kcminputrc --group Libinput --group "$vendor" --group "$product" --group "$name" --key NaturalScroll --delete >/dev/null 2>&1 || true
+            value=false
+        else
+            runuser -u "$1" -- env HOME="$home" "$kwriteconfig" --file kcminputrc --group Libinput --group "$vendor" --group "$product" --group "$name" --key NaturalScroll "$2" >/dev/null 2>&1 || true
+            value="$2"
+        fi
+        # Applied at once when the user is logged in to Plasma on Wayland, at the next login otherwise
+        if [ -S "/run/user/$uid/bus" ]; then
+            runuser -u "$1" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" busctl --user set-property org.kde.KWin "/org/kde/KWin/InputDevice/${event##*/}" org.kde.KWin.InputDevice naturalScroll b "$value" >/dev/null 2>&1 || true
+        fi
+    done
+}
+
 remove_old_file_manager_bookmarks() {
     home="$1"
     if [ -f "$home/.config/gtk-3.0/bookmarks" ]; then
@@ -435,6 +492,7 @@ uninstall() {
     rm -rf "$(dirname "$VERSION_FILE")"
     if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
         remove_home_link "$SUDO_USER"
+        set_mouse_scrolling "$SUDO_USER" reset
     fi
     info "Done. The installed packages are kept."
 }
@@ -467,6 +525,9 @@ fi
 HOME_LINK=""
 if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
     add_home_link "$SUDO_USER"
+    # The mouse wheel scrolls as on the Mac, where natural scrolling is the default
+    info "Turning on natural scrolling for the mouse, as on the Mac"
+    set_mouse_scrolling "$SUDO_USER" true
 fi
 install_version
 
