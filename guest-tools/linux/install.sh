@@ -361,7 +361,7 @@ add_home_link() {
     [ -n "$home" ] && [ -d "$home" ] || return 0
     link="$home/$HOME_LINK_NAME"
     # Never replaces something of the user with the same name
-    if [ -L "$link" ] || [ ! -e "$link" ]; then
+    if [ ! -e "$link" ] && [ ! -L "$link" ]; then
         ln -sfn "$MOUNT_POINT" "$link"
         chown -h "$1": "$link"
         HOME_LINK="$link"
