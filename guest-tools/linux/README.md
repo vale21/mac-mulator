@@ -15,7 +15,7 @@ else of SPICE or QEMU.
 
 It also turns on natural scrolling for the mouse of the user who ran `sudo`, so that the wheel scrolls as on the Mac,
 in GNOME, Cinnamon and KDE Plasma (for each pointing device of the VM, as Plasma keeps the setting per device).
-`--uninstall` puts back the default of the desktop.
+`uninstall.sh` puts back the default of the desktop.
 
 The packages come from the repositories of the distribution: nothing is compiled or bundled.
 
@@ -56,10 +56,14 @@ Files deleted in the VM are deleted on the Mac too.
 ## Uninstall
 
 ```sh
-sudo sh install.sh --uninstall
+sudo sh /usr/local/share/macmulator-tools/uninstall.sh
 ```
 
-removes the mount and its configuration, and keeps the packages.
+or `sudo sh uninstall.sh` from the MacMulator Tools disc. It removes the mount of the shared folders and its
+configuration, for QEMU and Apple VMs, the "MacMulator Shared Folders" link in the home folder of the user who ran
+`sudo`, and the version file, and puts back the scrolling direction of the desktop. It keeps the packages, which come
+from the distribution and other software may use. `install.sh` runs it first, so that installing again, or the tools
+of another version, start from a clean state.
 
 ## Build
 
@@ -71,4 +75,4 @@ removes the mount and its configuration, and keeps the packages.
 
 The disc has the version of the MacMulator build that embeds it, e.g. `1.0.0 Beta 29 (484)`, in a `VERSION` file at
 its root. `install.sh` copies it to `/usr/local/share/macmulator-tools/VERSION`, where MacMulator reads it through
-the QEMU guest agent; `--uninstall` removes it.
+the QEMU guest agent; `uninstall.sh` removes it.

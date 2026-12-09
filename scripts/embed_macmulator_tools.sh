@@ -58,5 +58,5 @@ embed() {
 }
 
 embed windows macmulator-tools.iso.zip "build.sh macmulator-tools.nsis driver.nsh drvsetup.nsh DumpLog.nsh README.md virtio-win_license.txt"
-embed linux macmulator-tools-linux.iso.zip "build.sh install.sh README.md"
+embed linux macmulator-tools-linux.iso.zip "build.sh install.sh uninstall.sh README.md"
 embed macos macmulator-tools-macos.img.zip "build.sh Distribution.xml scripts/preinstall scripts/postinstall uninstall.sh README.md"

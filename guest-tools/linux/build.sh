@@ -18,7 +18,7 @@ OUT="$BUILD/out"
 
 rm -rf "$STAGE" "$OUT"
 mkdir -p "$STAGE" "$OUT"
-cp "$HERE/install.sh" "$HERE/README.md" "$STAGE/"
+cp "$HERE/install.sh" "$HERE/uninstall.sh" "$HERE/README.md" "$STAGE/"
 printf '%s\n' "${1:-0.0.0} (${2:-0})" > "$STAGE/VERSION"
 cp "$STAGE/VERSION" "$OUT/VERSION"
 

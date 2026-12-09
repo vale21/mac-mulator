@@ -7,8 +7,10 @@
 # WebDAV when the VM has the SPICE display, with 9p and bindfs otherwise.
 # In Apple VMs, installs the SPICE agent (clipboard) and mounts the shared folders at /mnt/MacMulator with VirtioFS.
 #
-#   sudo sh install.sh               install, or update an existing installation
-#   sudo sh install.sh --uninstall   remove the mount and its configuration, keeping the packages
+#   sudo sh install.sh   install, or update an existing installation
+#
+# It first runs uninstall.sh, next to it, to remove an earlier installation, and copies it to
+# /usr/local/share/macmulator-tools/uninstall.sh, to uninstall without the disc.
 #
 # Supports apt (Debian, Ubuntu), dnf (Fedora, RHEL and derivatives), zypper (openSUSE) and pacman (Arch).
 
@@ -23,23 +25,17 @@ CHECK_UNIT="macmulator-webdav-check.service"
 CHECK_SCRIPT="/usr/local/libexec/macmulator-webdav-check"
 VIRTFS_UNIT="macmulator-9p.service"
 VIRTFS_SCRIPT="/usr/local/libexec/macmulator-9p-mount"
-# Written by earlier versions in Apple VMs
-OLD_VIRTIOFS_UNIT="macmulator-virtiofs.service"
-OLD_VIRTIOFS_SCRIPT="/usr/local/libexec/macmulator-virtiofs-mount"
 # The tag of the VirtioFS device of Apple VMs (VirtualizationFrameworkSupport.SHARED_FOLDERS_TAG)
 VIRTIOFS_TAG="MacMulator"
 VIRTIOFS_MOUNT_POINT="/run/macmulator"
 VIRTIOFS_MOUNT_UNIT="run-macmulator.mount"
 HOME_LINK_NAME="MacMulator Shared Folders"
-# File manager bookmarks added by earlier versions
-KDE_PLACES=".local/share/user-places.xbel"
-XML_BEGIN_MARK="<!-- BEGIN MacMulator Tools -->"
-XML_END_MARK="<!-- END MacMulator Tools -->"
 UNIT_DIR="/etc/systemd/system"
 DAVFS_CONF="/etc/davfs2/davfs2.conf"
 DAVFS_SECRETS="/etc/davfs2/secrets"
 # Read by MacMulator through the QEMU guest agent
-VERSION_FILE="/usr/local/share/macmulator-tools/VERSION"
+TOOLS_DIR="/usr/local/share/macmulator-tools"
+VERSION_FILE="$TOOLS_DIR/VERSION"
 BEGIN_MARK="# BEGIN MacMulator Tools"
 END_MARK="# END MacMulator Tools"
 
@@ -50,12 +46,6 @@ info() {
 fail() {
     printf 'Error: %s\n' "$*" >&2
     exit 1
-}
-
-remove_block() {
-    if [ -f "$1" ]; then
-        sed -i "/^${BEGIN_MARK}\$/,/^${END_MARK}\$/d" "$1"
-    fi
 }
 
 install_first_available() {
@@ -154,8 +144,6 @@ configure_davfs() {
     mkdir -p /etc/davfs2
     touch "$DAVFS_CONF" "$DAVFS_SECRETS"
     chmod 600 "$DAVFS_SECRETS"
-    remove_block "$DAVFS_CONF"
-    remove_block "$DAVFS_SECRETS"
     # The share needs no credentials: without them, davfs2 would ask for a user name at every mount
     cat >>"$DAVFS_SECRETS" <<EOF
 $BEGIN_MARK
@@ -231,7 +219,6 @@ EOF
 
     install_virtfs_mount "$owner_uid" "$owner_gid"
 }
-
 
 install_virtfs_mount() {
     # 9p shows the files as owned by the Mac user: bindfs maps them to the user who ran the installer
@@ -338,54 +325,9 @@ EOF
     systemctl restart "$MOUNT_UNIT"
 }
 
-remove_old_virtiofs_service() {
-    systemctl disable "$OLD_VIRTIOFS_UNIT" >/dev/null 2>&1 || true
-    rm -f "$UNIT_DIR/$OLD_VIRTIOFS_UNIT" "$OLD_VIRTIOFS_SCRIPT"
-}
-
-is_apple_vm_mount_unit() {
-    grep -qsE "^Type=(virtiofs|fuse\.bindfs)$" "$UNIT_DIR/$MOUNT_UNIT"
-}
-
-remove_apple_vm_mount() {
-    if is_apple_vm_mount_unit; then
-        systemctl disable --now "$MOUNT_UNIT" >/dev/null 2>&1 || true
-        rm -f "$UNIT_DIR/$MOUNT_UNIT"
-    fi
-    systemctl stop "$VIRTIOFS_MOUNT_UNIT" >/dev/null 2>&1 || true
-    rm -f "$UNIT_DIR/$VIRTIOFS_MOUNT_UNIT"
-    remove_old_virtiofs_service
-    if mountpoint -q "$MOUNT_POINT" && [ "$(stat -f -c %T "$MOUNT_POINT")" = virtiofs ]; then
-        umount "$MOUNT_POINT" || true
-    fi
-    systemctl daemon-reload
-}
-
-remove_qemu_vm_mount() {
-    systemctl disable --now "$AUTOMOUNT_UNIT" "$VIRTFS_UNIT" >/dev/null 2>&1 || true
-    if ! is_apple_vm_mount_unit; then
-        systemctl stop "$MOUNT_UNIT" >/dev/null 2>&1 || true
-        rm -f "$UNIT_DIR/$MOUNT_UNIT"
-    fi
-    unmount_virtfs
-    rm -f "$UNIT_DIR/$AUTOMOUNT_UNIT" "$UNIT_DIR/$CHECK_UNIT" "$CHECK_SCRIPT" "$UNIT_DIR/$VIRTFS_UNIT" "$VIRTFS_SCRIPT"
-    systemctl daemon-reload
-    remove_block "$DAVFS_CONF"
-    remove_block "$DAVFS_SECRETS"
-}
-
-unmount_virtfs() {
-    for directory in "$MOUNT_POINT"/* /run/macmulator-9p/*; do
-        if mountpoint -q "$directory" 2>/dev/null; then
-            umount "$directory" || true
-        fi
-    done
-}
-
 add_home_link() {
     home="$(getent passwd "$1" | cut -d: -f6)"
     [ -n "$home" ] && [ -d "$home" ] || return 0
-    remove_old_file_manager_bookmarks "$home"
     link="$home/$HOME_LINK_NAME"
     # Never replaces something of the user with the same name
     if [ -L "$link" ] || [ ! -e "$link" ]; then
@@ -394,15 +336,6 @@ add_home_link() {
         HOME_LINK="$link"
     else
         info "Warning: $link already exists: the shared folders are only in $MOUNT_POINT"
-    fi
-}
-
-remove_home_link() {
-    home="$(getent passwd "$1" | cut -d: -f6)"
-    [ -n "$home" ] || return 0
-    remove_old_file_manager_bookmarks "$home"
-    if [ "$(readlink "$home/$HOME_LINK_NAME" 2>/dev/null)" = "$MOUNT_POINT" ]; then
-        rm -f "$home/$HOME_LINK_NAME"
     fi
 }
 
@@ -418,30 +351,21 @@ user_gsettings() {
     fi
 }
 
-set_mouse_scrolling() {
-    # $2 is "true" for the natural scrolling of the Mac, "reset" for the default of the desktop
-    set_kde_mouse_scrolling "$1" "$2"
+set_natural_scrolling() {
+    set_kde_natural_scrolling "$1"
     command -v gsettings >/dev/null 2>&1 || return 0
     for schema in org.gnome.desktop.peripherals.mouse org.cinnamon.desktop.peripherals.mouse; do
         gsettings list-keys "$schema" 2>/dev/null | grep -qx natural-scroll || continue
-        if [ "$2" = reset ]; then
-            user_gsettings "$1" reset "$schema" natural-scroll
-        else
-            user_gsettings "$1" set "$schema" natural-scroll "$2"
-        fi
+        user_gsettings "$1" set "$schema" natural-scroll true
     done
 }
 
-set_kde_mouse_scrolling() {
+set_kde_natural_scrolling() {
     kwriteconfig="$(command -v kwriteconfig6 || command -v kwriteconfig5)" || return 0
     uid="$(id -u "$1")"
     home="$(getent passwd "$1" | cut -d: -f6)"
     # Plasma 5 on X11 has one setting for all the mice
-    if [ "$2" = reset ]; then
-        runuser -u "$1" -- env HOME="$home" "$kwriteconfig" --file kcminputrc --group Mouse --key XLbInptNaturalScroll --delete >/dev/null 2>&1 || true
-    else
-        runuser -u "$1" -- env HOME="$home" "$kwriteconfig" --file kcminputrc --group Mouse --key XLbInptNaturalScroll "$2" >/dev/null 2>&1 || true
-    fi
+    runuser -u "$1" -- env HOME="$home" "$kwriteconfig" --file kcminputrc --group Mouse --key XLbInptNaturalScroll true >/dev/null 2>&1 || true
     # On Wayland, KWin keeps it per device, by decimal vendor and product ids and name: set for the pointing devices of the VM
     for event in /sys/class/input/event*; do
         [ -r "$event/device/name" ] || continue
@@ -449,28 +373,17 @@ set_kde_mouse_scrolling() {
         name="$(cat "$event/device/name")"
         vendor="$(printf '%d' "0x$(cat "$event/device/id/vendor")")"
         product="$(printf '%d' "0x$(cat "$event/device/id/product")")"
-        if [ "$2" = reset ]; then
-            runuser -u "$1" -- env HOME="$home" "$kwriteconfig" --file kcminputrc --group Libinput --group "$vendor" --group "$product" --group "$name" --key NaturalScroll --delete >/dev/null 2>&1 || true
-            value=false
-        else
-            runuser -u "$1" -- env HOME="$home" "$kwriteconfig" --file kcminputrc --group Libinput --group "$vendor" --group "$product" --group "$name" --key NaturalScroll "$2" >/dev/null 2>&1 || true
-            value="$2"
-        fi
+        runuser -u "$1" -- env HOME="$home" "$kwriteconfig" --file kcminputrc --group Libinput --group "$vendor" --group "$product" --group "$name" --key NaturalScroll true >/dev/null 2>&1 || true
         # Applied at once when the user is logged in to Plasma on Wayland, at the next login otherwise
         if [ -S "/run/user/$uid/bus" ]; then
-            runuser -u "$1" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" busctl --user set-property org.kde.KWin "/org/kde/KWin/InputDevice/${event##*/}" org.kde.KWin.InputDevice naturalScroll b "$value" >/dev/null 2>&1 || true
+            runuser -u "$1" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" busctl --user set-property org.kde.KWin "/org/kde/KWin/InputDevice/${event##*/}" org.kde.KWin.InputDevice naturalScroll b true >/dev/null 2>&1 || true
         fi
     done
 }
 
-remove_old_file_manager_bookmarks() {
-    home="$1"
-    if [ -f "$home/.config/gtk-3.0/bookmarks" ]; then
-        sed -i "\\|^file://$MOUNT_POINT\\( .*\\)\\?\$|d" "$home/.config/gtk-3.0/bookmarks"
-    fi
-    if [ -f "$home/$KDE_PLACES" ]; then
-        sed -i "/^${XML_BEGIN_MARK}\$/,/^${XML_END_MARK}\$/d" "$home/$KDE_PLACES"
-    fi
+install_uninstaller() {
+    mkdir -p "$TOOLS_DIR"
+    install -m 755 "$(dirname "$0")/uninstall.sh" "$TOOLS_DIR/uninstall.sh"
 }
 
 install_version() {
@@ -485,38 +398,22 @@ install_version() {
     info "MacMulator Tools $(cat "$VERSION_FILE")"
 }
 
-uninstall() {
-    info "Removing the MacMulator shared folders mount"
-    remove_apple_vm_mount
-    remove_qemu_vm_mount
-    rm -rf "$(dirname "$VERSION_FILE")"
-    if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
-        remove_home_link "$SUDO_USER"
-        set_mouse_scrolling "$SUDO_USER" reset
-    fi
-    info "Done. The installed packages are kept."
-}
-
 [ "$(id -u)" -eq 0 ] || fail "run it as root: sudo sh $0"
 command -v systemctl >/dev/null 2>&1 || fail "systemd is required"
 
-if [ "${1:-}" = "--uninstall" ]; then
-    uninstall
-    exit 0
-fi
+[ -f "$(dirname "$0")/uninstall.sh" ] || fail "uninstall.sh is missing: run install.sh from the MacMulator Tools disc"
+
+# An earlier installation, of this or an earlier version, for a QEMU or an Apple VM
+info "Removing an earlier installation, if any"
+sh "$(dirname "$0")/uninstall.sh" >/dev/null
 
 detect_package_manager
 if is_apple_vm; then
-    # Left by earlier versions of the tools, or by the tools of a QEMU VM before a conversion
-    remove_qemu_vm_mount
-    # An earlier installation may be mounted with other settings
-    remove_apple_vm_mount
     install_apple_vm_packages
     info "Enabling the SPICE agent"
     enable_spice_agent
     install_apple_vm_mount
 else
-    remove_apple_vm_mount
     install_qemu_vm_packages
     enable_qemu_vm_services
     configure_davfs
@@ -527,8 +424,9 @@ if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
     add_home_link "$SUDO_USER"
     # The mouse wheel scrolls as on the Mac, where natural scrolling is the default
     info "Turning on natural scrolling for the mouse, as on the Mac"
-    set_mouse_scrolling "$SUDO_USER" true
+    set_natural_scrolling "$SUDO_USER"
 fi
+install_uninstaller
 install_version
 
 if ls "$MOUNT_POINT" >/dev/null 2>&1; then
