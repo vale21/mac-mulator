@@ -208,7 +208,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         toolsInstallsInProgress.insert(virtualMachine.id)
         if runner.isUSBImageAttachedLive(imagePath) {
             // The guest may have ejected the disc: insert it again
-            runner.detachUSBImageFromVM(virtualDrive: toolsDrive) { _ in attach() }
+            runner.detachUSBImageFromVM(virtualDrive: toolsDrive) { error in
+                if let error {
+                    showFailure(error)
+                } else {
+                    attach()
+                }
+            }
         } else {
             attach()
         }

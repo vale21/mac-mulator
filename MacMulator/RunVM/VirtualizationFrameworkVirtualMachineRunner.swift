@@ -384,11 +384,15 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
 
     @available(macOS 15.0, *)
     func detachUSBImageFromVM(virtualDrive: VirtualDrive, uponCompletion: @escaping (Error?) -> Void) {
-        guard let device = liveAttachedImages.removeValue(forKey: virtualDrive.path) as? VZUSBMassStorageDevice, let controller = vzVirtualMachine?.usbControllers.first else {
+        guard let device = liveAttachedImages[virtualDrive.path] as? VZUSBMassStorageDevice, let controller = vzVirtualMachine?.usbControllers.first else {
             uponCompletion(nil)
             return
         }
         controller.detach(device: device) { error in
+            // Still attached when the detach failed: kept, so that it is not attached a second time
+            if error == nil {
+                self.liveAttachedImages.removeValue(forKey: virtualDrive.path)
+            }
             uponCompletion(error)
         }
     }
