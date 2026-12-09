@@ -295,6 +295,7 @@ class UtilsTest: XCTestCase {
     }
 
     func testAppleVMsShareFoldersThroughVirtioFS() throws {
+        guard #available(macOS 13.0, *) else { throw XCTSkip("VirtioFS sharing requires macOS 13 or later") }
         let linux = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, type: MacMulatorConstants.APPLE_VM)
         let ventura = VirtualMachineFactory.makeVirtualMachine(subtype: QemuConstants.SUB_MAC_VENTURA, type: MacMulatorConstants.APPLE_VM)
         let monterey = VirtualMachineFactory.makeVirtualMachine(subtype: QemuConstants.SUB_MAC_MONTEREY, type: MacMulatorConstants.APPLE_VM)
@@ -308,6 +309,7 @@ class UtilsTest: XCTestCase {
     }
 
     func testVirtioFSDirectoryShare() throws {
+        guard #available(macOS 13.0, *) else { throw XCTSkip("VirtioFS sharing requires macOS 13 or later") }
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("UtilsTest-" + UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
         let first = root.appendingPathComponent("a/Projects")
