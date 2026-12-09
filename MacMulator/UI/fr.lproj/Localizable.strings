@@ -158,6 +158,9 @@
 "EditVMViewControllerHardware.openImageVMRunningTooltip" = "Connecter une image USB à la VM en cours d'exécution.";
 "EditVMViewControllerHardware.drivesVMRunningTooltip" = "Les disques de cette VM ne peuvent pas être modifiés pendant qu'elle est en cours d'exécution ou en pause. Arrêtez-la pour les modifier.";
 "EditVMViewControllerHardware.drivesOneDriveTooltip" = "Cette VM est basée sur Apple Virtualization Framework, et ne peut utiliser qu'un seul disque. Supprimez le disque actuel pour en ajouter un autre.";
+"EditVMViewControllerHardware.rosettaLabel" = "Prendre en charge les binaires x86_64";
+"EditVMViewControllerHardware.rosettaTooltip" = "Exécuter des programmes Linux Intel (x86_64) dans cette VM. Les MacMulator Tools doivent être installés dans l’invité pour l’utiliser.";
+"EditVMViewControllerHardware.rosettaVMRunningTooltip" = "La prise en charge x86_64 ne peut pas être modifiée pendant que la VM est en cours d’exécution ou en pause. Arrêtez-la pour la modifier.";
 "EditVMViewControllerHardware.openImageIPSWTooltip" = "Une image d'installation est déjà associée à cette VM. Retirez-la pour associer une autre image.";
 "EditVMViewControllerHardware.importDriveMacOSTooltip" = "Cette VM macOS ne peut pas utiliser un disque importé : macOS ne peut être installé que sur un disque créé par MacMulator.";
 "EditVMViewControllerHardware.importDriveRequiresQemuImg" = "« %@ » est une image %@. Son importation nécessite qemu-img, qui est introuvable : définissez le chemin de Qemu dans les Préférences, ou importez une image dans l'un de ces formats : %@.";

@@ -23,6 +23,8 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
     @IBOutlet var openImageButton: NSButton!
     @IBOutlet var createNewDiskButton: NSButton!
     @IBOutlet var importDriveButton: NSButton!
+    @IBOutlet var rosettaLabel: NSTextField!
+    @IBOutlet var rosettaSwitch: NSSwitch!
 
     var virtualMachine: VirtualMachine?
     var vmRunner: VirtualMachineRunner?
@@ -82,6 +84,10 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
                 memorySlider.intValue = virtualMachine.memory
             }
         }
+    }
+
+    @IBAction func rosettaSwitchChanged(_: Any) {
+        virtualMachine?.rosettaEnabled = rosettaSwitch.state == .on
     }
 
     @IBAction func openImage(_: Any) {
@@ -253,6 +259,7 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
         architectureLabel.stringValue = NSLocalizedString("EditVMViewControllerHardware.architectureLabel", comment: "")
         cpusLabel.stringValue = NSLocalizedString("EditVMViewControllerHardware.cpusLabel", comment: "")
         memoryLabel.stringValue = NSLocalizedString("EditVMViewControllerHardware.memoryLabel", comment: "")
+        rosettaLabel.stringValue = NSLocalizedString("EditVMViewControllerHardware.rosettaLabel", comment: "")
         drivesTableLabel.stringValue = NSLocalizedString("EditVMViewControllerHardware.drivesTableLabel", comment: "")
         openImageButton.title = NSLocalizedString("EditVMViewControllerHardware.openImageButton", comment: "")
         createNewDiskButton.title = NSLocalizedString("EditVMViewControllerHardware.createNewDiskButton", comment: "")
@@ -473,6 +480,7 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
             for control in [architectureComboBox, cpusComboBox, memoryTextView] as [NSControl] {
                 control.isEnabled = !vmLocked
             }
+            updateRosettaRow(virtualMachine)
 
             drivesTableView.reloadData()
 
@@ -577,6 +585,15 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
         architectureComboBox.isHidden = isAppleVM
         NSLayoutConstraint.deactivate(isAppleVM ? originalConstraints : appleVMConstraints)
         NSLayoutConstraint.activate(isAppleVM ? appleVMConstraints : originalConstraints)
+    }
+
+    private func updateRosettaRow(_ virtualMachine: VirtualMachine) {
+        let isSupported = Utils.isRosettaSupported(virtualMachine)
+        rosettaLabel.isHidden = !isSupported
+        rosettaSwitch.isHidden = !isSupported
+        rosettaSwitch.state = virtualMachine.isRosettaEnabled ? .on : .off
+        rosettaSwitch.isEnabled = !vmLocked && !Utils.isVMTemplate(virtualMachine)
+        rosettaSwitch.toolTip = NSLocalizedString(vmLocked ? "EditVMViewControllerHardware.rosettaVMRunningTooltip" : "EditVMViewControllerHardware.rosettaTooltip", comment: "")
     }
 
     private func isUSBHotPlugAvailable(_ virtualMachine: VirtualMachine) -> Bool {
