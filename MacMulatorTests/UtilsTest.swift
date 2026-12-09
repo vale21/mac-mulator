@@ -345,5 +345,8 @@ class UtilsTest: XCTestCase {
 
         XCTAssertEqual(Utils.isUSBImageAttachSupported(linux), Utils.isMacMulatorToolsSupported(linux))
         XCTAssertFalse(Utils.isMacMulatorToolsSupported(mac))
+        let sequoia = VirtualMachineFactory.makeVirtualMachine(subtype: QemuConstants.SUB_MAC_SEQUOIA, type: MacMulatorConstants.APPLE_VM)
+        XCTAssertEqual(Utils.isUSBImageAttachSupported(sequoia), Utils.isMacMulatorToolsSupported(sequoia))
+        XCTAssertEqual(MacMulatorConstants.MACMULATOR_TOOLS_MACOS_ARCHIVE, QemuUtils.macMulatorToolsArchive(for: sequoia))
     }
 }

@@ -992,7 +992,8 @@ class Utils {
 
     static func isMacMulatorToolsSupported(_ vm: VirtualMachine) -> Bool {
         if vm.type == MacMulatorConstants.APPLE_VM {
-            return vm.os == QemuConstants.OS_LINUX && isUSBImageAttachSupported(vm)
+            // In macOS VMs the tools are the SPICE agent, for the clipboard sharing of macOS 15 and later
+            return (vm.os == QemuConstants.OS_LINUX || isMacClipboardSharingSupported(vm)) && isUSBImageAttachSupported(vm)
         }
         return [QemuConstants.OS_WIN, QemuConstants.OS_LINUX].contains(vm.os) && isQemuVirtualMachine(vm) && isUSBImageAttachSupported(vm)
     }

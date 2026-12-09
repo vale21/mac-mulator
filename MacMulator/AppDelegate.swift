@@ -171,6 +171,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             "AppDelegate.toolsAttachedLinuxUSB"
         case (QemuConstants.OS_LINUX, _):
             "AppDelegate.toolsAttachedLinux"
+        case (QemuConstants.OS_MAC, _):
+            "AppDelegate.toolsAttachedMacOS"
         default:
             "AppDelegate.toolsAttached"
         }

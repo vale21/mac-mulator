@@ -219,7 +219,14 @@ class QemuUtils {
     }
 
     static func macMulatorToolsArchive(for vm: VirtualMachine) -> String {
-        vm.os == QemuConstants.OS_LINUX ? MacMulatorConstants.MACMULATOR_TOOLS_LINUX_ARCHIVE : MacMulatorConstants.MACMULATOR_TOOLS_ARCHIVE
+        switch vm.os {
+        case QemuConstants.OS_LINUX:
+            MacMulatorConstants.MACMULATOR_TOOLS_LINUX_ARCHIVE
+        case QemuConstants.OS_MAC:
+            MacMulatorConstants.MACMULATOR_TOOLS_MACOS_ARCHIVE
+        default:
+            MacMulatorConstants.MACMULATOR_TOOLS_ARCHIVE
+        }
     }
 
     static func macMulatorToolsVersion() -> String {
@@ -230,7 +237,14 @@ class QemuUtils {
     }
 
     static func macMulatorToolsImagePath(for vm: VirtualMachine) -> String {
-        let image = vm.os == QemuConstants.OS_LINUX ? MacMulatorConstants.MACMULATOR_TOOLS_LINUX_IMAGE : MacMulatorConstants.MACMULATOR_TOOLS_IMAGE
+        let image = switch vm.os {
+        case QemuConstants.OS_LINUX:
+            MacMulatorConstants.MACMULATOR_TOOLS_LINUX_IMAGE
+        case QemuConstants.OS_MAC:
+            MacMulatorConstants.MACMULATOR_TOOLS_MACOS_IMAGE
+        default:
+            MacMulatorConstants.MACMULATOR_TOOLS_IMAGE
+        }
         return NSTemporaryDirectory() + "MacMulator-tools/" + image
     }
 
