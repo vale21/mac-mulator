@@ -1023,8 +1023,9 @@ class Utils {
         guard [MacMulatorConstants.APPLE_VM, MacMulatorConstants.APPLE_TEMPLATE_VM].contains(vm.type), vm.os == QemuConstants.OS_LINUX else {
             return false
         }
+        // On macOS 13 Rosetta does not handle the preserve-argv[0] binfmt flag that MacMulator Tools registers it with
         #if arch(arm64)
-            if #available(macOS 13.0, *) {
+            if #available(macOS 14.0, *) {
                 return VZLinuxRosettaDirectoryShare.availability != .notSupported
             }
         #endif

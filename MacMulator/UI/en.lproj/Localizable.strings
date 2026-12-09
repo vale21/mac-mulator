@@ -161,6 +161,7 @@
 "EditVMViewControllerHardware.rosettaLabel" = "Support x86_64 binaries";
 "EditVMViewControllerHardware.rosettaTooltip" = "Run Intel (x86_64) Linux programs in this VM. MacMulator Tools must be installed in the guest to use it.";
 "EditVMViewControllerHardware.rosettaVMRunningTooltip" = "x86_64 support cannot be changed while the VM is running or paused. Stop it to change it.";
+"EditVMViewControllerHardware.rosettaInstall" = "To run x86_64 binaries, Rosetta must be installed on this Mac. Do you want to install it now?";
 "EditVMViewControllerHardware.openImageIPSWTooltip" = "An installation image is already attached to this VM. Remove it to attach another image.";
 "EditVMViewControllerHardware.importDriveMacOSTooltip" = "This macOS VM cannot use an imported disk: macOS can only be installed on a disk created by MacMulator.";
 "EditVMViewControllerHardware.importDriveRequiresQemuImg" = "“%@” is a %@ image. Importing it requires qemu-img, which was not found: set the Qemu path in the Preferences, or import an image in one of these formats: %@.";
@@ -546,6 +547,8 @@
 "QemuDiskImageManager.cannotWriteImage" = "Cannot write %@.";
 "VirtualizationFrameworkVirtualMachineRunner.resumeFailed" = "%1$@ failed to resume: %2$@";
 "VirtualizationFrameworkVirtualMachineRunner.startFailed" = "%1$@ failed to start: %2$@";
+"VirtualizationFrameworkVirtualMachineRunner.rosettaNotInstalled" = "%@ is set to run x86_64 binaries, but Rosetta is not installed on this Mac. Do you want to install it now? If you cancel, the VM starts without x86_64 support.";
+"VirtualizationFrameworkSupport.rosettaInstallFailed" = "Rosetta could not be installed: %@";
 "VirtualizationFrameworkVirtualMachineRunner.vmnetUnsupported" = "%@ cannot start: it uses an Advanced (vmnet) network, which requires macOS 26 or later. To run it on this Mac, choose another network mode in its Network settings, or disable networking.";
 "VmnetBridgedForwarder.startFailed" = "Could not bridge the VM to %1$@: %2$@.";
 "VmnetNetwork.hostOnlyName" = "Host-only";

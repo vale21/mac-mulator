@@ -5,7 +5,8 @@
 # In QEMU VMs, installs the SPICE agent (clipboard, display resolution following the window), the SPICE WebDAV daemon
 # (folders shared by MacMulator) and the QEMU guest agent, and mounts the shared folders at /mnt/MacMulator: with SPICE
 # WebDAV when the VM has the SPICE display, with 9p and bindfs otherwise.
-# In Apple VMs, installs the SPICE agent (clipboard) and mounts the shared folders at /mnt/MacMulator with VirtioFS.
+# In Apple VMs, installs the SPICE agent (clipboard) and mounts the shared folders at /mnt/MacMulator with VirtioFS. On
+# ARM, it also runs the x86_64 programs with Rosetta, when "Support x86_64 binaries" is on for the VM in MacMulator.
 #
 #   sudo sh install.sh   install, or update an existing installation
 #
@@ -33,6 +34,13 @@ VIRTIOFS_MOUNT_UNIT="run-macmulator.mount"
 VERSION_SOCKET_UNIT="macmulator-tools-version.socket"
 VERSION_SERVICE_UNIT="macmulator-tools-version@.service"
 VERSION_VSOCK_PORT=19789
+# The tag of the Rosetta device of Apple VMs (VirtualizationFrameworkSupport.ROSETTA_TAG)
+ROSETTA_TAG="rosetta"
+ROSETTA_DIR="/run/macmulator-rosetta"
+ROSETTA_UNIT="macmulator-rosetta.service"
+ROSETTA_SCRIPT="/usr/local/libexec/macmulator-rosetta"
+ROSETTAD_UNIT="macmulator-rosettad.service"
+ROSETTAD_CACHE="macmulator-rosettad"
 HOME_LINK_NAME="MacMulator Shared Folders"
 UNIT_DIR="/etc/systemd/system"
 DAVFS_CONF="/etc/davfs2/davfs2.conf"
@@ -356,6 +364,83 @@ EOF
     systemctl restart "$MOUNT_UNIT"
 }
 
+install_apple_vm_rosetta() {
+    # Rosetta only translates for ARM guests, on Macs with Apple silicon
+    [ "$(uname -m)" = aarch64 ] || return 0
+
+    info "Setting up Rosetta for the x86_64 programs"
+    mkdir -p "$(dirname "$ROSETTA_SCRIPT")"
+    cat >"$ROSETTA_SCRIPT" <<EOF
+#!/bin/sh
+# Mounts the Rosetta device that MacMulator gives the VM when "Support x86_64 binaries" is on, and makes Rosetta the
+# interpreter of the x86_64 programs. Without the device, x86_64 support is off in MacMulator, and it does nothing
+ROSETTA_TAG="$ROSETTA_TAG"
+ROSETTA_DIR="$ROSETTA_DIR"
+EOF
+    cat >>"$ROSETTA_SCRIPT" <<'EOF'
+BINFMT_DIR=/proc/sys/fs/binfmt_misc
+BINFMT_NAME=macmulator-rosetta
+
+if [ "${1:-}" = stop ]; then
+    [ -e "$BINFMT_DIR/$BINFMT_NAME" ] && echo -1 >"$BINFMT_DIR/$BINFMT_NAME"
+    mountpoint -q "$ROSETTA_DIR" && umount "$ROSETTA_DIR"
+    exit 0
+fi
+
+mkdir -p "$ROSETTA_DIR"
+mountpoint -q "$ROSETTA_DIR" || mount -t virtiofs "$ROSETTA_TAG" "$ROSETTA_DIR" 2>/dev/null || exit 0
+[ -x "$ROSETTA_DIR/rosetta" ] || exit 0
+mountpoint -q "$BINFMT_DIR" || mount -t binfmt_misc binfmt_misc "$BINFMT_DIR"
+[ -e "$BINFMT_DIR/$BINFMT_NAME" ] && echo -1 >"$BINFMT_DIR/$BINFMT_NAME"
+# The x86_64 ELF header and its mask, from Apple's documentation: the kernel decodes the \x escapes. With the F flag
+# the kernel opens Rosetta now, so it works in containers and chroots too
+printf '%s' ":$BINFMT_NAME:M::"'\x7fELF\x02\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00\x3e\x00:\xff\xff\xff\xff\xff\xfe\xfe\x00\xff\xff\xff\xff\xff\xff\xff\xff\xfe\xff\xff\xff'":$ROSETTA_DIR/rosetta:CPF" >"$BINFMT_DIR/register"
+EOF
+    chmod 755 "$ROSETTA_SCRIPT"
+    # After systemd-binfmt: the last handler registered comes first, so Rosetta wins over a QEMU user mode one
+    cat >"$UNIT_DIR/$ROSETTA_UNIT" <<EOF
+[Unit]
+Description=Rosetta for the x86_64 programs, from MacMulator
+After=local-fs.target systemd-binfmt.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=$ROSETTA_SCRIPT
+ExecStop=$ROSETTA_SCRIPT stop
+
+[Install]
+WantedBy=multi-user.target
+EOF
+    # MacMulator connects Rosetta to rosettad, which keeps the translated programs, on the "rosetta" abstract socket
+    # (VirtualizationFrameworkSupport.ROSETTA_CACHE_SOCKET)
+    cat >"$UNIT_DIR/$ROSETTAD_UNIT" <<EOF
+[Unit]
+Description=Rosetta translation cache, from MacMulator
+Requires=$ROSETTA_UNIT
+After=$ROSETTA_UNIT
+ConditionPathExists=$ROSETTA_DIR/rosettad
+
+[Service]
+ExecStart=$ROSETTA_DIR/rosettad daemon /var/cache/$ROSETTAD_CACHE
+CacheDirectory=$ROSETTAD_CACHE
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+EOF
+    systemctl daemon-reload
+    systemctl enable "$ROSETTA_UNIT" "$ROSETTAD_UNIT" >/dev/null 2>&1
+    systemctl restart "$ROSETTA_UNIT" || true
+    systemctl restart "$ROSETTAD_UNIT" >/dev/null 2>&1 || true
+    if [ -e /proc/sys/fs/binfmt_misc/macmulator-rosetta ]; then
+        ROSETTA_STATUS=on
+    else
+        ROSETTA_STATUS=off
+    fi
+}
+
 add_home_link() {
     home="$(getent passwd "$1" | cut -d: -f6)"
     [ -n "$home" ] && [ -d "$home" ] || return 0
@@ -438,6 +523,7 @@ command -v systemctl >/dev/null 2>&1 || fail "systemd is required"
 info "Removing an earlier installation, if any"
 sh "$(dirname "$0")/uninstall.sh" >/dev/null
 
+ROSETTA_STATUS=""
 detect_package_manager
 if is_apple_vm; then
     install_apple_vm_packages
@@ -445,6 +531,7 @@ if is_apple_vm; then
     enable_spice_agent
     install_apple_vm_mount
     install_apple_vm_version_socket
+    install_apple_vm_rosetta
 else
     install_qemu_vm_packages
     enable_qemu_vm_services
@@ -468,4 +555,9 @@ else
 fi
 if [ -n "$HOME_LINK" ]; then
     info "A link to them was created in the home folder: $HOME_LINK"
+fi
+if [ "$ROSETTA_STATUS" = on ]; then
+    info "x86_64 programs run with Rosetta. Those linked dynamically need the x86_64 version of their libraries."
+elif [ "$ROSETTA_STATUS" = off ]; then
+    info "To run x86_64 programs, turn on \"Support x86_64 binaries\" for this VM in MacMulator, then restart the VM."
 fi

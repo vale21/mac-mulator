@@ -161,6 +161,7 @@
 "EditVMViewControllerHardware.rosettaLabel" = "Prendre en charge les binaires x86_64";
 "EditVMViewControllerHardware.rosettaTooltip" = "Exécuter des programmes Linux Intel (x86_64) dans cette VM. Les MacMulator Tools doivent être installés dans l’invité pour l’utiliser.";
 "EditVMViewControllerHardware.rosettaVMRunningTooltip" = "La prise en charge x86_64 ne peut pas être modifiée pendant que la VM est en cours d’exécution ou en pause. Arrêtez-la pour la modifier.";
+"EditVMViewControllerHardware.rosettaInstall" = "Pour exécuter des binaires x86_64, Rosetta doit être installé sur ce Mac. Voulez-vous l’installer maintenant ?";
 "EditVMViewControllerHardware.openImageIPSWTooltip" = "Une image d'installation est déjà associée à cette VM. Retirez-la pour associer une autre image.";
 "EditVMViewControllerHardware.importDriveMacOSTooltip" = "Cette VM macOS ne peut pas utiliser un disque importé : macOS ne peut être installé que sur un disque créé par MacMulator.";
 "EditVMViewControllerHardware.importDriveRequiresQemuImg" = "« %@ » est une image %@. Son importation nécessite qemu-img, qui est introuvable : définissez le chemin de Qemu dans les Préférences, ou importez une image dans l'un de ces formats : %@.";
@@ -546,6 +547,8 @@
 "QemuDiskImageManager.cannotWriteImage" = "Impossible d'écrire %@.";
 "VirtualizationFrameworkVirtualMachineRunner.resumeFailed" = "Impossible de reprendre %1$@ : %2$@";
 "VirtualizationFrameworkVirtualMachineRunner.startFailed" = "Impossible de démarrer %1$@ : %2$@";
+"VirtualizationFrameworkVirtualMachineRunner.rosettaNotInstalled" = "%@ est configurée pour exécuter des binaires x86_64, mais Rosetta n’est pas installé sur ce Mac. Voulez-vous l’installer maintenant ? Si vous annulez, la VM démarre sans la prise en charge x86_64.";
+"VirtualizationFrameworkSupport.rosettaInstallFailed" = "Impossible d’installer Rosetta : %@";
 "VirtualizationFrameworkVirtualMachineRunner.vmnetUnsupported" = "Impossible de démarrer %@ : elle utilise un réseau Avancé (vmnet), qui nécessite macOS 26 ou version ultérieure. Pour l'exécuter sur ce Mac, choisissez un autre mode réseau dans ses réglages Réseau, ou désactivez le réseau.";
 "VmnetBridgedForwarder.startFailed" = "Impossible de relier la VM en mode bridge à %1$@ : %2$@.";
 "VmnetNetwork.hostOnlyName" = "Hôte uniquement";

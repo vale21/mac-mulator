@@ -161,6 +161,7 @@
 "EditVMViewControllerHardware.rosettaLabel" = "x86_64-Programme unterstützen";
 "EditVMViewControllerHardware.rosettaTooltip" = "Intel-Linux-Programme (x86_64) in dieser VM ausführen. Dazu müssen die MacMulator Tools im Gast installiert sein.";
 "EditVMViewControllerHardware.rosettaVMRunningTooltip" = "Die x86_64-Unterstützung kann nicht geändert werden, während die VM läuft oder pausiert ist. Stoppe sie, um sie zu ändern.";
+"EditVMViewControllerHardware.rosettaInstall" = "Um x86_64-Programme auszuführen, muss Rosetta auf diesem Mac installiert sein. Möchtest du es jetzt installieren?";
 "EditVMViewControllerHardware.openImageIPSWTooltip" = "Mit dieser VM ist bereits ein Installations-Image verbunden. Entferne es, um ein anderes Image zu verbinden.";
 "EditVMViewControllerHardware.importDriveMacOSTooltip" = "Diese macOS-VM kann kein importiertes Laufwerk verwenden: macOS kann nur auf einem von MacMulator erstellten Laufwerk installiert werden.";
 "EditVMViewControllerHardware.importDriveRequiresQemuImg" = "„%@“ ist ein %@-Image. Zum Importieren wird qemu-img benötigt, das nicht gefunden wurde: Lege den Qemu-Pfad in den Einstellungen fest oder importiere ein Image in einem dieser Formate: %@.";
@@ -546,6 +547,8 @@
 "QemuDiskImageManager.cannotWriteImage" = "%@ kann nicht geschrieben werden.";
 "VirtualizationFrameworkVirtualMachineRunner.resumeFailed" = "%1$@ konnte nicht fortgesetzt werden: %2$@";
 "VirtualizationFrameworkVirtualMachineRunner.startFailed" = "%1$@ konnte nicht gestartet werden: %2$@";
+"VirtualizationFrameworkVirtualMachineRunner.rosettaNotInstalled" = "%@ ist für x86_64-Programme eingerichtet, aber Rosetta ist auf diesem Mac nicht installiert. Möchtest du es jetzt installieren? Wenn du abbrichst, startet die VM ohne x86_64-Unterstützung.";
+"VirtualizationFrameworkSupport.rosettaInstallFailed" = "Rosetta konnte nicht installiert werden: %@";
 "VirtualizationFrameworkVirtualMachineRunner.vmnetUnsupported" = "%@ kann nicht gestartet werden: Die VM verwendet ein erweitertes Netzwerk (vmnet), das macOS 26 oder neuer erfordert. Um sie auf diesem Mac auszuführen, wähle in ihren Netzwerkeinstellungen einen anderen Netzwerkmodus oder deaktiviere das Netzwerk.";
 "VmnetBridgedForwarder.startFailed" = "Die VM konnte nicht per Bridge mit %1$@ verbunden werden: %2$@.";
 "VmnetNetwork.hostOnlyName" = "Nur Host";

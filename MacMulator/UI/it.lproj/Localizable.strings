@@ -161,6 +161,7 @@
 "EditVMViewControllerHardware.rosettaLabel" = "Supporta i binari x86_64";
 "EditVMViewControllerHardware.rosettaTooltip" = "Esegui programmi Linux Intel (x86_64) in questa VM. Per usarla, nel guest devono essere installati i MacMulator Tools.";
 "EditVMViewControllerHardware.rosettaVMRunningTooltip" = "Il supporto x86_64 non può essere modificato mentre la VM è in esecuzione o in pausa. Arrestala per modificarlo.";
+"EditVMViewControllerHardware.rosettaInstall" = "Per eseguire i binari x86_64, Rosetta deve essere installata su questo Mac. Vuoi installarla ora?";
 "EditVMViewControllerHardware.openImageIPSWTooltip" = "Un'immagine di installazione è già collegata a questa VM. Rimuovila per collegare un'altra immagine.";
 "EditVMViewControllerHardware.importDriveMacOSTooltip" = "Questa VM macOS non può usare un disco importato: macOS può essere installato solo su un disco creato da MacMulator.";
 "EditVMViewControllerHardware.importDriveRequiresQemuImg" = "“%@” è un'immagine %@. Per importarla serve qemu-img, che non è stato trovato: imposta il percorso di Qemu nelle Preferenze, oppure importa un'immagine in uno di questi formati: %@.";
@@ -546,6 +547,8 @@
 "QemuDiskImageManager.cannotWriteImage" = "Impossibile scrivere %@.";
 "VirtualizationFrameworkVirtualMachineRunner.resumeFailed" = "Impossibile riprendere %1$@: %2$@";
 "VirtualizationFrameworkVirtualMachineRunner.startFailed" = "Impossibile avviare %1$@: %2$@";
+"VirtualizationFrameworkVirtualMachineRunner.rosettaNotInstalled" = "%@ è configurata per eseguire i binari x86_64, ma Rosetta non è installata su questo Mac. Vuoi installarla ora? Se annulli, la VM viene avviata senza il supporto x86_64.";
+"VirtualizationFrameworkSupport.rosettaInstallFailed" = "Non è stato possibile installare Rosetta: %@";
 "VirtualizationFrameworkVirtualMachineRunner.vmnetUnsupported" = "Impossibile avviare %@: usa una rete Avanzata (vmnet), che richiede macOS 26 o successivo. Per eseguirla su questo Mac, scegli un'altra modalità di rete nelle sue impostazioni di Rete, oppure disabilita la rete.";
 "VmnetBridgedForwarder.startFailed" = "Impossibile collegare in bridge la VM a %1$@: %2$@.";
 "VmnetNetwork.hostOnlyName" = "Solo host";

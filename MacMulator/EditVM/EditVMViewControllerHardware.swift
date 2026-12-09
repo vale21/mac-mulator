@@ -87,7 +87,15 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
     }
 
     @IBAction func rosettaSwitchChanged(_: Any) {
-        virtualMachine?.rosettaEnabled = rosettaSwitch.state == .on
+        guard let virtualMachine else { return }
+        virtualMachine.rosettaEnabled = rosettaSwitch.state == .on
+        guard VirtualizationFrameworkSupport.isRosettaInstallationNeeded(vm: virtualMachine) else { return }
+        VirtualizationFrameworkSupport.installRosetta(window: view.window!, vm: virtualMachine, message: NSLocalizedString("EditVMViewControllerHardware.rosettaInstall", comment: ""), uponCompletion: { installed in
+            if !installed {
+                virtualMachine.rosettaEnabled = false
+                self.rosettaSwitch.state = .off
+            }
+        })
     }
 
     @IBAction func openImage(_: Any) {

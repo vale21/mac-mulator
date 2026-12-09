@@ -51,6 +51,15 @@ GNOME Files fail, and shows the files as owned by the user who ran `sudo`; on th
 Folders added or removed in MacMulator, and changes to their read-only setting, show up at once, while the VM runs.
 The kernel needs VirtioFS support (`CONFIG_VIRTIO_FS`), which the standard kernels have.
 
+In ARM Apple VMs, it also sets up Rosetta, to run x86_64 programs. With **Support x86_64 binaries** on in the Hardware
+settings of the VM (macOS 14 or later on the Mac), MacMulator gives the VM a VirtioFS device with the `rosetta` tag: at boot,
+`macmulator-rosetta.service` mounts it at `/run/macmulator-rosetta` and registers Rosetta in binfmt_misc as the
+interpreter of the x86_64 programs, after `systemd-binfmt`, so that it comes before a QEMU user mode handler. Without
+the device it does nothing: turning the setting on or off takes effect at the next start of the VM.
+`macmulator-rosettad.service` runs `rosettad`, which keeps the translated programs in `/var/cache/macmulator-rosettad`,
+so that they start faster the next time; MacMulator connects Rosetta to it on the `rosetta` abstract socket. Programs linked statically run as they are; those linked dynamically need the x86_64 version of
+their libraries, which the distribution provides through multiarch (e.g. `dpkg --add-architecture amd64` on Debian).
+
 Files deleted in the VM are deleted on the Mac too.
 
 ## Uninstall
@@ -60,7 +69,7 @@ sudo sh /usr/local/share/macmulator-tools/uninstall.sh
 ```
 
 or `sudo sh uninstall.sh` from the MacMulator Tools disc. It removes the mount of the shared folders and its
-configuration, for QEMU and Apple VMs, the "MacMulator Shared Folders" link in the home folder of the user who ran
+configuration, for QEMU and Apple VMs, Rosetta and its translation cache, the "MacMulator Shared Folders" link in the home folder of the user who ran
 `sudo`, and the version file, and puts back the scrolling direction of the desktop. It keeps the packages, which come
 from the distribution and other software may use. `install.sh` runs it first, so that installing again, or the tools
 of another version, start from a clean state.

@@ -102,14 +102,14 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
             // Asynchronous: runVM is called while the VM window is being shown, where a modal session is not allowed
             Utils.showPrompt(window: alertWindow, style: NSAlert.Style.warning, message: message, completionHandler: { response in
                 if response.rawValue == Utils.ALERT_RESP_OK {
-                    self.acquireNetworkAndStartVM()
+                    self.installRosettaAndStartVM()
                 } else {
                     self.stopVM(guestStopped: true)
                 }
             }, virtualMachine: managedVm)
             return
         }
-        acquireNetworkAndStartVM()
+        installRosettaAndStartVM()
     }
 
     func instllationComplete(_ result: Result<Void, Error>) {
@@ -541,7 +541,7 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
     @objc private func sharedFoldersChanged(_: Notification) {
         // The VM runs on the main queue, where its devices must be changed
         DispatchQueue.main.async {
-            guard let device = self.vzVirtualMachine?.directorySharingDevices.first as? VZVirtioFileSystemDevice else { return }
+            guard let device = self.vzVirtualMachine?.directorySharingDevices.compactMap({ $0 as? VZVirtioFileSystemDevice }).first(where: { $0.tag != VirtualizationFrameworkSupport.ROSETTA_TAG }) else { return }
             device.share = VirtualizationFrameworkSupport.createDirectoryShare(vm: self.managedVm)
         }
     }
@@ -587,6 +587,16 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
                 self.vmController?.cleanupStoppedVM(self.managedVm)
             }
         }
+    }
+
+    private func installRosettaAndStartVM() {
+        guard VirtualizationFrameworkSupport.isRosettaInstallationNeeded(vm: managedVm) else {
+            acquireNetworkAndStartVM()
+            return
+        }
+        // Without Rosetta the VM starts anyway, only without x86_64 support
+        let message = String(format: NSLocalizedString("VirtualizationFrameworkVirtualMachineRunner.rosettaNotInstalled", comment: ""), managedVm.displayName)
+        VirtualizationFrameworkSupport.installRosetta(window: alertWindow, vm: managedVm, message: message, uponCompletion: { _ in self.acquireNetworkAndStartVM() })
     }
 
     private func acquireNetworkAndStartVM() {
