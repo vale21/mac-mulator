@@ -27,8 +27,19 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
     var virtualMachine: VirtualMachine?
     var vmRunner: VirtualMachineRunner?
     var vmLocked = false
-    private lazy var cpusRowOffsets = (label: architectureLabel.frame.minY - cpusLabel.frame.minY,
-                                       comboBox: architectureComboBox.frame.minY - cpusComboBox.frame.minY)
+    private lazy var cpusRowConstraints: [NSLayoutConstraint] = view.constraints.filter { constraint in
+        let verticalAttributes: [NSLayoutConstraint.Attribute] = [.top, .bottom, .centerY, .firstBaseline, .lastBaseline]
+        let cpusRowViews: [NSView] = [cpusLabel, cpusComboBox]
+        return [(constraint.firstItem, constraint.firstAttribute), (constraint.secondItem, constraint.secondAttribute)].contains { item, attribute in
+            cpusRowViews.contains { $0 === item } && verticalAttributes.contains(attribute)
+        }
+    }
+
+    private lazy var cpusRowAppleVMConstraints = [
+        cpusComboBox.centerYAnchor.constraint(equalTo: architectureComboBox.centerYAnchor),
+        cpusLabel.centerYAnchor.constraint(equalTo: architectureLabel.centerYAnchor),
+        minMemoryLabel.centerYAnchor.constraint(equalTo: maxMemoryLabel.centerYAnchor),
+    ]
 
     var allowedEditsWhileLocked: AllowedEditsWhileLocked {
         if let virtualMachine, isUSBHotPlugAvailable(virtualMachine) {
@@ -561,11 +572,11 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
 
     private func updateArchitectureRow(_ virtualMachine: VirtualMachine) {
         let isAppleVM = virtualMachine.type == MacMulatorConstants.APPLE_VM || virtualMachine.type == MacMulatorConstants.APPLE_TEMPLATE_VM
-        let offsets = cpusRowOffsets
+        let (originalConstraints, appleVMConstraints) = (cpusRowConstraints, cpusRowAppleVMConstraints)
         architectureLabel.isHidden = isAppleVM
         architectureComboBox.isHidden = isAppleVM
-        cpusLabel.frame.origin.y = architectureLabel.frame.minY - (isAppleVM ? 0 : offsets.label)
-        cpusComboBox.frame.origin.y = architectureComboBox.frame.minY - (isAppleVM ? 0 : offsets.comboBox)
+        NSLayoutConstraint.deactivate(isAppleVM ? originalConstraints : appleVMConstraints)
+        NSLayoutConstraint.activate(isAppleVM ? appleVMConstraints : originalConstraints)
     }
 
     private func isUSBHotPlugAvailable(_ virtualMachine: VirtualMachine) -> Bool {
