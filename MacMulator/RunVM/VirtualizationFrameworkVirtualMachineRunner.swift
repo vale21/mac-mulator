@@ -339,6 +339,27 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
         }
     }
 
+    func installedMacMulatorToolsVersion(uponCompletion: @escaping (String?) -> Void) {
+        guard let device = vzVirtualMachine?.socketDevices.first as? VZVirtioSocketDevice else {
+            uponCompletion(nil)
+            return
+        }
+        // The tools answer with their version and close the connection; without them the guest refuses it
+        device.connect(toPort: MacMulatorConstants.MACMULATOR_TOOLS_VSOCK_PORT) { result in
+            guard case let .success(connection) = result else {
+                uponCompletion(nil)
+                return
+            }
+            DispatchQueue.global(qos: .utility).async {
+                let version = VirtualizationFrameworkVirtualMachineRunner.readVersion(from: connection.fileDescriptor)
+                connection.close()
+                DispatchQueue.main.async {
+                    uponCompletion(version)
+                }
+            }
+        }
+    }
+
     func isUSBImageAttachedLive(_ path: String) -> Bool {
         liveAttachedImages[path] != nil
     }
@@ -519,6 +540,20 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
             guard let device = self.vzVirtualMachine?.directorySharingDevices.first as? VZVirtioFileSystemDevice else { return }
             device.share = VirtualizationFrameworkSupport.createDirectoryShare(vm: self.managedVm)
         }
+    }
+
+    private static func readVersion(from fileDescriptor: Int32) -> String? {
+        var timeout = timeval(tv_sec: 3, tv_usec: 0)
+        setsockopt(fileDescriptor, SOL_SOCKET, SO_RCVTIMEO, &timeout, socklen_t(MemoryLayout<timeval>.size))
+        var data = Data()
+        var buffer = [UInt8](repeating: 0, count: 256)
+        while data.count < 4096 {
+            let count = read(fileDescriptor, &buffer, buffer.count)
+            guard count > 0 else { break }
+            data.append(contentsOf: buffer[0 ..< count])
+        }
+        let version = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+        return version.isEmpty ? nil : version
     }
 
     private func stopVM(guestStopped: Bool, keepingVirtualMachine: Bool, uponCompletion: (((any Error)?) -> Void)?) {
@@ -738,6 +773,8 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
 
 @available(macOS 15.0, *)
 extension VirtualizationFrameworkVirtualMachineRunner: LiveUSBImageAttaching {}
+
+extension VirtualizationFrameworkVirtualMachineRunner: MacMulatorToolsVersionReporting {}
 
 #if arch(arm64)
     @available(macOS 27.0, *)

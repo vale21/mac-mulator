@@ -75,4 +75,6 @@ of another version, start from a clean state.
 
 The disc has the version of the MacMulator build that embeds it, e.g. `1.0.0 Beta 29 (484)`, in a `VERSION` file at
 its root. `install.sh` copies it to `/usr/local/share/macmulator-tools/VERSION`, where MacMulator reads it through
-the QEMU guest agent; `uninstall.sh` removes it.
+the QEMU guest agent. Apple VMs have no guest agent: there, `install.sh` adds a systemd socket,
+`macmulator-tools-version.socket`, that answers MacMulator with this file on vsock port 19789. `uninstall.sh` removes
+both.

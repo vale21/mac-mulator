@@ -8,4 +8,5 @@ if [ "$GUI_USER" != "root" ]; then
     /bin/launchctl bootout "gui/$(id -u "$GUI_USER")/com.redhat.spice.vdagent" 2>/dev/null
 fi
 /bin/launchctl bootout system/com.redhat.spice.vdagentd 2>/dev/null
+/bin/launchctl bootout system/it.valedev.MacMulator.tools.agent 2>/dev/null
 exit 0

@@ -349,4 +349,15 @@ class UtilsTest: XCTestCase {
         XCTAssertEqual(Utils.isUSBImageAttachSupported(sequoia), Utils.isMacMulatorToolsSupported(sequoia))
         XCTAssertEqual(MacMulatorConstants.MACMULATOR_TOOLS_MACOS_ARCHIVE, QemuUtils.macMulatorToolsArchive(for: sequoia))
     }
+
+    func testMacMulatorToolsStatus() throws {
+        let current = QemuUtils.macMulatorToolsVersion()
+        let build = Int(current[current.index(after: current.lastIndex(of: "(")!) ..< current.lastIndex(of: ")")!])!
+
+        XCTAssertEqual(.notInstalled, QemuUtils.macMulatorToolsStatus(installedVersion: nil))
+        XCTAssertEqual(.upToDate, QemuUtils.macMulatorToolsStatus(installedVersion: current))
+        XCTAssertEqual(.outdated, QemuUtils.macMulatorToolsStatus(installedVersion: "0.9.0 Beta 1 (\(build - 1))"))
+        XCTAssertEqual(.upToDate, QemuUtils.macMulatorToolsStatus(installedVersion: "9.9.9 (\(build + 1))"))
+        XCTAssertEqual(.outdated, QemuUtils.macMulatorToolsStatus(installedVersion: "unknown"))
+    }
 }

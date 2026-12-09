@@ -48,6 +48,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     private var savedVMs: [String]? = []
     private var toolsInstallsInProgress = Set<String>()
+    private var toolsStatuses: [String: MacMulatorToolsStatus] = [:]
+    private var toolsStatusRequests = Set<String>()
     private(set) var rootController: RootViewController?
     private var fileName: String?
     private(set) var initialized = false
@@ -376,6 +378,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_: Notification) {
         updateAboutMenuItemTitle()
+        vmMenu.delegate = self
 
         if #available(macOS 27.0, *) {
             #if arch(arm64)
@@ -623,6 +626,34 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         rootController?.startupCompleted()
     }
 
+    private func toolsMenuTitle(_ status: MacMulatorToolsStatus) -> String {
+        let key = switch status {
+        case .notInstalled:
+            "AppDelegate.installTools"
+        case .outdated:
+            "AppDelegate.updateTools"
+        case .upToDate:
+            "AppDelegate.reinstallTools"
+        }
+        return String(format: NSLocalizedString(key, comment: ""), MacMulatorConstants.MACMULATOR_TOOLS)
+    }
+
+    private func refreshToolsStatus() {
+        guard let vm = rootController?.currentVm, Utils.isMacMulatorToolsSupported(vm), rootController?.isVMRunning(vm) == true,
+              let runner = rootController?.getRunnerForRunningVM(vm) as? MacMulatorToolsVersionReporting,
+              !toolsStatusRequests.contains(vm.id)
+        else { return }
+        toolsStatusRequests.insert(vm.id)
+        runner.installedMacMulatorToolsVersion { version in
+            self.toolsStatusRequests.remove(vm.id)
+            self.toolsStatuses[vm.id] = QemuUtils.macMulatorToolsStatus(installedVersion: version)
+            // The menu may be open: its title changes in place
+            if self.rootController?.currentVm === vm {
+                self.installToolsMenuItem.title = self.toolsMenuTitle(self.toolsStatuses[vm.id] ?? .notInstalled)
+            }
+        }
+    }
+
     private func liveUSBImageRunner(for vm: VirtualMachine) -> LiveUSBImageAttaching? {
         let runner = rootController?.getRunnerForRunningVM(vm)
         if let runner = runner as? QemuRunner {
@@ -717,6 +748,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         installToolsMenuItem.isHidden = !Utils.isMacMulatorToolsSupported(vm)
         installToolsSeparator.isHidden = !Utils.isMacMulatorToolsSupported(vm)
         installToolsMenuItem.isEnabled = isRunning
+        installToolsMenuItem.title = toolsMenuTitle(toolsStatuses[vm.id] ?? .notInstalled)
         updateSessionMenus(for: vm, isRunning: isRunning)
     }
 
@@ -1007,6 +1039,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private func setupDefaultsPreferences(_ userDefaults: UserDefaults) {
         if userDefaults.value(forKey: MacMulatorConstants.PREFERENCE_KEY_VMS_FOLDER_PATH) == nil {
             userDefaults.set(Utils.getDefaultVmFolderPath(), forKey: MacMulatorConstants.PREFERENCE_KEY_VMS_FOLDER_PATH)
+        }
+    }
+}
+
+extension AppDelegate: NSMenuDelegate {
+    func menuWillOpen(_ menu: NSMenu) {
+        if menu === vmMenu {
+            refreshToolsStatus()
         }
     }
 }

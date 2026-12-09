@@ -29,6 +29,9 @@
 "AppDelegate.toolsAttachedLinux" = "%@ ist jetzt als CD-Laufwerk in der VM verfügbar. Öffne es in Linux und führe aus: sudo sh install.sh";
 "AppDelegate.toolsAttachedLinuxUSB" = "%@ ist jetzt als USB-Laufwerk in der VM verfügbar. Öffne es in Linux und führe aus: sudo sh install.sh";
 "AppDelegate.toolsAttachedMacOS" = "%@ ist jetzt als USB-Laufwerk in der VM verfügbar. Öffne es in macOS und doppelklicke auf Install.pkg. Wenn macOS es nicht öffnet, klicke in Systemeinstellungen > Datenschutz & Sicherheit auf „Dennoch öffnen“.";
+"AppDelegate.installTools" = "%@ installieren";
+"AppDelegate.reinstallTools" = "%@ neu installieren/deinstallieren";
+"AppDelegate.updateTools" = "%@ aktualisieren";
 "AppDelegate.toolsNotFound" = "%@ fehlt in dieser Kopie von MacMulator.";
 "AppDelegate.youHaveRunningVMs" = "Es sind VMs aktiv.\nWenn du MacMulator schließt, werden alle laufenden VMs zwangsweise beendet.\nEs wird dringend empfohlen, sie ordnungsgemäß über das Gastbetriebssystem herunterzufahren, da du sonst ungespeicherte Daten verlieren könntest.\n\nMöchtest du fortfahren?";
 "EditVMViewControllerCloudInit.cloudInitLabel" = "VM mit cloud-init konfigurieren";

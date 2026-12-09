@@ -4,6 +4,8 @@
 # login window, the agent starts at the next login
 
 /bin/launchctl bootstrap system /Library/LaunchDaemons/com.redhat.spice.vdagentd.plist
+# Tells MacMulator which version of the tools is installed
+/bin/launchctl bootstrap system /Library/LaunchDaemons/it.valedev.MacMulator.tools.agent.plist
 
 GUI_USER=$(stat -f%Su /dev/console)
 if [ "$GUI_USER" != "root" ]; then

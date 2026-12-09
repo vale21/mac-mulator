@@ -8,7 +8,7 @@
 import Cocoa
 import Virtualization
 
-class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching {
+class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVersionReporting {
     let shell = Shell()
     let qemuPath: String
     let managedVm: VirtualMachine
@@ -257,9 +257,20 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching {
         return try? QemuGuestAgent(socketPath: QemuUtils.guestAgentSocketPath(forVMAt: managedVm.path)).ipv4Addresses(forMACAddress: macAddress).first
     }
 
-    func installedMacMulatorToolsVersion() -> String? {
-        guard Utils.isGuestAgentSupported(managedVm), Utils.isMacMulatorToolsSupported(managedVm) else { return nil }
-        return try? QemuGuestAgent(socketPath: QemuUtils.guestAgentSocketPath(forVMAt: managedVm.path)).installedMacMulatorToolsVersion(os: managedVm.os)
+    func installedMacMulatorToolsVersion(uponCompletion: @escaping (String?) -> Void) {
+        guard Utils.isGuestAgentSupported(managedVm), Utils.isMacMulatorToolsSupported(managedVm) else {
+            uponCompletion(nil)
+            return
+        }
+        let socketPath = QemuUtils.guestAgentSocketPath(forVMAt: managedVm.path)
+        let os = managedVm.os
+        // Without the tools there is no guest agent, and the agent gives up only after its timeout
+        DispatchQueue.global(qos: .utility).async {
+            let version = try? QemuGuestAgent(socketPath: socketPath).installedMacMulatorToolsVersion(os: os)
+            DispatchQueue.main.async {
+                uponCompletion(version)
+            }
+        }
     }
 
     func isUSBImageAttachedLive(_ path: String) -> Bool {

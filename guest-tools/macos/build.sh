@@ -230,6 +230,13 @@ SUPPORT="$ROOT/Library/Application Support/MacMulator Tools"
 mkdir -p "$SUPPORT"
 printf '%s\n' "$VERSION" > "$SUPPORT/VERSION"
 install -m 755 "$HERE/uninstall.sh" "$SUPPORT/uninstall.sh"
+# Answers MacMulator with the version on vsock, as Apple VMs have no guest agent
+xcrun --sdk macosx clang -isysroot "$(xcrun --sdk macosx --show-sdk-path)" -O2 -Wall -Werror -arch arm64 -arch x86_64 \
+    -mmacosx-version-min="$MACOSX_DEPLOYMENT_TARGET" \
+    -o "$SUPPORT/macmulator-tools-agent" "$HERE/agent/macmulator-tools-agent.c"
+codesign --sign "${MACMULATOR_APPLICATION_IDENTITY:--}" --force --identifier "$PACKAGE_ID.agent" --options runtime \
+    "${TIMESTAMP[@]}" "$SUPPORT/macmulator-tools-agent"
+cp "$HERE/agent/$PACKAGE_ID.agent.plist" "$ROOT/Library/LaunchDaemons/"
 
 SIGN=()
 if [[ -n "${MACMULATOR_INSTALLER_IDENTITY:-}" ]]; then

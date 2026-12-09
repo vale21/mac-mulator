@@ -20,6 +20,8 @@ VIRTFS_UNIT="macmulator-9p.service"
 VIRTFS_SCRIPT="/usr/local/libexec/macmulator-9p-mount"
 VIRTFS_STAGING="/run/macmulator-9p"
 VIRTIOFS_MOUNT_UNIT="run-macmulator.mount"
+VERSION_SOCKET_UNIT="macmulator-tools-version.socket"
+VERSION_SERVICE_UNIT="macmulator-tools-version@.service"
 # Written by earlier versions in Apple VMs
 OLD_VIRTIOFS_UNIT="macmulator-virtiofs.service"
 OLD_VIRTIOFS_SCRIPT="/usr/local/libexec/macmulator-virtiofs-mount"
@@ -57,6 +59,8 @@ remove_apple_vm_mount() {
     fi
     systemctl stop "$VIRTIOFS_MOUNT_UNIT" >/dev/null 2>&1 || true
     rm -f "$UNIT_DIR/$VIRTIOFS_MOUNT_UNIT"
+    systemctl disable --now "$VERSION_SOCKET_UNIT" >/dev/null 2>&1 || true
+    rm -f "$UNIT_DIR/$VERSION_SOCKET_UNIT" "$UNIT_DIR/$VERSION_SERVICE_UNIT"
     systemctl disable "$OLD_VIRTIOFS_UNIT" >/dev/null 2>&1 || true
     rm -f "$UNIT_DIR/$OLD_VIRTIOFS_UNIT" "$OLD_VIRTIOFS_SCRIPT"
     if mountpoint -q "$MOUNT_POINT" && [ "$(stat -f -c %T "$MOUNT_POINT")" = virtiofs ]; then

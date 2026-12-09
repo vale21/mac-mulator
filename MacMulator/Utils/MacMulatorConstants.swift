@@ -80,6 +80,8 @@ class MacMulatorConstants {
     // Where the installers of MacMulator Tools write their version in the guest. The Windows installer is 32 bit: on
     // 64 bit Windows its Program Files folder is the x86 one
     static let MACMULATOR_TOOLS_VERSION_FILES_LINUX = ["/usr/local/share/macmulator-tools/VERSION"]
+    // Apple VMs have no guest agent: the tools answer with their version on this vsock port ("MM")
+    static let MACMULATOR_TOOLS_VSOCK_PORT: UInt32 = 0x4D4D
     static let MACMULATOR_TOOLS_VERSION_FILES_MACOS = ["/Library/Application Support/MacMulator Tools/VERSION"]
     static let MACMULATOR_TOOLS_VERSION_FILES_WINDOWS = ["C:\\Program Files (x86)\\MacMulator Tools\\VERSION", "C:\\Program Files\\MacMulator Tools\\VERSION"]
 

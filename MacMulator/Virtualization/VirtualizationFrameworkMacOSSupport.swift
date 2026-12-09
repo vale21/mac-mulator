@@ -71,6 +71,8 @@ class VirtualizationFrameworkMacOSSupport: VirtualizationFrameworkSupport {
             if #available(macOS 13.0, *) {
                 virtualMachineConfiguration.directorySharingDevices = createDirectorySharingDevices(vm: vm)
             }
+            // MacMulator Tools report their version through it
+            virtualMachineConfiguration.socketDevices = [VZVirtioSocketDeviceConfiguration()]
 
             // Resolve bridged network interface identifier to pass as String?
             let selectedBridgedInterfaceIdentifier: String? = {

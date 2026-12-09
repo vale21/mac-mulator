@@ -29,6 +29,10 @@ VIRTFS_SCRIPT="/usr/local/libexec/macmulator-9p-mount"
 VIRTIOFS_TAG="MacMulator"
 VIRTIOFS_MOUNT_POINT="/run/macmulator"
 VIRTIOFS_MOUNT_UNIT="run-macmulator.mount"
+# Apple VMs have no guest agent: MacMulator reads the version on this vsock port (MACMULATOR_TOOLS_VSOCK_PORT, "MM")
+VERSION_SOCKET_UNIT="macmulator-tools-version.socket"
+VERSION_SERVICE_UNIT="macmulator-tools-version@.service"
+VERSION_VSOCK_PORT=19789
 HOME_LINK_NAME="MacMulator Shared Folders"
 UNIT_DIR="/etc/systemd/system"
 DAVFS_CONF="/etc/davfs2/davfs2.conf"
@@ -289,6 +293,33 @@ is_apple_vm() {
     umount /run/macmulator-virtiofs
 }
 
+install_apple_vm_version_socket() {
+    modprobe vmw_vsock_virtio_transport >/dev/null 2>&1 || true
+    cat >"$UNIT_DIR/$VERSION_SOCKET_UNIT" <<EOF
+[Unit]
+Description=MacMulator Tools version, for MacMulator
+
+[Socket]
+ListenStream=vsock::$VERSION_VSOCK_PORT
+Accept=yes
+
+[Install]
+WantedBy=sockets.target
+EOF
+    cat >"$UNIT_DIR/$VERSION_SERVICE_UNIT" <<EOF
+[Unit]
+Description=MacMulator Tools version, for MacMulator
+
+[Service]
+ExecStart=/bin/cat $VERSION_FILE
+StandardInput=socket
+StandardOutput=socket
+DynamicUser=yes
+EOF
+    systemctl daemon-reload
+    systemctl enable --now "$VERSION_SOCKET_UNIT" >/dev/null 2>&1 || info "Warning: MacMulator will not see the version of the tools: this kernel has no vsock support"
+}
+
 install_apple_vm_mount() {
     owner="${SUDO_USER:-root}"
 
@@ -413,6 +444,7 @@ if is_apple_vm; then
     info "Enabling the SPICE agent"
     enable_spice_agent
     install_apple_vm_mount
+    install_apple_vm_version_socket
 else
     install_qemu_vm_packages
     enable_qemu_vm_services

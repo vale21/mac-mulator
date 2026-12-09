@@ -29,8 +29,9 @@ It stops the agents and removes them, their launchd jobs and logs, and the MacMu
 ## Version
 
 The disc has the version of the MacMulator build that embeds it, e.g. `1.0.0 Beta 29 (484)`, in a `VERSION` file at
-its root. `Install.pkg` installs it to `/Library/Application Support/MacMulator Tools/VERSION`, the file MacMulator
-reads in the guest; the package version is `1.0.0.484` (`pkgutil --pkg-info it.valedev.MacMulator.tools`). The
+its root. `Install.pkg` installs it to `/Library/Application Support/MacMulator Tools/VERSION`, with
+`macmulator-tools-agent`, a launchd daemon (`it.valedev.MacMulator.tools.agent`) that answers MacMulator with it on
+vsock port 19789, as Apple VMs have no guest agent; the package version is `1.0.0.484` (`pkgutil --pkg-info it.valedev.MacMulator.tools`). The
 uninstaller removes it.
 
 ## Build

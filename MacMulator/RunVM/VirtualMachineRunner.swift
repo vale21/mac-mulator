@@ -46,6 +46,16 @@ protocol VirtualMachineRunner {
     func getConsoleOutput() -> String
 }
 
+enum MacMulatorToolsStatus {
+    case notInstalled
+    case outdated
+    case upToDate
+}
+
+protocol MacMulatorToolsVersionReporting: AnyObject {
+    func installedMacMulatorToolsVersion(uponCompletion: @escaping (String?) -> Void)
+}
+
 protocol LiveUSBImageAttaching: AnyObject {
     func isUSBImageAttachedLive(_ path: String) -> Bool
 
