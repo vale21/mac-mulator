@@ -1,8 +1,8 @@
 #!/bin/sh
 #
 # Uninstalls MacMulator Tools for Linux: removes the mount of the folders shared by MacMulator and its configuration,
-# the link in the home folder and the version file, and puts back the scrolling direction of the desktop. Keeps the
-# packages install.sh installed, which come from the distribution.
+# Rosetta for the x86_64 programs and its translation cache, the link in the home folder and the version file, and puts
+# back the scrolling direction of the desktop. Keeps the packages install.sh installed, which come from the distribution.
 #
 #   sudo sh uninstall.sh
 #
@@ -22,6 +22,10 @@ VIRTFS_STAGING="/run/macmulator-9p"
 VIRTIOFS_MOUNT_UNIT="run-macmulator.mount"
 VERSION_SOCKET_UNIT="macmulator-tools-version.socket"
 VERSION_SERVICE_UNIT="macmulator-tools-version@.service"
+ROSETTA_UNIT="macmulator-rosetta.service"
+ROSETTA_SCRIPT="/usr/local/libexec/macmulator-rosetta"
+ROSETTAD_UNIT="macmulator-rosettad.service"
+ROSETTAD_CACHE="/var/cache/macmulator-rosettad"
 # Written by earlier versions in Apple VMs
 OLD_VIRTIOFS_UNIT="macmulator-virtiofs.service"
 OLD_VIRTIOFS_SCRIPT="/usr/local/libexec/macmulator-virtiofs-mount"
@@ -66,6 +70,13 @@ remove_apple_vm_mount() {
     if mountpoint -q "$MOUNT_POINT" && [ "$(stat -f -c %T "$MOUNT_POINT")" = virtiofs ]; then
         umount "$MOUNT_POINT" || true
     fi
+}
+
+remove_rosetta() {
+    # Stopping the units unregisters Rosetta and unmounts its device
+    systemctl disable --now "$ROSETTAD_UNIT" "$ROSETTA_UNIT" >/dev/null 2>&1 || true
+    rm -f "$UNIT_DIR/$ROSETTAD_UNIT" "$UNIT_DIR/$ROSETTA_UNIT" "$ROSETTA_SCRIPT"
+    rm -rf "$ROSETTAD_CACHE"
 }
 
 remove_qemu_vm_mount() {
@@ -131,6 +142,7 @@ reset_mouse_scrolling() {
 command -v systemctl >/dev/null 2>&1 || fail "systemd is required"
 
 remove_apple_vm_mount
+remove_rosetta
 remove_qemu_vm_mount
 systemctl daemon-reload
 # This script may be the copy in it: sh keeps reading it after its removal

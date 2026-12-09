@@ -401,11 +401,11 @@
             <objects>
                 <viewController title="Hardware" id="fBa-tq-xkS" customClass="EditVMViewControllerHardware" customModule="MacMulator" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" misplaced="YES" id="L7T-qH-Elu">
-                        <rect key="frame" x="0.0" y="0.0" width="752" height="442"/>
+                        <rect key="frame" x="0.0" y="0.0" width="753" height="413"/>
                         <autoresizingMask key="autoresizingMask"/>
                         <subviews>
                             <stepper horizontalHuggingPriority="750" verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Hw3-U6-vgX">
-                                <rect key="frame" x="705" y="394" width="19" height="28"/>
+                                <rect key="frame" x="705" y="365" width="19" height="28"/>
                                 <constraints>
                                     <constraint firstAttribute="width" constant="19" id="L3E-kr-ciq"/>
                                 </constraints>
@@ -415,7 +415,7 @@
                                 </connections>
                             </stepper>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="C65-wD-Nee">
-                                <rect key="frame" x="378" y="400" width="97" height="16"/>
+                                <rect key="frame" x="378" y="371" width="97" height="16"/>
                                 <constraints>
                                     <constraint firstAttribute="width" constant="93" id="lV4-Tn-QMw"/>
                                 </constraints>
@@ -426,7 +426,7 @@
                                 </textFieldCell>
                             </textField>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="yFi-CV-bFa">
-                                <rect key="frame" x="18" y="403" width="79" height="16"/>
+                                <rect key="frame" x="18" y="374" width="79" height="16"/>
                                 <textFieldCell key="cell" lineBreakMode="clipping" alignment="left" title="Architecture" id="bO3-Ir-cKa">
                                     <font key="font" usesAppearanceFont="YES"/>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
@@ -434,7 +434,7 @@
                                 </textFieldCell>
                             </textField>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="7ys-pP-NG9">
-                                <rect key="frame" x="18" y="310" width="563" height="16"/>
+                                <rect key="frame" x="18" y="281" width="563" height="16"/>
                                 <constraints>
                                     <constraint firstAttribute="width" constant="559" id="2oI-3f-BfS"/>
                                 </constraints>
@@ -445,7 +445,7 @@
                                 </textFieldCell>
                             </textField>
                             <comboBox focusRingType="none" verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="TgZ-59-ml0">
-                                <rect key="frame" x="102" y="399" width="252" height="25"/>
+                                <rect key="frame" x="102" y="370" width="252" height="25"/>
                                 <comboBoxCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" drawsBackground="YES" completes="NO" usesDataSource="YES" numberOfVisibleItems="5" id="KZL-a3-vya">
                                     <font key="font" metaFont="system"/>
                                     <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
@@ -457,7 +457,7 @@
                                 </connections>
                             </comboBox>
                             <textField focusRingType="none" verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Bqq-6n-VM7">
-                                <rect key="frame" x="477" y="397" width="220" height="21"/>
+                                <rect key="frame" x="477" y="368" width="220" height="21"/>
                                 <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" state="on" borderStyle="bezel" drawsBackground="YES" id="2Ik-4k-tBF">
                                     <numberFormatter key="formatter" formatterBehavior="default10_4" numberStyle="decimal" formatWidth="-1" minimumIntegerDigits="1" maximumIntegerDigits="2000000000" maximumFractionDigits="3" id="m4c-1w-EHb"/>
                                     <font key="font" metaFont="system"/>
@@ -469,7 +469,7 @@
                                 </connections>
                             </textField>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="b8h-92-h8a">
-                                <rect key="frame" x="18" y="359" width="79" height="16"/>
+                                <rect key="frame" x="18" y="330" width="79" height="16"/>
                                 <textFieldCell key="cell" lineBreakMode="clipping" alignment="left" title="CPUs" id="Trh-qG-Amw">
                                     <font key="font" usesAppearanceFont="YES"/>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
@@ -477,7 +477,7 @@
                                 </textFieldCell>
                             </textField>
                             <comboBox focusRingType="none" verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="alY-XH-NeD">
-                                <rect key="frame" x="102" y="357" width="252" height="25"/>
+                                <rect key="frame" x="102" y="328" width="252" height="25"/>
                                 <comboBoxCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" drawsBackground="YES" completes="NO" usesDataSource="YES" numberOfVisibleItems="5" id="I6a-3R-eGS">
                                     <font key="font" metaFont="system"/>
                                     <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
@@ -489,7 +489,7 @@
                                 </connections>
                             </comboBox>
                             <slider verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Or2-CQ-Js9">
-                                <rect key="frame" x="477" y="356" width="220" height="28"/>
+                                <rect key="frame" x="477" y="327" width="220" height="28"/>
                                 <constraints>
                                     <constraint firstAttribute="width" constant="220" id="R5b-IG-mhr"/>
                                 </constraints>
@@ -499,7 +499,7 @@
                                 </connections>
                             </slider>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="M9W-xr-RhF">
-                                <rect key="frame" x="633" y="334" width="66" height="16"/>
+                                <rect key="frame" x="633" y="305" width="66" height="16"/>
                                 <constraints>
                                     <constraint firstAttribute="width" constant="62" id="k3b-ll-Pn1"/>
                                 </constraints>
@@ -510,7 +510,7 @@
                                 </textFieldCell>
                             </textField>
                             <scrollView misplaced="YES" autohidesScrollers="YES" horizontalLineScroll="31" horizontalPageScroll="10" verticalLineScroll="31" verticalPageScroll="10" usesPredominantAxisScrolling="NO" translatesAutoresizingMaskIntoConstraints="NO" id="CcA-C3-o7H">
-                                <rect key="frame" x="20" y="-10" width="710" height="312"/>
+                                <rect key="frame" x="20" y="-39" width="710" height="312"/>
                                 <clipView key="contentView" id="kPY-Q9-axd">
                                     <rect key="frame" x="1" y="1" width="708" height="310"/>
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
@@ -784,7 +784,7 @@
                                 </tableHeaderView>
                             </scrollView>
                             <button verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Bub-6U-mRr">
-                                <rect key="frame" x="555" y="-40" width="176" height="23"/>
+                                <rect key="frame" x="555" y="-69" width="176" height="23"/>
                                 <buttonCell key="cell" type="roundTextured" title="Create new disk..." bezelStyle="texturedRounded" image="plus.app.fill" catalog="system" imagePosition="leading" alignment="center" lineBreakMode="truncatingTail" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="rRf-ZL-HF4">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="system"/>
@@ -797,7 +797,7 @@
                                 </connections>
                             </button>
                             <button verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="iDr-Bt-001">
-                                <rect key="frame" x="191" y="-40" width="176" height="23"/>
+                                <rect key="frame" x="191" y="-69" width="176" height="23"/>
                                 <buttonCell key="cell" type="roundTextured" title="Import drive..." bezelStyle="texturedRounded" image="square.and.arrow.down" catalog="system" imagePosition="leading" alignment="center" lineBreakMode="truncatingTail" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="iDr-Bt-002">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="system"/>
@@ -810,7 +810,7 @@
                                 </connections>
                             </button>
                             <button verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="0Sa-qf-AbG">
-                                <rect key="frame" x="373" y="-40" width="176" height="23"/>
+                                <rect key="frame" x="373" y="-69" width="176" height="23"/>
                                 <buttonCell key="cell" type="roundTextured" title="Open image..." bezelStyle="texturedRounded" image="folder.fill" catalog="system" imagePosition="leading" alignment="center" lineBreakMode="truncatingTail" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="vYy-lz-K0T">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="system"/>
@@ -823,7 +823,7 @@
                                 </connections>
                             </button>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="wr5-u2-BeG">
-                                <rect key="frame" x="475" y="334" width="70" height="16"/>
+                                <rect key="frame" x="475" y="305" width="70" height="16"/>
                                 <constraints>
                                     <constraint firstAttribute="width" constant="66" id="4ox-lU-m4K"/>
                                 </constraints>
@@ -833,17 +833,31 @@
                                     <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                                 </textFieldCell>
                             </textField>
+                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Rst-Lb-001">
+                                <rect key="frame" x="18" y="330" width="154" height="16"/>
+                                <textFieldCell key="cell" lineBreakMode="clipping" alignment="left" title="Support x86_64 binaries" id="Rst-Lb-002">
+                                    <font key="font" usesAppearanceFont="YES"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <switch horizontalHuggingPriority="750" verticalHuggingPriority="750" misplaced="YES" baseWritingDirection="leftToRight" alignment="left" translatesAutoresizingMaskIntoConstraints="NO" id="Rst-Sw-001">
+                                <rect key="frame" x="178" y="326" width="54" height="24"/>
+                                <connections>
+                                    <action selector="rosettaSwitchChanged:" target="fBa-tq-xkS" id="Rst-Sw-002"/>
+                                </connections>
+                            </switch>
                         </subviews>
                         <constraints>
                             <constraint firstItem="M9W-xr-RhF" firstAttribute="leading" secondItem="Or2-CQ-Js9" secondAttribute="trailing" constant="-62" id="3xZ-xO-bMB"/>
                             <constraint firstItem="M9W-xr-RhF" firstAttribute="baseline" secondItem="b8h-92-h8a" secondAttribute="firstBaseline" constant="25" id="4Ub-PC-tvv"/>
                             <constraint firstItem="alY-XH-NeD" firstAttribute="top" secondItem="TgZ-59-ml0" secondAttribute="bottom" constant="17" id="5Cy-Ag-jWd"/>
-                            <constraint firstAttribute="trailing" secondItem="Hw3-U6-vgX" secondAttribute="trailing" constant="27" id="7UM-XY-5jm"/>
+                            <constraint firstAttribute="trailing" secondItem="Hw3-U6-vgX" secondAttribute="trailing" constant="28" id="7UM-XY-5jm"/>
                             <constraint firstItem="CcA-C3-o7H" firstAttribute="top" secondItem="M9W-xr-RhF" secondAttribute="bottom" constant="32" id="7ac-NN-roc"/>
                             <constraint firstItem="C65-wD-Nee" firstAttribute="leading" secondItem="wr5-u2-BeG" secondAttribute="leading" constant="-97" id="8fJ-q9-gDQ"/>
                             <constraint firstItem="Bqq-6n-VM7" firstAttribute="leading" secondItem="C65-wD-Nee" secondAttribute="trailing" constant="4" id="ASy-js-9Uo"/>
                             <constraint firstItem="7ys-pP-NG9" firstAttribute="top" secondItem="alY-XH-NeD" secondAttribute="bottom" constant="31" id="Bd2-p6-6eh"/>
-                            <constraint firstAttribute="trailing" secondItem="CcA-C3-o7H" secondAttribute="trailing" constant="21" id="FiP-sA-bmw"/>
+                            <constraint firstAttribute="trailing" secondItem="CcA-C3-o7H" secondAttribute="trailing" constant="22" id="FiP-sA-bmw"/>
                             <constraint firstItem="b8h-92-h8a" firstAttribute="baseline" secondItem="M9W-xr-RhF" secondAttribute="baseline" constant="-25" id="HRf-x4-MLP"/>
                             <constraint firstItem="CcA-C3-o7H" firstAttribute="top" secondItem="7ys-pP-NG9" secondAttribute="bottom" constant="8" symbolic="YES" id="KFh-wy-vw2"/>
                             <constraint firstItem="alY-XH-NeD" firstAttribute="baseline" secondItem="wr5-u2-BeG" secondAttribute="baseline" constant="-27" id="OqU-N3-t6E"/>
@@ -851,6 +865,10 @@
                             <constraint firstItem="yFi-CV-bFa" firstAttribute="baseline" secondItem="TgZ-59-ml0" secondAttribute="baseline" id="QeT-yO-wge"/>
                             <constraint firstItem="TgZ-59-ml0" firstAttribute="leading" secondItem="yFi-CV-bFa" secondAttribute="trailing" constant="7" id="QfY-1t-Clk"/>
                             <constraint firstItem="b8h-92-h8a" firstAttribute="top" secondItem="yFi-CV-bFa" secondAttribute="bottom" constant="28" id="Rjc-0v-BF6"/>
+                            <constraint firstItem="Rst-Lb-001" firstAttribute="leading" secondItem="b8h-92-h8a" secondAttribute="leading" id="Rst-Ct-001"/>
+                            <constraint firstItem="Rst-Lb-001" firstAttribute="centerY" secondItem="Rst-Sw-001" secondAttribute="centerY" id="Rst-Ct-002"/>
+                            <constraint firstItem="Rst-Sw-001" firstAttribute="leading" secondItem="Rst-Lb-001" secondAttribute="trailing" constant="8" symbolic="YES" id="Rst-Ct-003"/>
+                            <constraint firstItem="Rst-Sw-001" firstAttribute="centerY" secondItem="Or2-CQ-Js9" secondAttribute="centerY" constant="3" id="Rst-Ct-004"/>
                             <constraint firstItem="7ys-pP-NG9" firstAttribute="leading" secondItem="CcA-C3-o7H" secondAttribute="leading" id="Rsv-rO-dUT"/>
                             <constraint firstItem="7ys-pP-NG9" firstAttribute="top" secondItem="Or2-CQ-Js9" secondAttribute="bottom" constant="30" id="Sfa-WR-5Fg"/>
                             <constraint firstItem="Hw3-U6-vgX" firstAttribute="trailing" secondItem="M9W-xr-RhF" secondAttribute="trailing" constant="27" id="UxU-z5-Ve6"/>
@@ -868,7 +886,7 @@
                             <constraint firstItem="Hw3-U6-vgX" firstAttribute="top" secondItem="L7T-qH-Elu" secondAttribute="top" constant="20" symbolic="YES" id="gv3-OY-d5j"/>
                             <constraint firstItem="TgZ-59-ml0" firstAttribute="leading" secondItem="alY-XH-NeD" secondAttribute="leading" id="hJA-g9-XOP"/>
                             <constraint firstItem="iDr-Bt-001" firstAttribute="baseline" secondItem="0Sa-qf-AbG" secondAttribute="baseline" id="hzZ-oe-F9t"/>
-                            <constraint firstAttribute="bottom" secondItem="iDr-Bt-001" secondAttribute="bottom" constant="-9" id="i7o-sk-GOk"/>
+                            <constraint firstAttribute="bottom" secondItem="iDr-Bt-001" secondAttribute="bottom" constant="-38" id="i7o-sk-GOk"/>
                             <constraint firstItem="yFi-CV-bFa" firstAttribute="leading" secondItem="b8h-92-h8a" secondAttribute="leading" id="iq6-HI-V1B"/>
                             <constraint firstItem="Or2-CQ-Js9" firstAttribute="top" secondItem="Bqq-6n-VM7" secondAttribute="bottom" constant="13" id="j37-by-Ofa"/>
                             <constraint firstItem="CcA-C3-o7H" firstAttribute="trailing" secondItem="Bub-6U-mRr" secondAttribute="trailing" id="la9-1C-rAM"/>
@@ -897,6 +915,8 @@
                         <outlet property="memoryTextView" destination="Bqq-6n-VM7" id="SuW-Gc-bcH"/>
                         <outlet property="minMemoryLabel" destination="wr5-u2-BeG" id="6LA-OG-jlc"/>
                         <outlet property="openImageButton" destination="0Sa-qf-AbG" id="sh3-iZ-vLQ"/>
+                        <outlet property="rosettaLabel" destination="Rst-Lb-001" id="Rst-Ot-001"/>
+                        <outlet property="rosettaSwitch" destination="Rst-Sw-001" id="Rst-Ot-002"/>
                     </connections>
                 </viewController>
                 <customObject id="Zzu-lc-Uxm" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
@@ -3660,7 +3680,7 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                                     </subviews>
                                 </clipView>
                                 <scroller key="horizontalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" horizontal="YES" id="sFd-Hs-001">
-                                    <rect key="frame" x="1" y="352" width="688" height="17"/>
+                                    <rect key="frame" x="1" y="355" width="688" height="17"/>
                                     <autoresizingMask key="autoresizingMask"/>
                                 </scroller>
                                 <scroller key="verticalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" horizontal="NO" id="sFd-Vs-001">

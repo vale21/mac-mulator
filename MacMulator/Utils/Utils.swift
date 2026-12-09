@@ -1019,6 +1019,28 @@ class Utils {
         isSharedFoldersSupported(vm) && vm.type == MacMulatorConstants.APPLE_VM && (vm.os != QemuConstants.OS_MAC || isMacVersionGreaterOrEqualThan(subtype: vm.subtype, target: QemuConstants.SUB_MAC_VENTURA))
     }
 
+    static func isRosettaSupported(_ vm: VirtualMachine) -> Bool {
+        guard [MacMulatorConstants.APPLE_VM, MacMulatorConstants.APPLE_TEMPLATE_VM].contains(vm.type), vm.os == QemuConstants.OS_LINUX else {
+            return false
+        }
+        // On macOS 13 Rosetta does not handle the preserve-argv[0] binfmt flag that MacMulator Tools registers it with
+        #if arch(arm64)
+            if #available(macOS 14.0, *) {
+                return VZLinuxRosettaDirectoryShare.availability != .notSupported
+            }
+        #endif
+        return false
+    }
+
+    /// From macOS 27 the x86_64 translation for Linux VMs is part of the system, so it needs no Rosetta installation
+    static func isRosettaEnabledByDefault() -> Bool {
+        if #available(macOS 27.0, *) {
+            true
+        } else {
+            false
+        }
+    }
+
     static func isSharedFoldersLiveEditSupported(_ vm: VirtualMachine) -> Bool {
         [.spice, .virtioFS].contains(sharedFoldersBackend(vm))
     }

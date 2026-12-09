@@ -53,7 +53,7 @@ class VirtualizationFrameworkLinuxSupport: VirtualizationFrameworkSupport {
             storageDevices.append(cloudInitDevice)
         }
         virtualMachineConfiguration.storageDevices = storageDevices
-        virtualMachineConfiguration.directorySharingDevices = createDirectorySharingDevices(vm: vm)
+        virtualMachineConfiguration.directorySharingDevices = createDirectorySharingDevices(vm: vm) + createRosettaDevices(vm: vm)
         virtualMachineConfiguration.socketDevices = [VZVirtioSocketDeviceConfiguration()]
 
         // Resolve bridged network interface identifier to pass as String?

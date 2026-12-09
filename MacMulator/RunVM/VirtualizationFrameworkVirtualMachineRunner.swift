@@ -102,14 +102,14 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
             // Asynchronous: runVM is called while the VM window is being shown, where a modal session is not allowed
             Utils.showPrompt(window: alertWindow, style: NSAlert.Style.warning, message: message, completionHandler: { response in
                 if response.rawValue == Utils.ALERT_RESP_OK {
-                    self.acquireNetworkAndStartVM()
+                    self.prepareAndStartVM()
                 } else {
                     self.stopVM(guestStopped: true)
                 }
             }, virtualMachine: managedVm)
             return
         }
-        acquireNetworkAndStartVM()
+        prepareAndStartVM()
     }
 
     func instllationComplete(_ result: Result<Void, Error>) {
@@ -541,7 +541,7 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
     @objc private func sharedFoldersChanged(_: Notification) {
         // The VM runs on the main queue, where its devices must be changed
         DispatchQueue.main.async {
-            guard let device = self.vzVirtualMachine?.directorySharingDevices.first as? VZVirtioFileSystemDevice else { return }
+            guard let device = self.vzVirtualMachine?.directorySharingDevices.compactMap({ $0 as? VZVirtioFileSystemDevice }).first(where: { $0.tag != VirtualizationFrameworkSupport.ROSETTA_TAG }) else { return }
             device.share = VirtualizationFrameworkSupport.createDirectoryShare(vm: self.managedVm)
         }
     }
@@ -589,21 +589,41 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
         }
     }
 
-    private func acquireNetworkAndStartVM() {
-        if managedVm.isNetworkEnabled, managedVm.networkDevice == QemuConstants.ATTACHMENT_VMNET {
-            if #available(macOS 26.0, *) {
-                do {
-                    try VmnetNetworkManager.shared.acquireNetwork(for: managedVm)
-                } catch {
-                    Utils.showAlert(window: alertWindow, style: NSAlert.Style.critical, message: error.localizedDescription, completionHandler: { _ in self.stopVM(guestStopped: true) }, virtualMachine: managedVm)
-                    return
-                }
-            } else {
-                Utils.showAlert(window: alertWindow, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("VirtualizationFrameworkVirtualMachineRunner.vmnetUnsupported", comment: ""), managedVm.displayName), completionHandler: { _ in self.stopVM(guestStopped: true) }, virtualMachine: managedVm)
-                return
+    private func prepareAndStartVM() {
+        installRosettaIfNeeded(uponCompletion: {
+            guard self.acquireNetwork() else { return }
+            self.decodeAndStartVM()
+        })
+    }
+
+    private func installRosettaIfNeeded(uponCompletion: @escaping () -> Void) {
+        guard VirtualizationFrameworkSupport.isRosettaInstallationNeeded(vm: managedVm) else {
+            uponCompletion()
+            return
+        }
+        // Without Rosetta the VM starts anyway, only without x86_64 support
+        let message = String(format: NSLocalizedString("VirtualizationFrameworkVirtualMachineRunner.rosettaNotInstalled", comment: ""), managedVm.displayName)
+        VirtualizationFrameworkSupport.installRosetta(window: alertWindow, vm: managedVm, message: message, uponCompletion: { _ in uponCompletion() })
+    }
+
+    private func acquireNetwork() -> Bool {
+        guard managedVm.isNetworkEnabled, managedVm.networkDevice == QemuConstants.ATTACHMENT_VMNET else {
+            return true
+        }
+        if #available(macOS 26.0, *) {
+            do {
+                try VmnetNetworkManager.shared.acquireNetwork(for: managedVm)
+                return true
+            } catch {
+                Utils.showAlert(window: alertWindow, style: NSAlert.Style.critical, message: error.localizedDescription, completionHandler: { _ in self.stopVM(guestStopped: true) }, virtualMachine: managedVm)
+                return false
             }
         }
+        Utils.showAlert(window: alertWindow, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("VirtualizationFrameworkVirtualMachineRunner.vmnetUnsupported", comment: ""), managedVm.displayName), completionHandler: { _ in self.stopVM(guestStopped: true) }, virtualMachine: managedVm)
+        return false
+    }
 
+    private func decodeAndStartVM() {
         if Utils.isMacVMWithOSVirtualizationFramework(os: managedVm.os, subtype: managedVm.subtype) {
             #if arch(arm64)
 
