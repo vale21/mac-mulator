@@ -27,6 +27,19 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
     var virtualMachine: VirtualMachine?
     var vmRunner: VirtualMachineRunner?
     var vmLocked = false
+    private lazy var cpusRowConstraints: [NSLayoutConstraint] = view.constraints.filter { constraint in
+        let verticalAttributes: [NSLayoutConstraint.Attribute] = [.top, .bottom, .centerY, .firstBaseline, .lastBaseline]
+        let cpusRowViews: [NSView] = [cpusLabel, cpusComboBox]
+        return [(constraint.firstItem, constraint.firstAttribute), (constraint.secondItem, constraint.secondAttribute)].contains { item, attribute in
+            cpusRowViews.contains { $0 === item } && verticalAttributes.contains(attribute)
+        }
+    }
+
+    private lazy var cpusRowAppleVMConstraints = [
+        cpusComboBox.centerYAnchor.constraint(equalTo: architectureComboBox.centerYAnchor),
+        cpusLabel.centerYAnchor.constraint(equalTo: architectureLabel.centerYAnchor),
+        minMemoryLabel.centerYAnchor.constraint(equalTo: maxMemoryLabel.centerYAnchor),
+    ]
 
     var allowedEditsWhileLocked: AllowedEditsWhileLocked {
         if let virtualMachine, isUSBHotPlugAvailable(virtualMachine) {
@@ -428,6 +441,8 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
 
     func updateView() {
         if let virtualMachine {
+            updateArchitectureRow(virtualMachine)
+
             architectureComboBox.reloadData()
             architectureComboBox.selectItem(at: QemuConstants.ALL_ARCHITECTURES.firstIndex(of: virtualMachine.architecture) ?? -1)
 
@@ -553,6 +568,15 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
             button.isEnabled = state.enabled
             button.toolTip = NSLocalizedString("EditVMViewControllerHardware." + state.tooltip, comment: "")
         }
+    }
+
+    private func updateArchitectureRow(_ virtualMachine: VirtualMachine) {
+        let isAppleVM = virtualMachine.type == MacMulatorConstants.APPLE_VM || virtualMachine.type == MacMulatorConstants.APPLE_TEMPLATE_VM
+        let (originalConstraints, appleVMConstraints) = (cpusRowConstraints, cpusRowAppleVMConstraints)
+        architectureLabel.isHidden = isAppleVM
+        architectureComboBox.isHidden = isAppleVM
+        NSLayoutConstraint.deactivate(isAppleVM ? originalConstraints : appleVMConstraints)
+        NSLayoutConstraint.activate(isAppleVM ? appleVMConstraints : originalConstraints)
     }
 
     private func isUSBHotPlugAvailable(_ virtualMachine: VirtualMachine) -> Bool {

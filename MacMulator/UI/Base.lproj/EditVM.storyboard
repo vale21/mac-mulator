@@ -400,48 +400,52 @@
         <scene sceneID="qbY-3y-yiY">
             <objects>
                 <viewController title="Hardware" id="fBa-tq-xkS" customClass="EditVMViewControllerHardware" customModule="MacMulator" customModuleProvider="target" sceneMemberID="viewController">
-                    <view key="view" id="L7T-qH-Elu">
-                        <rect key="frame" x="0.0" y="0.0" width="750" height="500"/>
+                    <view key="view" misplaced="YES" id="L7T-qH-Elu">
+                        <rect key="frame" x="0.0" y="0.0" width="752" height="442"/>
                         <autoresizingMask key="autoresizingMask"/>
                         <subviews>
-                            <stepper horizontalHuggingPriority="750" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Hw3-U6-vgX">
-                                <rect key="frame" x="705" y="452" width="19" height="28"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                            <stepper horizontalHuggingPriority="750" verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Hw3-U6-vgX">
+                                <rect key="frame" x="705" y="394" width="19" height="28"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="19" id="L3E-kr-ciq"/>
+                                </constraints>
                                 <stepperCell key="cell" continuous="YES" alignment="left" minValue="32" maxValue="8192" doubleValue="512" id="s3C-lX-1tM"/>
                                 <connections>
                                     <action selector="stepperChanged:" target="fBa-tq-xkS" id="uyN-eu-jyv"/>
                                 </connections>
                             </stepper>
-                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="C65-wD-Nee">
-                                <rect key="frame" x="384" y="458" width="91" height="16"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <textFieldCell key="cell" lineBreakMode="clipping" title="Memory (MB):" id="9ny-cB-w8q">
+                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="C65-wD-Nee">
+                                <rect key="frame" x="378" y="400" width="97" height="16"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="93" id="lV4-Tn-QMw"/>
+                                </constraints>
+                                <textFieldCell key="cell" lineBreakMode="clipping" alignment="left" title="Memory (MB):" id="9ny-cB-w8q">
                                     <font key="font" metaFont="system"/>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
                                     <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                                 </textFieldCell>
                             </textField>
-                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="yFi-CV-bFa">
-                                <rect key="frame" x="18" y="461" width="79" height="16"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <textFieldCell key="cell" lineBreakMode="clipping" title="Architecture" id="bO3-Ir-cKa">
+                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="yFi-CV-bFa">
+                                <rect key="frame" x="18" y="403" width="79" height="16"/>
+                                <textFieldCell key="cell" lineBreakMode="clipping" alignment="left" title="Architecture" id="bO3-Ir-cKa">
                                     <font key="font" usesAppearanceFont="YES"/>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
                                     <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                                 </textFieldCell>
                             </textField>
-                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="7ys-pP-NG9">
-                                <rect key="frame" x="18" y="368" width="563" height="16"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="7ys-pP-NG9">
+                                <rect key="frame" x="18" y="310" width="563" height="16"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="559" id="2oI-3f-BfS"/>
+                                </constraints>
                                 <textFieldCell key="cell" lineBreakMode="clipping" title="Disks" id="WIv-I1-c8p">
                                     <font key="font" metaFont="system"/>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
                                     <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                                 </textFieldCell>
                             </textField>
-                            <comboBox focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="TgZ-59-ml0">
-                                <rect key="frame" x="102" y="457" width="252" height="25"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                            <comboBox focusRingType="none" verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="TgZ-59-ml0">
+                                <rect key="frame" x="102" y="399" width="252" height="25"/>
                                 <comboBoxCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" drawsBackground="YES" completes="NO" usesDataSource="YES" numberOfVisibleItems="5" id="KZL-a3-vya">
                                     <font key="font" metaFont="system"/>
                                     <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
@@ -452,9 +456,8 @@
                                     <outlet property="delegate" destination="fBa-tq-xkS" id="kiB-47-9bA"/>
                                 </connections>
                             </comboBox>
-                            <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Bqq-6n-VM7">
-                                <rect key="frame" x="477" y="455" width="220" height="21"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                            <textField focusRingType="none" verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Bqq-6n-VM7">
+                                <rect key="frame" x="477" y="397" width="220" height="21"/>
                                 <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" state="on" borderStyle="bezel" drawsBackground="YES" id="2Ik-4k-tBF">
                                     <numberFormatter key="formatter" formatterBehavior="default10_4" numberStyle="decimal" formatWidth="-1" minimumIntegerDigits="1" maximumIntegerDigits="2000000000" maximumFractionDigits="3" id="m4c-1w-EHb"/>
                                     <font key="font" metaFont="system"/>
@@ -465,18 +468,16 @@
                                     <outlet property="delegate" destination="fBa-tq-xkS" id="jfT-Zh-NzT"/>
                                 </connections>
                             </textField>
-                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="b8h-92-h8a">
-                                <rect key="frame" x="18" y="417" width="79" height="16"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <textFieldCell key="cell" lineBreakMode="clipping" alignment="right" title="CPUs" id="Trh-qG-Amw">
+                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="b8h-92-h8a">
+                                <rect key="frame" x="18" y="359" width="79" height="16"/>
+                                <textFieldCell key="cell" lineBreakMode="clipping" alignment="left" title="CPUs" id="Trh-qG-Amw">
                                     <font key="font" usesAppearanceFont="YES"/>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
                                     <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                                 </textFieldCell>
                             </textField>
-                            <comboBox focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="alY-XH-NeD">
-                                <rect key="frame" x="102" y="415" width="252" height="25"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                            <comboBox focusRingType="none" verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="alY-XH-NeD">
+                                <rect key="frame" x="102" y="357" width="252" height="25"/>
                                 <comboBoxCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" drawsBackground="YES" completes="NO" usesDataSource="YES" numberOfVisibleItems="5" id="I6a-3R-eGS">
                                     <font key="font" metaFont="system"/>
                                     <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
@@ -487,41 +488,35 @@
                                     <outlet property="delegate" destination="fBa-tq-xkS" id="Pza-vu-Cmt"/>
                                 </connections>
                             </comboBox>
-                            <slider verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Or2-CQ-Js9">
-                                <rect key="frame" x="442" y="412" width="212" height="28"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                            <slider verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Or2-CQ-Js9">
+                                <rect key="frame" x="477" y="356" width="220" height="28"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="220" id="R5b-IG-mhr"/>
+                                </constraints>
                                 <sliderCell key="cell" continuous="YES" alignment="left" minValue="32" maxValue="8192" doubleValue="512" tickMarkPosition="above" numberOfTickMarks="15" sliderType="linear" id="31d-fc-gp0"/>
                                 <connections>
                                     <action selector="sliderChanged:" target="fBa-tq-xkS" id="PY2-hq-jI1"/>
                                 </connections>
                             </slider>
-                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="M9W-xr-RhF">
-                                <rect key="frame" x="660" y="417" width="66" height="16"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <textFieldCell key="cell" lineBreakMode="clipping" alignment="left" title="32 GB" id="rNe-Z2-GIL">
+                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="M9W-xr-RhF">
+                                <rect key="frame" x="633" y="334" width="66" height="16"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="62" id="k3b-ll-Pn1"/>
+                                </constraints>
+                                <textFieldCell key="cell" lineBreakMode="clipping" alignment="right" title="32 GB" id="rNe-Z2-GIL">
                                     <font key="font" metaFont="system"/>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
                                     <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                                 </textFieldCell>
                             </textField>
-                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="wr5-u2-BeG">
-                                <rect key="frame" x="366" y="418" width="70" height="16"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <textFieldCell key="cell" lineBreakMode="clipping" alignment="right" title="32 MB" id="9wX-k6-vWC">
-                                    <font key="font" metaFont="system"/>
-                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
-                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                </textFieldCell>
-                            </textField>
-                            <scrollView fixedFrame="YES" autohidesScrollers="YES" horizontalLineScroll="31" horizontalPageScroll="10" verticalLineScroll="31" verticalPageScroll="10" usesPredominantAxisScrolling="NO" translatesAutoresizingMaskIntoConstraints="NO" id="CcA-C3-o7H">
-                                <rect key="frame" x="20" y="48" width="710" height="312"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                            <scrollView misplaced="YES" autohidesScrollers="YES" horizontalLineScroll="31" horizontalPageScroll="10" verticalLineScroll="31" verticalPageScroll="10" usesPredominantAxisScrolling="NO" translatesAutoresizingMaskIntoConstraints="NO" id="CcA-C3-o7H">
+                                <rect key="frame" x="20" y="-10" width="710" height="312"/>
                                 <clipView key="contentView" id="kPY-Q9-axd">
                                     <rect key="frame" x="1" y="1" width="708" height="310"/>
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                     <subviews>
                                         <tableView verticalHuggingPriority="750" allowsExpansionToolTips="YES" alternatingRowBackgroundColors="YES" columnReordering="NO" columnSelection="YES" columnResizing="NO" multipleSelection="NO" autosaveColumns="NO" rowHeight="31" headerView="la4-XS-a2p" viewBased="YES" id="XFF-rf-sSL">
-                                            <rect key="frame" x="0.0" y="0.0" width="710" height="282"/>
+                                            <rect key="frame" x="0.0" y="0.0" width="708" height="282"/>
                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                             <size key="intercellSpacing" width="17" height="0.0"/>
                                             <color key="backgroundColor" name="controlBackgroundColor" catalog="System" colorSpace="catalog"/>
@@ -543,19 +538,22 @@
                                                             <rect key="frame" x="8" y="0.0" width="28" height="30"/>
                                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                             <subviews>
-                                                                <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="h56-AJ-mfz">
+                                                                <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="h56-AJ-mfz">
                                                                     <rect key="frame" x="2" y="3" width="25" height="25"/>
-                                                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                                                     <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" image="HD Icon" id="peT-Gj-4OR"/>
                                                                 </imageView>
                                                             </subviews>
+                                                            <constraints>
+                                                                <constraint firstItem="h56-AJ-mfz" firstAttribute="centerX" secondItem="9GC-5d-VQE" secondAttribute="centerX" id="dys-jm-PYc"/>
+                                                                <constraint firstAttribute="bottom" secondItem="h56-AJ-mfz" secondAttribute="bottom" constant="3" id="koy-e3-rju"/>
+                                                            </constraints>
                                                             <connections>
                                                                 <outlet property="icon" destination="h56-AJ-mfz" id="HPQ-TV-Rm4"/>
                                                             </connections>
                                                         </tableCellView>
                                                     </prototypeCellViews>
                                                 </tableColumn>
-                                                <tableColumn identifier="Name" width="100" minWidth="10" maxWidth="3.4028234663852886e+38" id="mUo-lv-Nhy">
+                                                <tableColumn identifier="Name" width="99.5" minWidth="10" maxWidth="3.4028234663852886e+38" id="mUo-lv-Nhy">
                                                     <tableHeaderCell key="headerCell" lineBreakMode="truncatingTail" borderStyle="border" alignment="left" title="Name">
                                                         <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
                                                         <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
@@ -571,9 +569,8 @@
                                                             <rect key="frame" x="53" y="0.0" width="100" height="30"/>
                                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                             <subviews>
-                                                                <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="WiN-RH-B9g">
+                                                                <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="WiN-RH-B9g">
                                                                     <rect key="frame" x="0.0" y="7" width="100" height="16"/>
-                                                                    <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                                                     <textFieldCell key="cell" lineBreakMode="truncatingTail" sendsActionOnEndEditing="YES" title="nvme-0" id="36V-of-uVC">
                                                                         <font key="font" usesAppearanceFont="YES"/>
                                                                         <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
@@ -581,6 +578,11 @@
                                                                     </textFieldCell>
                                                                 </textField>
                                                             </subviews>
+                                                            <constraints>
+                                                                <constraint firstItem="WiN-RH-B9g" firstAttribute="centerY" secondItem="KhP-eW-AEL" secondAttribute="centerY" id="9a2-l8-Cz8"/>
+                                                                <constraint firstItem="WiN-RH-B9g" firstAttribute="leading" secondItem="KhP-eW-AEL" secondAttribute="leading" constant="2" id="A2w-h2-GJr"/>
+                                                                <constraint firstItem="WiN-RH-B9g" firstAttribute="centerX" secondItem="KhP-eW-AEL" secondAttribute="centerX" id="WTd-xV-ptA"/>
+                                                            </constraints>
                                                             <connections>
                                                                 <outlet property="label" destination="WiN-RH-B9g" id="7Tn-FX-Dol"/>
                                                                 <outlet property="textField" destination="WiN-RH-B9g" id="V7d-OW-ARA"/>
@@ -588,7 +590,7 @@
                                                         </tableCellView>
                                                     </prototypeCellViews>
                                                 </tableColumn>
-                                                <tableColumn identifier="Type" width="127" minWidth="10" maxWidth="3.4028234663852886e+38" id="o4C-Lm-P9O">
+                                                <tableColumn identifier="Type" width="126.5" minWidth="10" maxWidth="3.4028234663852886e+38" id="o4C-Lm-P9O">
                                                     <tableHeaderCell key="headerCell" lineBreakMode="truncatingTail" borderStyle="border" alignment="left" title="Type">
                                                         <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
                                                         <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
@@ -601,7 +603,7 @@
                                                     <tableColumnResizingMask key="resizingMask" resizeWithTable="YES" userResizable="YES"/>
                                                     <prototypeCellViews>
                                                         <tableCellView id="Hcs-08-TrM" customClass="DrivesTableDriveTypeCell" customModule="MacMulator" customModuleProvider="target">
-                                                            <rect key="frame" x="170" y="0.0" width="127" height="30"/>
+                                                            <rect key="frame" x="169.5" y="0.0" width="126" height="30"/>
                                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                             <subviews>
                                                                 <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" id="ckm-MX-63N">
@@ -620,7 +622,7 @@
                                                         </tableCellView>
                                                     </prototypeCellViews>
                                                 </tableColumn>
-                                                <tableColumn identifier="Size" width="96" minWidth="10" maxWidth="3.4028234663852886e+38" id="gG1-Fv-uJk">
+                                                <tableColumn identifier="Size" width="95.5" minWidth="10" maxWidth="3.4028234663852886e+38" id="gG1-Fv-uJk">
                                                     <tableHeaderCell key="headerCell" lineBreakMode="truncatingTail" borderStyle="border" alignment="left" title="Size">
                                                         <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
                                                         <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
@@ -633,12 +635,11 @@
                                                     <tableColumnResizingMask key="resizingMask" resizeWithTable="YES" userResizable="YES"/>
                                                     <prototypeCellViews>
                                                         <tableCellView id="ian-ci-FBh" customClass="DrivesTableDriveSizeCell" customModule="MacMulator" customModuleProvider="target">
-                                                            <rect key="frame" x="314" y="0.0" width="96" height="30"/>
+                                                            <rect key="frame" x="313" y="0.0" width="96" height="30"/>
                                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                             <subviews>
-                                                                <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Vp4-19-JtE">
+                                                                <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="Vp4-19-JtE">
                                                                     <rect key="frame" x="1" y="7" width="62" height="16"/>
-                                                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                                                     <textFieldCell key="cell" lineBreakMode="clipping" title="200 GB" id="ESh-aw-4oI">
                                                                         <font key="font" usesAppearanceFont="YES"/>
                                                                         <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
@@ -646,13 +647,18 @@
                                                                     </textFieldCell>
                                                                 </textField>
                                                             </subviews>
+                                                            <constraints>
+                                                                <constraint firstAttribute="trailing" secondItem="Vp4-19-JtE" secondAttribute="trailing" constant="35" id="dd4-Wx-G8t"/>
+                                                                <constraint firstItem="Vp4-19-JtE" firstAttribute="centerY" secondItem="ian-ci-FBh" secondAttribute="centerY" id="nHH-uN-m03"/>
+                                                                <constraint firstItem="Vp4-19-JtE" firstAttribute="leading" secondItem="ian-ci-FBh" secondAttribute="leading" constant="3" id="qgF-0Y-HnX"/>
+                                                            </constraints>
                                                             <connections>
                                                                 <outlet property="label" destination="Vp4-19-JtE" id="hOh-9D-Btd"/>
                                                             </connections>
                                                         </tableCellView>
                                                     </prototypeCellViews>
                                                 </tableColumn>
-                                                <tableColumn identifier="Path" width="170" minWidth="10" maxWidth="3.4028234663852886e+38" id="Ie2-gp-CIP">
+                                                <tableColumn identifier="Path" width="169.5" minWidth="10" maxWidth="3.4028234663852886e+38" id="Ie2-gp-CIP">
                                                     <tableHeaderCell key="headerCell" lineBreakMode="truncatingTail" borderStyle="border" alignment="left" title="File location">
                                                         <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
                                                         <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
@@ -665,12 +671,14 @@
                                                     <tableColumnResizingMask key="resizingMask" resizeWithTable="YES" userResizable="YES"/>
                                                     <prototypeCellViews>
                                                         <tableCellView id="ZnX-23-xj6" customClass="DrivesTableDrivePathCell" customModule="MacMulator" customModuleProvider="target">
-                                                            <rect key="frame" x="427" y="0.0" width="170" height="30"/>
+                                                            <rect key="frame" x="425.5" y="0.0" width="169" height="30"/>
                                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                             <subviews>
-                                                                <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="CBk-hq-ylm">
+                                                                <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="CBk-hq-ylm">
                                                                     <rect key="frame" x="1" y="7" width="142" height="16"/>
-                                                                    <autoresizingMask key="autoresizingMask" flexibleMinY="YES"/>
+                                                                    <constraints>
+                                                                        <constraint firstAttribute="width" constant="138" id="bHT-cz-7n6"/>
+                                                                    </constraints>
                                                                     <textFieldCell key="cell" lineBreakMode="truncatingMiddle" title="/Users/vale/documents/a/aaaaa/bla/deskytip/url/myFolder" id="8Sn-gW-gZi">
                                                                         <font key="font" usesAppearanceFont="YES"/>
                                                                         <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
@@ -678,6 +686,10 @@
                                                                     </textFieldCell>
                                                                 </textField>
                                                             </subviews>
+                                                            <constraints>
+                                                                <constraint firstItem="CBk-hq-ylm" firstAttribute="leading" secondItem="ZnX-23-xj6" secondAttribute="leading" constant="3" id="SrY-f9-rjh"/>
+                                                                <constraint firstItem="CBk-hq-ylm" firstAttribute="centerY" secondItem="ZnX-23-xj6" secondAttribute="centerY" id="yMc-q7-Go1"/>
+                                                            </constraints>
                                                             <connections>
                                                                 <outlet property="label" destination="CBk-hq-ylm" id="4uh-Oy-N0H"/>
                                                             </connections>
@@ -697,23 +709,24 @@
                                                     <tableColumnResizingMask key="resizingMask" resizeWithTable="YES" userResizable="YES"/>
                                                     <prototypeCellViews>
                                                         <tableCellView id="OAu-7N-Hdb" customClass="DrivesTableButtonsCell" customModule="MacMulator" customModuleProvider="target">
-                                                            <rect key="frame" x="614" y="0.0" width="87" height="30"/>
+                                                            <rect key="frame" x="612" y="0.0" width="87" height="30"/>
                                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                             <subviews>
-                                                                <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="5Mx-j6-AJ0">
+                                                                <button verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="5Mx-j6-AJ0">
                                                                     <rect key="frame" x="29" y="3" width="28" height="23"/>
-                                                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                                                     <buttonCell key="cell" type="roundTextured" bezelStyle="texturedRounded" image="square.and.pencil" catalog="system" imagePosition="overlaps" alignment="center" lineBreakMode="truncatingTail" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="WWP-wA-zjI">
                                                                         <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                                                         <font key="font" metaFont="system"/>
                                                                     </buttonCell>
+                                                                    <constraints>
+                                                                        <constraint firstAttribute="width" constant="26" id="n2q-QG-5Ri"/>
+                                                                    </constraints>
                                                                     <connections>
                                                                         <segue destination="jnj-BN-7iT" kind="sheet" identifier="editDiskSegue" id="khb-Sj-yFs"/>
                                                                     </connections>
                                                                 </button>
-                                                                <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Iyh-5Y-kMc">
+                                                                <button verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Iyh-5Y-kMc">
                                                                     <rect key="frame" x="3" y="3" width="27" height="23"/>
-                                                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                                                     <buttonCell key="cell" type="roundTextured" bezelStyle="texturedRounded" image="info.circle" catalog="system" imagePosition="overlaps" alignment="center" lineBreakMode="truncatingTail" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="l9a-wh-Hb8">
                                                                         <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                                                         <font key="font" metaFont="system"/>
@@ -722,9 +735,8 @@
                                                                         <segue destination="OfL-o2-rdJ" kind="show" identifier="showDriveInfoSegue" id="89w-XY-z8s"/>
                                                                     </connections>
                                                                 </button>
-                                                                <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="WlM-ep-jAj">
+                                                                <button verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="WlM-ep-jAj">
                                                                     <rect key="frame" x="55" y="3" width="28" height="23"/>
-                                                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                                                     <buttonCell key="cell" type="roundTextured" bezelStyle="texturedRounded" image="trash" catalog="system" imagePosition="only" alignment="center" lineBreakMode="truncatingTail" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="GWD-J1-iWs">
                                                                         <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                                                         <font key="font" metaFont="system"/>
@@ -734,6 +746,14 @@
                                                                     </connections>
                                                                 </button>
                                                             </subviews>
+                                                            <constraints>
+                                                                <constraint firstItem="Iyh-5Y-kMc" firstAttribute="centerY" secondItem="OAu-7N-Hdb" secondAttribute="centerY" id="Ihc-qZ-NK2"/>
+                                                                <constraint firstItem="5Mx-j6-AJ0" firstAttribute="centerX" secondItem="OAu-7N-Hdb" secondAttribute="centerX" id="RX3-5M-lK1"/>
+                                                                <constraint firstItem="Iyh-5Y-kMc" firstAttribute="baseline" secondItem="5Mx-j6-AJ0" secondAttribute="baseline" id="Rz4-Ji-L6c"/>
+                                                                <constraint firstItem="WlM-ep-jAj" firstAttribute="leading" secondItem="5Mx-j6-AJ0" secondAttribute="trailing" id="Wzm-WU-rJW"/>
+                                                                <constraint firstItem="5Mx-j6-AJ0" firstAttribute="top" secondItem="WlM-ep-jAj" secondAttribute="top" id="g1A-hr-u8W"/>
+                                                                <constraint firstItem="5Mx-j6-AJ0" firstAttribute="leading" secondItem="Iyh-5Y-kMc" secondAttribute="trailing" constant="1" id="sU5-Ox-irl"/>
+                                                            </constraints>
                                                             <connections>
                                                                 <outlet property="deleteButton" destination="WlM-ep-jAj" id="szy-Pg-iHM"/>
                                                                 <outlet property="editButton" destination="5Mx-j6-AJ0" id="c9U-AV-1m3"/>
@@ -750,7 +770,7 @@
                                         </tableView>
                                     </subviews>
                                 </clipView>
-                                <scroller key="horizontalScroller" wantsLayer="YES" verticalHuggingPriority="750" horizontal="YES" id="RBk-or-0Ck">
+                                <scroller key="horizontalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" horizontal="YES" id="RBk-or-0Ck">
                                     <rect key="frame" x="1" y="294" width="708" height="17"/>
                                     <autoresizingMask key="autoresizingMask"/>
                                 </scroller>
@@ -759,44 +779,107 @@
                                     <autoresizingMask key="autoresizingMask"/>
                                 </scroller>
                                 <tableHeaderView key="headerView" wantsLayer="YES" id="la4-XS-a2p">
-                                    <rect key="frame" x="0.0" y="0.0" width="710" height="28"/>
+                                    <rect key="frame" x="0.0" y="0.0" width="708" height="28"/>
                                     <autoresizingMask key="autoresizingMask"/>
                                 </tableHeaderView>
                             </scrollView>
-                            <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Bub-6U-mRr">
-                                <rect key="frame" x="555" y="18" width="176" height="23"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                            <button verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Bub-6U-mRr">
+                                <rect key="frame" x="555" y="-40" width="176" height="23"/>
                                 <buttonCell key="cell" type="roundTextured" title="Create new disk..." bezelStyle="texturedRounded" image="plus.app.fill" catalog="system" imagePosition="leading" alignment="center" lineBreakMode="truncatingTail" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="rRf-ZL-HF4">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="system"/>
                                 </buttonCell>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="174" id="5kd-ca-9ue"/>
+                                </constraints>
                                 <connections>
                                     <segue destination="jnj-BN-7iT" kind="sheet" identifier="newDiskSegue" id="qMP-wa-FjT"/>
                                 </connections>
                             </button>
-                            <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="iDr-Bt-001">
-                                <rect key="frame" x="191" y="18" width="176" height="23"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                            <button verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="iDr-Bt-001">
+                                <rect key="frame" x="191" y="-40" width="176" height="23"/>
                                 <buttonCell key="cell" type="roundTextured" title="Import drive..." bezelStyle="texturedRounded" image="square.and.arrow.down" catalog="system" imagePosition="leading" alignment="center" lineBreakMode="truncatingTail" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="iDr-Bt-002">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="system"/>
                                 </buttonCell>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="174" id="ZvL-It-WyT"/>
+                                </constraints>
                                 <connections>
                                     <action selector="importDrive:" target="fBa-tq-xkS" id="iDr-Bt-003"/>
                                 </connections>
                             </button>
-                            <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="0Sa-qf-AbG">
-                                <rect key="frame" x="373" y="18" width="176" height="23"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                            <button verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="0Sa-qf-AbG">
+                                <rect key="frame" x="373" y="-40" width="176" height="23"/>
                                 <buttonCell key="cell" type="roundTextured" title="Open image..." bezelStyle="texturedRounded" image="folder.fill" catalog="system" imagePosition="leading" alignment="center" lineBreakMode="truncatingTail" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="vYy-lz-K0T">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="system"/>
                                 </buttonCell>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="174" id="BIg-2Q-U2F"/>
+                                </constraints>
                                 <connections>
                                     <action selector="openImage:" target="fBa-tq-xkS" id="Tca-i6-JU0"/>
                                 </connections>
                             </button>
+                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="wr5-u2-BeG">
+                                <rect key="frame" x="475" y="334" width="70" height="16"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="66" id="4ox-lU-m4K"/>
+                                </constraints>
+                                <textFieldCell key="cell" lineBreakMode="clipping" alignment="left" title="32 MB" id="9wX-k6-vWC">
+                                    <font key="font" metaFont="system"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
                         </subviews>
+                        <constraints>
+                            <constraint firstItem="M9W-xr-RhF" firstAttribute="leading" secondItem="Or2-CQ-Js9" secondAttribute="trailing" constant="-62" id="3xZ-xO-bMB"/>
+                            <constraint firstItem="M9W-xr-RhF" firstAttribute="baseline" secondItem="b8h-92-h8a" secondAttribute="firstBaseline" constant="25" id="4Ub-PC-tvv"/>
+                            <constraint firstItem="alY-XH-NeD" firstAttribute="top" secondItem="TgZ-59-ml0" secondAttribute="bottom" constant="17" id="5Cy-Ag-jWd"/>
+                            <constraint firstAttribute="trailing" secondItem="Hw3-U6-vgX" secondAttribute="trailing" constant="27" id="7UM-XY-5jm"/>
+                            <constraint firstItem="CcA-C3-o7H" firstAttribute="top" secondItem="M9W-xr-RhF" secondAttribute="bottom" constant="32" id="7ac-NN-roc"/>
+                            <constraint firstItem="C65-wD-Nee" firstAttribute="leading" secondItem="wr5-u2-BeG" secondAttribute="leading" constant="-97" id="8fJ-q9-gDQ"/>
+                            <constraint firstItem="Bqq-6n-VM7" firstAttribute="leading" secondItem="C65-wD-Nee" secondAttribute="trailing" constant="4" id="ASy-js-9Uo"/>
+                            <constraint firstItem="7ys-pP-NG9" firstAttribute="top" secondItem="alY-XH-NeD" secondAttribute="bottom" constant="31" id="Bd2-p6-6eh"/>
+                            <constraint firstAttribute="trailing" secondItem="CcA-C3-o7H" secondAttribute="trailing" constant="21" id="FiP-sA-bmw"/>
+                            <constraint firstItem="b8h-92-h8a" firstAttribute="baseline" secondItem="M9W-xr-RhF" secondAttribute="baseline" constant="-25" id="HRf-x4-MLP"/>
+                            <constraint firstItem="CcA-C3-o7H" firstAttribute="top" secondItem="7ys-pP-NG9" secondAttribute="bottom" constant="8" symbolic="YES" id="KFh-wy-vw2"/>
+                            <constraint firstItem="alY-XH-NeD" firstAttribute="baseline" secondItem="wr5-u2-BeG" secondAttribute="baseline" constant="-27" id="OqU-N3-t6E"/>
+                            <constraint firstItem="Hw3-U6-vgX" firstAttribute="leading" secondItem="Bqq-6n-VM7" secondAttribute="trailing" constant="8" symbolic="YES" id="Qe4-h7-tcO"/>
+                            <constraint firstItem="yFi-CV-bFa" firstAttribute="baseline" secondItem="TgZ-59-ml0" secondAttribute="baseline" id="QeT-yO-wge"/>
+                            <constraint firstItem="TgZ-59-ml0" firstAttribute="leading" secondItem="yFi-CV-bFa" secondAttribute="trailing" constant="7" id="QfY-1t-Clk"/>
+                            <constraint firstItem="b8h-92-h8a" firstAttribute="top" secondItem="yFi-CV-bFa" secondAttribute="bottom" constant="28" id="Rjc-0v-BF6"/>
+                            <constraint firstItem="7ys-pP-NG9" firstAttribute="leading" secondItem="CcA-C3-o7H" secondAttribute="leading" id="Rsv-rO-dUT"/>
+                            <constraint firstItem="7ys-pP-NG9" firstAttribute="top" secondItem="Or2-CQ-Js9" secondAttribute="bottom" constant="30" id="Sfa-WR-5Fg"/>
+                            <constraint firstItem="Hw3-U6-vgX" firstAttribute="trailing" secondItem="M9W-xr-RhF" secondAttribute="trailing" constant="27" id="UxU-z5-Ve6"/>
+                            <constraint firstItem="TgZ-59-ml0" firstAttribute="trailing" secondItem="alY-XH-NeD" secondAttribute="trailing" id="WzE-MZ-Cz8"/>
+                            <constraint firstItem="Or2-CQ-Js9" firstAttribute="top" secondItem="C65-wD-Nee" secondAttribute="bottom" constant="16" id="XL8-Y1-weN"/>
+                            <constraint firstItem="yFi-CV-bFa" firstAttribute="trailing" secondItem="b8h-92-h8a" secondAttribute="trailing" id="XRn-xe-OO8"/>
+                            <constraint firstItem="b8h-92-h8a" firstAttribute="baseline" secondItem="M9W-xr-RhF" secondAttribute="firstBaseline" constant="-25" id="XWE-JS-MIb"/>
+                            <constraint firstItem="Or2-CQ-Js9" firstAttribute="leading" secondItem="wr5-u2-BeG" secondAttribute="trailing" constant="-66" id="Yu3-xC-VOE"/>
+                            <constraint firstItem="yFi-CV-bFa" firstAttribute="leading" secondItem="L7T-qH-Elu" secondAttribute="leading" constant="20" symbolic="YES" id="bJ8-AM-Vd4"/>
+                            <constraint firstItem="TgZ-59-ml0" firstAttribute="top" secondItem="L7T-qH-Elu" secondAttribute="top" constant="18" id="dqt-1N-fu7"/>
+                            <constraint firstItem="b8h-92-h8a" firstAttribute="leading" secondItem="7ys-pP-NG9" secondAttribute="leading" id="dyg-8f-r7e"/>
+                            <constraint firstItem="iDr-Bt-001" firstAttribute="top" secondItem="CcA-C3-o7H" secondAttribute="bottom" constant="8" symbolic="YES" id="eDx-4H-YNf"/>
+                            <constraint firstItem="0Sa-qf-AbG" firstAttribute="leading" secondItem="iDr-Bt-001" secondAttribute="trailing" constant="8" symbolic="YES" id="fdA-GL-TYZ"/>
+                            <constraint firstItem="C65-wD-Nee" firstAttribute="leading" secondItem="TgZ-59-ml0" secondAttribute="trailing" constant="26" id="g9W-nZ-Vex"/>
+                            <constraint firstItem="Hw3-U6-vgX" firstAttribute="top" secondItem="L7T-qH-Elu" secondAttribute="top" constant="20" symbolic="YES" id="gv3-OY-d5j"/>
+                            <constraint firstItem="TgZ-59-ml0" firstAttribute="leading" secondItem="alY-XH-NeD" secondAttribute="leading" id="hJA-g9-XOP"/>
+                            <constraint firstItem="iDr-Bt-001" firstAttribute="baseline" secondItem="0Sa-qf-AbG" secondAttribute="baseline" id="hzZ-oe-F9t"/>
+                            <constraint firstAttribute="bottom" secondItem="iDr-Bt-001" secondAttribute="bottom" constant="-9" id="i7o-sk-GOk"/>
+                            <constraint firstItem="yFi-CV-bFa" firstAttribute="leading" secondItem="b8h-92-h8a" secondAttribute="leading" id="iq6-HI-V1B"/>
+                            <constraint firstItem="Or2-CQ-Js9" firstAttribute="top" secondItem="Bqq-6n-VM7" secondAttribute="bottom" constant="13" id="j37-by-Ofa"/>
+                            <constraint firstItem="CcA-C3-o7H" firstAttribute="trailing" secondItem="Bub-6U-mRr" secondAttribute="trailing" id="la9-1C-rAM"/>
+                            <constraint firstItem="Bub-6U-mRr" firstAttribute="leading" secondItem="0Sa-qf-AbG" secondAttribute="trailing" constant="8" symbolic="YES" id="laz-DH-8gY"/>
+                            <constraint firstItem="0Sa-qf-AbG" firstAttribute="baseline" secondItem="Bub-6U-mRr" secondAttribute="baseline" id="nT8-35-Dxj"/>
+                            <constraint firstItem="yFi-CV-bFa" firstAttribute="centerY" secondItem="TgZ-59-ml0" secondAttribute="centerY" id="ndu-7n-wxr"/>
+                            <constraint firstItem="alY-XH-NeD" firstAttribute="top" secondItem="Or2-CQ-Js9" secondAttribute="top" constant="2" id="pbA-JH-5EZ"/>
+                            <constraint firstItem="C65-wD-Nee" firstAttribute="centerY" secondItem="Bqq-6n-VM7" secondAttribute="centerY" id="xye-rp-wzj"/>
+                            <constraint firstItem="M9W-xr-RhF" firstAttribute="top" secondItem="Hw3-U6-vgX" secondAttribute="bottom" constant="44" id="ylJ-nt-HLI"/>
+                            <constraint firstItem="Bqq-6n-VM7" firstAttribute="centerY" secondItem="Hw3-U6-vgX" secondAttribute="centerY" id="z2u-7A-zkQ"/>
+                        </constraints>
                     </view>
                     <connections>
                         <outlet property="architectureComboBox" destination="TgZ-59-ml0" id="BW9-Zz-SYZ"/>
@@ -818,7 +901,7 @@
                 </viewController>
                 <customObject id="Zzu-lc-Uxm" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="1645" y="-2051"/>
+            <point key="canvasLocation" x="1644.5" y="-2051.5"/>
         </scene>
         <!--Virtual Disk Info-->
         <scene sceneID="7Et-Uh-sZM">
@@ -1508,13 +1591,13 @@ Gw
                                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                 <subviews>
                                                     <tableView verticalHuggingPriority="750" allowsExpansionToolTips="YES" alternatingRowBackgroundColors="YES" columnReordering="NO" columnResizing="NO" multipleSelection="NO" autosaveColumns="NO" rowHeight="31" headerView="8rE-Ul-n3M" viewBased="YES" id="Ypw-Ld-ZcT">
-                                                        <rect key="frame" x="0.0" y="0.0" width="687" height="98"/>
+                                                        <rect key="frame" x="0.0" y="0.0" width="686" height="98"/>
                                                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                         <size key="intercellSpacing" width="17" height="0.0"/>
                                                         <color key="backgroundColor" name="controlBackgroundColor" catalog="System" colorSpace="catalog"/>
                                                         <color key="gridColor" name="gridColor" catalog="System" colorSpace="catalog"/>
                                                         <tableColumns>
-                                                            <tableColumn identifier="Name" width="188" minWidth="40" maxWidth="1000" id="EP5-q0-frc">
+                                                            <tableColumn identifier="Name" width="187.5" minWidth="40" maxWidth="1000" id="EP5-q0-frc">
                                                                 <tableHeaderCell key="headerCell" lineBreakMode="truncatingTail" borderStyle="border" title="Mapping name">
                                                                     <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
                                                                     <color key="backgroundColor" name="headerColor" catalog="System" colorSpace="catalog"/>
@@ -1551,7 +1634,7 @@ Gw
                                                                     </tableCellView>
                                                                 </prototypeCellViews>
                                                             </tableColumn>
-                                                            <tableColumn identifier="VM" width="188" minWidth="40" maxWidth="1000" id="nNX-kP-14B">
+                                                            <tableColumn identifier="VM" width="187.5" minWidth="40" maxWidth="1000" id="nNX-kP-14B">
                                                                 <tableHeaderCell key="headerCell" lineBreakMode="truncatingTail" borderStyle="border" title="Virtual Machine Port">
                                                                     <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
                                                                     <color key="backgroundColor" name="headerColor" catalog="System" colorSpace="catalog"/>
@@ -1564,11 +1647,11 @@ Gw
                                                                 <tableColumnResizingMask key="resizingMask" resizeWithTable="YES" userResizable="YES"/>
                                                                 <prototypeCellViews>
                                                                     <tableCellView id="5A0-IO-Y5j" customClass="VirtualMachinePortCell" customModule="MacMulator" customModuleProvider="target">
-                                                                        <rect key="frame" x="211" y="0.0" width="188" height="30"/>
+                                                                        <rect key="frame" x="210.5" y="0.0" width="187" height="30"/>
                                                                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                                         <subviews>
                                                                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="QCJ-E5-jLx">
-                                                                                <rect key="frame" x="1" y="7" width="188" height="16"/>
+                                                                                <rect key="frame" x="1" y="7" width="187" height="16"/>
                                                                                 <textFieldCell key="cell" lineBreakMode="truncatingTail" sendsActionOnEndEditing="YES" title="1234" id="OIT-rz-R1q">
                                                                                     <font key="font" usesAppearanceFont="YES"/>
                                                                                     <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
@@ -1588,7 +1671,7 @@ Gw
                                                                     </tableCellView>
                                                                 </prototypeCellViews>
                                                             </tableColumn>
-                                                            <tableColumn identifier="Host" width="188" minWidth="40" maxWidth="1000" id="bLb-0f-8eJ" userLabel="Host Mac Port">
+                                                            <tableColumn identifier="Host" width="187.5" minWidth="40" maxWidth="1000" id="bLb-0f-8eJ" userLabel="Host Mac Port">
                                                                 <tableHeaderCell key="headerCell" lineBreakMode="truncatingTail" borderStyle="border" title="Host Mac Port">
                                                                     <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
                                                                     <color key="backgroundColor" name="headerColor" catalog="System" colorSpace="catalog"/>
@@ -1601,7 +1684,7 @@ Gw
                                                                 <tableColumnResizingMask key="resizingMask" resizeWithTable="YES" userResizable="YES"/>
                                                                 <prototypeCellViews>
                                                                     <tableCellView id="kvA-W5-Oy4" customClass="HostMacPortCell" customModule="MacMulator" customModuleProvider="target">
-                                                                        <rect key="frame" x="416" y="0.0" width="188" height="30"/>
+                                                                        <rect key="frame" x="415" y="0.0" width="188" height="30"/>
                                                                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                                         <subviews>
                                                                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="Uyp-Wz-0dz">
@@ -1638,7 +1721,7 @@ Gw
                                                                 <tableColumnResizingMask key="resizingMask" resizeWithTable="YES" userResizable="YES"/>
                                                                 <prototypeCellViews>
                                                                     <tableCellView id="UCs-g1-oAH">
-                                                                        <rect key="frame" x="621" y="0.0" width="57" height="30"/>
+                                                                        <rect key="frame" x="619.5" y="0.0" width="57" height="30"/>
                                                                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                                         <subviews>
                                                                             <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="LRy-RB-Pa6">
@@ -1675,7 +1758,7 @@ Gw
                                                     </tableView>
                                                 </subviews>
                                             </clipView>
-                                            <scroller key="horizontalScroller" wantsLayer="YES" verticalHuggingPriority="750" horizontal="YES" id="IxR-Ai-tLR">
+                                            <scroller key="horizontalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" horizontal="YES" id="IxR-Ai-tLR">
                                                 <rect key="frame" x="1" y="110" width="686" height="17"/>
                                                 <autoresizingMask key="autoresizingMask"/>
                                             </scroller>
@@ -1684,7 +1767,7 @@ Gw
                                                 <autoresizingMask key="autoresizingMask"/>
                                             </scroller>
                                             <tableHeaderView key="headerView" wantsLayer="YES" id="8rE-Ul-n3M">
-                                                <rect key="frame" x="0.0" y="0.0" width="687" height="28"/>
+                                                <rect key="frame" x="0.0" y="0.0" width="686" height="28"/>
                                                 <autoresizingMask key="autoresizingMask"/>
                                             </tableHeaderView>
                                         </scrollView>
@@ -2226,13 +2309,13 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                 <subviews>
                                                     <tableView verticalHuggingPriority="750" allowsExpansionToolTips="YES" alternatingRowBackgroundColors="YES" columnReordering="NO" columnResizing="NO" multipleSelection="NO" autosaveColumns="NO" rowHeight="31" headerView="pMx-00-047" viewBased="YES" id="pMx-00-003">
-                                                        <rect key="frame" x="0.0" y="0.0" width="687" height="114"/>
+                                                        <rect key="frame" x="0.0" y="0.0" width="686" height="114"/>
                                                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                         <size key="intercellSpacing" width="17" height="0.0"/>
                                                         <color key="backgroundColor" name="controlBackgroundColor" catalog="System" colorSpace="catalog"/>
                                                         <color key="gridColor" name="gridColor" catalog="System" colorSpace="catalog"/>
                                                         <tableColumns>
-                                                            <tableColumn identifier="Name" width="188" minWidth="40" maxWidth="1000" id="pMx-00-004">
+                                                            <tableColumn identifier="Name" width="187.5" minWidth="40" maxWidth="1000" id="pMx-00-004">
                                                                 <tableHeaderCell key="headerCell" lineBreakMode="truncatingTail" borderStyle="border" title="Mapping name">
                                                                     <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
                                                                     <color key="backgroundColor" name="headerColor" catalog="System" colorSpace="catalog"/>
@@ -2269,7 +2352,7 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                                                                     </tableCellView>
                                                                 </prototypeCellViews>
                                                             </tableColumn>
-                                                            <tableColumn identifier="VM" width="188" minWidth="40" maxWidth="1000" id="pMx-00-014">
+                                                            <tableColumn identifier="VM" width="187.5" minWidth="40" maxWidth="1000" id="pMx-00-014">
                                                                 <tableHeaderCell key="headerCell" lineBreakMode="truncatingTail" borderStyle="border" title="Virtual Machine Port">
                                                                     <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
                                                                     <color key="backgroundColor" name="headerColor" catalog="System" colorSpace="catalog"/>
@@ -2282,11 +2365,11 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                                                                 <tableColumnResizingMask key="resizingMask" resizeWithTable="YES" userResizable="YES"/>
                                                                 <prototypeCellViews>
                                                                     <tableCellView id="pMx-00-016" customClass="VirtualMachinePortCell" customModule="MacMulator" customModuleProvider="target">
-                                                                        <rect key="frame" x="211" y="0.0" width="188" height="30"/>
+                                                                        <rect key="frame" x="210.5" y="0.0" width="187" height="30"/>
                                                                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                                         <subviews>
                                                                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="pMx-00-017">
-                                                                                <rect key="frame" x="1" y="7" width="188" height="16"/>
+                                                                                <rect key="frame" x="1" y="7" width="187" height="16"/>
                                                                                 <textFieldCell key="cell" lineBreakMode="truncatingTail" sendsActionOnEndEditing="YES" title="1234" id="pMx-00-018">
                                                                                     <font key="font" usesAppearanceFont="YES"/>
                                                                                     <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
@@ -2306,7 +2389,7 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                                                                     </tableCellView>
                                                                 </prototypeCellViews>
                                                             </tableColumn>
-                                                            <tableColumn identifier="Host" width="188" minWidth="40" maxWidth="1000" id="pMx-00-024" userLabel="Host Mac Port">
+                                                            <tableColumn identifier="Host" width="187.5" minWidth="40" maxWidth="1000" id="pMx-00-024" userLabel="Host Mac Port">
                                                                 <tableHeaderCell key="headerCell" lineBreakMode="truncatingTail" borderStyle="border" title="Host Mac Port">
                                                                     <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
                                                                     <color key="backgroundColor" name="headerColor" catalog="System" colorSpace="catalog"/>
@@ -2319,7 +2402,7 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                                                                 <tableColumnResizingMask key="resizingMask" resizeWithTable="YES" userResizable="YES"/>
                                                                 <prototypeCellViews>
                                                                     <tableCellView id="pMx-00-026" customClass="HostMacPortCell" customModule="MacMulator" customModuleProvider="target">
-                                                                        <rect key="frame" x="416" y="0.0" width="188" height="30"/>
+                                                                        <rect key="frame" x="415" y="0.0" width="188" height="30"/>
                                                                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                                         <subviews>
                                                                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="pMx-00-027">
@@ -2356,7 +2439,7 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                                                                 <tableColumnResizingMask key="resizingMask" resizeWithTable="YES" userResizable="YES"/>
                                                                 <prototypeCellViews>
                                                                     <tableCellView id="pMx-00-036">
-                                                                        <rect key="frame" x="621" y="0.0" width="57" height="30"/>
+                                                                        <rect key="frame" x="619.5" y="0.0" width="57" height="30"/>
                                                                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                                         <subviews>
                                                                             <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="pMx-00-037">
@@ -2393,7 +2476,7 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                                                     </tableView>
                                                 </subviews>
                                             </clipView>
-                                            <scroller key="horizontalScroller" wantsLayer="YES" verticalHuggingPriority="750" horizontal="YES" id="pMx-00-045">
+                                            <scroller key="horizontalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" horizontal="YES" id="pMx-00-045">
                                                 <rect key="frame" x="1" y="126" width="686" height="17"/>
                                                 <autoresizingMask key="autoresizingMask"/>
                                             </scroller>
@@ -2402,7 +2485,7 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                                                 <autoresizingMask key="autoresizingMask"/>
                                             </scroller>
                                             <tableHeaderView key="headerView" wantsLayer="YES" id="pMx-00-047">
-                                                <rect key="frame" x="0.0" y="0.0" width="687" height="28"/>
+                                                <rect key="frame" x="0.0" y="0.0" width="686" height="28"/>
                                                 <autoresizingMask key="autoresizingMask"/>
                                             </tableHeaderView>
                                         </scrollView>
@@ -2453,11 +2536,11 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                         <subviews>
                             <scrollView misplaced="YES" autohidesScrollers="YES" horizontalLineScroll="24" horizontalPageScroll="10" verticalLineScroll="24" verticalPageScroll="10" usesPredominantAxisScrolling="NO" translatesAutoresizingMaskIntoConstraints="NO" id="RaJ-nR-DCR">
                                 <rect key="frame" x="20" y="48" width="235" height="432"/>
-                                <clipView key="contentView" id="jSR-2h-Yxf">
+                                <clipView key="contentView" ambiguous="YES" id="jSR-2h-Yxf">
                                     <rect key="frame" x="1" y="1" width="233" height="430"/>
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                     <subviews>
-                                        <tableView verticalHuggingPriority="750" allowsExpansionToolTips="YES" columnAutoresizingStyle="lastColumnOnly" alternatingRowBackgroundColors="YES" columnReordering="NO" columnResizing="NO" multipleSelection="NO" autosaveColumns="NO" rowHeight="24" rowSizeStyle="automatic" headerView="EPp-8I-aoE" viewBased="YES" id="Qqw-MA-7Qo">
+                                        <tableView verticalHuggingPriority="750" ambiguous="YES" allowsExpansionToolTips="YES" columnAutoresizingStyle="lastColumnOnly" alternatingRowBackgroundColors="YES" columnReordering="NO" columnResizing="NO" multipleSelection="NO" autosaveColumns="NO" rowHeight="24" rowSizeStyle="automatic" headerView="EPp-8I-aoE" viewBased="YES" id="Qqw-MA-7Qo">
                                             <rect key="frame" x="0.0" y="0.0" width="233" height="402"/>
                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                             <size key="intercellSpacing" width="17" height="0.0"/>
@@ -2509,7 +2592,7 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                                     </subviews>
                                 </clipView>
                                 <scroller key="horizontalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" horizontal="YES" id="g2m-56-VQ0">
-                                    <rect key="frame" x="1" y="50" width="233" height="17"/>
+                                    <rect key="frame" x="1" y="414" width="233" height="17"/>
                                     <autoresizingMask key="autoresizingMask"/>
                                 </scroller>
                                 <scroller key="verticalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" doubleValue="1" horizontal="NO" id="biV-Ng-0n4">
@@ -3182,7 +3265,7 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                             </connections>
                         </button>
                         <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="cIn-Rd-004">
-                            <rect key="frame" x="284" y="84" width="59" height="16"/>
+                            <rect key="frame" x="284" y="76" width="58" height="32"/>
                             <buttonCell key="cell" type="radio" title="DHCP" bezelStyle="regularSquare" imagePosition="left" alignment="left" inset="2" id="cIn-Zz-144">
                                 <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                                 <font key="font" metaFont="system"/>
@@ -3192,7 +3275,7 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                             </connections>
                         </button>
                         <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="cIn-Rd-005">
-                            <rect key="frame" x="355" y="84" width="64" height="16"/>
+                            <rect key="frame" x="354" y="84" width="64" height="16"/>
                             <buttonCell key="cell" type="radio" title="SLAAC" bezelStyle="regularSquare" imagePosition="left" alignment="left" inset="2" id="cIn-Zz-148">
                                 <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                                 <font key="font" metaFont="system"/>
@@ -3378,10 +3461,10 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                         </subviews>
                     </view>
                     <connections>
-                        <outlet property="estimateTimeRemainingLabel" destination="cIF-Lb-003" id="cIF-Ot-001"/>
-                        <outlet property="creationProgressLabel" destination="cIF-Lb-001" id="cIF-Ot-002"/>
-                        <outlet property="progressBar" destination="cIF-Pb-001" id="cIF-Ot-003"/>
                         <outlet property="cancelButton" destination="cIF-Bt-001" id="cIF-Ot-004"/>
+                        <outlet property="creationProgressLabel" destination="cIF-Lb-001" id="cIF-Ot-002"/>
+                        <outlet property="estimateTimeRemainingLabel" destination="cIF-Lb-003" id="cIF-Ot-001"/>
+                        <outlet property="progressBar" destination="cIF-Pb-001" id="cIF-Ot-003"/>
                     </connections>
                 </viewController>
                 <customObject id="cIF-Fr-001" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
@@ -3406,20 +3489,20 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                             </textField>
                             <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="sFd-Bk-001">
                                 <rect key="frame" x="28" y="426" width="694" height="28"/>
-                                <textFieldCell key="cell" lineBreakMode="wordWrapping" selectable="YES" title="Folders are shared through SPICE." id="sFd-Bk-002">
+                                <textFieldCell key="cell" selectable="YES" title="Folders are shared through SPICE." id="sFd-Bk-002">
                                     <font key="font" metaFont="smallSystem"/>
                                     <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
                                     <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                                 </textFieldCell>
                             </textField>
                             <scrollView autohidesScrollers="YES" horizontalLineScroll="30" horizontalPageScroll="10" verticalLineScroll="30" verticalPageScroll="10" usesPredominantAxisScrolling="NO" translatesAutoresizingMaskIntoConstraints="NO" id="sFd-Sv-001">
-                                <rect key="frame" x="30" y="48" width="690" height="370"/>
+                                <rect key="frame" x="30" y="45" width="690" height="373"/>
                                 <clipView key="contentView" id="sFd-Cv-001">
-                                    <rect key="frame" x="1" y="1" width="688" height="368"/>
+                                    <rect key="frame" x="1" y="1" width="688" height="371"/>
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                     <subviews>
                                         <tableView verticalHuggingPriority="750" allowsExpansionToolTips="YES" columnAutoresizingStyle="lastColumnOnly" alternatingRowBackgroundColors="YES" columnReordering="NO" multipleSelection="NO" autosaveColumns="NO" rowHeight="30" rowSizeStyle="automatic" headerView="sFd-Hv-001" viewBased="YES" id="sFd-Tv-001">
-                                            <rect key="frame" x="0.0" y="0.0" width="688" height="340"/>
+                                            <rect key="frame" x="0.0" y="0.0" width="688" height="343"/>
                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                             <size key="intercellSpacing" width="17" height="0.0"/>
                                             <color key="backgroundColor" name="controlBackgroundColor" catalog="System" colorSpace="catalog"/>
@@ -3442,7 +3525,7 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                             <subviews>
                                                                 <imageView fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sFd-Iv-001">
-                                                                    <rect key="frame" x="3" y="5" width="20" height="20"/>
+                                                                    <rect key="frame" x="3" y="5" width="20.5" height="20"/>
                                                                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                                                     <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyUpOrDown" image="folder.fill" catalog="system" id="sFd-Ic-001"/>
                                                                 </imageView>
@@ -3539,7 +3622,7 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                                                     <tableColumnResizingMask key="resizingMask" resizeWithTable="YES" userResizable="YES"/>
                                                     <prototypeCellViews>
                                                         <tableCellView identifier="Buttons" id="sFd-Cl-004">
-                                                            <rect key="frame" x="619" y="0.0" width="60" height="30"/>
+                                                            <rect key="frame" x="619" y="0.0" width="57" height="30"/>
                                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                             <subviews>
                                                                 <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sFd-Bt-001">
@@ -3577,7 +3660,7 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                                     </subviews>
                                 </clipView>
                                 <scroller key="horizontalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" horizontal="YES" id="sFd-Hs-001">
-                                    <rect key="frame" x="1" y="353" width="688" height="16"/>
+                                    <rect key="frame" x="1" y="352" width="688" height="17"/>
                                     <autoresizingMask key="autoresizingMask"/>
                                 </scroller>
                                 <scroller key="verticalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" horizontal="NO" id="sFd-Vs-001">
@@ -3590,7 +3673,7 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                                 </tableHeaderView>
                             </scrollView>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="sFd-Rl-001">
-                                <rect key="frame" x="28" y="16" width="250" height="16"/>
+                                <rect key="frame" x="28" y="15" width="161" height="16"/>
                                 <textFieldCell key="cell" lineBreakMode="clipping" title="Share all folders read only" id="sFd-Rl-002">
                                     <font key="font" usesAppearanceFont="YES"/>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
@@ -3598,13 +3681,13 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                                 </textFieldCell>
                             </textField>
                             <switch horizontalHuggingPriority="750" verticalHuggingPriority="750" baseWritingDirection="leftToRight" alignment="left" translatesAutoresizingMaskIntoConstraints="NO" id="sFd-Rs-001">
-                                <rect key="frame" x="282" y="12" width="42" height="24"/>
+                                <rect key="frame" x="195" y="11" width="54" height="24"/>
                                 <connections>
                                     <action selector="readOnlySwitchChanged:" target="sFd-Vc-001" id="sFd-Ac-005"/>
                                 </connections>
                             </switch>
                             <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="sFd-Ad-001">
-                                <rect key="frame" x="520" y="13" width="200" height="23"/>
+                                <rect key="frame" x="519" y="11" width="202" height="23"/>
                                 <buttonCell key="cell" type="roundTextured" title="Add shared folder..." bezelStyle="texturedRounded" image="plus.app.fill" catalog="system" imagePosition="left" alignment="center" lineBreakMode="truncatingTail" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="sFd-Ad-002">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="system"/>
