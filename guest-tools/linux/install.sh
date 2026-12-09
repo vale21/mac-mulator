@@ -2,12 +2,15 @@
 #
 # MacMulator Tools for Linux.
 #
-# Installs the SPICE agent (clipboard, display resolution following the window), the SPICE WebDAV daemon
-# (folders shared by MacMulator) and the QEMU guest agent, and mounts the shared folders at /mnt/MacMulator:
-# with SPICE WebDAV when the VM has the SPICE display, with 9p and bindfs otherwise.
+# In QEMU VMs, installs the SPICE agent (clipboard, display resolution following the window), the SPICE WebDAV daemon
+# (folders shared by MacMulator) and the QEMU guest agent, and mounts the shared folders at /mnt/MacMulator: with SPICE
+# WebDAV when the VM has the SPICE display, with 9p and bindfs otherwise.
+# In Apple VMs, installs the SPICE agent (clipboard) and mounts the shared folders at /mnt/MacMulator with VirtioFS.
 #
-#   sudo sh install.sh               install, or update an existing installation
-#   sudo sh install.sh --uninstall   remove the mount and its configuration, keeping the packages
+#   sudo sh install.sh   install, or update an existing installation
+#
+# It first runs uninstall.sh, next to it, to remove an earlier installation, and copies it to
+# /usr/local/share/macmulator-tools/uninstall.sh, to uninstall without the disc.
 #
 # Supports apt (Debian, Ubuntu), dnf (Fedora, RHEL and derivatives), zypper (openSUSE) and pacman (Arch).
 
@@ -22,11 +25,21 @@ CHECK_UNIT="macmulator-webdav-check.service"
 CHECK_SCRIPT="/usr/local/libexec/macmulator-webdav-check"
 VIRTFS_UNIT="macmulator-9p.service"
 VIRTFS_SCRIPT="/usr/local/libexec/macmulator-9p-mount"
+# The tag of the VirtioFS device of Apple VMs (VirtualizationFrameworkSupport.SHARED_FOLDERS_TAG)
+VIRTIOFS_TAG="MacMulator"
+VIRTIOFS_MOUNT_POINT="/run/macmulator"
+VIRTIOFS_MOUNT_UNIT="run-macmulator.mount"
+# Apple VMs have no guest agent: MacMulator reads the version on this vsock port (MACMULATOR_TOOLS_VSOCK_PORT, "MM")
+VERSION_SOCKET_UNIT="macmulator-tools-version.socket"
+VERSION_SERVICE_UNIT="macmulator-tools-version@.service"
+VERSION_VSOCK_PORT=19789
+HOME_LINK_NAME="MacMulator Shared Folders"
 UNIT_DIR="/etc/systemd/system"
 DAVFS_CONF="/etc/davfs2/davfs2.conf"
 DAVFS_SECRETS="/etc/davfs2/secrets"
 # Read by MacMulator through the QEMU guest agent
-VERSION_FILE="/usr/local/share/macmulator-tools/VERSION"
+TOOLS_DIR="/usr/local/share/macmulator-tools"
+VERSION_FILE="$TOOLS_DIR/VERSION"
 BEGIN_MARK="# BEGIN MacMulator Tools"
 END_MARK="# END MacMulator Tools"
 
@@ -37,12 +50,6 @@ info() {
 fail() {
     printf 'Error: %s\n' "$*" >&2
     exit 1
-}
-
-remove_block() {
-    if [ -f "$1" ]; then
-        sed -i "/^${BEGIN_MARK}\$/,/^${END_MARK}\$/d" "$1"
-    fi
 }
 
 install_first_available() {
@@ -82,7 +89,7 @@ detect_package_manager() {
     fi
 }
 
-install_packages() {
+install_qemu_vm_packages() {
     info "Installing the SPICE agent, the SPICE WebDAV daemon, the QEMU guest agent and davfs2"
     install_first_available spice-vdagent || true
     install_first_available qemu-guest-agent || true
@@ -104,12 +111,36 @@ install_packages() {
     fi
 }
 
-enable_services() {
+install_apple_vm_packages() {
+    info "Installing the SPICE agent and bindfs"
+    # Apple VMs have a SPICE agent channel for the clipboard, and nothing else of SPICE or QEMU
+    install_first_available spice-vdagent || true
+    install_first_available bindfs || true
+    command -v bindfs >/dev/null 2>&1 || fail "bindfs could not be installed: the shared folders cannot be mounted"
+}
+
+enable_service() {
+    # The SPICE channels are only there with the SPICE display: some distributions bind the services to them, and
+    # systemd would wait for a missing one in vain. Enabled, they start when the channel shows up
+    systemctl enable "$1" >/dev/null 2>&1 || true
+    if [ -e "$2" ]; then
+        systemctl start --no-block "$1" >/dev/null 2>&1 || true
+    fi
+}
+
+enable_spice_agent() {
+    if systemctl cat spice-vdagentd.socket >/dev/null 2>&1; then
+        enable_service spice-vdagentd.socket /dev/virtio-ports/com.redhat.spice.0
+    else
+        enable_service spice-vdagentd /dev/virtio-ports/com.redhat.spice.0
+    fi
+}
+
+enable_qemu_vm_services() {
     info "Enabling the SPICE services and the QEMU guest agent"
-    systemctl enable --now spice-vdagentd.socket >/dev/null 2>&1 || systemctl enable --now spice-vdagentd >/dev/null 2>&1 || true
-    # Usually started by udev when the SPICE WebDAV channel shows up
-    systemctl enable --now spice-webdavd >/dev/null 2>&1 || systemctl start spice-webdavd >/dev/null 2>&1 || true
-    systemctl enable --now qemu-guest-agent >/dev/null 2>&1 || systemctl start qemu-guest-agent >/dev/null 2>&1 || true
+    enable_spice_agent
+    enable_service spice-webdavd /dev/virtio-ports/org.spice-space.webdav.0
+    enable_service qemu-guest-agent /dev/virtio-ports/org.qemu.guest_agent.0
 }
 
 configure_davfs() {
@@ -117,8 +148,6 @@ configure_davfs() {
     mkdir -p /etc/davfs2
     touch "$DAVFS_CONF" "$DAVFS_SECRETS"
     chmod 600 "$DAVFS_SECRETS"
-    remove_block "$DAVFS_CONF"
-    remove_block "$DAVFS_SECRETS"
     # The share needs no credentials: without them, davfs2 would ask for a user name at every mount
     cat >>"$DAVFS_SECRETS" <<EOF
 $BEGIN_MARK
@@ -137,7 +166,7 @@ $END_MARK
 EOF
 }
 
-install_mount() {
+install_qemu_vm_mount() {
     owner="${SUDO_USER:-root}"
     owner_uid="$(id -u "$owner")"
     owner_gid="$(id -g "$owner")"
@@ -193,10 +222,6 @@ EOF
     systemctl enable --now "$AUTOMOUNT_UNIT"
 
     install_virtfs_mount "$owner_uid" "$owner_gid"
-
-    if [ "$owner" != root ]; then
-        add_file_manager_bookmark "$owner"
-    fi
 }
 
 install_virtfs_mount() {
@@ -252,28 +277,151 @@ EOF
     systemctl restart "$VIRTFS_UNIT" || true
 }
 
-unmount_virtfs() {
-    for directory in "$MOUNT_POINT"/* /run/macmulator-9p/*; do
-        if mountpoint -q "$directory" 2>/dev/null; then
-            umount "$directory" || true
+is_apple_vm() {
+    # MacMulator gives Apple VMs a VirtioFS device for the shared folders, and never gives one to QEMU VMs
+    modprobe virtiofs >/dev/null 2>&1 || true
+    if [ -d /sys/fs/virtiofs ]; then
+        grep -qsx "$VIRTIOFS_TAG" /sys/fs/virtiofs/*/tag
+        return
+    fi
+    # Kernels older than 6.9 don't list the tags: a test mount tells whether the device is there
+    if mountpoint -q "$VIRTIOFS_MOUNT_POINT"; then
+        return 0
+    fi
+    mkdir -p /run/macmulator-virtiofs
+    mount -t virtiofs "$VIRTIOFS_TAG" /run/macmulator-virtiofs 2>/dev/null || return 1
+    umount /run/macmulator-virtiofs
+}
+
+install_apple_vm_version_socket() {
+    modprobe vmw_vsock_virtio_transport >/dev/null 2>&1 || true
+    cat >"$UNIT_DIR/$VERSION_SOCKET_UNIT" <<EOF
+[Unit]
+Description=MacMulator Tools version, for MacMulator
+
+[Socket]
+ListenStream=vsock::$VERSION_VSOCK_PORT
+Accept=yes
+
+[Install]
+WantedBy=sockets.target
+EOF
+    cat >"$UNIT_DIR/$VERSION_SERVICE_UNIT" <<EOF
+[Unit]
+Description=MacMulator Tools version, for MacMulator
+
+[Service]
+ExecStart=/bin/cat $VERSION_FILE
+StandardInput=socket
+StandardOutput=socket
+DynamicUser=yes
+EOF
+    systemctl daemon-reload
+    systemctl enable --now "$VERSION_SOCKET_UNIT" >/dev/null 2>&1 || info "Warning: MacMulator will not see the version of the tools: this kernel has no vsock support"
+}
+
+install_apple_vm_mount() {
+    owner="${SUDO_USER:-root}"
+
+    info "Mounting the shared folders at $MOUNT_POINT for $owner"
+    # MacMulator changes the folders of the device while the VM runs, so it is mounted at boot and stays mounted
+    cat >"$UNIT_DIR/$VIRTIOFS_MOUNT_UNIT" <<EOF
+[Unit]
+Description=VirtioFS device of the folders shared by MacMulator
+
+[Mount]
+What=$VIRTIOFS_TAG
+Where=$VIRTIOFS_MOUNT_POINT
+Type=virtiofs
+EOF
+    # The root of the device refuses to list its extended attributes, which GNOME Files reports as an error: bindfs
+    # hides them. bindfs runs as root, so it also gives the files to the user, who could not write them otherwise
+    cat >"$UNIT_DIR/$MOUNT_UNIT" <<EOF
+[Unit]
+Description=Folders shared by MacMulator
+Requires=$VIRTIOFS_MOUNT_UNIT
+After=$VIRTIOFS_MOUNT_UNIT
+
+[Mount]
+What=$VIRTIOFS_MOUNT_POINT
+Where=$MOUNT_POINT
+Type=fuse.bindfs
+Options=xattr-none,force-user=$(id -u "$owner"),force-group=$(id -g "$owner"),allow_other
+
+[Install]
+WantedBy=multi-user.target
+EOF
+    systemctl daemon-reload
+    systemctl enable "$MOUNT_UNIT" >/dev/null 2>&1
+    systemctl restart "$MOUNT_UNIT"
+}
+
+add_home_link() {
+    home="$(getent passwd "$1" | cut -d: -f6)"
+    [ -n "$home" ] && [ -d "$home" ] || return 0
+    link="$home/$HOME_LINK_NAME"
+    # Never replaces something of the user with the same name
+    if [ ! -e "$link" ] && [ ! -L "$link" ]; then
+        ln -sfn "$MOUNT_POINT" "$link"
+        chown -h "$1": "$link"
+        HOME_LINK="$link"
+    else
+        info "Warning: $link already exists: the shared folders are only in $MOUNT_POINT"
+    fi
+}
+
+user_gsettings() {
+    user="$1"
+    uid="$(id -u "$user")"
+    shift
+    # Applied at once when the user is logged in, at the next login otherwise
+    if [ -S "/run/user/$uid/bus" ]; then
+        runuser -u "$user" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" gsettings "$@" >/dev/null 2>&1 || true
+    elif command -v dbus-run-session >/dev/null 2>&1; then
+        runuser -u "$user" -- dbus-run-session gsettings "$@" >/dev/null 2>&1 || true
+    fi
+}
+
+set_natural_scrolling() {
+    set_kde_natural_scrolling "$1"
+    command -v gsettings >/dev/null 2>&1 || return 0
+    for schema in org.gnome.desktop.peripherals.mouse org.cinnamon.desktop.peripherals.mouse; do
+        gsettings list-keys "$schema" 2>/dev/null | grep -qx natural-scroll || continue
+        user_gsettings "$1" set "$schema" natural-scroll true
+    done
+}
+
+set_kde_natural_scrolling() {
+    kwriteconfig="$(command -v kwriteconfig6 || command -v kwriteconfig5)" || return 0
+    uid="$(id -u "$1")"
+    home="$(getent passwd "$1" | cut -d: -f6)"
+    # Plasma 5 on X11 has one setting for all the mice
+    runuser -u "$1" -- env HOME="$home" "$kwriteconfig" --file kcminputrc --group Mouse --key XLbInptNaturalScroll true >/dev/null 2>&1 || true
+    # On Wayland, KWin keeps it per device, by decimal vendor and product ids and name: set for the pointing devices of the VM
+    for event in /sys/class/input/event*; do
+        [ -r "$event/device/name" ] || continue
+        udevadm info -q property -n "/dev/input/${event##*/}" 2>/dev/null | grep -qE '^ID_INPUT_(MOUSE|TABLET)=1$' || continue
+        name="$(cat "$event/device/name")"
+        vendor="$(printf '%d' "0x$(cat "$event/device/id/vendor")")"
+        product="$(printf '%d' "0x$(cat "$event/device/id/product")")"
+        runuser -u "$1" -- env HOME="$home" "$kwriteconfig" --file kcminputrc --group Libinput --group "$vendor" --group "$product" --group "$name" --key NaturalScroll true >/dev/null 2>&1 || true
+        # Applied at once when the user is logged in to Plasma on Wayland, at the next login otherwise
+        if [ -S "/run/user/$uid/bus" ]; then
+            runuser -u "$1" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" busctl --user set-property org.kde.KWin "/org/kde/KWin/InputDevice/${event##*/}" org.kde.KWin.InputDevice naturalScroll b true >/dev/null 2>&1 || true
         fi
     done
 }
 
-add_file_manager_bookmark() {
-    home="$(getent passwd "$1" | cut -d: -f6)"
-    [ -n "$home" ] || return 0
-    bookmarks="$home/.config/gtk-3.0/bookmarks"
-    if ! grep -qs "^file://$MOUNT_POINT " "$bookmarks"; then
-        mkdir -p "$(dirname "$bookmarks")"
-        printf 'file://%s MacMulator\n' "$MOUNT_POINT" >>"$bookmarks"
-        chown -R "$1": "$home/.config/gtk-3.0"
-    fi
+install_uninstaller() {
+    mkdir -p "$TOOLS_DIR"
+    install -m 755 "$(dirname "$0")/uninstall.sh" "$TOOLS_DIR/uninstall.sh"
 }
 
 install_version() {
-    # build.sh puts the version of MacMulator that built the disc next to this script
+    # build.sh puts the version of MacMulator that built the disc next to this script. Linux shows the names of the
+    # disc in lower case when it ignores its Joliet names
     source_file="$(dirname "$0")/VERSION"
+    [ -f "$source_file" ] || source_file="$(dirname "$0")/version"
     [ -f "$source_file" ] || return 0
     mkdir -p "$(dirname "$VERSION_FILE")"
     cp "$source_file" "$VERSION_FILE"
@@ -281,36 +429,43 @@ install_version() {
     info "MacMulator Tools $(cat "$VERSION_FILE")"
 }
 
-uninstall() {
-    info "Removing the MacMulator shared folders mount"
-    systemctl disable --now "$AUTOMOUNT_UNIT" "$VIRTFS_UNIT" >/dev/null 2>&1 || true
-    systemctl stop "$MOUNT_UNIT" >/dev/null 2>&1 || true
-    unmount_virtfs
-    rm -f "$UNIT_DIR/$AUTOMOUNT_UNIT" "$UNIT_DIR/$MOUNT_UNIT" "$UNIT_DIR/$CHECK_UNIT" "$CHECK_SCRIPT" "$UNIT_DIR/$VIRTFS_UNIT" "$VIRTFS_SCRIPT"
-    rm -rf "$(dirname "$VERSION_FILE")"
-    systemctl daemon-reload
-    remove_block "$DAVFS_CONF"
-    remove_block "$DAVFS_SECRETS"
-    info "Done. The SPICE packages and davfs2 are still installed."
-}
-
 [ "$(id -u)" -eq 0 ] || fail "run it as root: sudo sh $0"
 command -v systemctl >/dev/null 2>&1 || fail "systemd is required"
 
-if [ "${1:-}" = "--uninstall" ]; then
-    uninstall
-    exit 0
-fi
+[ -f "$(dirname "$0")/uninstall.sh" ] || fail "uninstall.sh is missing: run install.sh from the MacMulator Tools disc"
+
+# An earlier installation, of this or an earlier version, for a QEMU or an Apple VM
+info "Removing an earlier installation, if any"
+sh "$(dirname "$0")/uninstall.sh" >/dev/null
 
 detect_package_manager
-install_packages
-enable_services
-configure_davfs
-install_mount
+if is_apple_vm; then
+    install_apple_vm_packages
+    info "Enabling the SPICE agent"
+    enable_spice_agent
+    install_apple_vm_mount
+    install_apple_vm_version_socket
+else
+    install_qemu_vm_packages
+    enable_qemu_vm_services
+    configure_davfs
+    install_qemu_vm_mount
+fi
+HOME_LINK=""
+if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
+    add_home_link "$SUDO_USER"
+    # The mouse wheel scrolls as on the Mac, where natural scrolling is the default
+    info "Turning on natural scrolling for the mouse, as on the Mac"
+    set_natural_scrolling "$SUDO_USER"
+fi
+install_uninstaller
 install_version
 
 if ls "$MOUNT_POINT" >/dev/null 2>&1; then
     info "Done. The folders shared by MacMulator are in $MOUNT_POINT."
 else
     info "Done. The folders shared by MacMulator will be in $MOUNT_POINT while the VM runs in a MacMulator window."
+fi
+if [ -n "$HOME_LINK" ]; then
+    info "A link to them was created in the home folder: $HOME_LINK"
 fi

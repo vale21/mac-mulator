@@ -1,0 +1,17 @@
+#!/bin/sh
+#
+# Starts the SPICE agents: the daemon talks to MacMulator, the agent of the logged in user shares the clipboard. At the
+# login window, the agent starts at the next login
+
+/bin/launchctl bootstrap system /Library/LaunchDaemons/com.redhat.spice.vdagentd.plist
+# Tells MacMulator which version of the tools is installed
+/bin/launchctl bootstrap system /Library/LaunchDaemons/it.valedev.MacMulator.tools.agent.plist
+
+GUI_USER=$(stat -f%Su /dev/console)
+if [ "$GUI_USER" != "root" ]; then
+    /bin/launchctl bootstrap "gui/$(id -u "$GUI_USER")" /Library/LaunchAgents/com.redhat.spice.vdagent.plist
+fi
+
+# The files of UTM's spice-vdagent package now belong to MacMulator Tools
+/usr/sbin/pkgutil --forget com.redhat.spice.vdagent >/dev/null 2>&1
+exit 0

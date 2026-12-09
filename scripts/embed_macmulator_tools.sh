@@ -4,17 +4,21 @@
 # VM > Install MacMulator Tools into the application's resources:
 #   - macmulator-tools.iso.zip, the installer for Windows (guest-tools/windows)
 #   - macmulator-tools-linux.iso.zip, the install script for Linux (guest-tools/linux)
+#   - macmulator-tools-macos.img.zip, the installer for macOS (guest-tools/macos)
 #
 # The archives are not in git: the build.sh of each guest-tools folder builds
 # its archive from source into build/out. This phase runs it when the archive
 # is missing or older than its sources. The first Windows build downloads its
 # inputs (UTM Guest Tools and Fedora's virtio-win, about 1 GB, cached in
-# guest-tools/windows/build); later builds only copy the archives.
+# guest-tools/windows/build), the first macOS build the sources of GLib, gettext and
+# UTM's spice-vdagent, and builds them (cached in ~/Library/Caches/MacMulator/guest-tools-macos
+# and guest-tools/macos/build); later builds only copy the archives.
 #
 # The discs carry the version of MacMulator (MARKETING_VERSION and CURRENT_PROJECT_VERSION of the target), in a
 # VERSION file at their root: an archive built for another version is built again.
 #
-# The Windows build needs Homebrew's makensis and sevenzip: brew install makensis sevenzip
+# The Windows build needs Homebrew's makensis and sevenzip, the macOS build Homebrew's meson, ninja and
+# pkgconf: brew install makensis sevenzip meson ninja pkgconf
 set -e
 
 TOOLS_VERSION="${MARKETING_VERSION:-0.0.0} (${CURRENT_PROJECT_VERSION:-0})"
@@ -54,4 +58,5 @@ embed() {
 }
 
 embed windows macmulator-tools.iso.zip "build.sh macmulator-tools.nsis driver.nsh drvsetup.nsh DumpLog.nsh README.md virtio-win_license.txt"
-embed linux macmulator-tools-linux.iso.zip "build.sh install.sh README.md"
+embed linux macmulator-tools-linux.iso.zip "build.sh install.sh uninstall.sh README.md"
+embed macos macmulator-tools-macos.img.zip "build.sh Distribution.xml scripts/preinstall scripts/postinstall uninstall.sh README.md agent/macmulator-tools-agent.c agent/it.valedev.MacMulator.tools.agent.plist"

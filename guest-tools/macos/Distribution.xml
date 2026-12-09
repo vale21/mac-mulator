@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+    <title>__TITLE__</title>
+    <options customize="never" require-scripts="false" hostArchitectures="x86_64,arm64"/>
+    <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>
+    <choices-outline>
+        <line choice="default">
+            <line choice="__PACKAGE_ID__"/>
+        </line>
+    </choices-outline>
+    <choice id="default"/>
+    <choice id="__PACKAGE_ID__" visible="false">
+        <pkg-ref id="__PACKAGE_ID__"/>
+    </choice>
+    <pkg-ref id="__PACKAGE_ID__" version="__PACKAGE_VERSION__" onConclusion="none">__PACKAGE_FILE__</pkg-ref>
+    <product id="__PACKAGE_ID__" version="__PACKAGE_VERSION__"/>
+</installer-gui-script>

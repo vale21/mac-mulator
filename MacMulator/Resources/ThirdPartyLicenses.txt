@@ -132,8 +132,13 @@ virtio-win drivers, Windows
                                                                            as shipped in UTM Guest Tools 0.1.271 (see below)
 MacMulator Tools for Windows
   (macmulator-tools.iso.zip)   1.0.0     see below             both        guest-tools/windows of the MacMulator repository
-spice-vdagent for macOS
-  (macos-guest-tools.img.zip)  0.22.1    GPL-3.0-or-later      both        https://github.com/utmapp/vd_agent (tag spice-vdagent-0.22.1-macOS)
+MacMulator Tools for macOS
+  (macmulator-tools-macos.img.
+  zip), built from source by guest-tools/macos of the MacMulator repository:
+  spice-vdagent for macOS      0.22.1-2  GPL-3.0-or-later      both        https://github.com/utmapp/vd_agent (tag v0.22.1-2)
+  GLib (statically linked)     2.90.0    LGPL-2.1-or-later     both        https://gitlab.gnome.org/GNOME/glib
+  gettext libintl (statically
+  linked)                      1.0       LGPL-2.1-or-later     both        https://www.gnu.org/software/gettext/
 SwiftTerm (Swift package,
   linked into the app)         1.99.2    MIT                   both        https://github.com/migueldeicaza/SwiftTerm
 ZIPFoundation (Swift package,
@@ -202,7 +207,10 @@ not part of the UTM sysroot, are distributed exactly as published by their
 authors. Their complete corresponding source code is:
 
   * spice-vdagent for macOS: https://github.com/utmapp/vd_agent at the tag
-    spice-vdagent-0.22.1-macOS;
+    v0.22.1-2, built with the static GLib 2.90.0
+    (https://download.gnome.org/sources/glib/2.90/glib-2.90.0.tar.xz) and
+    gettext 1.0 (https://ftp.gnu.org/gnu/gettext/gettext-1.0.tar.xz) by
+    guest-tools/macos/build.sh of the MacMulator repository;
   * virtio-win drivers: the virtio-win-0.1.271 and 0.1.302 sources, published at
     https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/archive-virtio/
     and https://github.com/virtio-win/kvm-guest-drivers-windows;

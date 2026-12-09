@@ -146,7 +146,6 @@
 		3BDB18FC2CDE25B700B8D3A6 /* EFI_x64.fd in Resources */ = {isa = PBXBuildFile; fileRef = 3BDB18FB2CDE25B700B8D3A6 /* EFI_x64.fd */; };
 		3BDB19062CDE2EA100B8D3A6 /* SECURE_EFI_x64.fd in Resources */ = {isa = PBXBuildFile; fileRef = 3BDB19052CDE2EA100B8D3A6 /* SECURE_EFI_x64.fd */; };
 		3BDB19082CDE5F5100B8D3A6 /* OPENCORE.zip in Resources */ = {isa = PBXBuildFile; fileRef = 3BDB19072CDE5F5100B8D3A6 /* OPENCORE.zip */; };
-		3BDC25002DA16EA2006C4BB6 /* macos-guest-tools.img.zip in Resources */ = {isa = PBXBuildFile; fileRef = 3BDC24FF2DA16EA2006C4BB6 /* macos-guest-tools.img.zip */; };
 		3BDD3D4330921646007FE305 /* CloneVMViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BDD3D4230921646007FE305 /* CloneVMViewController.swift */; };
 		3BDD3D4430921646007FE305 /* CloneVMViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BDD3D4230921646007FE305 /* CloneVMViewController.swift */; };
 		3BE52D9830BD96CF0085175B /* SharedFolder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE52D9730BD96CF0085175B /* SharedFolder.swift */; };
@@ -244,7 +243,6 @@
 		3BFB2B753078F067005A4B51 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 3B75C7EC29DF06C4007C3781 /* Localizable.strings */; };
 		3BFB2B773078F067005A4B51 /* MacMulator.icon in Resources */ = {isa = PBXBuildFile; fileRef = 3B57F5B72E01D2C400B68CE7 /* MacMulator.icon */; };
 		3BFB2B783078F067005A4B51 /* EFI_VARS_ARM.fd in Resources */ = {isa = PBXBuildFile; fileRef = 3BC4761E2CE4A77A00AEC13A /* EFI_VARS_ARM.fd */; };
-		3BFB2B793078F067005A4B51 /* macos-guest-tools.img.zip in Resources */ = {isa = PBXBuildFile; fileRef = 3BDC24FF2DA16EA2006C4BB6 /* macos-guest-tools.img.zip */; };
 		3BFB2B7A3078F067005A4B51 /* EFI_ARM.fd in Resources */ = {isa = PBXBuildFile; fileRef = 3BC4761C2CE4A71D00AEC13A /* EFI_ARM.fd */; };
 		3BFB2B7B3078F067005A4B51 /* OPENCORE.zip in Resources */ = {isa = PBXBuildFile; fileRef = 3BDB19072CDE5F5100B8D3A6 /* OPENCORE.zip */; };
 		3BFB2B7C3078F067005A4B51 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3BBB473725CABDCB00A4DBA7 /* Assets.xcassets */; };
@@ -372,7 +370,7 @@
 		3BBD5EB530C06B16008A88A5 /* CreateImageFromFolderViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateImageFromFolderViewController.swift; sourceTree = "<group>"; };
 		3BBD5EB830C3E604008A88A5 /* ShellTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellTest.swift; sourceTree = "<group>"; };
 		3BBD5EBA30C3EED8008A88A5 /* QemuRunnerTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QemuRunnerTest.swift; sourceTree = "<group>"; };
-		3BBD5EBC30C3F0B1008A88A5 /* QemuCommandBuilderTest.swift */ = {isa = PBXFileReference; path = QemuCommandBuilderTest.swift; sourceTree = "<group>"; };
+		3BBD5EBC30C3F0B1008A88A5 /* QemuCommandBuilderTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QemuCommandBuilderTest.swift; sourceTree = "<group>"; };
 		3BBFB8A32808495C00DBCAAB /* VirtualizationFrameworkVirtualMachineRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VirtualizationFrameworkVirtualMachineRunner.swift; sourceTree = "<group>"; };
 		3BC4761C2CE4A71D00AEC13A /* EFI_ARM.fd */ = {isa = PBXFileReference; lastKnownFileType = file; path = EFI_ARM.fd; sourceTree = "<group>"; };
 		3BC4761E2CE4A77A00AEC13A /* EFI_VARS_ARM.fd */ = {isa = PBXFileReference; lastKnownFileType = file; path = EFI_VARS_ARM.fd; sourceTree = "<group>"; };
@@ -390,7 +388,6 @@
 		3BDB18FB2CDE25B700B8D3A6 /* EFI_x64.fd */ = {isa = PBXFileReference; lastKnownFileType = file; path = EFI_x64.fd; sourceTree = "<group>"; };
 		3BDB19052CDE2EA100B8D3A6 /* SECURE_EFI_x64.fd */ = {isa = PBXFileReference; lastKnownFileType = file; path = SECURE_EFI_x64.fd; sourceTree = "<group>"; };
 		3BDB19072CDE5F5100B8D3A6 /* OPENCORE.zip */ = {isa = PBXFileReference; lastKnownFileType = archive.zip; path = OPENCORE.zip; sourceTree = "<group>"; };
-		3BDC24FF2DA16EA2006C4BB6 /* macos-guest-tools.img.zip */ = {isa = PBXFileReference; lastKnownFileType = archive.zip; path = "macos-guest-tools.img.zip"; sourceTree = "<group>"; };
 		3BDD3D4230921646007FE305 /* CloneVMViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloneVMViewController.swift; sourceTree = "<group>"; };
 		3BE52D9730BD96CF0085175B /* SharedFolder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedFolder.swift; sourceTree = "<group>"; };
 		3BE52D9A30BD96F40085175B /* EditVMViewControllerSharedFolders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditVMViewControllerSharedFolders.swift; sourceTree = "<group>"; };
@@ -666,7 +663,6 @@
 				3B89B6ED2CDFD5A700B67EFA /* SECURE_EFI_ARM.fd */,
 				3B3DF81B2CE5FA94000F2396 /* SECURE_EFI_VARS_ARM.fd */,
 				3BFB1F852CD3F1B400EBF67D /* windows-11-drivers.iso.zip */,
-				3BDC24FF2DA16EA2006C4BB6 /* macos-guest-tools.img.zip */,
 				3BDB19072CDE5F5100B8D3A6 /* OPENCORE.zip */,
 				3B7F3C2329326F9900F1396D /* parallels_template */,
 				3BBB473725CABDCB00A4DBA7 /* Assets.xcassets */,
@@ -865,7 +861,6 @@
 				3B3DF81C2CE5FA94000F2396 /* SECURE_EFI_VARS_ARM.fd in Resources */,
 				3B75C7EA29DF06C4007C3781 /* Localizable.strings in Resources */,
 				3BC4761F2CE4A77A00AEC13A /* EFI_VARS_ARM.fd in Resources */,
-				3BDC25002DA16EA2006C4BB6 /* macos-guest-tools.img.zip in Resources */,
 				3BC4761D2CE4A71D00AEC13A /* EFI_ARM.fd in Resources */,
 				3BDB19082CDE5F5100B8D3A6 /* OPENCORE.zip in Resources */,
 				3BBB473A25CABDCB00A4DBA7 /* Assets.xcassets in Resources */,
@@ -899,7 +894,6 @@
 				3BFB2B753078F067005A4B51 /* Localizable.strings in Resources */,
 				3BFB2B773078F067005A4B51 /* MacMulator.icon in Resources */,
 				3BFB2B783078F067005A4B51 /* EFI_VARS_ARM.fd in Resources */,
-				3BFB2B793078F067005A4B51 /* macos-guest-tools.img.zip in Resources */,
 				3BFB2B7A3078F067005A4B51 /* EFI_ARM.fd in Resources */,
 				3BFB2B7B3078F067005A4B51 /* OPENCORE.zip in Resources */,
 				3BFB2B7C3078F067005A4B51 /* Assets.xcassets in Resources */,
@@ -1412,7 +1406,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 483;
+				CURRENT_PROJECT_VERSION = 485;
 				DEVELOPMENT_TEAM = 43L3TB7GWV;
 				ENABLE_HARDENED_RUNTIME = YES;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -1527,7 +1521,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 483;
+				CURRENT_PROJECT_VERSION = 485;
 				DEVELOPMENT_TEAM = 43L3TB7GWV;
 				ENABLE_HARDENED_RUNTIME = YES;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -1689,7 +1683,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 484;
+				CURRENT_PROJECT_VERSION = 486;
 				DEVELOPMENT_TEAM = 43L3TB7GWV;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -1808,7 +1802,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 484;
+				CURRENT_PROJECT_VERSION = 486;
 				DEVELOPMENT_TEAM = 43L3TB7GWV;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;

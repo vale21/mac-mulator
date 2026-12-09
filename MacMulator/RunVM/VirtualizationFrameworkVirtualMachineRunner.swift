@@ -16,6 +16,7 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
     var vzVirtualMachine: VZVirtualMachine?
     var passthroughDevices: [UInt64: AnyObject] = [:]
     var pendingPassthroughIDs: Set<UInt64> = []
+    var liveAttachedImages: [String: AnyObject] = [:]
     var vmView: VZVirtualMachineView?
     var vmViewController: VirtualMachineContainerViewController?
     weak var vmController: VirtualMachineViewController?
@@ -55,6 +56,12 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
         managedVm = virtualMachine
         saveFileURL = URL(fileURLWithPath: managedVm.path).appendingPathComponent(MacMulatorConstants.SAVE_FILE_NAME)
         screenshotFileURL = URL(fileURLWithPath: managedVm.path).appendingPathComponent(MacMulatorConstants.SCREENSHOT_FILE_NAME)
+        super.init()
+        NotificationCenter.default.addObserver(self, selector: #selector(sharedFoldersChanged(_:)), name: MacMulatorConstants.SHARED_FOLDERS_CHANGED_NOTIFICATION, object: managedVm)
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
     }
 
     func guestDidStop(_ virtualMachine: VZVirtualMachine) {
@@ -332,6 +339,64 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
         }
     }
 
+    func installedMacMulatorToolsVersion(uponCompletion: @escaping (String?) -> Void) {
+        guard let device = vzVirtualMachine?.socketDevices.first as? VZVirtioSocketDevice else {
+            uponCompletion(nil)
+            return
+        }
+        // The tools answer with their version and close the connection; without them the guest refuses it
+        device.connect(toPort: MacMulatorConstants.MACMULATOR_TOOLS_VSOCK_PORT) { result in
+            guard case let .success(connection) = result else {
+                uponCompletion(nil)
+                return
+            }
+            DispatchQueue.global(qos: .utility).async {
+                let version = VirtualizationFrameworkVirtualMachineRunner.readVersion(from: connection.fileDescriptor)
+                connection.close()
+                DispatchQueue.main.async {
+                    uponCompletion(version)
+                }
+            }
+        }
+    }
+
+    func isUSBImageAttachedLive(_ path: String) -> Bool {
+        liveAttachedImages[path] != nil
+    }
+
+    @available(macOS 15.0, *)
+    func attachUSBImageToVM(virtualDrive: VirtualDrive, uponCompletion: @escaping (Error?) -> Void) {
+        do {
+            guard let controller = vzVirtualMachine?.usbControllers.first else { throw VZError(.usbControllerNotFound) }
+            let readOnly = virtualDrive.mediaType == QemuConstants.MEDIATYPE_USB_CDROM
+            let attachment = try VZDiskImageStorageDeviceAttachment(url: URL(fileURLWithPath: virtualDrive.path), readOnly: readOnly)
+            let device = VZUSBMassStorageDevice(configuration: VZUSBMassStorageDeviceConfiguration(attachment: attachment))
+            controller.attach(device: device) { error in
+                if error == nil {
+                    self.liveAttachedImages[virtualDrive.path] = device
+                }
+                uponCompletion(error)
+            }
+        } catch {
+            uponCompletion(error)
+        }
+    }
+
+    @available(macOS 15.0, *)
+    func detachUSBImageFromVM(virtualDrive: VirtualDrive, uponCompletion: @escaping (Error?) -> Void) {
+        guard let device = liveAttachedImages[virtualDrive.path] as? VZUSBMassStorageDevice, let controller = vzVirtualMachine?.usbControllers.first else {
+            uponCompletion(nil)
+            return
+        }
+        controller.detach(device: device) { error in
+            // Still attached when the detach failed: kept, so that it is not attached a second time
+            if error == nil {
+                self.liveAttachedImages.removeValue(forKey: virtualDrive.path)
+            }
+            uponCompletion(error)
+        }
+    }
+
     @available(macOS 27.0, *)
     func passthroughAccessoryRemoved(registryID: UInt64) {
         #if arch(arm64)
@@ -471,6 +536,28 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
                 }
             }
         #endif
+    }
+
+    @objc private func sharedFoldersChanged(_: Notification) {
+        // The VM runs on the main queue, where its devices must be changed
+        DispatchQueue.main.async {
+            guard let device = self.vzVirtualMachine?.directorySharingDevices.first as? VZVirtioFileSystemDevice else { return }
+            device.share = VirtualizationFrameworkSupport.createDirectoryShare(vm: self.managedVm)
+        }
+    }
+
+    private static func readVersion(from fileDescriptor: Int32) -> String? {
+        var timeout = timeval(tv_sec: 3, tv_usec: 0)
+        setsockopt(fileDescriptor, SOL_SOCKET, SO_RCVTIMEO, &timeout, socklen_t(MemoryLayout<timeval>.size))
+        var data = Data()
+        var buffer = [UInt8](repeating: 0, count: 256)
+        while data.count < 4096 {
+            let count = read(fileDescriptor, &buffer, buffer.count)
+            guard count > 0 else { break }
+            data.append(contentsOf: buffer[0 ..< count])
+        }
+        let version = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+        return version.isEmpty ? nil : version
     }
 
     private func stopVM(guestStopped: Bool, keepingVirtualMachine: Bool, uponCompletion: (((any Error)?) -> Void)?) {
@@ -632,6 +719,7 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
         }
         stoppedVirtualMachine.delegate = nil
         vzVirtualMachine = nil
+        liveAttachedImages.removeAll()
         releaseNetworking()
     }
 
@@ -686,6 +774,11 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
         }
     #endif
 }
+
+@available(macOS 15.0, *)
+extension VirtualizationFrameworkVirtualMachineRunner: LiveUSBImageAttaching {}
+
+extension VirtualizationFrameworkVirtualMachineRunner: MacMulatorToolsVersionReporting {}
 
 #if arch(arm64)
     @available(macOS 27.0, *)

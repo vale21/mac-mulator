@@ -42,7 +42,14 @@ final class QemuGuestAgent: QemuJSONConnection {
     }
 
     func installedMacMulatorToolsVersion(os: String) throws -> String? {
-        let paths = os == QemuConstants.OS_WIN ? MacMulatorConstants.MACMULATOR_TOOLS_VERSION_FILES_WINDOWS : MacMulatorConstants.MACMULATOR_TOOLS_VERSION_FILES_LINUX
+        let paths = switch os {
+        case QemuConstants.OS_WIN:
+            MacMulatorConstants.MACMULATOR_TOOLS_VERSION_FILES_WINDOWS
+        case QemuConstants.OS_MAC:
+            MacMulatorConstants.MACMULATOR_TOOLS_VERSION_FILES_MACOS
+        default:
+            MacMulatorConstants.MACMULATOR_TOOLS_VERSION_FILES_LINUX
+        }
         for path in paths {
             if let contents = try readFile(path) {
                 let version = String(decoding: contents, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)

@@ -991,7 +991,11 @@ class Utils {
     }
 
     static func isMacMulatorToolsSupported(_ vm: VirtualMachine) -> Bool {
-        [QemuConstants.OS_WIN, QemuConstants.OS_LINUX].contains(vm.os) && isQemuVirtualMachine(vm) && isUSBImageAttachSupported(vm)
+        if vm.type == MacMulatorConstants.APPLE_VM {
+            // In macOS VMs the tools are the SPICE agent, for the clipboard sharing of macOS 15 and later
+            return (vm.os == QemuConstants.OS_LINUX || isMacClipboardSharingSupported(vm)) && isUSBImageAttachSupported(vm)
+        }
+        return [QemuConstants.OS_WIN, QemuConstants.OS_LINUX].contains(vm.os) && isQemuVirtualMachine(vm) && isUSBImageAttachSupported(vm)
     }
 
     static func isCloudInitSupported(_ vm: VirtualMachine) -> Bool {
@@ -1000,14 +1004,29 @@ class Utils {
     }
 
     static func isSharedFoldersSupported(_ vm: VirtualMachine) -> Bool {
-        vm.type == MacMulatorConstants.QEMU_VM
+        if vm.type == MacMulatorConstants.APPLE_VM {
+            // macOS 12 hosts run only Monterey guests, which can't mount VirtioFS shares, and no Linux guests
+            if #available(macOS 13.0, *) {
+                return true
+            }
+            return false
+        }
+        return vm.type == MacMulatorConstants.QEMU_VM
+    }
+
+    static func isVirtioFSSupported(_ vm: VirtualMachine) -> Bool {
+        // macOS guests mount VirtioFS shares from macOS 13
+        isSharedFoldersSupported(vm) && vm.type == MacMulatorConstants.APPLE_VM && (vm.os != QemuConstants.OS_MAC || isMacVersionGreaterOrEqualThan(subtype: vm.subtype, target: QemuConstants.SUB_MAC_VENTURA))
     }
 
     static func isSharedFoldersLiveEditSupported(_ vm: VirtualMachine) -> Bool {
-        sharedFoldersBackend(vm) == .spice
+        [.spice, .virtioFS].contains(sharedFoldersBackend(vm))
     }
 
     static func sharedFoldersBackend(_ vm: VirtualMachine) -> SharedFoldersBackend {
+        if vm.type == MacMulatorConstants.APPLE_VM {
+            return isVirtioFSSupported(vm) ? .virtioFS : .none
+        }
         // The SPICE WebDAV server runs in the MacMulator viewer, and macOS guests have no SPICE WebDAV daemon
         if QemuUtils.isSpiceDisplayEnabled(vm), !isHeadless(vm), vm.os != QemuConstants.OS_MAC {
             return .spice

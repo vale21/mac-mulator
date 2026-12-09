@@ -219,7 +219,14 @@ class QemuUtils {
     }
 
     static func macMulatorToolsArchive(for vm: VirtualMachine) -> String {
-        vm.os == QemuConstants.OS_LINUX ? MacMulatorConstants.MACMULATOR_TOOLS_LINUX_ARCHIVE : MacMulatorConstants.MACMULATOR_TOOLS_ARCHIVE
+        switch vm.os {
+        case QemuConstants.OS_LINUX:
+            MacMulatorConstants.MACMULATOR_TOOLS_LINUX_ARCHIVE
+        case QemuConstants.OS_MAC:
+            MacMulatorConstants.MACMULATOR_TOOLS_MACOS_ARCHIVE
+        default:
+            MacMulatorConstants.MACMULATOR_TOOLS_ARCHIVE
+        }
     }
 
     static func macMulatorToolsVersion() -> String {
@@ -229,8 +236,26 @@ class QemuUtils {
         return version + " (" + build + ")"
     }
 
+    static func macMulatorToolsStatus(installedVersion: String?) -> MacMulatorToolsStatus {
+        guard let installedVersion else { return .notInstalled }
+        let current = macMulatorToolsVersion()
+        if installedVersion == current {
+            return .upToDate
+        }
+        // Versions end with the build number in parentheses: tools from a later MacMulator are not outdated
+        guard let installedBuild = buildNumber(of: installedVersion), let currentBuild = buildNumber(of: current) else { return .outdated }
+        return installedBuild < currentBuild ? .outdated : .upToDate
+    }
+
     static func macMulatorToolsImagePath(for vm: VirtualMachine) -> String {
-        let image = vm.os == QemuConstants.OS_LINUX ? MacMulatorConstants.MACMULATOR_TOOLS_LINUX_IMAGE : MacMulatorConstants.MACMULATOR_TOOLS_IMAGE
+        let image = switch vm.os {
+        case QemuConstants.OS_LINUX:
+            MacMulatorConstants.MACMULATOR_TOOLS_LINUX_IMAGE
+        case QemuConstants.OS_MAC:
+            MacMulatorConstants.MACMULATOR_TOOLS_MACOS_IMAGE
+        default:
+            MacMulatorConstants.MACMULATOR_TOOLS_IMAGE
+        }
         return NSTemporaryDirectory() + "MacMulator-tools/" + image
     }
 
@@ -527,6 +552,11 @@ class QemuUtils {
 
     static func requiresOpenCore(_ vm: VirtualMachine) -> Bool {
         vm.os == QemuConstants.OS_MAC && vm.architecture == QemuConstants.ARCH_X64 // || (vm.subtype == QemuConstants.SUB_WINDOWS_11 && vm.architecture == QemuConstants.ARCH_X64)
+    }
+
+    private static func buildNumber(of version: String) -> Int? {
+        guard let open = version.lastIndex(of: "("), let close = version.lastIndex(of: ")"), open < close else { return nil }
+        return Int(version[version.index(after: open) ..< close])
     }
 
     private static func qemuCommandDigest(_ command: String) -> String {
