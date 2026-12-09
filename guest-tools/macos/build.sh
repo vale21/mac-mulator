@@ -192,16 +192,18 @@ for arch in $ARCHS; do
     logged "$BUILD/glib-$arch.log" build_glib $arch
 done
 
+# The sources of vd_agent: also needed with a cached archive, for the launchd jobs
+if [[ "$(git -C "$VD_AGENT" rev-parse HEAD 2>/dev/null)" != "$VD_AGENT_COMMIT" ]]; then
+    rm -rf "$VD_AGENT"
+    git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$VD_AGENT_TAG" "$VD_AGENT_URL" "$VD_AGENT"
+    if [[ "$(git -C "$VD_AGENT" rev-parse HEAD)" != "$VD_AGENT_COMMIT" ]]; then
+        echo "error: the tag $VD_AGENT_TAG of $VD_AGENT_URL is not the expected commit $VD_AGENT_COMMIT" >&2
+        exit 1
+    fi
+fi
+
 # vd_agent, built once per commit
 if [[ ! -d "$ARCHIVE" ]]; then
-    if [[ "$(git -C "$VD_AGENT" rev-parse HEAD 2>/dev/null)" != "$VD_AGENT_COMMIT" ]]; then
-        rm -rf "$VD_AGENT"
-        git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$VD_AGENT_TAG" "$VD_AGENT_URL" "$VD_AGENT"
-        if [[ "$(git -C "$VD_AGENT" rev-parse HEAD)" != "$VD_AGENT_COMMIT" ]]; then
-            echo "error: the tag $VD_AGENT_TAG of $VD_AGENT_URL is not the expected commit $VD_AGENT_COMMIT" >&2
-            exit 1
-        fi
-    fi
     echo "Building vd_agent $VD_AGENT_TAG"
     rm -rf "$BUILD"/vd_agent-*.xcarchive(N)
     logged "$BUILD/vd_agent.log" xcodebuild archive -quiet -project "$VD_AGENT/vd_agent.xcodeproj" -scheme vd_agent -archivePath "$ARCHIVE" \
