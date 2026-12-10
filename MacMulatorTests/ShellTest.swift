@@ -229,6 +229,24 @@ class ShellTest: XCTestCase {
         XCTAssertEqual(SIGKILL, shell.task.terminationStatus)
     }
 
+    func testKillBeforeLaunchKeepsTheCommandFromStarting() throws {
+        let marker = temporaryDirectory.appendingPathComponent("started")
+        let shell = Shell()
+        shell.kill()
+        let completed = expectation(description: "touch")
+        var result: (code: Int32, message: String?) = (-1, "")
+        shell.runCommand("/usr/bin/touch " + Utils.shellQuote(marker.path), temporaryDirectory.path, uponCompletion: { code, message in
+            result = (code, message)
+            completed.fulfill()
+        })
+
+        wait(for: [completed], timeout: 10)
+        XCTAssertEqual(0, result.code)
+        XCTAssertNil(result.message)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: marker.path))
+        XCTAssertTrue(shell.isKillRequested)
+    }
+
     func testTerminateOrphanedProcessKillsProcessesAdoptedByLaunchd() throws {
         let orphan = try startOrphanedSleep()
         let pidFile = temporaryDirectory.appendingPathComponent("orphan.pid").path

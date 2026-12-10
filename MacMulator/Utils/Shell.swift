@@ -22,6 +22,13 @@ class Shell {
 
     var pidFilePath: String?
 
+    var isKillRequested: Bool {
+        launchLock.withLock { killRequested }
+    }
+
+    private let launchLock = NSLock()
+    private var killRequested = false
+
     func runCommand(_ command: String, _ currentDirectoryPath: String, uponCompletion callback: @escaping (Int32, String?) -> Void) {
         DispatchQueue.global().async {
             self.task.currentDirectoryPath = currentDirectoryPath
@@ -31,8 +38,15 @@ class Shell {
                 callback(-1, String(format: NSLocalizedString("Shell.unsupportedCommand", comment: ""), command))
                 return
             }
+            var cancelled = false
             do {
-                if !self.task.isRunning {
+                // Checked together with the launch: a kill that comes first must keep the command from starting at all
+                try self.launchLock.withLock {
+                    guard !self.killRequested else {
+                        cancelled = true
+                        return
+                    }
+                    guard !self.task.isRunning else { return }
                     self.setupStandardOutput()
                     self.setupStandardError()
 
@@ -54,6 +68,9 @@ class Shell {
                         try? Shell.pidFileContents(self.task.processIdentifier, info.startTime).write(toFile: pidFilePath, atomically: true, encoding: .utf8)
                     }
                 }
+                if cancelled {
+                    callback(0, nil)
+                }
             } catch {
                 print(error.localizedDescription)
                 self.stderr.append(contentsOf: error.localizedDescription)
@@ -67,8 +84,11 @@ class Shell {
     }
 
     func kill(escalatingAfter timeout: TimeInterval = 5) {
-        guard task.isRunning else { return }
-        let processIdentifier = task.processIdentifier
+        let processIdentifier: pid_t? = launchLock.withLock {
+            killRequested = true
+            return task.isRunning ? task.processIdentifier : nil
+        }
+        guard let processIdentifier else { return }
         task.terminate()
         // A process stuck (e.g. on I/O) may never handle SIGTERM: it would keep running, holding its locks
         DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + timeout) {

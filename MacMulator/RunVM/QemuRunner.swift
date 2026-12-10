@@ -15,6 +15,7 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
 
     private var bridgedForwarder: VmnetBridgedForwarder?
     private var tpmShell: Shell?
+    private let startup = DispatchGroup()
     private var liveAttachedImagePaths = Set<String>()
     private var vmnetNetworkAcquired = false
 
@@ -124,9 +125,12 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
                 return
             }
         }
+        // Left once everything started for the VM is released: stopping waits for it
+        startup.enter()
         do {
             try startNetwork()
         } catch {
+            startup.leave()
             callback(VMExecutionResult(exitCode: -1, error: error.localizedDescription), managedVm)
             return
         }
@@ -136,21 +140,27 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
                 validationResult, error in
                 if validationResult {
                     // Called back once qemu-img exits, so the wait for orphans to exit is off the main thread
-                    QemuRunner.terminateOrphanedProcesses(forVMAt: self.managedVm.path)
-                    self.startTpm()
+                    if !self.shell.isKillRequested {
+                        QemuRunner.terminateOrphanedProcesses(forVMAt: self.managedVm.path)
+                        self.startTpm()
+                    }
+                    // A stop that came meanwhile keeps Qemu from starting: the completion still releases everything
                     self.shell.pidFilePath = QemuUtils.qemuPidFilePath(forVMAt: self.managedVm.path)
                     self.shell.runCommand(command, self.managedVm.path, uponCompletion: { result, _ in
                         self.stopTpm()
                         self.stopNetwork()
+                        self.startup.leave()
                         callback(VMExecutionResult(exitCode: result, error: self.getStandardError()), self.managedVm)
                     })
                 } else {
                     self.stopNetwork()
+                    self.startup.leave()
                     callback(VMExecutionResult(exitCode: -1, error: error!.description), self.managedVm)
                 }
             }
         } catch {
             stopNetwork()
+            startup.leave()
             throw error
         }
     }
@@ -249,8 +259,7 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
         shell.kill()
         if let uponCompletion {
             DispatchQueue.global(qos: .userInitiated).async {
-                self.shell.waitForCommand()
-                self.stopTpm()
+                self.startup.wait()
                 uponCompletion(nil)
             }
         }
@@ -628,7 +637,7 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
 
         // Qemu fails to start if the TPM socket is not there yet
         let deadline = Date().addingTimeInterval(5)
-        while !FileManager.default.fileExists(atPath: socketPath), Date() < deadline {
+        while !FileManager.default.fileExists(atPath: socketPath), !shell.isKillRequested, Date() < deadline {
             usleep(50000)
         }
     }
