@@ -52,7 +52,7 @@ class ImportExportHerlper {
 
         let vm = VirtualMachine(os: os, subtype: subtype, architecture: architecture, path: path, displayName: displayName, description: description, memory: Int32(memory), cpus: cpus, displayResolution: displayResolution, displayOrigin: displayOrigin, networkDevice: networkDevice, physicalBridgeNetworkDevice: nil, videoDevice: videoDevice, qemuDisplay: qemuDisplay, enable3DAcceleration: enable3DAcceleration, enableSpiceDisplay: enableSpiceDisplay, hvf: hvf, macAddress: VZMACAddress.randomLocallyAdministered().string, type: vmType, bootMode: bootMode)
 
-        try! Utils.createDocumentPackage(vm.path)
+        try Utils.createDocumentPackage(vm.path)
 
         try FileManager.default.copyItem(atPath: sourcePath + "/" + PARALLELS_AUXILIARY_STORAGE_NAME, toPath: vm.path + "/" + VirtualizationFrameworkSupport.AUXILIARY_STORAGE_NAME + "-0")
         try FileManager.default.copyItem(atPath: sourcePath + "/" + PARALLELS_DISK_NAME, toPath: vm.path + "/" + QemuConstants.MEDIATYPE_DISK + "-0." + MacMulatorConstants.DISK_EXTENSION)

@@ -19,13 +19,12 @@ class LinuxVirtualMachineConfigurationHelper {
         return graphicsConfiguration
     }
 
-    static func createBlockDeviceConfiguration(drive: VirtualDrive) -> VZVirtioBlockDeviceConfiguration {
+    static func createBlockDeviceConfiguration(drive: VirtualDrive) throws -> VZVirtioBlockDeviceConfiguration {
         do {
             let diskImageAttachment = try VirtualizationFrameworkDiskImageManager.createDiskAttachment(for: drive)
-            let disk = VZVirtioBlockDeviceConfiguration(attachment: diskImageAttachment)
-            return disk
+            return VZVirtioBlockDeviceConfiguration(attachment: diskImageAttachment)
         } catch {
-            fatalError("Failed to create Disk image: " + error.localizedDescription)
+            throw VirtualizationFrameworkError.driveUnavailable(path: drive.path, reason: error.localizedDescription)
         }
     }
 
@@ -41,9 +40,9 @@ class LinuxVirtualMachineConfigurationHelper {
         var networkAttachment: VZNetworkDeviceAttachment?
         if device == QemuConstants.ATTACHMENT_BRIDGED {
             let interfaces = VZBridgedNetworkInterface.networkInterfaces
-            let interface = interfaces.first { $0.identifier == phisicalDevice } ?? interfaces[0]
-
-            networkAttachment = VZBridgedNetworkDeviceAttachment(interface: interface)
+            if let interface = interfaces.first(where: { $0.identifier == phisicalDevice }) ?? interfaces.first {
+                networkAttachment = VZBridgedNetworkDeviceAttachment(interface: interface)
+            }
         } else if device == QemuConstants.ATTACHMENT_VMNET {
             // Without its vmnet network the VM gets no attachment: falling back to NAT would give it more access than configured
             if #available(macOS 26.0, *) {
@@ -103,20 +102,17 @@ class LinuxVirtualMachineConfigurationHelper {
         return consoleDevice
     }
 
-    static func createEFIVariableStore(path: String) -> VZEFIVariableStore {
-        guard let efiVariableStore = try? VZEFIVariableStore(creatingVariableStoreAt: URL(fileURLWithPath: path)) else {
-            fatalError("Failed to create the EFI variable store.")
-        }
-
-        return efiVariableStore
+    static func createEFIVariableStore(path: String) throws -> VZEFIVariableStore {
+        try VZEFIVariableStore(creatingVariableStoreAt: URL(fileURLWithPath: path))
     }
 
-    static func createUSBMassStorageDeviceConfiguration(_ path: String) -> VZUSBMassStorageDeviceConfiguration {
-        guard let intallerDiskAttachment = try? VZDiskImageStorageDeviceAttachment(url: URL(fileURLWithPath: path), readOnly: true) else {
-            fatalError("Failed to create installer's disk attachment.")
+    static func createUSBMassStorageDeviceConfiguration(_ path: String) throws -> VZUSBMassStorageDeviceConfiguration {
+        do {
+            let intallerDiskAttachment = try VZDiskImageStorageDeviceAttachment(url: URL(fileURLWithPath: path), readOnly: true)
+            return VZUSBMassStorageDeviceConfiguration(attachment: intallerDiskAttachment)
+        } catch {
+            throw VirtualizationFrameworkError.driveUnavailable(path: path, reason: error.localizedDescription)
         }
-
-        return VZUSBMassStorageDeviceConfiguration(attachment: intallerDiskAttachment)
     }
 
     @available(macOS 15.0, *)

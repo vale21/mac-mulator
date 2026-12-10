@@ -39,12 +39,12 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
         self.vmController = vmController
     }
 
-    private var alertWindow: NSWindow {
+    private var alertWindow: NSWindow? {
         if let window = vmView?.window {
             return window
         }
-        let mainWindow = (NSApp.delegate as! AppDelegate).rootController!.view.window!
-        mainWindow.makeKeyAndOrderFront(nil)
+        let mainWindow = (NSApp.delegate as? AppDelegate)?.rootController?.view.window
+        mainWindow?.makeKeyAndOrderFront(nil)
         return mainWindow
     }
 
@@ -116,7 +116,7 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
         if case let .failure(error) = result {
             Utils.showAlert(window: alertWindow, style: NSAlert.Style.critical, message: "Installation failed with error: " + error.localizedDescription, virtualMachine: managedVm)
         } else {
-            Utils.findMainDrive(managedVm.drives)!.setBlank(blank: false)
+            Utils.findMainDrive(managedVm.drives)?.setBlank(blank: false)
             managedVm.writeToPlist()
             startVM()
         }
@@ -161,7 +161,12 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
             #if arch(arm64)
                 vmViewController?.takeScreenshot()
                 vmViewController?.showSnapshottingView()
-                pauseAndSaveVirtualMachine(completionHandler: {
+                pauseAndSaveVirtualMachine(completionHandler: { error in
+                    if let error {
+                        self.saveFailed(error)
+                        underlyingHandler?(nil)
+                        return
+                    }
                     let snapshot = try? self.copyVMSnapshotFiles(running: true, managedVm: self.managedVm)
                     self.resumeVM()
                     if let underlyingHandler {
@@ -263,13 +268,13 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
                     #if arch(arm64)
                         if #available(macOS 27.0, *) {
                             detachPassthroughDevicesBeforeSaving {
-                                self.pauseAndSaveVirtualMachine(completionHandler: {
-                                    self.stopVM(guestStopped: true)
+                                self.pauseAndSaveVirtualMachine(completionHandler: { error in
+                                    self.pauseCompleted(error)
                                 })
                             }
                         } else {
-                            self.pauseAndSaveVirtualMachine(completionHandler: {
-                                self.stopVM(guestStopped: true)
+                            self.pauseAndSaveVirtualMachine(completionHandler: { error in
+                                self.pauseCompleted(error)
                             })
                         }
                     #endif
@@ -284,21 +289,22 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
 
     #if arch(arm64)
         @available(macOS 14.0, *)
-        func saveVirtualMachine(completionHandler: @escaping () -> Void) {
+        func saveVirtualMachine(completionHandler: @escaping ((any Error)?) -> Void) {
             vzVirtualMachine?.saveMachineStateTo(url: saveFileURL, completionHandler: { error in
-                guard error == nil else {
-                    fatalError("Virtual machine failed to save with \(error!)")
+                if error != nil {
+                    // A partial state must not be restored at the next start
+                    try? FileManager.default.removeItem(at: self.saveFileURL)
                 }
-
-                completionHandler()
+                completionHandler(error)
             })
         }
 
         @available(macOS 14.0, *)
-        func pauseAndSaveVirtualMachine(completionHandler: @escaping () -> Void) {
+        func pauseAndSaveVirtualMachine(completionHandler: @escaping ((any Error)?) -> Void) {
             vzVirtualMachine?.pause(completionHandler: { result in
                 if case let .failure(error) = result {
-                    fatalError("Virtual machine failed to pause with \(error)")
+                    completionHandler(error)
+                    return
                 }
 
                 self.saveVirtualMachine(completionHandler: completionHandler)
@@ -322,7 +328,7 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
             virtualDrive.vzDeviceUUID = usbMassStorageDevice.uuid.uuidString
             managedVm.writeToPlist()
         } catch {
-            Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.critical, message: error.localizedDescription, virtualMachine: managedVm)
+            Utils.showAlert(window: alertWindow, style: NSAlert.Style.critical, message: error.localizedDescription, virtualMachine: managedVm)
         }
     }
 
@@ -511,7 +517,7 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
                         if let error {
                             NSLog("USB passthrough attach failed: %@", String(describing: error))
                             if !silent {
-                                Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.critical, message: error.localizedDescription, virtualMachine: nil)
+                                Utils.showAlert(window: self.alertWindow, style: NSAlert.Style.critical, message: error.localizedDescription, virtualMachine: nil)
                             }
                         } else {
                             self.passthroughDevices[registryID] = device
@@ -520,7 +526,7 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
                     }
                 }
             } catch {
-                Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.critical, message: error.localizedDescription, virtualMachine: nil)
+                Utils.showAlert(window: alertWindow, style: NSAlert.Style.critical, message: error.localizedDescription, virtualMachine: nil)
             }
         #endif
     }
@@ -627,10 +633,14 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
         if Utils.isMacVMWithOSVirtualizationFramework(os: managedVm.os, subtype: managedVm.subtype) {
             #if arch(arm64)
 
-                vzVirtualMachine = VirtualizationFrameworkMacOSSupport.decodeMacOSVirtualMachine(vm: managedVm)
+                do {
+                    vzVirtualMachine = try VirtualizationFrameworkMacOSSupport.decodeMacOSVirtualMachine(vm: managedVm)
+                } catch {
+                    decodeFailed(error)
+                    return
+                }
 
-                let isDriveBlank = Utils.findMainDrive(managedVm.drives)!.isBlank()
-                if isDriveBlank {
+                if Utils.findMainDrive(managedVm.drives)?.isBlank() == true {
                     installAndStartVM()
                 } else {
                     startOrResumeVM()
@@ -656,10 +666,45 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
             }
             let console = VirtualizationFrameworkSerialConsole()
             serialConsole = console
-            vzVirtualMachine = VirtualizationFrameworkLinuxSupport.decodeLinuxVirtualMachine(vm: managedVm, installMedia: installPath!, serialPort: console.makePortConfiguration())
+            do {
+                vzVirtualMachine = try VirtualizationFrameworkLinuxSupport.decodeLinuxVirtualMachine(vm: managedVm, installMedia: installPath ?? "", serialPort: console.makePortConfiguration())
+            } catch {
+                decodeFailed(error)
+                return
+            }
             startOrResumeVM()
         }
     }
+
+    private func decodeFailed(_ error: any Error) {
+        Utils.showAlert(window: alertWindow, style: NSAlert.Style.critical, message: startFailureMessage(error, resuming: false), completionHandler: { _ in self.stopVM(guestStopped: true) }, virtualMachine: managedVm)
+    }
+
+    #if arch(arm64)
+        @available(macOS 14.0, *)
+        private func pauseCompleted(_ error: (any Error)?) {
+            if let error {
+                saveFailed(error)
+            } else {
+                stopVM(guestStopped: true)
+            }
+        }
+
+        @available(macOS 14.0, *)
+        private func saveFailed(_ error: any Error) {
+            let presenters: [NSViewController?] = [vmViewController, vmController]
+            for presenter in presenters.compactMap(\.self) {
+                for busyView in presenter.presentedViewControllers?.compactMap({ $0 as? VirtualizationFrameworkPauseResumeVMViewController }) ?? [] {
+                    busyView.dismissInProgress = true
+                    presenter.dismiss(busyView)
+                }
+            }
+            if vzVirtualMachine?.state == .paused {
+                resumeVM()
+            }
+            Utils.showAlert(window: alertWindow, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("VirtualizationFrameworkVirtualMachineRunner.saveFailed", comment: ""), managedVm.displayName, error.localizedDescription), virtualMachine: managedVm)
+        }
+    #endif
 
     private func configureVmView() {
         vmView?.virtualMachine = vzVirtualMachine

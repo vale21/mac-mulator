@@ -25,13 +25,12 @@ import Virtualization
             return graphicsConfiguration
         }
 
-        static func createBlockDeviceConfiguration(drive: VirtualDrive) -> VZVirtioBlockDeviceConfiguration {
+        static func createBlockDeviceConfiguration(drive: VirtualDrive) throws -> VZVirtioBlockDeviceConfiguration {
             do {
                 let diskImageAttachment = try VirtualizationFrameworkDiskImageManager.createDiskAttachment(for: drive)
-                let disk = VZVirtioBlockDeviceConfiguration(attachment: diskImageAttachment)
-                return disk
+                return VZVirtioBlockDeviceConfiguration(attachment: diskImageAttachment)
             } catch {
-                fatalError("Failed to create Disk image: " + error.localizedDescription)
+                throw VirtualizationFrameworkError.driveUnavailable(path: drive.path, reason: error.localizedDescription)
             }
         }
 
@@ -41,9 +40,9 @@ import Virtualization
             var networkAttachment: VZNetworkDeviceAttachment?
             if device == QemuConstants.ATTACHMENT_BRIDGED {
                 let interfaces = VZBridgedNetworkInterface.networkInterfaces
-                let interface = interfaces.first { $0.identifier == phisicalDevice } ?? interfaces[0]
-
-                networkAttachment = VZBridgedNetworkDeviceAttachment(interface: interface)
+                if let interface = interfaces.first(where: { $0.identifier == phisicalDevice }) ?? interfaces.first {
+                    networkAttachment = VZBridgedNetworkDeviceAttachment(interface: interface)
+                }
             } else if device == QemuConstants.ATTACHMENT_VMNET {
                 // Without its vmnet network the VM gets no attachment: falling back to NAT would give it more access than configured
                 if #available(macOS 26.0, *) {
@@ -58,7 +57,7 @@ import Virtualization
             }
 
             networkDevice.attachment = networkAttachment
-            networkDevice.macAddress = VZMACAddress(string: macAddress)!
+            networkDevice.macAddress = VZMACAddress(string: macAddress) ?? VZMACAddress.randomLocallyAdministered()
             return networkDevice
         }
 

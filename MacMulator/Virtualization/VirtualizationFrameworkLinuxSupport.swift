@@ -11,9 +11,9 @@ import Virtualization
 @available(macOS 12.0, *)
 class VirtualizationFrameworkLinuxSupport: VirtualizationFrameworkSupport {
     @available(macOS 13.0, *)
-    static func createLinuxVirtualMachineData(vm: VirtualMachine) {
-        _ = createLinuxPlatformConfiguration(vm: vm, isInstalling: true)
-        _ = createLinuxBootloader(vm: vm, isInstalling: true)
+    static func createLinuxVirtualMachineData(vm: VirtualMachine) throws {
+        _ = try createLinuxPlatformConfiguration(vm: vm, isInstalling: true)
+        _ = try createLinuxBootloader(vm: vm, isInstalling: true)
     }
 
     @available(macOS 13.0, *)
@@ -23,20 +23,24 @@ class VirtualizationFrameworkLinuxSupport: VirtualizationFrameworkSupport {
     }
 
     @available(macOS 13.0, *)
-    static func decodeLinuxVirtualMachine(vm: VirtualMachine, installMedia: String, serialPort: VZSerialPortConfiguration? = nil) -> VZVirtualMachine {
-        let configuration = setupLinuxVirtualMachine(vm: vm, installMedia: installMedia, serialPort: serialPort)
+    static func decodeLinuxVirtualMachine(vm: VirtualMachine, installMedia: String, serialPort: VZSerialPortConfiguration? = nil) throws -> VZVirtualMachine {
+        let configuration = try setupLinuxVirtualMachine(vm: vm, installMedia: installMedia, serialPort: serialPort)
 
         let virtualMachine = VZVirtualMachine(configuration: configuration, queue: .main)
         return virtualMachine
     }
 
     @available(macOS 13.0, *)
-    private static func setupLinuxVirtualMachine(vm: VirtualMachine, installMedia _: String, serialPort: VZSerialPortConfiguration?) -> VZVirtualMachineConfiguration {
+    private static func setupLinuxVirtualMachine(vm: VirtualMachine, installMedia _: String, serialPort: VZSerialPortConfiguration?) throws -> VZVirtualMachineConfiguration {
+        guard let mainDrive = Utils.findMainDrive(vm.drives) else {
+            throw VirtualizationFrameworkError.mainDriveNotFound
+        }
+
         let virtualMachineConfiguration = VZVirtualMachineConfiguration()
-        virtualMachineConfiguration.platform = createLinuxPlatformConfiguration(vm: vm, isInstalling: false)
+        virtualMachineConfiguration.platform = try createLinuxPlatformConfiguration(vm: vm, isInstalling: false)
         virtualMachineConfiguration.cpuCount = vm.cpus
         virtualMachineConfiguration.memorySize = UInt64(vm.memory) * (1024 * 1024)
-        virtualMachineConfiguration.bootLoader = createLinuxBootloader(vm: vm, isInstalling: false)
+        virtualMachineConfiguration.bootLoader = try createLinuxBootloader(vm: vm, isInstalling: false)
 
         let resolution = Utils.getResolutionElements(vm.displayResolution)
 
@@ -45,7 +49,7 @@ class VirtualizationFrameworkLinuxSupport: VirtualizationFrameworkSupport {
             height: resolution[1]
         )]
 
-        var storageDevices: [VZStorageDeviceConfiguration] = [LinuxVirtualMachineConfigurationHelper.createBlockDeviceConfiguration(drive: Utils.findMainDrive(vm.drives)!)]
+        var storageDevices: [VZStorageDeviceConfiguration] = try [LinuxVirtualMachineConfigurationHelper.createBlockDeviceConfiguration(drive: mainDrive)]
         // The cloud-init volume (written by the runner at start) comes after the main drive, so the main drive stays the first disk (vda)
         if Utils.isCloudInitSupported(vm), vm.provisioningInformation != nil,
            let cloudInitDevice = try? LinuxVirtualMachineConfigurationHelper.createCloudInitDeviceConfiguration(CloudInitVolume.path(for: vm))
@@ -94,7 +98,7 @@ class VirtualizationFrameworkLinuxSupport: VirtualizationFrameworkSupport {
             virtualMachineConfiguration.usbControllers = [usbController]
         }
 
-        try! virtualMachineConfiguration.validate()
+        try virtualMachineConfiguration.validate()
         if #available(macOS 14.0, *) {
             #if arch(arm64)
                 do {
@@ -113,20 +117,17 @@ class VirtualizationFrameworkLinuxSupport: VirtualizationFrameworkSupport {
     }
 
     @available(macOS 13.0, *)
-    private static func createLinuxPlatformConfiguration(vm: VirtualMachine, isInstalling: Bool) -> VZGenericPlatformConfiguration {
+    private static func createLinuxPlatformConfiguration(vm: VirtualMachine, isInstalling: Bool) throws -> VZGenericPlatformConfiguration {
         let linuxPlatformConfiguration = VZGenericPlatformConfiguration()
 
         let machineIdentifierURL = URL(fileURLWithPath: vm.path + "/" + VirtualizationFrameworkLinuxSupport.MACHINE_IDENTIFIER_NAME + "-0")
 
         if isInstalling {
             linuxPlatformConfiguration.machineIdentifier = VZGenericMachineIdentifier()
-            try! linuxPlatformConfiguration.machineIdentifier.dataRepresentation.write(to: machineIdentifierURL)
+            try linuxPlatformConfiguration.machineIdentifier.dataRepresentation.write(to: machineIdentifierURL)
         } else {
-            guard let machineIdentifierData = try? Data(contentsOf: machineIdentifierURL) else {
-                fatalError("Failed to retrieve machine identifier data.")
-            }
-            guard let machineIdentifier = VZGenericMachineIdentifier(dataRepresentation: machineIdentifierData) else {
-                fatalError("Failed to create machine identifier.")
+            guard let machineIdentifierData = try? Data(contentsOf: machineIdentifierURL), let machineIdentifier = VZGenericMachineIdentifier(dataRepresentation: machineIdentifierData) else {
+                throw VirtualizationFrameworkError.vmFileUnreadable(fileName: machineIdentifierURL.lastPathComponent)
             }
             linuxPlatformConfiguration.machineIdentifier = machineIdentifier
         }
@@ -139,16 +140,16 @@ class VirtualizationFrameworkLinuxSupport: VirtualizationFrameworkSupport {
     }
 
     @available(macOS 13.0, *)
-    private static func createLinuxBootloader(vm: VirtualMachine, isInstalling: Bool) -> VZEFIBootLoader {
+    private static func createLinuxBootloader(vm: VirtualMachine, isInstalling: Bool) throws -> VZEFIBootLoader {
         let bootloader = VZEFIBootLoader()
 
         let efiVariableStorePath = vm.path + "/" + VirtualizationFrameworkLinuxSupport.EFI_VARIABLE_STORE_NAME + "-0"
 
         if isInstalling {
-            bootloader.variableStore = LinuxVirtualMachineConfigurationHelper.createEFIVariableStore(path: efiVariableStorePath)
+            bootloader.variableStore = try LinuxVirtualMachineConfigurationHelper.createEFIVariableStore(path: efiVariableStorePath)
         } else {
             if !FileManager.default.fileExists(atPath: efiVariableStorePath) {
-                fatalError("EFI variable store does not exist.")
+                throw VirtualizationFrameworkError.vmFileUnreadable(fileName: (efiVariableStorePath as NSString).lastPathComponent)
             }
 
             bootloader.variableStore = VZEFIVariableStore(url: URL(fileURLWithPath: efiVariableStorePath))

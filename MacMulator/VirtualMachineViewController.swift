@@ -225,8 +225,7 @@ class VirtualMachineViewController: NSViewController {
     func pauseVM(sender _: Any) {
         if #available(macOS 14.0, *) {
             if let vm = self.rootController?.currentVm {
-                if vm.type == MacMulatorConstants.APPLE_VM {
-                    let runner = self.rootController?.getRunnerForRunningVM(vm) as! VirtualizationFrameworkVirtualMachineRunner
+                if vm.type == MacMulatorConstants.APPLE_VM, let runner = self.rootController?.getRunnerForRunningVM(vm) as? VirtualizationFrameworkVirtualMachineRunner {
                     runner.pauseVM()
                 }
             }
@@ -249,8 +248,9 @@ class VirtualMachineViewController: NSViewController {
         var window = view.window!
 
         if let vm = rootController?.currentVm {
-            if sender as? String == MacMulatorConstants.mainMenuSender, vm.type == MacMulatorConstants.APPLE_VM {
-                let runner = rootController?.getRunnerForRunningVM(vm) as! VirtualizationFrameworkVirtualMachineRunner
+            if sender as? String == MacMulatorConstants.mainMenuSender, vm.type == MacMulatorConstants.APPLE_VM,
+               let runner = rootController?.getRunnerForRunningVM(vm) as? VirtualizationFrameworkVirtualMachineRunner
+            {
                 // A headless VM has no window: ask on the main one
                 window = runner.vmView?.window ?? window
             }
@@ -291,7 +291,6 @@ class VirtualMachineViewController: NSViewController {
                 dest.setRecoveryMode(vmToStart.inRecovery)
                 dest.setVmRunner(runner)
                 dest.setVmController(source)
-                dest.setVmRunner(rootController?.getRunnerForCurrentVM() as! VirtualizationFrameworkVirtualMachineRunner)
                 dest.setSession(vmToStart.session)
             }
         } else if segue.identifier == MacMulatorConstants.SHOW_SPICE_VIEW_SEGUE {
@@ -304,7 +303,6 @@ class VirtualMachineViewController: NSViewController {
                 dest.setRecoveryMode(vmToStart.inRecovery)
                 dest.setVmRunner(runner)
                 dest.setVmController(source)
-                dest.setVmRunner(rootController?.getRunnerForCurrentVM() as! QemuRunner)
                 dest.setMouseCaptureEnabled(Utils.getCaptureMouseForSubType(vmToStart.vm.type ?? "", vmToStart.vm.subtype))
                 dest.setSession(vmToStart.session)
                 spiceViewer = dest

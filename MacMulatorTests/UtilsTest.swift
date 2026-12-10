@@ -250,6 +250,26 @@ class UtilsTest: XCTestCase {
         XCTAssertEqual(6, Utils.computeNextDriveIndex(vm, QemuConstants.MEDIATYPE_DISK))
     }
 
+    func testDriveIndexWithMediaTypeContainingDash() throws {
+        let drive1 = VirtualMachineFactory.makeDrive(name: "usb-cdrom-0", mediaType: QemuConstants.MEDIATYPE_USB_CDROM)
+        vm?.drives.append(drive1)
+        let drive2 = VirtualMachineFactory.makeDrive(name: "usb-cdrom-1", mediaType: QemuConstants.MEDIATYPE_USB_CDROM)
+        vm?.drives.append(drive2)
+
+        XCTAssertEqual(2, Utils.computeNextDriveIndex(vm, QemuConstants.MEDIATYPE_USB_CDROM))
+    }
+
+    func testDriveIndexWithNameWithoutIndex() throws {
+        let drive1 = VirtualMachineFactory.makeDrive(name: QemuConstants.MEDIATYPE_IPSW, mediaType: QemuConstants.MEDIATYPE_IPSW)
+        vm?.drives.append(drive1)
+
+        XCTAssertEqual(0, Utils.computeNextDriveIndex(vm, QemuConstants.MEDIATYPE_IPSW))
+    }
+
+    func testReadFromMissingPlist() throws {
+        XCTAssertNil(VirtualMachine.readFromPlist(NSTemporaryDirectory() + UUID().uuidString, MacMulatorConstants.INFO_PLIST))
+    }
+
     func testDriveIndexWithOneDriveAndOneCD() throws {
         let drive1 = VirtualMachineFactory.makeDrive(name: "disk-0", mediaType: QemuConstants.MEDIATYPE_DISK)
         vm?.drives.append(drive1)

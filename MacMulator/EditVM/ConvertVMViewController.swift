@@ -119,10 +119,14 @@ class ConvertVMViewController: NSViewController {
                     }
                     convertDrives(drives, of: currentVm, to: targetFormat) { code, message in
                         if code == 0 {
-                            VirtualizationFrameworkLinuxSupport.createLinuxVirtualMachineData(vm: currentVm)
-                            QemuUtils.deleteAuxiliaryDriveFilesOnDisk(currentVm)
-                            currentVm.type = MacMulatorConstants.APPLE_VM
-                            currentVm.writeToPlist()
+                            do {
+                                try VirtualizationFrameworkLinuxSupport.createLinuxVirtualMachineData(vm: currentVm)
+                                QemuUtils.deleteAuxiliaryDriveFilesOnDisk(currentVm)
+                                currentVm.type = MacMulatorConstants.APPLE_VM
+                                currentVm.writeToPlist()
+                            } catch let creationError {
+                                error = creationError.localizedDescription
+                            }
                             complete = true
                         } else {
                             complete = true

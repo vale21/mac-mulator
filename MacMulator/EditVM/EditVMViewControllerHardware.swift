@@ -130,7 +130,7 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
                     } else if path.hasSuffix(MacMulatorConstants.IPSW_EXTENSION) {
                         newDrive = VirtualDrive(
                             path: path,
-                            name: QemuConstants.MEDIATYPE_IPSW + "-0",
+                            name: QemuConstants.MEDIATYPE_IPSW + "-" + String(Utils.computeNextDriveIndex(virtualMachine, QemuConstants.MEDIATYPE_IPSW)),
                             format: QemuConstants.FORMAT_RAW,
                             mediaType: QemuConstants.MEDIATYPE_IPSW,
                             size: 0
@@ -138,7 +138,7 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
                     } else if virtualMachine.type == MacMulatorConstants.APPLE_VM {
                         newDrive = VirtualDrive(
                             path: path,
-                            name: QemuConstants.MEDIATYPE_USB + "-0",
+                            name: QemuConstants.MEDIATYPE_USB + "-" + String(Utils.computeNextDriveIndex(virtualMachine, QemuConstants.MEDIATYPE_USB)),
                             format: QemuConstants.FORMAT_RAW,
                             mediaType: QemuConstants.MEDIATYPE_USB,
                             size: 0
@@ -152,7 +152,7 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
                     } else if virtualMachine.architecture == QemuConstants.ARCH_ARM64 {
                         newDrive = VirtualDrive(
                             path: path,
-                            name: QemuConstants.MEDIATYPE_USB_CDROM + "-0",
+                            name: QemuConstants.MEDIATYPE_USB_CDROM + "-" + String(Utils.computeNextDriveIndex(virtualMachine, QemuConstants.MEDIATYPE_USB_CDROM)),
                             format: QemuConstants.FORMAT_RAW,
                             mediaType: QemuConstants.MEDIATYPE_USB_CDROM,
                             size: 0
@@ -160,7 +160,7 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
                     } else if virtualMachine.architecture == QemuConstants.ARCH_X64, virtualMachine.os == QemuConstants.OS_MAC {
                         newDrive = VirtualDrive(
                             path: path,
-                            name: QemuConstants.MEDIATYPE_USB + "-0",
+                            name: QemuConstants.MEDIATYPE_USB + "-" + String(Utils.computeNextDriveIndex(virtualMachine, QemuConstants.MEDIATYPE_USB)),
                             format: QemuConstants.FORMAT_RAW,
                             mediaType: QemuConstants.MEDIATYPE_USB,
                             size: 0
@@ -346,7 +346,7 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
 
     func comboBoxSelectionDidChange(_ notification: Notification) {
         if (notification.object as! NSComboBox) == architectureComboBox {
-            if let virtualMachine {
+            if let virtualMachine, architectureComboBox.indexOfSelectedItem >= 0 {
                 virtualMachine.architecture = QemuConstants.ALL_ARCHITECTURES[architectureComboBox.indexOfSelectedItem]
 
                 cpusComboBox.reloadData()

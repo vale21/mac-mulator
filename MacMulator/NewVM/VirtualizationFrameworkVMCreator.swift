@@ -29,7 +29,13 @@ class VirtualizationFrameworkVMCreator: VMCreator {
     }
 
     func createVM(vm: VirtualMachine, installMedia: String) throws {
-        try! Utils.createDocumentPackage(vm.path)
+        do {
+            try Utils.createDocumentPackage(vm.path)
+        } catch {
+            self.error = error
+            complete = true
+            return
+        }
         if !shouldDownloadIpsw(vm, installMedia) {
             print("Install media specified. Installing...")
             createVM_int(vm: vm, installMedia: installMedia)
@@ -78,7 +84,7 @@ class VirtualizationFrameworkVMCreator: VMCreator {
         #endif
     }
 
-    private func createVMFilesOnDisk(_ vm: VirtualMachine, _ installMediaPath: String, uponCompletion callback: @escaping (Int32, String?) -> Void) throws {
+    private func createVMFilesOnDisk(_ vm: VirtualMachine, _ installMediaPath: String, uponCompletion callback: @escaping (Int32, String?) -> Void) {
         var format = QemuConstants.FORMAT_RAW
         if Utils.isAsifSupported(vm) {
             format = QemuConstants.FORMAT_ASIF
@@ -120,8 +126,12 @@ class VirtualizationFrameworkVMCreator: VMCreator {
     }
 
     private func createVM_int(vm: VirtualMachine, installMedia: String) {
-        try! createVMFilesOnDisk(vm, installMedia, uponCompletion: {
-            _, _ in
+        createVMFilesOnDisk(vm, installMedia, uponCompletion: {
+            terminationCode, errorMessage in
+            guard terminationCode == 0 else {
+                self.creationFailed(vm, VirtualizationFrameworkError.diskCreationFailed(reason: errorMessage ?? ""))
+                return
+            }
             vm.writeToPlist(vm.path + "/" + MacMulatorConstants.INFO_PLIST)
             self.setupVirtualMachine(vm: vm, ipswURL: URL(fileURLWithPath: installMedia))
         })
@@ -134,17 +144,15 @@ class VirtualizationFrameworkVMCreator: VMCreator {
                 VZMacOSRestoreImage.load(from: ipswURL, completionHandler: { [self] (result: Result<VZMacOSRestoreImage, Error>) in
                     switch result {
                     case let .failure(error):
-                        do {
-                            try Utils.removeDocumentPackage(vm.path)
-                        } catch {
-                            print("Error while deleting" + vm.path + ": " + error.localizedDescription)
-                        }
-                        self.error = error
-                        complete = true
+                        creationFailed(vm, error)
 
                     case let .success(restoreImage):
-                        VirtualizationFrameworkMacOSSupport.createMacOSVirtualMachineData(vm: vm, restoreImage: restoreImage)
-                        complete = true
+                        do {
+                            try VirtualizationFrameworkMacOSSupport.createMacOSVirtualMachineData(vm: vm, restoreImage: restoreImage)
+                            complete = true
+                        } catch {
+                            creationFailed(vm, error)
+                        }
                     }
                 })
 
@@ -152,10 +160,25 @@ class VirtualizationFrameworkVMCreator: VMCreator {
 
         } else {
             if #available(macOS 13.0, *) {
-                VirtualizationFrameworkLinuxSupport.createLinuxVirtualMachineData(vm: vm)
+                do {
+                    try VirtualizationFrameworkLinuxSupport.createLinuxVirtualMachineData(vm: vm)
+                } catch {
+                    creationFailed(vm, error)
+                    return
+                }
             }
             complete = true
         }
+    }
+
+    private func creationFailed(_ vm: VirtualMachine, _ error: Error) {
+        do {
+            try Utils.removeDocumentPackage(vm.path)
+        } catch {
+            print("Error while deleting" + vm.path + ": " + error.localizedDescription)
+        }
+        self.error = error
+        complete = true
     }
 
     private func shouldDownloadIpsw(_ vm: VirtualMachine, _ installMedia: String) -> Bool {

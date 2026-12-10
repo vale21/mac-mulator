@@ -198,8 +198,10 @@ class VirtualMachine: Codable, Hashable {
     static func readFromPlist(_ plistFilePath: String, _ plistFileName: String) -> VirtualMachine? {
         let fileManager = FileManager.default
         do {
-            let xml = fileManager.contents(atPath: plistFilePath + "/" + plistFileName)
-            let vm = try PropertyListDecoder().decode(VirtualMachine.self, from: xml!)
+            guard let xml = fileManager.contents(atPath: plistFilePath + "/" + plistFileName) else {
+                throw CocoaError(.fileReadNoSuchFile)
+            }
+            let vm = try PropertyListDecoder().decode(VirtualMachine.self, from: xml)
             setupPaths(vm, plistFilePath)
             var migrated = false
             if vm.storedId == nil {
