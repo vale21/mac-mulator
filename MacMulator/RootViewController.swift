@@ -561,9 +561,16 @@ class RootViewController: NSSplitViewController, NSWindowDelegate {
         runningVMs.count > 0
     }
 
-    func killAllRunningVMs() {
+    func killAllRunningVMs(uponCompletion: (() -> Void)? = nil) {
+        let group = DispatchGroup()
         for runner in runningVMs.values {
-            runner.stopVM(guestStopped: false)
+            group.enter()
+            runner.stopVM(guestStopped: false) { _ in
+                group.leave()
+            }
+        }
+        if let uponCompletion {
+            group.notify(queue: .main, execute: uponCompletion)
         }
     }
 

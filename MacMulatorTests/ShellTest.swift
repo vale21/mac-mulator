@@ -200,6 +200,85 @@ class ShellTest: XCTestCase {
         XCTAssertNotNil(result.message)
     }
 
+    func testRunCommandWritesThePidFileWhileRunning() throws {
+        let pidFile = temporaryDirectory.appendingPathComponent("sleep.pid").path
+        let shell = Shell()
+        shell.pidFilePath = pidFile
+        let completed = expectation(description: "sleep")
+        shell.runCommand("/bin/sleep 30", temporaryDirectory.path, uponCompletion: { _, _ in completed.fulfill() })
+
+        XCTAssertTrue(waitUntil { FileManager.default.fileExists(atPath: pidFile) })
+        XCTAssertEqual(String(shell.task.processIdentifier), try String(contentsOfFile: pidFile, encoding: .utf8))
+
+        shell.kill()
+        wait(for: [completed], timeout: 10)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: pidFile))
+    }
+
+    func testKillEscalatesToSigkillWhenSigtermIsIgnored() throws {
+        let shell = Shell()
+        let completed = expectation(description: "perl")
+        shell.runCommand("/usr/bin/perl -e '$SIG{TERM} = \"IGNORE\"; print \"ready\\n\"; $| = 1; sleep 30'", temporaryDirectory.path, uponCompletion: { _, _ in completed.fulfill() })
+        XCTAssertTrue(waitUntil { shell.readFromStandardOutput().contains("ready") })
+
+        shell.kill(escalatingAfter: 0.5)
+
+        wait(for: [completed], timeout: 10)
+        XCTAssertEqual(.uncaughtSignal, shell.task.terminationReason)
+        XCTAssertEqual(SIGKILL, shell.task.terminationStatus)
+    }
+
+    func testTerminateOrphanedProcessKillsProcessesAdoptedByLaunchd() throws {
+        let shell = Shell()
+        let completed = expectation(description: "sh")
+        shell.runCommand("/bin/sh -c '/bin/sleep 30 > /dev/null 2>&1 & echo $!'", temporaryDirectory.path, uponCompletion: { _, _ in completed.fulfill() })
+        wait(for: [completed], timeout: 10)
+        let orphan = try XCTUnwrap(pid_t(shell.readFromStandardOutput().trimmingCharacters(in: .whitespacesAndNewlines)))
+        let pidFile = temporaryDirectory.appendingPathComponent("orphan.pid").path
+        try String(orphan).write(toFile: pidFile, atomically: true, encoding: .utf8)
+
+        Shell.terminateOrphanedProcess(pidFilePath: pidFile, namePrefix: "sleep")
+
+        XCTAssertNotEqual(0, Darwin.kill(orphan, 0))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: pidFile))
+    }
+
+    func testTerminateOrphanedProcessSparesProcessesStillOwned() throws {
+        let shell = Shell()
+        let pidFile = temporaryDirectory.appendingPathComponent("owned.pid").path
+        shell.pidFilePath = pidFile
+        let completed = expectation(description: "sleep")
+        shell.runCommand("/bin/sleep 30", temporaryDirectory.path, uponCompletion: { _, _ in completed.fulfill() })
+        XCTAssertTrue(waitUntil { FileManager.default.fileExists(atPath: pidFile) })
+
+        Shell.terminateOrphanedProcess(pidFilePath: pidFile, namePrefix: "sleep")
+
+        XCTAssertTrue(shell.isRunning())
+        XCTAssertTrue(FileManager.default.fileExists(atPath: pidFile))
+        shell.kill()
+        wait(for: [completed], timeout: 10)
+    }
+
+    func testTerminateOrphanedProcessRemovesStalePidFiles() throws {
+        let pidFile = temporaryDirectory.appendingPathComponent("stale.pid").path
+        try "99999999".write(toFile: pidFile, atomically: true, encoding: .utf8)
+
+        Shell.terminateOrphanedProcess(pidFilePath: pidFile, namePrefix: "qemu-system")
+
+        XCTAssertFalse(FileManager.default.fileExists(atPath: pidFile))
+    }
+
+    private func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while !condition() {
+            if Date() >= deadline {
+                return false
+            }
+            usleep(50000)
+        }
+        return true
+    }
+
     private func runCommand(_ command: String) -> (code: Int32, message: String?) {
         let completed = expectation(description: command)
         var result: (code: Int32, message: String?) = (0, nil)

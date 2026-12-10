@@ -14,6 +14,7 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
     let managedVm: VirtualMachine
 
     private var bridgedForwarder: VmnetBridgedForwarder?
+    private var tpmShell: Shell?
     private var liveAttachedImagePaths = Set<String>()
     private var vmnetNetworkAcquired = false
 
@@ -123,6 +124,7 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
                 return
             }
         }
+        QemuRunner.terminateOrphanedProcesses(forVMAt: managedVm.path)
         do {
             try startNetwork()
         } catch {
@@ -134,7 +136,10 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
             try QemuRunner.validateQemuCommand(command: command, globalQemuPath: qemuPath, configuredQemuPath: QemuUtils.getQemuPath(for: managedVm)) {
                 validationResult, error in
                 if validationResult {
+                    self.startTpm()
+                    self.shell.pidFilePath = QemuUtils.qemuPidFilePath(forVMAt: self.managedVm.path)
                     self.shell.runCommand(command, self.managedVm.path, uponCompletion: { result, _ in
+                        self.stopTpm()
                         self.stopNetwork()
                         callback(VMExecutionResult(exitCode: result, error: self.getStandardError()), self.managedVm)
                     })
@@ -174,6 +179,11 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
         if let underlyingHandler {
             underlyingHandler(snapshot)
         }
+    }
+
+    static func terminateOrphanedProcesses(forVMAt vmPath: String) {
+        Shell.terminateOrphanedProcess(pidFilePath: QemuUtils.qemuPidFilePath(forVMAt: vmPath), namePrefix: "qemu-system")
+        Shell.terminateOrphanedProcess(pidFilePath: QemuUtils.tpmPidFilePath(forVMAt: vmPath), namePrefix: QemuConstants.SWTPM)
     }
 
     static func validateQemuCommand(command: String, globalQemuPath: String, configuredQemuPath: String?, uponCompletion callback: @escaping (Bool, ValidationError?) -> Void) throws {
@@ -239,6 +249,7 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
         if let uponCompletion {
             DispatchQueue.global(qos: .userInitiated).async {
                 self.shell.waitForCommand()
+                self.stopTpm()
                 uponCompletion(nil)
             }
         }
@@ -600,6 +611,29 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
             // Without its vmnet network the VM doesn't start: falling back to NAT would give it more access than configured
             throw VmnetUnsupportedError(virtualMachineName: managedVm.displayName)
         }
+    }
+
+    private func startTpm() {
+        guard managedVm.subtype == QemuConstants.SUB_WINDOWS_11 else { return }
+        let socketPath = QemuUtils.tpmSocketPath(forVMAt: managedVm.path)
+        try? FileManager.default.removeItem(atPath: socketPath)
+
+        let tpmShell = Shell()
+        tpmShell.pidFilePath = QemuUtils.tpmPidFilePath(forVMAt: managedVm.path)
+        tpmShell.runCommand(Utils.shellQuote(Utils.unescape(QemuUtils.getQemuPath(for: managedVm)) + "/" + QemuConstants.SWTPM) + " socket --tpmstate dir=" + Utils.shellQuote(managedVm.path + "/tpm") + " --ctrl type=unixio,path=" + Utils.shellQuote(socketPath) + " --log level=20 --tpm2", managedVm.path, uponCompletion: { _, _ in
+            print("swtpm done")
+        })
+        self.tpmShell = tpmShell
+
+        // Qemu fails to start if the TPM socket is not there yet
+        let deadline = Date().addingTimeInterval(5)
+        while !FileManager.default.fileExists(atPath: socketPath), Date() < deadline {
+            usleep(50000)
+        }
+    }
+
+    private func stopTpm() {
+        tpmShell?.kill()
     }
 
     private func stopNetwork() {
