@@ -565,6 +565,10 @@ class VirtualMachineViewController: NSViewController {
         }
     }
 
+    func startVMPrerequisitesFailed(_ error: String, _ vm: VirtualMachine) {
+        completionhandler(result: VMExecutionResult(exitCode: -1, error: error), virtualMachine: vm)
+    }
+
     func openScreenSession() {
         guard let rootController, let vm = rootController.currentVm, let runner = rootController.getRunnerForRunningVM(vm) else { return }
 
@@ -952,17 +956,8 @@ class VirtualMachineViewController: NSViewController {
         DispatchQueue.main.async {
             self.cleanupStoppedVM(virtualMachine)
 
-            if let rootController = self.rootController {
-                if let vm = rootController.currentVm {
-                    if QemuUtils.requiresOpenCore(vm) {
-                        QemuUtils.removeOpenCoreConfig(virtualMachine: vm, uponCompletion: {
-                            terminationCode in
-                            if terminationCode != 0 {
-                                self.closeSpiceWindowAndShowAlert(result: result, virtualMachine: virtualMachine)
-                            }
-                        })
-                    }
-                }
+            if QemuUtils.requiresOpenCore(virtualMachine) {
+                QemuUtils.removeOpenCoreConfig(virtualMachine: virtualMachine)
             }
 
             if result.exitCode != 0 {

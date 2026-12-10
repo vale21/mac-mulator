@@ -382,4 +382,51 @@ class UtilsTest: XCTestCase {
         XCTAssertEqual(.upToDate, QemuUtils.macMulatorToolsStatus(installedVersion: "9.9.9 (\(build + 1))"))
         XCTAssertEqual(.outdated, QemuUtils.macMulatorToolsStatus(installedVersion: "unknown"))
     }
+
+    func testPopulateOpenCoreConfig() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("UtilsTest-" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let vm = VirtualMachineFactory.makeVirtualMachine(architecture: QemuConstants.ARCH_X64, bootMode: QemuConstants.BOOT_BIOS)
+        vm.path = root.path
+        vm.displayResolution = "1920x1080x32"
+
+        let completed = expectation(description: "OpenCore image prepared")
+        var failure: Error?
+        QemuUtils.populateOpenCoreConfig(virtualMachine: vm, uponCompletion: { error in
+            failure = error
+            completed.fulfill()
+        })
+        wait(for: [completed], timeout: 60)
+
+        XCTAssertNil(failure)
+        XCTAssertTrue(vm.containsVirtualDrive(root.path + "/opencore-0.img"))
+        let config = try String(decoding: FatImage(path: root.path + "/opencore-0.img").readFile("EFI/OC/config.plist"), as: UTF8.self)
+        XCTAssertFalse(config.contains("{"))
+        XCTAssertTrue(config.contains("<string>1920x1080</string>"))
+        XCTAssertNotNil(try PropertyListSerialization.propertyList(from: Data(config.utf8), format: nil))
+        let details = HostMachineDetails()
+        XCTAssertNotNil(details.model)
+        XCTAssertNotNil(details.serialNumber)
+        XCTAssertNotNil(details.platformUUID)
+        XCTAssertTrue(config.contains("<string>" + (details.serialNumber ?? "") + "</string>"))
+    }
+
+    func testPopulateOpenCoreConfigReportsFailure() throws {
+        let notADirectory = FileManager.default.temporaryDirectory.appendingPathComponent("UtilsTest-" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: notADirectory) }
+        try Data().write(to: notADirectory)
+        let vm = VirtualMachineFactory.makeVirtualMachine(architecture: QemuConstants.ARCH_X64, bootMode: QemuConstants.BOOT_BIOS)
+        vm.path = notADirectory.path
+
+        let completed = expectation(description: "OpenCore image failed")
+        var failure: Error?
+        QemuUtils.populateOpenCoreConfig(virtualMachine: vm, uponCompletion: { error in
+            failure = error
+            completed.fulfill()
+        })
+        wait(for: [completed], timeout: 60)
+
+        XCTAssertNotNil(failure)
+    }
 }

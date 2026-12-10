@@ -43,6 +43,7 @@ class StartVMViewController: NSViewController {
         var openCoreComplete = false
         var uefiComplete = false
         var uefiSecureComplete = false
+        var openCoreError: Error?
 
         if let virtualMachine {
             if let vmRunner {
@@ -62,11 +63,9 @@ class StartVMViewController: NSViewController {
                 }
 
                 if QemuUtils.requiresOpenCore(virtualMachine) {
-                    QemuUtils.populateOpenCoreConfig(virtualMachine: virtualMachine, uponCompletion: {
-                        terminationCode, _ in
-                        if terminationCode == 0 {
-                            openCoreComplete = true
-                        }
+                    QemuUtils.populateOpenCoreConfig(virtualMachine: virtualMachine, uponCompletion: { error in
+                        openCoreError = error
+                        openCoreComplete = true
                     })
                 } else {
                     openCoreComplete = true
@@ -79,7 +78,12 @@ class StartVMViewController: NSViewController {
                         self.progressBar.stopAnimation(self)
                         self.dismiss(self)
 
-                        self.vmController!.startVMPrerequisitesCompleted(vmRunner, self.recoveryMode, virtualMachine)
+                        if let openCoreError {
+                            let message = String(format: NSLocalizedString("StartVMViewController.openCoreFailed", comment: ""), openCoreError.localizedDescription)
+                            self.vmController?.startVMPrerequisitesFailed(message, virtualMachine)
+                        } else {
+                            self.vmController!.startVMPrerequisitesCompleted(vmRunner, self.recoveryMode, virtualMachine)
+                        }
                         return
                     }
                 })

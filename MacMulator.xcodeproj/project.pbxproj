@@ -75,7 +75,7 @@
 		3B5A00032A00000100C1797A /* UsbPassthroughManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5A00012A00000100C1797A /* UsbPassthroughManager.swift */; };
 		3B6492FB2CC14D830015F73F /* EditVMViewControllerVideo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B6492FA2CC14D830015F73F /* EditVMViewControllerVideo.swift */; };
 		3B66C6CA306D1B280031A733 /* ManageSnapshotViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B66C6C9306D1B280031A733 /* ManageSnapshotViewController.swift */; };
-		3B672E6727C788AE00732C46 /* SystemProfilerData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B672E6627C788AE00732C46 /* SystemProfilerData.swift */; };
+		3B672E6727C788AE00732C46 /* FatImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B672E6627C788AE00732C46 /* FatImage.swift */; };
 		3B69E40B3094E5A50043D5CF /* EditVMViewControllerCloudInit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B69E40A3094E5A50043D5CF /* EditVMViewControllerCloudInit.swift */; };
 		3B69E40C3094E5A50043D5CF /* EditVMViewControllerCloudInit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B69E40A3094E5A50043D5CF /* EditVMViewControllerCloudInit.swift */; };
 		3B6A9E1425CBFDDC00123D6B /* ObjC.m in Sources */ = {isa = PBXBuildFile; fileRef = 3B6A9E1325CBFDDC00123D6B /* ObjC.m */; };
@@ -175,7 +175,7 @@
 		3BFB2B2F3078F067005A4B51 /* ObjC.m in Sources */ = {isa = PBXBuildFile; fileRef = 3B6A9E1325CBFDDC00123D6B /* ObjC.m */; };
 		3BFB2B303078F067005A4B51 /* ImportExportHerlper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B7365F629337C34004ACBE5 /* ImportExportHerlper.swift */; };
 		3BFB2B313078F067005A4B51 /* QemuRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B73E41525CAE040004BAA92 /* QemuRunner.swift */; };
-		3BFB2B323078F067005A4B51 /* SystemProfilerData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B672E6627C788AE00732C46 /* SystemProfilerData.swift */; };
+		3BFB2B323078F067005A4B51 /* FatImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B672E6627C788AE00732C46 /* FatImage.swift */; };
 		3BFB2B333078F067005A4B51 /* MacOSRestoreImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B9D7C5A2804638900C9510B /* MacOSRestoreImage.swift */; };
 		3BFB2B343078F067005A4B51 /* VMCreatorFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B200DA82802EF8500F7159E /* VMCreatorFactory.swift */; };
 		3BFB2B353078F067005A4B51 /* QemuConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B15E94725CD87760046891B /* QemuConstants.swift */; };
@@ -323,7 +323,7 @@
 		3B5A00012A00000100C1797A /* UsbPassthroughManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = UsbPassthroughManager.swift; sourceTree = "<group>"; };
 		3B6492FA2CC14D830015F73F /* EditVMViewControllerVideo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditVMViewControllerVideo.swift; sourceTree = "<group>"; };
 		3B66C6C9306D1B280031A733 /* ManageSnapshotViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManageSnapshotViewController.swift; sourceTree = "<group>"; };
-		3B672E6627C788AE00732C46 /* SystemProfilerData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemProfilerData.swift; sourceTree = "<group>"; };
+		3B672E6627C788AE00732C46 /* FatImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FatImage.swift; sourceTree = "<group>"; };
 		3B69E40A3094E5A50043D5CF /* EditVMViewControllerCloudInit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditVMViewControllerCloudInit.swift; sourceTree = "<group>"; };
 		3B6A6E432E7C15B000548768 /* de */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = de; path = de.lproj/Main.storyboard; sourceTree = "<group>"; };
 		3B6A6E442E7C15B000548768 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -636,6 +636,7 @@
 				3BBC26A5307A83E200603BA6 /* SandboxBookmarks.swift */,
 				3BC817743095087C0025C20B /* GuestNetworkLookup.swift */,
 				3B07D4D9309C971F005E9C5D /* WorkspaceState.swift */,
+				3B672E6627C788AE00732C46 /* FatImage.swift */,
 			);
 			path = Utils;
 			sourceTree = "<group>";
@@ -682,7 +683,6 @@
 				3BBB474125CABDD000A4DBA7 /* VirtualDrive.swift */,
 				3BD212262FCC363C007CB895 /* VirtualMachineSnapshot.swift */,
 				3B72856C27C782ED009D6F8E /* HostMachineDetails.swift */,
-				3B672E6627C788AE00732C46 /* SystemProfilerData.swift */,
 				3B03B07C284A4FCE002D465F /* PortMapping.swift */,
 				3B3FC24A308CF02100BE0317 /* ProvisioningInformation.swift */,
 				3BF881D9307FBFB100334D3A /* QemuCapabilitiesReporter.swift */,
@@ -1005,7 +1005,7 @@
 				3B7365F729337C34004ACBE5 /* ImportExportHerlper.swift in Sources */,
 				3B73E41625CAE040004BAA92 /* QemuRunner.swift in Sources */,
 				3B69E40B3094E5A50043D5CF /* EditVMViewControllerCloudInit.swift in Sources */,
-				3B672E6727C788AE00732C46 /* SystemProfilerData.swift in Sources */,
+				3B672E6727C788AE00732C46 /* FatImage.swift in Sources */,
 				3B9D7C5B2804638900C9510B /* MacOSRestoreImage.swift in Sources */,
 				3B200DA92802EF8500F7159E /* VMCreatorFactory.swift in Sources */,
 				3BE52D9F30BDB4840085175B /* SpiceSharedFolders.swift in Sources */,
@@ -1123,7 +1123,7 @@
 				3BFB2B303078F067005A4B51 /* ImportExportHerlper.swift in Sources */,
 				3BFB2B313078F067005A4B51 /* QemuRunner.swift in Sources */,
 				3B69E40C3094E5A50043D5CF /* EditVMViewControllerCloudInit.swift in Sources */,
-				3BFB2B323078F067005A4B51 /* SystemProfilerData.swift in Sources */,
+				3BFB2B323078F067005A4B51 /* FatImage.swift in Sources */,
 				3BFB2B333078F067005A4B51 /* MacOSRestoreImage.swift in Sources */,
 				3BFB2B343078F067005A4B51 /* VMCreatorFactory.swift in Sources */,
 				3BE52D9E30BDB4840085175B /* SpiceSharedFolders.swift in Sources */,

@@ -31,7 +31,8 @@ class Shell {
     private let stdout = CapturedOutput()
     private let stderr = CapturedOutput()
     private var output = ""
-    private let streamClosed = DispatchSemaphore(value: 0)
+    private let streamsOpen = DispatchGroup()
+    private var finished = false
 
     func runCommand(_ command: String, _ currentDirectoryPath: String, uponCompletion completionHandler: @escaping (Int32, String?) -> Void) {
         completion.enter()
@@ -72,21 +73,10 @@ class Shell {
 
                     self.task.terminationHandler = { task in
                         task.terminationHandler = nil
-                        // The last output may still be in the pipes; a child left running could keep them open, so this is bounded
-                        let deadline = DispatchTime.now() + 2
-                        if self.streamClosed.wait(timeout: deadline) == .success {
-                            _ = self.streamClosed.wait(timeout: deadline)
-                        }
-                        self.pipe_err.fileHandleForReading.readabilityHandler = nil
-                        self.pipe_out.fileHandleForReading.readabilityHandler = nil
-                        if let pidFilePath = self.pidFilePath {
-                            // A command that exits right away gets here while its pid file is being written: removing it must come last
-                            self.launchLock.withLock {
-                                try? FileManager.default.removeItem(atPath: pidFilePath)
-                            }
-                        }
-
-                        callback(self.task.terminationStatus, self.task.terminationStatus != 0 ? self.readFromStandardError() : nil)
+                        // The last output may still be in the pipes; a child left running could keep them open, so this is bounded.
+                        // Not waited for here: blocking on the lower QoS pipe readers would be a priority inversion
+                        self.streamsOpen.notify(queue: .global()) { self.finishCommand(callback) }
+                        DispatchQueue.global().asyncAfter(deadline: .now() + 2) { self.finishCommand(callback) }
                     }
                     try self.task.run()
                     if let pidFilePath = self.pidFilePath, let info = Shell.processInfo(self.task.processIdentifier) {
@@ -287,7 +277,27 @@ class Shell {
         return data.count
     }
 
+    private func finishCommand(_ callback: (Int32, String?) -> Void) {
+        let alreadyFinished = outputLock.withLock {
+            defer { finished = true }
+            return finished
+        }
+        guard !alreadyFinished else { return }
+
+        pipe_err.fileHandleForReading.readabilityHandler = nil
+        pipe_out.fileHandleForReading.readabilityHandler = nil
+        if let pidFilePath {
+            // A command that exits right away gets here while its pid file is being written: removing it must come last
+            launchLock.withLock {
+                try? FileManager.default.removeItem(atPath: pidFilePath)
+            }
+        }
+
+        callback(task.terminationStatus, task.terminationStatus != 0 ? readFromStandardError() : nil)
+    }
+
     private func capture(_ pipe: Pipe, into captured: CapturedOutput) {
+        streamsOpen.enter()
         pipe.fileHandleForReading.readabilityHandler = { fileHandle in
             let data = fileHandle.availableData
             let (text, closed) = self.append(data, to: captured)
@@ -296,7 +306,7 @@ class Shell {
             }
             if closed {
                 fileHandle.readabilityHandler = nil
-                self.streamClosed.signal()
+                self.streamsOpen.leave()
             }
         }
     }
