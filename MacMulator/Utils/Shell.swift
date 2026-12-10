@@ -9,13 +9,6 @@ import Foundation
 
 class Shell {
     let task = Process()
-    let pipe_out = Pipe()
-    let pipe_err = Pipe()
-    let pipe_in = Pipe()
-
-    var stdout: String = ""
-    var stderr: String = ""
-    var output: String = ""
 
     /// Optional handler invoked with each new chunk of output (stdout or stderr) as soon as it is read.
     var outputHandler: ((String) -> Void)?
@@ -30,7 +23,15 @@ class Shell {
 
     private let launchLock = NSLock()
     private var killRequested = false
+    private var launched = false
     private let completion = DispatchGroup()
+    private let pipe_out = Pipe()
+    private let pipe_err = Pipe()
+    private let outputLock = NSLock()
+    private let stdout = CapturedOutput()
+    private let stderr = CapturedOutput()
+    private var output = ""
+    private let streamClosed = DispatchSemaphore(value: 0)
 
     func runCommand(_ command: String, _ currentDirectoryPath: String, uponCompletion completionHandler: @escaping (Int32, String?) -> Void) {
         completion.enter()
@@ -39,14 +40,14 @@ class Shell {
             completionHandler(code, message)
         }
         DispatchQueue.global().async {
-            self.task.currentDirectoryPath = currentDirectoryPath
-            print("Running " + command + " in " + self.task.currentDirectoryPath)
+            print("Running " + command + " in " + currentDirectoryPath)
             // No shell is involved: the command is split here and executed directly, so nothing in it is expanded or run as code
             guard let arguments = Shell.splitArguments(command), let executable = arguments.first else {
                 callback(-1, String(format: NSLocalizedString("Shell.unsupportedCommand", comment: ""), command))
                 return
             }
             var cancelled = false
+            var alreadyLaunched = false
             do {
                 // Checked together with the launch: a kill that comes first must keep the command from starting at all
                 try self.launchLock.withLock {
@@ -54,20 +55,30 @@ class Shell {
                         cancelled = true
                         return
                     }
-                    guard !self.task.isRunning else {
-                        self.completion.leave()
+                    // A Process can be launched once: launching it again raises an exception instead of throwing
+                    guard !self.launched else {
+                        alreadyLaunched = true
                         return
                     }
-                    self.setupStandardOutput()
-                    self.setupStandardError()
+                    self.launched = true
+                    self.task.currentDirectoryPath = currentDirectoryPath
+                    self.task.standardOutput = self.pipe_out
+                    self.task.standardError = self.pipe_err
+                    self.capture(self.pipe_out, into: self.stdout)
+                    self.capture(self.pipe_err, into: self.stderr)
 
                     self.task.executableURL = Shell.resolveExecutable(executable, currentDirectoryPath)
                     self.task.arguments = Array(arguments.dropFirst())
 
-                    self.task.terminationHandler = { _ in
+                    self.task.terminationHandler = { task in
+                        task.terminationHandler = nil
+                        // The last output may still be in the pipes; a child left running could keep them open, so this is bounded
+                        let deadline = DispatchTime.now() + 2
+                        if self.streamClosed.wait(timeout: deadline) == .success {
+                            _ = self.streamClosed.wait(timeout: deadline)
+                        }
                         self.pipe_err.fileHandleForReading.readabilityHandler = nil
                         self.pipe_out.fileHandleForReading.readabilityHandler = nil
-                        self.pipe_in.fileHandleForWriting.writeabilityHandler = nil
                         if let pidFilePath = self.pidFilePath {
                             // A command that exits right away gets here while its pid file is being written: removing it must come last
                             self.launchLock.withLock {
@@ -85,10 +96,17 @@ class Shell {
                 }
                 if cancelled {
                     callback(0, nil)
+                } else if alreadyLaunched {
+                    callback(-1, String(format: NSLocalizedString("Shell.alreadyLaunched", comment: ""), command))
                 }
             } catch {
                 print(error.localizedDescription)
-                self.stderr.append(contentsOf: error.localizedDescription)
+                self.task.terminationHandler = nil
+                self.pipe_err.fileHandleForReading.readabilityHandler = nil
+                self.pipe_out.fileHandleForReading.readabilityHandler = nil
+                self.outputLock.withLock {
+                    self.stderr.text.append(error.localizedDescription)
+                }
                 callback(-1, error.localizedDescription)
             }
         }
@@ -121,22 +139,16 @@ class Shell {
         completion.wait()
     }
 
-    func writeToStandardInput(_ command: String) {
-        if let data = command.data(using: .utf8) {
-            pipe_in.fileHandleForWriting.write(data)
-        }
-    }
-
     func readFromStandardOutput() -> String {
-        stdout
+        outputLock.withLock { stdout.text }
     }
 
     func readFromStandardError() -> String {
-        stderr
+        outputLock.withLock { stderr.text }
     }
 
     func readFromConsole() -> String {
-        output
+        outputLock.withLock { output }
     }
 
     static func splitArguments(_ command: String) -> [String]? {
@@ -260,29 +272,53 @@ class Shell {
         return URL(fileURLWithPath: executable, relativeTo: URL(fileURLWithPath: currentDirectoryPath, isDirectory: true))
     }
 
-    private func setupStandardOutput() {
-        task.standardOutput = pipe_out
-        pipe_out.fileHandleForReading.readabilityHandler = { fileHandle in
-            let availableData = fileHandle.availableData
-            let newOutput = String(data: availableData, encoding: .utf8)
-            if let out = newOutput, !out.isEmpty {
-                self.stdout.append(contentsOf: out)
-                self.output.append(contentsOf: out)
-                self.outputHandler?(out)
+    static func completeUTF8Length(_ data: Data) -> Int {
+        var index = data.endIndex
+        var continuationBytes = 0
+        while index > data.startIndex, continuationBytes < 3 {
+            index -= 1
+            let byte = data[index]
+            if byte & 0xC0 != 0x80 {
+                let length = byte >= 0xF0 ? 4 : byte >= 0xE0 ? 3 : byte >= 0xC0 ? 2 : 1
+                return length > continuationBytes + 1 ? index - data.startIndex : data.count
+            }
+            continuationBytes += 1
+        }
+        return data.count
+    }
+
+    private func capture(_ pipe: Pipe, into captured: CapturedOutput) {
+        pipe.fileHandleForReading.readabilityHandler = { fileHandle in
+            let data = fileHandle.availableData
+            let (text, closed) = self.append(data, to: captured)
+            if !text.isEmpty {
+                self.outputHandler?(text)
+            }
+            if closed {
+                fileHandle.readabilityHandler = nil
+                self.streamClosed.signal()
             }
         }
     }
 
-    private func setupStandardError() {
-        task.standardError = pipe_err
-        pipe_err.fileHandleForReading.readabilityHandler = { fileHandle in
-            let availableData = fileHandle.availableData
-            let newOutput = String(data: availableData, encoding: .utf8)
-            if let out = newOutput, !out.isEmpty {
-                self.stderr.append(contentsOf: out)
-                self.output.append(contentsOf: out)
-                self.outputHandler?(out)
-            }
+    private func append(_ data: Data, to captured: CapturedOutput) -> (text: String, closed: Bool) {
+        outputLock.withLock {
+            guard !captured.closed else { return ("", false) }
+            captured.pending.append(data)
+            // A chunk can end in the middle of a multi-byte character: its first bytes wait for the next chunk
+            let length = data.isEmpty ? captured.pending.count : Shell.completeUTF8Length(captured.pending)
+            let text = String(decoding: captured.pending.prefix(length), as: UTF8.self)
+            captured.pending = Data(captured.pending.dropFirst(length))
+            captured.text.append(text)
+            output.append(text)
+            captured.closed = data.isEmpty
+            return (text, data.isEmpty)
         }
     }
+}
+
+private final class CapturedOutput {
+    var text = ""
+    var pending = Data()
+    var closed = false
 }

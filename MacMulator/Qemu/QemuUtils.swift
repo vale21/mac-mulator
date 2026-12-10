@@ -419,7 +419,7 @@ class QemuUtils {
 
             let shell2 = Shell()
             shell2.runCommand("system_profiler SPHardwareDataType -json", virtualMachine.path, uponCompletion: { terminationCode, errorMessage in
-                let json = shell2.stdout
+                let json = shell2.readFromStandardOutput()
                 print(json)
                 let jsonData = json.data(using: .utf8)!
 
