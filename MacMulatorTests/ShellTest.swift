@@ -208,7 +208,8 @@ class ShellTest: XCTestCase {
         shell.runCommand("/bin/sleep 30", temporaryDirectory.path, uponCompletion: { _, _ in completed.fulfill() })
 
         XCTAssertTrue(waitUntil { FileManager.default.fileExists(atPath: pidFile) })
-        XCTAssertEqual(String(shell.task.processIdentifier), try String(contentsOfFile: pidFile, encoding: .utf8))
+        let startTime = try XCTUnwrap(Shell.processInfo(shell.task.processIdentifier)).startTime
+        XCTAssertEqual(Shell.pidFileContents(shell.task.processIdentifier, startTime), try String(contentsOfFile: pidFile, encoding: .utf8))
 
         shell.kill()
         wait(for: [completed], timeout: 10)
@@ -229,17 +230,27 @@ class ShellTest: XCTestCase {
     }
 
     func testTerminateOrphanedProcessKillsProcessesAdoptedByLaunchd() throws {
-        let shell = Shell()
-        let completed = expectation(description: "sh")
-        shell.runCommand("/bin/sh -c '/bin/sleep 30 > /dev/null 2>&1 & echo $!'", temporaryDirectory.path, uponCompletion: { _, _ in completed.fulfill() })
-        wait(for: [completed], timeout: 10)
-        let orphan = try XCTUnwrap(pid_t(shell.readFromStandardOutput().trimmingCharacters(in: .whitespacesAndNewlines)))
+        let orphan = try startOrphanedSleep()
         let pidFile = temporaryDirectory.appendingPathComponent("orphan.pid").path
-        try String(orphan).write(toFile: pidFile, atomically: true, encoding: .utf8)
+        try Shell.pidFileContents(orphan, XCTUnwrap(Shell.processInfo(orphan)).startTime).write(toFile: pidFile, atomically: true, encoding: .utf8)
 
         Shell.terminateOrphanedProcess(pidFilePath: pidFile, namePrefix: "sleep")
 
         XCTAssertNotEqual(0, Darwin.kill(orphan, 0))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: pidFile))
+    }
+
+    func testTerminateOrphanedProcessSparesProcessesThatReusedThePid() throws {
+        let orphan = try startOrphanedSleep()
+        defer { Darwin.kill(orphan, SIGKILL) }
+        var startTime = try XCTUnwrap(Shell.processInfo(orphan)).startTime
+        startTime.tv_sec -= 60
+        let pidFile = temporaryDirectory.appendingPathComponent("reused.pid").path
+        try Shell.pidFileContents(orphan, startTime).write(toFile: pidFile, atomically: true, encoding: .utf8)
+
+        Shell.terminateOrphanedProcess(pidFilePath: pidFile, namePrefix: "sleep")
+
+        XCTAssertEqual(0, Darwin.kill(orphan, 0))
         XCTAssertFalse(FileManager.default.fileExists(atPath: pidFile))
     }
 
@@ -266,6 +277,14 @@ class ShellTest: XCTestCase {
         Shell.terminateOrphanedProcess(pidFilePath: pidFile, namePrefix: "qemu-system")
 
         XCTAssertFalse(FileManager.default.fileExists(atPath: pidFile))
+    }
+
+    private func startOrphanedSleep() throws -> pid_t {
+        let shell = Shell()
+        let completed = expectation(description: "sh")
+        shell.runCommand("/bin/sh -c '/bin/sleep 30 > /dev/null 2>&1 & echo $!'", temporaryDirectory.path, uponCompletion: { _, _ in completed.fulfill() })
+        wait(for: [completed], timeout: 10)
+        return try XCTUnwrap(pid_t(shell.readFromStandardOutput().trimmingCharacters(in: .whitespacesAndNewlines)))
     }
 
     private func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) -> Bool {

@@ -50,8 +50,8 @@ class Shell {
                         callback(self.task.terminationStatus, self.task.terminationStatus != 0 ? self.readFromStandardError() : nil)
                     }
                     try self.task.run()
-                    if let pidFilePath = self.pidFilePath {
-                        try? String(self.task.processIdentifier).write(toFile: pidFilePath, atomically: true, encoding: .utf8)
+                    if let pidFilePath = self.pidFilePath, let info = Shell.processInfo(self.task.processIdentifier) {
+                        try? Shell.pidFileContents(self.task.processIdentifier, info.startTime).write(toFile: pidFilePath, atomically: true, encoding: .utf8)
                     }
                 }
             } catch {
@@ -165,8 +165,10 @@ class Shell {
 
     static func terminateOrphanedProcess(pidFilePath: String, namePrefix: String, timeout: TimeInterval = 5) {
         guard let contents = try? String(contentsOfFile: pidFilePath, encoding: .utf8) else { return }
-        if let processIdentifier = pid_t(contents.trimmingCharacters(in: .whitespacesAndNewlines)), processIdentifier > 1,
-           let info = processInfo(processIdentifier), info.name.hasPrefix(namePrefix)
+        // The start time tells the recorded process apart from a later one that reused its pid
+        if let processIdentifier = pid_t(contents.split(separator: " ").first ?? ""), processIdentifier > 1,
+           let info = processInfo(processIdentifier), info.name.hasPrefix(namePrefix),
+           contents.trimmingCharacters(in: .whitespacesAndNewlines) == pidFileContents(processIdentifier, info.startTime)
         {
             // Only a process adopted by launchd was left behind: otherwise this MacMulator is still running it
             guard info.parent == 1 else { return }
@@ -181,13 +183,17 @@ class Shell {
         try? FileManager.default.removeItem(atPath: pidFilePath)
     }
 
-    private static func processInfo(_ processIdentifier: pid_t) -> (name: String, parent: pid_t)? {
+    static func pidFileContents(_ processIdentifier: pid_t, _ startTime: timeval) -> String {
+        String(processIdentifier) + " " + String(startTime.tv_sec) + "." + String(startTime.tv_usec)
+    }
+
+    static func processInfo(_ processIdentifier: pid_t) -> (name: String, parent: pid_t, startTime: timeval)? {
         var info = kinfo_proc()
         var size = MemoryLayout<kinfo_proc>.stride
         var mib: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_PID, processIdentifier]
         guard sysctl(&mib, u_int(mib.count), &info, &size, nil, 0) == 0, size > 0 else { return nil }
         let name = withUnsafeBytes(of: info.kp_proc.p_comm) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
-        return (name, info.kp_eproc.e_ppid)
+        return (name, info.kp_eproc.e_ppid, info.kp_proc.p_starttime)
     }
 
     private static func waitForExit(_ processIdentifier: pid_t, timeout: TimeInterval) -> Bool {
