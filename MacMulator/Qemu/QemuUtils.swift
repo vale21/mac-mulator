@@ -390,8 +390,7 @@ class QemuUtils {
         })
     }
 
-    static func populateOpenCoreConfig(virtualMachine: VirtualMachine, uponCompletion callback: @escaping (Int32, String?) -> Void) {
-        let fileManager = FileManager.default
+    static func populateOpenCoreConfig(virtualMachine: VirtualMachine, uponCompletion callback: @escaping (Error?) -> Void) {
         // Templates drop the OpenCore drive record along with its image, so register it again for QemuRunner.
         if !virtualMachine.containsVirtualDrive(virtualMachine.path + "/opencore-0.img") {
             let openCore = VirtualDrive(
@@ -404,67 +403,25 @@ class QemuUtils {
             virtualMachine.addVirtualDrive(openCore)
             virtualMachine.writeToPlist()
         }
-        if fileManager.fileExists(atPath: virtualMachine.path + "/opencore-0.img") {
-            try? fileManager.removeItem(atPath: virtualMachine.path + "/opencore-0.img")
-        }
-        let sourceURL = URL(fileURLWithPath: Bundle.main.path(forResource: QemuConstants.OPENCORE + ".zip", ofType: nil)!)
-        let destinationURL = URL(fileURLWithPath: virtualMachine.path)
-        try? fileManager.unzipItem(at: sourceURL, to: destinationURL, skipCRC32: true)
+        let vmPath = virtualMachine.path
+        let screenResolution = Utils.getResolutionOnly(virtualMachine.displayResolution)
 
-        // Rename unzipped image and clean up garbage empty folder
-        try? fileManager.moveItem(atPath: virtualMachine.path + "/" + QemuConstants.OPENCORE + ".img", toPath: virtualMachine.path + "/opencore-0.img")
-        try? fileManager.removeItem(at: URL(fileURLWithPath: virtualMachine.path + "/__MACOSX"))
-        let shell = Shell()
-        shell.runCommand("hdiutil attach -noverify " + Utils.shellQuote(virtualMachine.path + "/opencore-0.img"), virtualMachine.path) { terminationCode, errorMessage in
-
-            let shell2 = Shell()
-            shell2.runCommand("system_profiler SPHardwareDataType -json", virtualMachine.path, uponCompletion: { terminationCode, errorMessage in
-                let json = shell2.readFromStandardOutput()
-                print(json)
-                let jsonData = json.data(using: .utf8)!
-
-                var systemProfilerData: SystemProfilerData?
-                do {
-                    systemProfilerData = try JSONDecoder().decode(SystemProfilerData.self, from: jsonData)
-                } catch {
-                    print("ERROR while reading System Profiler data: " + error.localizedDescription)
-                }
-
-                let machineDetails = systemProfilerData?.SPHardwareDataType[0]
-
-                let shell3 = Shell()
-                shell3.runCommand("cp /Volumes/OPENCORE/EFI/OC/config.plist /Volumes/OPENCORE/EFI/OC/config.plist.template", virtualMachine.path, uponCompletion: { terminationCode, errorMessage in
-                    do {
-                        var plistContent = try String(contentsOfFile: "/Volumes/OPENCORE/EFI/OC/config.plist.template")
-
-                        print("Replacing screen resolution in OpenCore config...")
-                        plistContent = plistContent.replacingOccurrences(of: "{screenResolution}", with: Utils.getResolutionOnly(virtualMachine.displayResolution))
-
-                        print("Replacing product name in OpenCore config...")
-                        plistContent = plistContent.replacingOccurrences(of: "{macProductName}", with: machineDetails?.machine_model ?? "MacPro7,1")
-
-                        print("Replacing serial number in OpenCore config...")
-                        plistContent = plistContent.replacingOccurrences(of: "{serialNumber}", with: machineDetails?.serial_number ?? "ABCDEFG")
-
-                        print("Replacing hardware UUID in OpenCore config...")
-                        plistContent = plistContent.replacingOccurrences(of: "{hardwareUUID}", with: machineDetails?.platform_UUID ?? "000-000")
-
-                        print("Writing to plist...")
-                        try plistContent.write(toFile: "/Volumes/OPENCORE/EFI/OC/config.plist", atomically: false, encoding: .utf8)
-
-                        let shell4 = Shell()
-                        shell4.runCommand("hdiutil detach /Volumes/OPENCORE -force", virtualMachine.path, uponCompletion: { terminationCode, errorMessage in
-                            callback(terminationCode, errorMessage)
-                        })
-                    } catch {
-                        print("ERROR while reading/writing OpenCore config.plist: " + error.localizedDescription)
-                    }
-                })
-            })
+        DispatchQueue.global(qos: .userInitiated).async {
+            var failure: Error?
+            do {
+                try writeOpenCoreImage(vmPath, screenResolution)
+            } catch {
+                print("ERROR while preparing OpenCore image: " + error.localizedDescription)
+                try? FileManager.default.removeItem(atPath: vmPath + "/opencore-0.img")
+                failure = error
+            }
+            DispatchQueue.main.async {
+                callback(failure)
+            }
         }
     }
 
-    static func removeOpenCoreConfig(virtualMachine: VirtualMachine, uponCompletion _: @escaping (Int32) -> Void) {
+    static func removeOpenCoreConfig(virtualMachine: VirtualMachine) {
         try? FileManager.default.removeItem(at: URL(fileURLWithPath: virtualMachine.path + "/opencore-0.img"))
     }
 
@@ -560,6 +517,35 @@ class QemuUtils {
 
     static func requiresOpenCore(_ vm: VirtualMachine) -> Bool {
         vm.os == QemuConstants.OS_MAC && vm.architecture == QemuConstants.ARCH_X64 // || (vm.subtype == QemuConstants.SUB_WINDOWS_11 && vm.architecture == QemuConstants.ARCH_X64)
+    }
+
+    private static func writeOpenCoreImage(_ vmPath: String, _ screenResolution: String) throws {
+        let fileManager = FileManager.default
+        let imagePath = vmPath + "/opencore-0.img"
+        guard let zipPath = Bundle.main.path(forResource: QemuConstants.OPENCORE + ".zip", ofType: nil) else {
+            throw CocoaError(.fileNoSuchFile)
+        }
+        if fileManager.fileExists(atPath: imagePath) {
+            try fileManager.removeItem(atPath: imagePath)
+        }
+        let unzippedPath = vmPath + "/" + QemuConstants.OPENCORE + ".img"
+        try? fileManager.removeItem(atPath: unzippedPath)
+        try fileManager.unzipItem(at: URL(fileURLWithPath: zipPath), to: URL(fileURLWithPath: vmPath), skipCRC32: true)
+
+        // Rename unzipped image and clean up garbage empty folder
+        try? fileManager.removeItem(at: URL(fileURLWithPath: vmPath + "/__MACOSX"))
+        try fileManager.moveItem(atPath: unzippedPath, toPath: imagePath)
+
+        let machineDetails = HostMachineDetails()
+        // Patched in place: mounting the image with hdiutil is not allowed in the App Sandbox
+        let image = try FatImage(path: imagePath)
+        let configPath = "EFI/OC/config.plist"
+        let config = try String(decoding: image.readFile(configPath), as: UTF8.self)
+            .replacingOccurrences(of: "{screenResolution}", with: screenResolution)
+            .replacingOccurrences(of: "{macProductName}", with: machineDetails.model ?? "MacPro7,1")
+            .replacingOccurrences(of: "{serialNumber}", with: machineDetails.serialNumber ?? "ABCDEFG")
+            .replacingOccurrences(of: "{hardwareUUID}", with: machineDetails.platformUUID ?? "000-000")
+        try image.writeFile(configPath, Data(config.utf8))
     }
 
     private static func buildNumber(of version: String) -> Int? {

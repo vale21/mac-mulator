@@ -265,6 +265,9 @@
 "EditVmnetNetworkViewController.subnetLabel" = "Sous-réseau (CIDR) :";
 "EditVmnetNetworkViewController.subnetOverlaps" = "Le sous-réseau %1$@ chevauche le sous-réseau du réseau %2$@ (%3$@). Les réseaux doivent utiliser des plages d'adresses distinctes, car le Mac hôte possède une adresse sur chacun d'eux.";
 "EditVmnetNetworkViewController.subnetOverlapsHost" = "Le sous-réseau %1$@ chevauche le réseau de l'interface %2$@ du Mac (%3$@). L'utiliser couperait la connexion du Mac à ce réseau.";
+"FatImage.diskFull" = "L'espace libre dans l'image est insuffisant.";
+"FatImage.fileNotFound" = "Le fichier %@ est introuvable dans l'image.";
+"FatImage.unsupportedFormat" = "Le format de l'image n'est pas pris en charge.";
 "MacOSVirtualMachineDelegate.stoppedByGuest" = "Le système invité a arrêté la machine virtuelle.";
 "MacOSVirtualMachineDelegate.stoppedWithError" = "La machine virtuelle s’est arrêtée avec une erreur : %@";
 "ManageSnapshotViewController.couldNotDeleteSnapshot" = "Impossible de supprimer l’instantané";
@@ -399,6 +402,7 @@
 "RootViewController.forciblyClosing" = "Des machines virtuelles sont en cours d’exécution.\nFermer MacMulator forcera leur arrêt immédiat.\nIl est fortement recommandé d’éteindre les VM proprement via le système d’exploitation invité, sinon vous risquez de perdre des données non enregistrées.\n\nVoulez-vous continuer ?";
 "RootViewController.vmConvertedToApple" = "La machine virtuelle a été convertie avec succès au format Apple.";
 "RootViewController.vmConvertedToQemu" = "La machine virtuelle a été convertie avec succès au format QEMU.";
+"StartVMViewController.openCoreFailed" = "L'image de démarrage OpenCore n'a pas pu être préparée : %@";
 "StartVMViewController.startVMLabel" = "Démarrage de la VM. Veuillez patienter...";
 "TerminalSessionWindowController.serialConsoleTitle" = "%@ - Console série - MacMulator";
 "TerminalSessionWindowController.sessionEnded" = "[Session terminée. Fermez la fenêtre.]";
