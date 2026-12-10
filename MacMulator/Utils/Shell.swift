@@ -22,6 +22,8 @@ class Shell {
 
     var pidFilePath: String?
 
+    var willWritePidFile: (() -> Void)?
+
     var isKillRequested: Bool {
         launchLock.withLock { killRequested }
     }
@@ -67,13 +69,17 @@ class Shell {
                         self.pipe_out.fileHandleForReading.readabilityHandler = nil
                         self.pipe_in.fileHandleForWriting.writeabilityHandler = nil
                         if let pidFilePath = self.pidFilePath {
-                            try? FileManager.default.removeItem(atPath: pidFilePath)
+                            // A command that exits right away gets here while its pid file is being written: removing it must come last
+                            self.launchLock.withLock {
+                                try? FileManager.default.removeItem(atPath: pidFilePath)
+                            }
                         }
 
                         callback(self.task.terminationStatus, self.task.terminationStatus != 0 ? self.readFromStandardError() : nil)
                     }
                     try self.task.run()
                     if let pidFilePath = self.pidFilePath, let info = Shell.processInfo(self.task.processIdentifier) {
+                        self.willWritePidFile?()
                         try? Shell.pidFileContents(self.task.processIdentifier, info.startTime).write(toFile: pidFilePath, atomically: true, encoding: .utf8)
                     }
                 }

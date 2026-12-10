@@ -216,6 +216,20 @@ class ShellTest: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: pidFile))
     }
 
+    func testCommandExitingBeforeItsPidFileIsWrittenLeavesNoPidFile() throws {
+        let pidFile = temporaryDirectory.appendingPathComponent("short.pid").path
+        let shell = Shell()
+        shell.pidFilePath = pidFile
+        // The command exits while its pid file is about to be written
+        shell.willWritePidFile = { usleep(500_000) }
+        let completed = expectation(description: "sleep")
+        shell.runCommand("/bin/sleep 0.05", temporaryDirectory.path, uponCompletion: { _, _ in completed.fulfill() })
+        wait(for: [completed], timeout: 10)
+        usleep(700_000)
+
+        XCTAssertFalse(FileManager.default.fileExists(atPath: pidFile))
+    }
+
     func testKillEscalatesToSigkillWhenSigtermIsIgnored() throws {
         let shell = Shell()
         let completed = expectation(description: "perl")
