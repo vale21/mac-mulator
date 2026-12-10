@@ -28,8 +28,14 @@ class Shell {
 
     private let launchLock = NSLock()
     private var killRequested = false
+    private let completion = DispatchGroup()
 
-    func runCommand(_ command: String, _ currentDirectoryPath: String, uponCompletion callback: @escaping (Int32, String?) -> Void) {
+    func runCommand(_ command: String, _ currentDirectoryPath: String, uponCompletion completionHandler: @escaping (Int32, String?) -> Void) {
+        completion.enter()
+        let callback = { (code: Int32, message: String?) in
+            self.completion.leave()
+            completionHandler(code, message)
+        }
         DispatchQueue.global().async {
             self.task.currentDirectoryPath = currentDirectoryPath
             print("Running " + command + " in " + self.task.currentDirectoryPath)
@@ -46,7 +52,10 @@ class Shell {
                         cancelled = true
                         return
                     }
-                    guard !self.task.isRunning else { return }
+                    guard !self.task.isRunning else {
+                        self.completion.leave()
+                        return
+                    }
                     self.setupStandardOutput()
                     self.setupStandardError()
 
@@ -100,6 +109,10 @@ class Shell {
 
     func waitForCommand() {
         task.waitUntilExit()
+    }
+
+    func waitUntilFinished() {
+        completion.wait()
     }
 
     func writeToStandardInput(_ command: String) {

@@ -247,6 +247,32 @@ class ShellTest: XCTestCase {
         XCTAssertTrue(shell.isKillRequested)
     }
 
+    func testWaitUntilFinishedReturnsOnceTheKilledCommandExited() throws {
+        let shell = Shell()
+        shell.runCommand("/bin/sleep 30", temporaryDirectory.path, uponCompletion: { _, _ in })
+        XCTAssertTrue(waitUntil { shell.isRunning() })
+
+        shell.kill()
+        shell.waitUntilFinished()
+
+        XCTAssertFalse(shell.isRunning())
+    }
+
+    func testWaitUntilFinishedReturnsWhenTheCommandDidNotStart() throws {
+        let neverRun = Shell()
+        neverRun.waitUntilFinished()
+
+        let failed = Shell()
+        failed.runCommand("/nonexistent/executable", temporaryDirectory.path, uponCompletion: { _, _ in })
+        failed.waitUntilFinished()
+
+        let cancelled = Shell()
+        cancelled.kill()
+        cancelled.runCommand("/bin/sleep 30", temporaryDirectory.path, uponCompletion: { _, _ in })
+        cancelled.waitUntilFinished()
+        XCTAssertFalse(cancelled.isRunning())
+    }
+
     func testTerminateOrphanedProcessKillsProcessesAdoptedByLaunchd() throws {
         let orphan = try startOrphanedSleep()
         let pidFile = temporaryDirectory.appendingPathComponent("orphan.pid").path

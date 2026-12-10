@@ -643,7 +643,9 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
     }
 
     private func stopTpm() {
+        // Until swtpm exits, it holds the lock on the TPM state: the VM can be restarted only after
         tpmShell?.kill()
+        tpmShell?.waitUntilFinished()
     }
 
     private func stopNetwork() {

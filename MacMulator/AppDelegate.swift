@@ -459,7 +459,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                         NSApp.reply(toApplicationShouldTerminate: true)
                     }
                     rootController.killAllRunningVMs(uponCompletion: reply)
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 10, execute: reply)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 15, execute: reply)
                     return .terminateLater
                 }
             }
