@@ -30,6 +30,7 @@ class EditVMViewControllerVideo: NSViewController, NSComboBoxDataSource, NSCombo
     var adaptersList: [String] = []
     var displaysList: [String] = []
     var vmLocked = false
+    private var updatingView = false
 
     func setVirtualMachine(_ vm: VirtualMachine) {
         virtualMachine = vm
@@ -124,7 +125,8 @@ class EditVMViewControllerVideo: NSViewController, NSComboBoxDataSource, NSCombo
     }
 
     func comboBoxSelectionDidChange(_ notification: Notification) {
-        if let virtualMachine {
+        // selectItem(at:) in updateView posts this notification too: only user selections change the VM
+        if !updatingView, let virtualMachine {
             if (notification.object as! NSComboBox) == videoAdapterComboBox {
                 virtualMachine.videoDevice = adaptersList[videoAdapterComboBox.indexOfSelectedItem]
             } else if (notification.object as! NSComboBox) == qemuDisplayComboBox {
@@ -143,10 +145,12 @@ class EditVMViewControllerVideo: NSViewController, NSComboBoxDataSource, NSCombo
                 qemuVideoBox.isHidden = true
             } else if let virtualMachine {
                 qemuVideoBox.isHidden = false
+                updatingView = true
                 videoAdapterComboBox.reloadData()
                 videoAdapterComboBox.selectItem(at: adaptersList.firstIndex(of: virtualMachine.videoDevice ?? Utils.getVideoForSubType(virtualMachine.os, virtualMachine.subtype)) ?? 0)
                 qemuDisplayComboBox.reloadData()
                 qemuDisplayComboBox.selectItem(at: displaysList.firstIndex(of: virtualMachine.qemuDisplay ?? Utils.getDisplayForSubType(virtualMachine.os, virtualMachine.subtype)) ?? 0)
+                updatingView = false
 
                 if virtualMachine.os == QemuConstants.OS_MAC {
                     videoAdapterComboBox.isEnabled = false
