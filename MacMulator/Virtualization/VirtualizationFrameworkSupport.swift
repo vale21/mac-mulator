@@ -8,6 +8,29 @@
 import Cocoa
 import Virtualization
 
+enum VirtualizationFrameworkError: LocalizedError {
+    case mainDriveNotFound
+    case driveUnavailable(path: String, reason: String)
+    case vmFileUnreadable(fileName: String)
+    case restoreImageUnsupported
+    case diskCreationFailed(reason: String)
+
+    var errorDescription: String? {
+        switch self {
+        case .mainDriveNotFound:
+            NSLocalizedString("VirtualizationFrameworkError.mainDriveNotFound", comment: "")
+        case let .driveUnavailable(path, reason):
+            String(format: NSLocalizedString("VirtualizationFrameworkError.driveUnavailable", comment: ""), path, reason)
+        case let .vmFileUnreadable(fileName):
+            String(format: NSLocalizedString("VirtualizationFrameworkError.vmFileUnreadable", comment: ""), fileName)
+        case .restoreImageUnsupported:
+            NSLocalizedString("VirtualizationFrameworkError.restoreImageUnsupported", comment: "")
+        case let .diskCreationFailed(reason):
+            String(format: NSLocalizedString("VirtualizationFrameworkError.diskCreationFailed", comment: ""), reason)
+        }
+    }
+}
+
 class VirtualizationFrameworkSupport {
     static let RESTORE_IMAGE_NAME = "macos-restore-image.ipsw"
     static let AUXILIARY_STORAGE_NAME = "auxiliary-storage"
@@ -71,7 +94,7 @@ class VirtualizationFrameworkSupport {
     }
 
     /// Asks to install Rosetta, then installs it: the system shows its own authorization prompt and downloads it.
-    static func installRosetta(window: NSWindow, vm: VirtualMachine, message: String, uponCompletion: @escaping (Bool) -> Void) {
+    static func installRosetta(window: NSWindow?, vm: VirtualMachine, message: String, uponCompletion: @escaping (Bool) -> Void) {
         #if arch(arm64)
             if #available(macOS 14.0, *) {
                 Utils.showPrompt(window: window, style: NSAlert.Style.informational, message: message, completionHandler: { response in

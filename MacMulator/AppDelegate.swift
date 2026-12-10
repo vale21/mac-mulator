@@ -113,7 +113,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                     if let runner = runner as? QemuRunner {
                         runner.detachUSBImageFromVM(virtualDrive: driveToRemove!) { error in
                             if let error {
-                                Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.couldNotDetachImage", comment: ""), path, error.localizedDescription), virtualMachine: virtualMachine)
+                                Utils.showAlert(window: NSApp.mainWindow, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.couldNotDetachImage", comment: ""), path, error.localizedDescription), virtualMachine: virtualMachine)
                             }
                         }
                     } else if #available(macOS 15.0, *), let runner = runner as? VirtualizationFrameworkVirtualMachineRunner {
@@ -164,7 +164,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         else { return }
         let toolsName = MacMulatorConstants.MACMULATOR_TOOLS
         guard Bundle.main.path(forResource: QemuUtils.macMulatorToolsArchive(for: virtualMachine), ofType: nil) != nil else {
-            Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.toolsNotFound", comment: ""), toolsName), virtualMachine: virtualMachine)
+            Utils.showAlert(window: NSApp.mainWindow, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.toolsNotFound", comment: ""), toolsName), virtualMachine: virtualMachine)
             return
         }
         let imagePath = QemuUtils.macMulatorToolsImagePath(for: virtualMachine)
@@ -180,7 +180,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
         let showFailure = { (error: Error) in
             self.toolsInstallsInProgress.remove(virtualMachine.id)
-            Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.couldNotAttachTools", comment: ""), toolsName, error.localizedDescription), virtualMachine: virtualMachine)
+            Utils.showAlert(window: NSApp.mainWindow, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.couldNotAttachTools", comment: ""), toolsName, error.localizedDescription), virtualMachine: virtualMachine)
         }
 
         // Not added to the drives of the VM: the image is only needed until the tools are installed
@@ -199,7 +199,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                             showFailure(error)
                         } else {
                             self.toolsInstallsInProgress.remove(virtualMachine.id)
-                            Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.informational, message: String(format: NSLocalizedString(attachedMessage, comment: ""), toolsName), virtualMachine: virtualMachine)
+                            Utils.showAlert(window: NSApp.mainWindow, style: NSAlert.Style.informational, message: String(format: NSLocalizedString(attachedMessage, comment: ""), toolsName), virtualMachine: virtualMachine)
                         }
                     }
                 }
@@ -229,11 +229,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     @IBAction func addSharedFolderMenuBarClicked(_: Any) {
         Utils.showDirectorySelector(uponSelection: { panel in
             if let path = panel.url?.path, let virtualMachine = rootController?.currentVm {
-                if Utils.isSharedFoldersLimitReached(virtualMachine, window: NSApp.mainWindow!) {
+                if Utils.isSharedFoldersLimitReached(virtualMachine, window: NSApp.mainWindow) {
                     return
                 }
                 if virtualMachine.containsSharedFolder(path) {
-                    Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.informational, message: String(format: NSLocalizedString("EditVMViewControllerSharedFolders.folderAlreadyShared", comment: ""), path), virtualMachine: virtualMachine)
+                    Utils.showAlert(window: NSApp.mainWindow, style: NSAlert.Style.informational, message: String(format: NSLocalizedString("EditVMViewControllerSharedFolders.folderAlreadyShared", comment: ""), path), virtualMachine: virtualMachine)
                     return
                 }
                 virtualMachine.addSharedFolder(SharedFolder(path: path, readOnly: false))
@@ -261,9 +261,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 if let vm = rootController?.currentVm {
                     do {
                         try ImportExportHerlper.exportVmToParallels(vm: vm, destinationPath: panel.url!.path)
-                        Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.informational, message: NSLocalizedString("AppDelegate.exportToParallelsComplete", comment: ""), virtualMachine: vm)
+                        Utils.showAlert(window: NSApp.mainWindow, style: NSAlert.Style.informational, message: NSLocalizedString("AppDelegate.exportToParallelsComplete", comment: ""), virtualMachine: vm)
                     } catch {
-                        Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.exportFailed", comment: ""), error.localizedDescription), virtualMachine: vm)
+                        Utils.showAlert(window: NSApp.mainWindow, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.exportFailed", comment: ""), error.localizedDescription), virtualMachine: vm)
                     }
                 }
             })
@@ -277,7 +277,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                     let vm = try ImportExportHerlper.importVmFromParallels(sourcePath: panel.url!.path)
                     rootController?.addVirtualMachine(vm)
                 } catch {
-                    Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.importFailed", comment: ""), error.localizedDescription), virtualMachine: nil)
+                    Utils.showAlert(window: NSApp.mainWindow, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.importFailed", comment: ""), error.localizedDescription), virtualMachine: nil)
                 }
             })
         }
@@ -377,7 +377,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             }
             return true
         } else {
-            Utils.showAlert(window: sender.mainWindow!, style: NSAlert.Style.warning, message: String(format: NSLocalizedString("AppDelegate.cannotOpenFile", comment: ""), filename), virtualMachine: nil)
+            Utils.showAlert(window: sender.mainWindow, style: NSAlert.Style.warning, message: String(format: NSLocalizedString("AppDelegate.cannotOpenFile", comment: ""), filename), virtualMachine: nil)
             return false
         }
     }
@@ -617,8 +617,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     func removeSavedVM(_ savedVM: String, deleteFiles: Bool) {
         let vmToRemove = Utils.unescape(savedVM)
-        let index = (savedVMs?.firstIndex(of: vmToRemove))!
-        savedVMs?.remove(at: index)
+        if let index = savedVMs?.firstIndex(of: vmToRemove) {
+            savedVMs?.remove(at: index)
+        }
 
         if deleteFiles {
             do {
@@ -858,7 +859,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func attachUSBImage(_ path: String, to virtualMachine: VirtualMachine) {
         if virtualMachine.drives.contains(where: { $0.path == path }) {
-            Utils.showAlert(window: NSApp.mainWindow!, style: NSAlert.Style.informational, message: String(format: NSLocalizedString("EditVMViewControllerHardware.imageAlreadyLoaded", comment: ""), path), virtualMachine: nil)
+            Utils.showAlert(window: NSApp.mainWindow, style: NSAlert.Style.informational, message: String(format: NSLocalizedString("EditVMViewControllerHardware.imageAlreadyLoaded", comment: ""), path), virtualMachine: nil)
             return
         }
 
@@ -867,7 +868,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let mediaType = Utils.isQemuVirtualMachine(virtualMachine) && isDiscImage ? QemuConstants.MEDIATYPE_USB_CDROM : QemuConstants.MEDIATYPE_USB
         let newDrive = VirtualDrive(
             path: path,
-            name: mediaType + "-0",
+            name: mediaType + "-" + String(Utils.computeNextDriveIndex(virtualMachine, mediaType)),
             format: QemuConstants.FORMAT_RAW,
             mediaType: mediaType,
             size: 0

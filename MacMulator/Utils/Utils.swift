@@ -112,7 +112,7 @@ class Utils {
         }
     }
 
-    static func showAlert(window: NSWindow, style: NSAlert.Style, message: String, virtualMachine: VirtualMachine?) {
+    static func showAlert(window: NSWindow?, style: NSAlert.Style, message: String, virtualMachine: VirtualMachine?) {
         let alert = NSAlert()
 
         if let virtualMachine {
@@ -122,10 +122,10 @@ class Utils {
         alert.alertStyle = style
         alert.messageText = message
         alert.addButton(withTitle: NSLocalizedString("Utils.ok", comment: ""))
-        alert.beginSheetModal(for: window)
+        present(alert, window: window, completionHandler: nil)
     }
 
-    static func showAlert(window: NSWindow, style: NSAlert.Style, message: String, completionHandler handler: ((NSApplication.ModalResponse) -> Void)? = nil, virtualMachine: VirtualMachine?) {
+    static func showAlert(window: NSWindow?, style: NSAlert.Style, message: String, completionHandler handler: ((NSApplication.ModalResponse) -> Void)? = nil, virtualMachine: VirtualMachine?) {
         let alert = NSAlert()
 
         if let virtualMachine {
@@ -135,10 +135,10 @@ class Utils {
         alert.alertStyle = style
         alert.messageText = message
         alert.addButton(withTitle: NSLocalizedString("Utils.ok", comment: ""))
-        alert.beginSheetModal(for: window, completionHandler: handler)
+        present(alert, window: window, completionHandler: handler)
     }
 
-    static func showPrompt(window: NSWindow, style: NSAlert.Style, message: String, completionHandler handler: ((NSApplication.ModalResponse) -> Void)? = nil, virtualMachine: VirtualMachine?) {
+    static func showPrompt(window: NSWindow?, style: NSAlert.Style, message: String, completionHandler handler: ((NSApplication.ModalResponse) -> Void)? = nil, virtualMachine: VirtualMachine?) {
         let alert = NSAlert()
 
         if let virtualMachine {
@@ -149,7 +149,15 @@ class Utils {
         alert.messageText = message
         alert.addButton(withTitle: NSLocalizedString("Utils.ok", comment: ""))
         alert.addButton(withTitle: NSLocalizedString("Utils.calcel", comment: ""))
-        alert.beginSheetModal(for: window, completionHandler: handler)
+        present(alert, window: window, completionHandler: handler)
+    }
+
+    private static func present(_ alert: NSAlert, window: NSWindow?, completionHandler handler: ((NSApplication.ModalResponse) -> Void)?) {
+        if let window = window ?? NSApp.mainWindow ?? (NSApp.delegate as? AppDelegate)?.rootController?.view.window {
+            alert.beginSheetModal(for: window, completionHandler: handler)
+        } else {
+            handler?(alert.runModal())
+        }
     }
 
     static func showPrompt(window: NSWindow, style: NSAlert.Style, message: String, virtualMachine: VirtualMachine?) -> NSApplication.ModalResponse {
@@ -766,8 +774,8 @@ class Utils {
         var index = 0
         if let vm = virtualMachine {
             for drive in vm.drives {
-                if drive.mediaType == mediaType {
-                    let driveIndex = Int(drive.name.split(separator: "-")[1])! // split disk-x at the index of - and take the second part
+                // The index is after the last "-": media types like usb-cdrom contain one too
+                if drive.mediaType == mediaType, let driveIndex = drive.name.split(separator: "-").last.flatMap({ Int($0) }) {
                     if driveIndex >= index {
                         index = driveIndex + 1
                     }
@@ -979,7 +987,7 @@ class Utils {
         sharedFoldersBackend(vm) == .virtFS ? virtFSSharesLimit(vm) : nil
     }
 
-    static func isSharedFoldersLimitReached(_ vm: VirtualMachine, window: NSWindow) -> Bool {
+    static func isSharedFoldersLimitReached(_ vm: VirtualMachine, window: NSWindow?) -> Bool {
         guard let limit = sharedFoldersLimit(vm), (vm.sharedFolders?.count ?? 0) >= limit else { return false }
         showAlert(window: window, style: NSAlert.Style.informational, message: String(format: NSLocalizedString("EditVMViewControllerSharedFolders.limitReached", comment: ""), limit), virtualMachine: vm)
         return true
@@ -1454,8 +1462,11 @@ class Utils {
                 if !Utils.driveExists(drive) {
                     Utils.showPrompt(window: window, style: NSAlert.Style.warning, message: String(format: NSLocalizedString("Utils.unexistingDrive", comment: ""), drive.path), completionHandler: {
                         response in if response.rawValue == Utils.ALERT_RESP_OK {
-                            virtualMachine.drives.remove(at: virtualMachine.drives.firstIndex(where: { vd in vd.name == drive.name })!)
-                            virtualMachine.writeToPlist()
+                            // Several drives can have the same name (e.g. usb-0)
+                            if let index = virtualMachine.drives.firstIndex(where: { $0 === drive }) {
+                                virtualMachine.drives.remove(at: index)
+                                virtualMachine.writeToPlist()
+                            }
                         }
                     }, virtualMachine: virtualMachine)
                 }

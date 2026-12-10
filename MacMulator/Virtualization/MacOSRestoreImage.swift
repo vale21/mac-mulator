@@ -48,15 +48,23 @@ class MacOSRestoreImage: NSObject {
                     return
                 }
 
+                guard let localURL else {
+                    completionHandler(URLError(.cannotCreateFile))
+                    return
+                }
+
                 if !self.canceled {
-                    guard (try? FileManager.default.moveItem(at: localURL!, to: URL(fileURLWithPath: self.vm.path + "/" + VirtualizationFrameworkMacOSSupport.RESTORE_IMAGE_NAME))) != nil else {
-                        fatalError("Failed to move downloaded restore image to \(URL(fileURLWithPath: self.vm.path + "/" + VirtualizationFrameworkMacOSSupport.RESTORE_IMAGE_NAME)).")
+                    do {
+                        try FileManager.default.moveItem(at: localURL, to: URL(fileURLWithPath: self.vm.path + "/" + VirtualizationFrameworkMacOSSupport.RESTORE_IMAGE_NAME))
+                    } catch {
+                        completionHandler(error)
+                        return
                     }
 
                     completionHandler(nil)
                 } else {
                     NSLog("Operation aborted.")
-                    guard (try? FileManager.default.removeItem(at: localURL!)) != nil else {
+                    guard (try? FileManager.default.removeItem(at: localURL)) != nil else {
                         NSLog("Failed to clean up restore image")
                         return
                     }

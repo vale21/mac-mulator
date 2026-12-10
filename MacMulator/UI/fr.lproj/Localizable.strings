@@ -547,6 +547,12 @@
 "QemuDiskImageManager.cannotWriteImage" = "Impossible d'écrire %@.";
 "VirtualizationFrameworkVirtualMachineRunner.resumeFailed" = "Impossible de reprendre %1$@ : %2$@";
 "VirtualizationFrameworkVirtualMachineRunner.startFailed" = "Impossible de démarrer %1$@ : %2$@";
+"VirtualizationFrameworkVirtualMachineRunner.saveFailed" = "Impossible d’enregistrer l’état de %1$@, qui reste donc en cours d’exécution : %2$@";
+"VirtualizationFrameworkError.mainDriveNotFound" = "La VM n’a pas de disque dur. Ajoutez-en un dans l’onglet Matériel de ses réglages.";
+"VirtualizationFrameworkError.driveUnavailable" = "Impossible d’ouvrir le disque %1$@ : %2$@";
+"VirtualizationFrameworkError.vmFileUnreadable" = "Le fichier %@ de la VM est manquant ou endommagé.";
+"VirtualizationFrameworkError.restoreImageUnsupported" = "Cette version de macOS ne peut pas être installée sur ce Mac. Choisissez une version de macOS qui n’est pas plus récente que celle de ce Mac.";
+"VirtualizationFrameworkError.diskCreationFailed" = "Impossible de créer le disque dur de la VM. %@";
 "VirtualizationFrameworkVirtualMachineRunner.rosettaNotInstalled" = "%@ est configurée pour exécuter des binaires x86_64, mais Rosetta n’est pas installé sur ce Mac. Voulez-vous l’installer maintenant ? Si vous annulez, la VM démarre sans la prise en charge x86_64.";
 "VirtualizationFrameworkSupport.rosettaInstallFailed" = "Impossible d’installer Rosetta : %@";
 "VirtualizationFrameworkVirtualMachineRunner.vmnetUnsupported" = "Impossible de démarrer %@ : elle utilise un réseau Avancé (vmnet), qui nécessite macOS 26 ou version ultérieure. Pour l'exécuter sur ce Mac, choisissez un autre mode réseau dans ses réglages Réseau, ou désactivez le réseau.";

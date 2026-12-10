@@ -117,17 +117,14 @@ class VirtualMachineContainerViewController: RunningVMManagerViewController {
     }
 
     func takeScreenshot() {
-        let win = view.window
-        if let window = win {
-            do {
-                let inf = CGFloat(FP_INFINITE)
-                let null = CGRect(x: inf, y: inf, width: 0, height: 0)
-                let cgImage = CGWindowListCreateImage(null, .optionIncludingWindow, CGWindowID(window.windowNumber), .bestResolution)
-                let image = NSImage(cgImage: cgImage!, size: view.bounds.size)
-                let imageRep = NSBitmapImageRep(data: image.tiffRepresentation!)
-                let pngData = imageRep?.representation(using: .png, properties: [:])
-                try pngData?.write(to: URL(fileURLWithPath: virtualMachine!.path + "/" + MacMulatorConstants.SCREENSHOT_FILE_NAME))
-            } catch {}
-        }
+        // No image for a minimized or off-screen window
+        guard let window = view.window, let virtualMachine else { return }
+        let inf = CGFloat(FP_INFINITE)
+        let null = CGRect(x: inf, y: inf, width: 0, height: 0)
+        guard let cgImage = CGWindowListCreateImage(null, .optionIncludingWindow, CGWindowID(window.windowNumber), .bestResolution) else { return }
+        let image = NSImage(cgImage: cgImage, size: view.bounds.size)
+        guard let tiffData = image.tiffRepresentation else { return }
+        let pngData = NSBitmapImageRep(data: tiffData)?.representation(using: .png, properties: [:])
+        try? pngData?.write(to: URL(fileURLWithPath: virtualMachine.path + "/" + MacMulatorConstants.SCREENSHOT_FILE_NAME))
     }
 }
