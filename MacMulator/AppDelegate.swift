@@ -428,6 +428,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // Probing QEMU spawns many processes and the cache is locked meanwhile: do it off the main thread,
         // so that the window renders immediately, and load the VMs once the capabilities are cached.
         DispatchQueue.global(qos: .userInitiated).async {
+            // Qemu processes left behind by a MacMulator that crashed still hold the disk images and the CPU
+            for path in vmPaths {
+                QemuRunner.terminateOrphanedProcesses(forVMAt: path)
+            }
             _ = QemuCapabilitiesReporter.getInstance(forQemuPath: qemuPath)
             for path in vmPaths {
                 if FileManager.default.fileExists(atPath: path + "/" + MacMulatorConstants.INFO_PLIST), let vm = VirtualMachine.readFromPlist(path, MacMulatorConstants.INFO_PLIST) {
@@ -447,7 +451,16 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 if response.rawValue != Utils.ALERT_RESP_OK {
                     return NSApplication.TerminateReply.terminateCancel
                 } else {
-                    rootController.killAllRunningVMs()
+                    // Quitting right away would leave behind the Qemu processes that are still shutting down
+                    var replied = false
+                    let reply = {
+                        guard !replied else { return }
+                        replied = true
+                        NSApp.reply(toApplicationShouldTerminate: true)
+                    }
+                    rootController.killAllRunningVMs(uponCompletion: reply)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 15, execute: reply)
+                    return .terminateLater
                 }
             }
         }

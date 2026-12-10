@@ -278,6 +278,14 @@ class QemuUtils {
         socketPath("qm", vmPath)
     }
 
+    static func qemuPidFilePath(forVMAt vmPath: String) -> String {
+        temporaryPath("qm", vmPath, "pid")
+    }
+
+    static func tpmPidFilePath(forVMAt vmPath: String) -> String {
+        temporaryPath("tp", vmPath, "pid")
+    }
+
     static func virtFSShares(for vm: VirtualMachine) -> [QemuVirtFSShare] {
         // MacMulator Tools for Linux mounts every "mm." tag at /mnt/MacMulator/<name>. Tags are limited to 31 bytes
         let prefix = "mm."
@@ -564,8 +572,12 @@ class QemuUtils {
     }
 
     private static func socketPath(_ prefix: String, _ vmPath: String) -> String {
+        temporaryPath(prefix, vmPath, "sock")
+    }
+
+    private static func temporaryPath(_ prefix: String, _ vmPath: String, _ pathExtension: String) -> String {
         // Socket paths are limited to 103 bytes: the VM folder can be longer, and the sandbox temporary folder already takes ~70
         let hash = Utils.stableHash(vmPath)
-        return NSTemporaryDirectory() + prefix + "-" + String(UInt32(truncatingIfNeeded: hash ^ (hash >> 32)), radix: 16) + ".sock"
+        return NSTemporaryDirectory() + prefix + "-" + String(UInt32(truncatingIfNeeded: hash ^ (hash >> 32)), radix: 16) + "." + pathExtension
     }
 }

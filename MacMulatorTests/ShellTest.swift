@@ -200,6 +200,162 @@ class ShellTest: XCTestCase {
         XCTAssertNotNil(result.message)
     }
 
+    func testRunCommandWritesThePidFileWhileRunning() throws {
+        let pidFile = temporaryDirectory.appendingPathComponent("sleep.pid").path
+        let shell = Shell()
+        shell.pidFilePath = pidFile
+        let completed = expectation(description: "sleep")
+        shell.runCommand("/bin/sleep 30", temporaryDirectory.path, uponCompletion: { _, _ in completed.fulfill() })
+
+        XCTAssertTrue(waitUntil { FileManager.default.fileExists(atPath: pidFile) })
+        let startTime = try XCTUnwrap(Shell.processInfo(shell.task.processIdentifier)).startTime
+        XCTAssertEqual(Shell.pidFileContents(shell.task.processIdentifier, startTime), try String(contentsOfFile: pidFile, encoding: .utf8))
+
+        shell.kill()
+        wait(for: [completed], timeout: 10)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: pidFile))
+    }
+
+    func testCommandExitingBeforeItsPidFileIsWrittenLeavesNoPidFile() throws {
+        let pidFile = temporaryDirectory.appendingPathComponent("short.pid").path
+        let shell = Shell()
+        shell.pidFilePath = pidFile
+        // The command exits while its pid file is about to be written
+        shell.willWritePidFile = { usleep(500_000) }
+        let completed = expectation(description: "sleep")
+        shell.runCommand("/bin/sleep 0.05", temporaryDirectory.path, uponCompletion: { _, _ in completed.fulfill() })
+        wait(for: [completed], timeout: 10)
+        usleep(700_000)
+
+        XCTAssertFalse(FileManager.default.fileExists(atPath: pidFile))
+    }
+
+    func testKillEscalatesToSigkillWhenSigtermIsIgnored() throws {
+        let shell = Shell()
+        let completed = expectation(description: "perl")
+        shell.runCommand("/usr/bin/perl -e '$SIG{TERM} = \"IGNORE\"; print \"ready\\n\"; $| = 1; sleep 30'", temporaryDirectory.path, uponCompletion: { _, _ in completed.fulfill() })
+        XCTAssertTrue(waitUntil { shell.readFromStandardOutput().contains("ready") })
+
+        shell.kill(escalatingAfter: 0.5)
+
+        wait(for: [completed], timeout: 10)
+        XCTAssertEqual(.uncaughtSignal, shell.task.terminationReason)
+        XCTAssertEqual(SIGKILL, shell.task.terminationStatus)
+    }
+
+    func testKillBeforeLaunchKeepsTheCommandFromStarting() throws {
+        let marker = temporaryDirectory.appendingPathComponent("started")
+        let shell = Shell()
+        shell.kill()
+        let completed = expectation(description: "touch")
+        var result: (code: Int32, message: String?) = (-1, "")
+        shell.runCommand("/usr/bin/touch " + Utils.shellQuote(marker.path), temporaryDirectory.path, uponCompletion: { code, message in
+            result = (code, message)
+            completed.fulfill()
+        })
+
+        wait(for: [completed], timeout: 10)
+        XCTAssertEqual(0, result.code)
+        XCTAssertNil(result.message)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: marker.path))
+        XCTAssertTrue(shell.isKillRequested)
+    }
+
+    func testWaitUntilFinishedReturnsOnceTheKilledCommandExited() throws {
+        let shell = Shell()
+        shell.runCommand("/bin/sleep 30", temporaryDirectory.path, uponCompletion: { _, _ in })
+        XCTAssertTrue(waitUntil { shell.isRunning() })
+
+        shell.kill()
+        shell.waitUntilFinished()
+
+        XCTAssertFalse(shell.isRunning())
+    }
+
+    func testWaitUntilFinishedReturnsWhenTheCommandDidNotStart() throws {
+        let neverRun = Shell()
+        neverRun.waitUntilFinished()
+
+        let failed = Shell()
+        failed.runCommand("/nonexistent/executable", temporaryDirectory.path, uponCompletion: { _, _ in })
+        failed.waitUntilFinished()
+
+        let cancelled = Shell()
+        cancelled.kill()
+        cancelled.runCommand("/bin/sleep 30", temporaryDirectory.path, uponCompletion: { _, _ in })
+        cancelled.waitUntilFinished()
+        XCTAssertFalse(cancelled.isRunning())
+    }
+
+    func testTerminateOrphanedProcessKillsProcessesAdoptedByLaunchd() throws {
+        let orphan = try startOrphanedSleep()
+        let pidFile = temporaryDirectory.appendingPathComponent("orphan.pid").path
+        try Shell.pidFileContents(orphan, XCTUnwrap(Shell.processInfo(orphan)).startTime).write(toFile: pidFile, atomically: true, encoding: .utf8)
+
+        Shell.terminateOrphanedProcess(pidFilePath: pidFile, namePrefix: "sleep")
+
+        XCTAssertNotEqual(0, Darwin.kill(orphan, 0))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: pidFile))
+    }
+
+    func testTerminateOrphanedProcessSparesProcessesThatReusedThePid() throws {
+        let orphan = try startOrphanedSleep()
+        defer { Darwin.kill(orphan, SIGKILL) }
+        var startTime = try XCTUnwrap(Shell.processInfo(orphan)).startTime
+        startTime.tv_sec -= 60
+        let pidFile = temporaryDirectory.appendingPathComponent("reused.pid").path
+        try Shell.pidFileContents(orphan, startTime).write(toFile: pidFile, atomically: true, encoding: .utf8)
+
+        Shell.terminateOrphanedProcess(pidFilePath: pidFile, namePrefix: "sleep")
+
+        XCTAssertEqual(0, Darwin.kill(orphan, 0))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: pidFile))
+    }
+
+    func testTerminateOrphanedProcessSparesProcessesStillOwned() throws {
+        let shell = Shell()
+        let pidFile = temporaryDirectory.appendingPathComponent("owned.pid").path
+        shell.pidFilePath = pidFile
+        let completed = expectation(description: "sleep")
+        shell.runCommand("/bin/sleep 30", temporaryDirectory.path, uponCompletion: { _, _ in completed.fulfill() })
+        XCTAssertTrue(waitUntil { FileManager.default.fileExists(atPath: pidFile) })
+
+        Shell.terminateOrphanedProcess(pidFilePath: pidFile, namePrefix: "sleep")
+
+        XCTAssertTrue(shell.isRunning())
+        XCTAssertTrue(FileManager.default.fileExists(atPath: pidFile))
+        shell.kill()
+        wait(for: [completed], timeout: 10)
+    }
+
+    func testTerminateOrphanedProcessRemovesStalePidFiles() throws {
+        let pidFile = temporaryDirectory.appendingPathComponent("stale.pid").path
+        try "99999999".write(toFile: pidFile, atomically: true, encoding: .utf8)
+
+        Shell.terminateOrphanedProcess(pidFilePath: pidFile, namePrefix: "qemu-system")
+
+        XCTAssertFalse(FileManager.default.fileExists(atPath: pidFile))
+    }
+
+    private func startOrphanedSleep() throws -> pid_t {
+        let shell = Shell()
+        let completed = expectation(description: "sh")
+        shell.runCommand("/bin/sh -c '/bin/sleep 30 > /dev/null 2>&1 & echo $!'", temporaryDirectory.path, uponCompletion: { _, _ in completed.fulfill() })
+        wait(for: [completed], timeout: 10)
+        return try XCTUnwrap(pid_t(shell.readFromStandardOutput().trimmingCharacters(in: .whitespacesAndNewlines)))
+    }
+
+    private func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while !condition() {
+            if Date() >= deadline {
+                return false
+            }
+            usleep(50000)
+        }
+        return true
+    }
+
     private func runCommand(_ command: String) -> (code: Int32, message: String?) {
         let completed = expectation(description: command)
         var result: (code: Int32, message: String?) = (0, nil)

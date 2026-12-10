@@ -807,13 +807,6 @@ class VirtualMachineViewController: NSViewController {
 
     private func startVM_internal(_ runner: any VirtualMachineRunner, _ inRecovery: Bool, _ vm: VirtualMachine) {
         do {
-            if vm.subtype == QemuConstants.SUB_WINDOWS_11 {
-                let swTpmPath = QemuUtils.getQemuPath(for: vm)
-                let shell = Shell()
-                shell.runCommand(Utils.shellQuote(Utils.unescape(swTpmPath) + "/swtpm") + " socket --tpmstate dir=" + Utils.shellQuote(vm.path + "/tpm") + "  --ctrl type=unixio,path=" + Utils.shellQuote(QemuUtils.tpmSocketPath(forVMAt: vm.path)) + "  --log level=20 --tpm2", vm.path, uponCompletion: { _, _ in
-                    print("swtpm done")
-                })
-            }
             try runner.runVM(recoveryMode: inRecovery, uponCompletion: {
                 result, virtualMachine in
                 self.completionhandler(result: result, virtualMachine: virtualMachine)
