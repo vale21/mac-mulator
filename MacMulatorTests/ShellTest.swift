@@ -287,6 +287,66 @@ class ShellTest: XCTestCase {
         XCTAssertFalse(cancelled.isRunning())
     }
 
+    func testRunCommandReturnsAllTheOutputOnCompletion() throws {
+        let shell = Shell()
+        let completed = expectation(description: "perl")
+        var message: String?
+        shell.runCommand("/usr/bin/perl -e 'print \"o\" x 200000; print STDERR \"e\" x 200000; print STDERR \"end\"; exit 3'", temporaryDirectory.path, uponCompletion: { _, errorMessage in
+            message = errorMessage
+            completed.fulfill()
+        })
+        wait(for: [completed], timeout: 10)
+
+        XCTAssertEqual(200_000, shell.readFromStandardOutput().count)
+        XCTAssertEqual(200_003, shell.readFromStandardError().count)
+        XCTAssertTrue(try XCTUnwrap(message).hasSuffix("end"))
+        XCTAssertEqual(400_003, shell.readFromConsole().count)
+    }
+
+    func testRunCommandKeepsMultiByteCharactersSplitAcrossChunks() throws {
+        let shell = Shell()
+        let completed = expectation(description: "perl")
+        var chunks: [String] = []
+        shell.outputHandler = { chunks.append($0) }
+        shell.runCommand("/usr/bin/perl -e '$| = 1; print \"\\xC3\"; select(undef, undef, undef, 0.3); print \"\\xA8\\xE2\\x82\"; select(undef, undef, undef, 0.3); print \"\\xAC\"'", temporaryDirectory.path, uponCompletion: { _, _ in completed.fulfill() })
+        wait(for: [completed], timeout: 10)
+
+        XCTAssertEqual("è€", shell.readFromStandardOutput())
+        XCTAssertEqual("è€", chunks.joined())
+    }
+
+    func testRunCommandCompletesWhenTheShellWasAlreadyLaunched() throws {
+        let shell = Shell()
+        let first = expectation(description: "first")
+        shell.runCommand("/bin/sleep 30", temporaryDirectory.path, uponCompletion: { _, _ in first.fulfill() })
+        XCTAssertTrue(waitUntil { shell.isRunning() })
+
+        let second = expectation(description: "second")
+        var result: (code: Int32, message: String?) = (0, nil)
+        shell.runCommand("/bin/sleep 30", temporaryDirectory.path, uponCompletion: { code, message in
+            result = (code, message)
+            second.fulfill()
+        })
+        wait(for: [second], timeout: 10)
+
+        XCTAssertEqual(-1, result.code)
+        XCTAssertNotNil(result.message)
+        shell.kill()
+        wait(for: [first], timeout: 10)
+        shell.waitUntilFinished()
+    }
+
+    func testCompleteUTF8LengthLeavesOutIncompleteCharacters() throws {
+        XCTAssertEqual(0, Shell.completeUTF8Length(Data()))
+        XCTAssertEqual(3, Shell.completeUTF8Length(Data("abc".utf8)))
+        XCTAssertEqual(3, Shell.completeUTF8Length(Data([0x61, 0xC3, 0xA8])))
+        XCTAssertEqual(1, Shell.completeUTF8Length(Data([0x61, 0xC3])))
+        XCTAssertEqual(1, Shell.completeUTF8Length(Data([0x61, 0xE2, 0x82])))
+        XCTAssertEqual(4, Shell.completeUTF8Length(Data([0x61, 0xE2, 0x82, 0xAC])))
+        XCTAssertEqual(0, Shell.completeUTF8Length(Data([0xF0, 0x9F, 0x98])))
+        XCTAssertEqual(4, Shell.completeUTF8Length(Data([0xF0, 0x9F, 0x98, 0x80])))
+    }
+
     func testTerminateOrphanedProcessKillsProcessesAdoptedByLaunchd() throws {
         let orphan = try startOrphanedSleep()
         let pidFile = temporaryDirectory.appendingPathComponent("orphan.pid").path

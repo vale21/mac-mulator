@@ -410,6 +410,7 @@
 "Utils.genericError" = "L’exécutable Qemu fourni est défectueux ou non pris en charge";
 "Utils.unsupportedCommandSyntax" = "Commande Qemu incorrecte fournie : elle doit être une simple ligne de commande Qemu, avec tous les guillemets fermés et sans opérateurs, substitutions ou variables du shell (comme ;, |, &, $ ou `).\n\nCommande fournie : %@";
 "Shell.unsupportedCommand" = "Impossible d’exécuter la commande, car elle contient une syntaxe du shell non prise en charge : %@";
+"Shell.alreadyLaunched" = "Impossible d’exécuter la commande, car une autre commande a déjà été lancée dans le même shell : %@";
 "Utils.hostArchitectureNotGood" = "La VM ne peut pas démarrer car il s’agit d’une VM %@ qui ne peut pas fonctionner sur un Mac %@.";
 "Utils.hour" = "heure";
 "Utils.hours" = "heures";

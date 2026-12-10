@@ -410,6 +410,7 @@
 "Utils.genericError" = "Das angegebene Qemu-Programm ist beschädigt oder nicht unterstützt";
 "Utils.unsupportedCommandSyntax" = "Falscher Qemu-Befehl angegeben: Er muss eine einfache Qemu-Befehlszeile sein, mit geschlossenen Anführungszeichen und ohne Shell-Operatoren, Ersetzungen oder Variablen (wie ;, |, &, $ oder `).\n\nAngegebener Befehl: %@";
 "Shell.unsupportedCommand" = "Der Befehl kann nicht ausgeführt werden, da er nicht unterstützte Shell-Syntax enthält: %@";
+"Shell.alreadyLaunched" = "Der Befehl kann nicht ausgeführt werden, da in derselben Shell bereits ein anderer Befehl gestartet wurde: %@";
 "Utils.hostArchitectureNotGood" = "Die VM kann nicht gestartet werden, da es sich um eine %@-VM handelt, die nicht auf einem %@-Mac laufen kann.";
 "Utils.hour" = "Stunde";
 "Utils.hours" = "Stunden";

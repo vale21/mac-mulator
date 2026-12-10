@@ -410,6 +410,7 @@
 "Utils.genericError" = "L'eseguibile Qemu fornito è corrotto o non supportato.";
 "Utils.unsupportedCommandSyntax" = "Il comando Qemu fornito è errato: deve essere una semplice riga di comando Qemu, con tutte le virgolette chiuse e senza operatori, sostituzioni o variabili della shell (come ;, |, &, $ o `).\n\nIl comando fornito è: %@";
 "Shell.unsupportedCommand" = "Impossibile eseguire il comando, perché contiene sintassi della shell non supportata: %@";
+"Shell.alreadyLaunched" = "Impossibile eseguire il comando, perché un altro comando è già stato avviato nella stessa shell: %@";
 "Utils.hostArchitectureNotGood" = "La VM non può essere avviata perché è una VM %@ VM e non può essere eseguita su un Mac %@.";
 "Utils.hour" = "ora";
 "Utils.hours" = "ore";
