@@ -124,7 +124,6 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
                 return
             }
         }
-        QemuRunner.terminateOrphanedProcesses(forVMAt: managedVm.path)
         do {
             try startNetwork()
         } catch {
@@ -136,6 +135,8 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
             try QemuRunner.validateQemuCommand(command: command, globalQemuPath: qemuPath, configuredQemuPath: QemuUtils.getQemuPath(for: managedVm)) {
                 validationResult, error in
                 if validationResult {
+                    // Called back once qemu-img exits, so the wait for orphans to exit is off the main thread
+                    QemuRunner.terminateOrphanedProcesses(forVMAt: self.managedVm.path)
                     self.startTpm()
                     self.shell.pidFilePath = QemuUtils.qemuPidFilePath(forVMAt: self.managedVm.path)
                     self.shell.runCommand(command, self.managedVm.path, uponCompletion: { result, _ in
