@@ -17,6 +17,7 @@ struct HostSensorsSnapshot: Equatable {
         enum State: String {
             case charging
             case discharging
+            case notCharging = "not_charging"
             case charged
         }
 
@@ -117,16 +118,29 @@ class HostSensorsReader {
             let current = description[kIOPSCurrentCapacityKey] as? Int ?? 0
             let maximum = description[kIOPSMaxCapacityKey] as? Int ?? 100
             let percent = maximum > 0 ? min(100, max(0, Int((Double(current) / Double(maximum) * 100).rounded()))) : 0
-            let onAC = description[kIOPSPowerSourceStateKey] as? String == kIOPSACPowerValue
+            let registry = readSmartBattery()
+            // The registry has the state of the charger before IOPowerSources does: IsCharging follows by a few seconds
+            let onAC = registry.externalConnected ?? (description[kIOPSPowerSourceStateKey] as? String == kIOPSACPowerValue)
             let isCharging = description[kIOPSIsChargingKey] as? Bool ?? false
             let isCharged = description[kIOPSIsChargedKey] as? Bool ?? false
 
-            let state: HostSensorsSnapshot.Battery.State = isCharged ? .charged : (isCharging ? .charging : .discharging)
+            let state: HostSensorsSnapshot.Battery.State = if !onAC {
+                .discharging
+            } else if isCharged {
+                .charged
+            } else if isCharging || registry.notChargingReason == 0 {
+                // Just plugged in: the battery only says that it charges after a few seconds, and has no reason not to
+                .charging
+            } else {
+                // On AC and not charging, for example while it is held at the limit of the optimized charging
+                .notCharging
+            }
             var battery = HostSensorsSnapshot.Battery(percent: percent, state: state)
             // IOPowerSources reports -1 while it is still estimating
             if state == .discharging, let minutes = description[kIOPSTimeToEmptyKey] as? Int, minutes >= 0 { battery.minutesToEmpty = minutes }
             if state == .charging, let minutes = description[kIOPSTimeToFullChargeKey] as? Int, minutes >= 0 { battery.minutesToFull = minutes }
-            readSmartBattery(into: &battery)
+            battery.cycleCount = registry.cycleCount
+            battery.temperature = registry.temperature
             snapshot.battery = battery
             snapshot.acOnline = onAC
             return
@@ -135,20 +149,29 @@ class HostSensorsReader {
         snapshot.acOnline = true
     }
 
-    /// Cycle count and temperature are only in the registry entry of the battery
-    private func readSmartBattery(into battery: inout HostSensorsSnapshot.Battery) {
+    private struct SmartBatteryDetails {
+        var externalConnected: Bool?
+        var notChargingReason: Int?
+        var cycleCount: Int?
+        var temperature: Double?
+    }
+
+    /// Charger state, cycle count and temperature are only in the registry entry of the battery
+    private func readSmartBattery() -> SmartBatteryDetails {
+        var details = SmartBatteryDetails()
         let service = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("AppleSmartBattery"))
-        guard service != IO_OBJECT_NULL else { return }
+        guard service != IO_OBJECT_NULL else { return details }
         defer { IOObjectRelease(service) }
         func property(_ key: String) -> Any? {
             IORegistryEntryCreateCFProperty(service, key as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue()
         }
-        if let cycles = property("CycleCount") as? Int {
-            battery.cycleCount = cycles
-        }
+        details.externalConnected = property("ExternalConnected") as? Bool
+        details.notChargingReason = (property("ChargerData") as? [String: Any])?["NotChargingReason"] as? Int
+        details.cycleCount = property("CycleCount") as? Int
         // In hundredths of a degree Celsius
         if let temperature = property("Temperature") as? Int, temperature > 0, temperature < 15000 {
-            battery.temperature = Double(temperature) / 100
+            details.temperature = Double(temperature) / 100
         }
+        return details
     }
 }

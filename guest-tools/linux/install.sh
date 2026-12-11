@@ -429,9 +429,10 @@ apply_battery() {
     [ -d "/sys/module/$POWER_MODULE" ] || modprobe "$POWER_MODULE" >/dev/null 2>&1 || return 0
     # The numbers of POWER_SUPPLY_STATUS_*
     case "$battery_state" in
-        charging) status=2 ;;
-        charged) status=5 ;;
-        *) status=3 ;;
+        charging) status=1 ;;
+        not_charging) status=3 ;;
+        charged) status=4 ;;
+        *) status=2 ;;
     esac
     set_power_param ac_online "$ac_online"
     set_power_param battery_status "$status"

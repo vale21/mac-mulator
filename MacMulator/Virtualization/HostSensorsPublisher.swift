@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import IOKit.ps
 import Virtualization
 
 final class HostSensorsPublisher {
@@ -24,6 +25,7 @@ final class HostSensorsPublisher {
     private var timer: DispatchSourceTimer?
     private var connection: VZVirtioSocketConnection?
     private var isConnecting = false
+    private var powerSourceChanges: CFRunLoopSource?
 
     init(socketDevice: @escaping () -> VZVirtioSocketDevice?, isRunning: @escaping () -> Bool) {
         self.socketDevice = socketDevice
@@ -42,14 +44,32 @@ final class HostSensorsPublisher {
         timer.setEventHandler { [weak self] in self?.tick() }
         timer.resume()
         self.timer = timer
+        watchPowerSourceChanges()
     }
 
     func stop() {
         timer?.cancel()
         timer = nil
+        if let powerSourceChanges {
+            CFRunLoopRemoveSource(CFRunLoopGetMain(), powerSourceChanges, .commonModes)
+            self.powerSourceChanges = nil
+        }
         connection?.close()
         connection = nil
         isConnecting = false
+    }
+
+    /// Plugging or unplugging the charger, or a change of the charge, is sent at once and not at the next tick
+    private func watchPowerSourceChanges() {
+        guard powerSourceChanges == nil else { return }
+        let source = IOPSNotificationCreateRunLoopSource({ context in
+            guard let context else { return }
+            Unmanaged<HostSensorsPublisher>.fromOpaque(context).takeUnretainedValue().tick()
+        }, Unmanaged.passUnretained(self).toOpaque())?.takeRetainedValue()
+        if let source {
+            CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
+            powerSourceChanges = source
+        }
     }
 
     private func tick() {

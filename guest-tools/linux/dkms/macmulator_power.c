@@ -29,11 +29,18 @@ static struct power_supply *battery_supply;
 
 static int set_and_notify(const char *value, const struct kernel_param *param)
 {
+	int old = *(int *)param->arg;
 	int ret = param_set_int(value, param);
 
 	if (ret)
 		return ret;
-	/* The parameters are also set on the command line of modprobe, before the supplies exist */
+	/*
+	 * MacMulator sends the same values every few seconds: only a change is an event for udev, UPower and the desktop,
+	 * which otherwise queue up behind the ones that mean something. The parameters are also set on the command line of
+	 * modprobe, before the supplies exist
+	 */
+	if (*(int *)param->arg == old)
+		return 0;
 	if (ac_supply)
 		power_supply_changed(ac_supply);
 	if (battery_supply)
@@ -51,7 +58,7 @@ MODULE_PARM_DESC(ac_online, "1 when the Mac is on AC power");
 module_param_cb(battery_present, &notify_ops, &battery_present, 0644);
 MODULE_PARM_DESC(battery_present, "1 when the Mac has a battery");
 module_param_cb(battery_status, &notify_ops, &battery_status, 0644);
-MODULE_PARM_DESC(battery_status, "POWER_SUPPLY_STATUS_*: 1 unknown, 2 charging, 3 discharging, 4 not charging, 5 full");
+MODULE_PARM_DESC(battery_status, "POWER_SUPPLY_STATUS_*: 0 unknown, 1 charging, 2 discharging, 3 not charging, 4 full");
 module_param_cb(battery_capacity, &notify_ops, &battery_capacity, 0644);
 MODULE_PARM_DESC(battery_capacity, "Charge, in percent");
 module_param_cb(time_to_empty, &notify_ops, &time_to_empty, 0644);
