@@ -10,7 +10,8 @@ import Foundation
 // MacMulator ships in two flavors, selected by the build target through
 // SWIFT_ACTIVE_COMPILATION_CONDITIONS (and GCC_PREPROCESSOR_DEFINITIONS for ObjC):
 //  - ENTHUSIAST: universal binary, not sandboxed, runs Qemu from a user-provided directory.
-//  - APPSTORE:   Apple Silicon only, sandboxed, bundles Qemu inside the app.
+//  - APPSTORE:   universal binary, sandboxed, bundles Qemu inside the app. It has no OpenCore and no SMC key, so its only
+//                macOS guests are the Apple VMs (macOS Monterey and later, on Apple Silicon hosts).
 // Guard against a target that defines both or neither.
 #if APPSTORE && ENTHUSIAST
     #error("Only one of APPSTORE and ENTHUSIAST may be defined for a target")
@@ -88,8 +89,9 @@ class MacMulatorConstants {
     // Apple VMs get the sensors of the Mac (battery and, in the Enthusiast flavor, temperatures and fans) on this vsock
     // port ("MS"), when the tools of the guest listen on it
     static let MACMULATOR_SENSORS_VSOCK_PORT: UInt32 = 0x4D53
-    // Qemu VMs get them on this virtio serial port, which the guest sees as /dev/virtio-ports/<name>
-    static let MACMULATOR_SENSORS_VIRTIO_PORT_NAME = "it.valedev.macmulator.sensors"
+    // Qemu VMs get them on this virtio serial port: /dev/virtio-ports/<name> in Linux, /dev/cu.<name> in macOS.
+    // macOS drops the devices whose name, with "tty." before it, is longer than 31 characters
+    static let MACMULATOR_SENSORS_VIRTIO_PORT_NAME = "macmulator.sensors"
     static let MACMULATOR_TOOLS_VERSION_FILES_MACOS = ["/Library/Application Support/MacMulator Tools/VERSION"]
     static let MACMULATOR_TOOLS_VERSION_FILES_WINDOWS = ["C:\\Program Files (x86)\\MacMulator Tools\\VERSION", "C:\\Program Files\\MacMulator Tools\\VERSION"]
 

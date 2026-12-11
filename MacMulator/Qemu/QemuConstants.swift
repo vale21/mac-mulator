@@ -15,6 +15,8 @@ class QemuConstants {
     static let MEDIATYPE_CDROM = "cdrom"
     static let MEDIATYPE_USB = "usb"
     static let MEDIATYPE_USB_CDROM = "usb-cdrom"
+    // A USB disk that the guest cannot write to, for images that are a disk (not an ISO) and must stay as they are
+    static let MEDIATYPE_USB_READONLY = "usb-readonly"
     static let MEDIATYPE_EFI = "efi"
     static let MEDIATYPE_EFI_VARS = "efi-vars"
     static let MEDIATYPE_EFI_SECURE = "efi-secure"
@@ -262,6 +264,12 @@ class QemuConstants {
     static let ARCH_RISCV64 = "qemu-system-riscv64"
 
     static let URL_APPLE_COM = "https://www.apple.com"
+    #if ENTHUSIAST
+        private static let URL_CLASSIC_MAC = "https://www.macintoshrepository.org"
+    #else
+        // The classic systems are not offered: their profiles only describe VMs made elsewhere
+        private static let URL_CLASSIC_MAC = URL_APPLE_COM
+    #endif
     static let URL_MAC_GOLDEN_GATE = "https://apps.apple.com/it/mac/story/id6794000017"
     static let URL_MAC_TAHOE = "https://apps.apple.com/it/mac/story/id1828531746"
     static let URL_MAC_SEQUOIA = "https://apps.apple.com/it/app/id6596773750"
@@ -278,16 +286,16 @@ class QemuConstants {
     static let URL_MAC_MAVERICKS = "https://support.apple.com/it-it/HT211683"
     static let URL_MAC_MOUNTAIN_LION = "https://support.apple.com/it-it/HT211683"
     static let URL_MAC_LION = "https://support.apple.com/it-it/HT211683"
-    static let URL_MAC_SNOW_LEOPARD = "https://www.macintoshrepository.org"
-    static let URL_MAC_LEOPARD = "https://www.macintoshrepository.org"
-    static let URL_MAC_TIGER = "https://www.macintoshrepository.org"
-    static let URL_MAC_PANTHER = "https://www.macintoshrepository.org"
-    static let URL_MAC_JAGUAR = "https://www.macintoshrepository.org"
-    static let URL_MAC_PUMA = "https://www.macintoshrepository.org"
-    static let URL_MAC_CHEETAH = "https://www.macintoshrepository.org"
-    static let URL_MAC_OS_9 = "https://www.macintoshrepository.org"
-    static let URL_MAC_OS_8 = "https://www.macintoshrepository.org"
-    static let URL_SYSTEM_7 = "https://www.macintoshrepository.org"
+    static let URL_MAC_SNOW_LEOPARD = URL_CLASSIC_MAC
+    static let URL_MAC_LEOPARD = URL_CLASSIC_MAC
+    static let URL_MAC_TIGER = URL_CLASSIC_MAC
+    static let URL_MAC_PANTHER = URL_CLASSIC_MAC
+    static let URL_MAC_JAGUAR = URL_CLASSIC_MAC
+    static let URL_MAC_PUMA = URL_CLASSIC_MAC
+    static let URL_MAC_CHEETAH = URL_CLASSIC_MAC
+    static let URL_MAC_OS_9 = URL_CLASSIC_MAC
+    static let URL_MAC_OS_8 = URL_CLASSIC_MAC
+    static let URL_SYSTEM_7 = URL_CLASSIC_MAC
 
     static let URL_MICROSOFT_COM = "https://www.microsoft.com"
     static let URL_WINDOWS_11 = "https://www.microsoft.com/software-download/windows11"
@@ -438,13 +446,6 @@ class QemuConstants {
         RES_4096_2160: "4K (4096 x 2160)",
         RES_5120_2280: "5K (5120 x 2280)",
         RES_6016_3384: "6K (6016 x 3384)",
-    ]
-
-    static let supportedVMTypes: [String] = [
-        OS_MAC,
-        OS_WIN,
-        OS_LINUX,
-        OS_OTHER,
     ]
 
     static let APPLE_NETWORK_ATTACHMENTS = [
@@ -751,7 +752,10 @@ class QemuConstants {
     static let QEMU_XHCI = "qemu-xhci"
     static let NEC_USB_XHCI = "nec-usb-xhci,id=usb-bus"
     static let RAMFB = "ramfb"
-    static let APPLE_SMC = "isa-applesmc,osk=\"ourhardworkbythesewordsguardedpleasedontsteal(c)AppleComputerInc\""
+    #if ENTHUSIAST
+        // Must not end up in the App Store binary, like the OpenCore image
+        static let APPLE_SMC = "isa-applesmc,osk=\"ourhardworkbythesewordsguardedpleasedontsteal(c)AppleComputerInc\""
+    #endif
     static let VIRTIO_GPU_PCI = "virtio-gpu-pci"
 
     static let SOUND_HDA = "intel-hda"

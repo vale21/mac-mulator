@@ -410,6 +410,7 @@
 "TerminalSessionWindowController.sessionEnded" = "[Session terminée. Fermez la fenêtre.]";
 "TerminalSessionWindowController.sshTitle" = "%@ - SSH - MacMulator";
 "Utils.appleSiliconOnly" = "La machine virtuelle ne peut pas démarrer car elle ne fonctionne que sur le matériel Apple Silicon.";
+"Utils.qemuMacGuestsNotSupported" = "La VM ne peut pas démarrer : cette version de MacMulator n’exécute que macOS Monterey ou ultérieur, et uniquement sur les Mac avec Apple Silicon.";
 "Utils.asifNotSupported" = "La VM ne peut pas démarrée car elle utilise le format d’image ASIF. ASIF nécessite macOS Tahoe ou plus récent.";
 "Utils.calcel" = "Annuler";
 "Utils.executableError" = "Commande Qemu incorrecte fournie : L’exécutable fourni n’est pas un exécutable Qemu valide.\n\nExécutables autorisés : %@.\n\nCommande fournie : %@";

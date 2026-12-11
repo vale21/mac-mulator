@@ -229,6 +229,13 @@ class QemuUtils {
         }
     }
 
+    /// The media type the tools image is attached as. Those of Linux and Windows are ISO images, a CD-ROM drive for the
+    /// guest; the one of macOS is a disk with 512 byte blocks (GPT, HFS+), which macOS cannot read as a CD-ROM. Qemu
+    /// gets it as a read-only disk. Apple VMs attach it read-only whatever the type, and keep the CD-ROM one
+    static func macMulatorToolsMediaType(for vm: VirtualMachine) -> String {
+        vm.os == QemuConstants.OS_MAC && vm.type != MacMulatorConstants.APPLE_VM ? QemuConstants.MEDIATYPE_USB_READONLY : QemuConstants.MEDIATYPE_USB_CDROM
+    }
+
     static func macMulatorToolsVersion() -> String {
         // The tools are built with the app and stamped with its version (scripts/embed_macmulator_tools.sh)
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.0.0"
@@ -520,7 +527,7 @@ class QemuUtils {
     }
 
     static func requiresOpenCore(_ vm: VirtualMachine) -> Bool {
-        vm.os == QemuConstants.OS_MAC && vm.architecture == QemuConstants.ARCH_X64 // || (vm.subtype == QemuConstants.SUB_WINDOWS_11 && vm.architecture == QemuConstants.ARCH_X64)
+        Utils.QEMU_MAC_GUESTS_SUPPORTED && vm.os == QemuConstants.OS_MAC && vm.architecture == QemuConstants.ARCH_X64 // || (vm.subtype == QemuConstants.SUB_WINDOWS_11 && vm.architecture == QemuConstants.ARCH_X64)
     }
 
     private static func writeOpenCoreImage(_ vmPath: String, _ screenResolution: String) throws {

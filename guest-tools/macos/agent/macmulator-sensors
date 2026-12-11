@@ -1,0 +1,63 @@
+#!/bin/sh
+# Shows the sensors of the Mac that MacMulator sends to this VM. "macmulator-sensors --raw" shows the file as it is.
+FILE="${MACMULATOR_SENSORS_FILE:-/var/run/macmulator-host-sensors}"
+if [ ! -r "$FILE" ]; then
+    echo "MacMulator has not sent the sensors of the Mac yet: wait a few seconds, and check that the VM shares them." >&2
+    exit 1
+fi
+if [ "${1:-}" = "--raw" ]; then
+    exec cat "$FILE"
+fi
+AGE=$(($(date +%s) - $(stat -f %m "$FILE")))
+awk -F= -v age="$AGE" '
+BEGIN {
+    names["TC0P"] = "CPU proximity"; names["TC0D"] = "CPU die"; names["TC0E"] = "CPU"; names["TC0F"] = "CPU"
+    names["TCXC"] = "CPU PECI"; names["TCMX"] = "CPU maximum"; names["TCSA"] = "CPU system agent"
+    names["TG0P"] = "GPU proximity"; names["TG1P"] = "GPU 2 proximity"; names["TGDD"] = "GPU die"
+    names["TM0P"] = "Memory proximity"; names["TB0T"] = "Battery 1"; names["TB1T"] = "Battery 2"; names["TB2T"] = "Battery 3"
+    names["TA0P"] = "Ambient"; names["TA0V"] = "Ambient"; names["TW0P"] = "Wi-Fi proximity"; names["Ts0P"] = "Palm rest"
+    names["TPCD"] = "PCH die"
+}
+$1 == "ac.online" { ac = $2 }
+$1 == "battery.present" { present = $2 }
+$1 == "battery.percent" { percent = $2 }
+$1 == "battery.state" { state = $2 }
+$1 == "battery.minutes_to_empty" { empty = $2 }
+$1 == "battery.minutes_to_full" { full = $2 }
+$1 == "battery.cycles" { cycles = $2 }
+$1 == "battery.temperature" { batteryTemp = $2 }
+$1 ~ /^temp\./ { key = substr($1, 6); temps[++temperatureCount] = key; temperature[key] = $2 }
+$1 ~ /^fan\.[0-9]+\.rpm$/ { split($1, part, "."); fans[++fanCount] = part[2]; rpm[part[2]] = $2 }
+$1 ~ /^fan\.[0-9]+\.min$/ { split($1, part, "."); fanMin[part[2]] = $2 }
+$1 ~ /^fan\.[0-9]+\.max$/ { split($1, part, "."); fanMax[part[2]] = $2 }
+END {
+    if (age > 30) {
+        print "Warning: the last update was " age " seconds ago: MacMulator may have stopped sharing the sensors"
+    }
+    if (present == 1) {
+        line = "Battery: " percent "% (" state ")"
+        if (empty != "") line = line ", " empty " min left"
+        if (full != "") line = line ", " full " min to full"
+        if (cycles != "") line = line ", " cycles " cycles"
+        if (batteryTemp != "") line = line ", " batteryTemp " °C"
+        print line
+    } else {
+        print "Battery: none"
+    }
+    print "Power: " (ac == 1 ? "AC" : "battery")
+    if (temperatureCount > 0) {
+        print "Temperatures:"
+        for (i = 1; i <= temperatureCount; i++) {
+            key = temps[i]
+            printf "  %-30s %6.1f °C\n", (key in names) ? names[key] " (" key ")" : key, temperature[key]
+        }
+    }
+    if (fanCount > 0) {
+        print "Fans:"
+        for (i = 1; i <= fanCount; i++) {
+            n = fans[i]
+            range = (n in fanMin && n in fanMax) ? "  (" fanMin[n] "-" fanMax[n] ")" : ""
+            printf "  Fan %s: %s rpm%s\n", n, rpm[n], range
+        }
+    }
+}' "$FILE"

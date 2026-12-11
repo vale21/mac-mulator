@@ -139,7 +139,8 @@ final class HostSensorsPublisher {
         queue.async { [weak self] in
             // The reading may take a while on a Mac with many SMC keys, so it is off the main thread
             guard let self else { return }
-            let result = Self.write(Array(reader.read().serialized().utf8), to: descriptor)
+            // The empty line ends what is left of a snapshot dropped halfway: the header comes on a line of its own
+            let result = Self.write(Array(("\n" + reader.read().serialized()).utf8), to: descriptor)
             if result == .failed {
                 // The guest closed the connection (it restarted, or its tools were removed): connect again
                 DispatchQueue.main.async {
@@ -199,8 +200,8 @@ final class HostSensorsPublisher {
         return descriptor
     }
 
-    /// A snapshot that is only partly written would be read as the start of the next one, so it is written whole or
-    /// dropped. A guest that does not read (the tools are not running) is not an error: the connection stays
+    /// Waits for the guest to make room for the whole snapshot, then gives up on the rest of it. A guest that does not
+    /// read (the tools are not running) is not an error: the connection stays
     private static func write(_ payload: [UInt8], to descriptor: Int32) -> WriteResult {
         var offset = 0
         let deadline = Date().addingTimeInterval(writeTimeout)

@@ -14,7 +14,7 @@ The App Store flavor has its own bundle identifier, so its preference is in anot
 defaults write it.valedev.MacMulator.appstore shareHostSensors -bool NO
 ```
 
-Restart the VM after changing it. Guests: Linux, in Apple VMs and in Qemu VMs, for now.
+Restart the VM after changing it. Guests: Linux (Apple and Qemu VMs) and macOS (Apple VMs, and Intel macOS Qemu VMs). In macOS Apple VMs they are only a file and a command, and the battery in the menu bar. In Intel macOS Qemu VMs the apps that read the SMC see temperatures and fans too.
 
 ## How it works
 
@@ -22,9 +22,9 @@ Restart the VM after changing it. Guests: Linux, in Apple VMs and in Qemu VMs, f
   when the power source changes, a snapshot is written on a connection to the guest, which the publisher keeps open and
   opens again when the guest refuses it or closes it. The transport depends on the VM:
   - Apple VMs: vsock port 19795 (`MACMULATOR_SENSORS_VSOCK_PORT`, "MS").
-  - Qemu VMs: a virtio serial port named `it.valedev.macmulator.sensors` (`-chardev socket,id=sensors0` and
-    `virtserialport`, next to the one of the guest agent), on a unix socket that MacMulator connects to. Only in Linux
-    VMs with a guest agent and without a custom Qemu command, and while the sharing is on.
+  - Qemu VMs: a virtio serial port named `macmulator.sensors` (`-chardev socket,id=sensors0` and
+    `virtserialport`, next to the one of the guest agent), on a unix socket that MacMulator connects to. In Linux and
+    Intel macOS VMs, on any network, without a custom Qemu command, and while the sharing is on when the VM starts.
 - **Battery**: IOPowerSources, plus `AppleSmartBattery` of the registry for cycles and temperature. Allowed in the
   sandbox, so it is in both flavors.
 - **Temperatures and fans**: AppleSMC, through its undocumented user client. The keys are listed at the start (`T*` of
@@ -36,7 +36,7 @@ Restart the VM after changing it. Guests: Linux, in Apple VMs and in Qemu VMs, f
   keeps the last snapshot in `/run/macmulator-host-sensors` and sets a virtual battery that desktops show as a real one.
   `macmulator-sensors` shows the file with readable names. In Apple VMs a systemd socket on `vsock::19795` runs the
   script for the connection; in Qemu VMs `macmulator-sensors-port.service` gives it
-  `/dev/virtio-ports/it.valedev.macmulator.sensors`, and tries again every 2 seconds, as a port that the host has not
+  `/dev/virtio-ports/macmulator.sensors`, and tries again every 2 seconds, as a port that the host has not
   opened reads as an end of file. In Qemu VMs the tools are only set up if the port is there when `install.sh` runs.
   The battery is the `macmulator_power` kernel module (`guest-tools/linux/dkms`, `macmulator_ac` and
   `macmulator_battery` in `/sys/class/power_supply`), which `install.sh` builds with DKMS: the kernel's `test_power`
@@ -50,13 +50,42 @@ Restart the VM after changing it. Guests: Linux, in Apple VMs and in Qemu VMs, f
 
 ## What the other guests need
 
-- **macOS (Apple VMs)**: `macmulator-tools-agent` already listens on vsock, so it needs a second listener on 19795 (or
-  a second agent) that writes the snapshot where an app can read it. macOS has no way to create a virtual battery or
-  sensors for the system: `pmset`, the menu bar and Activity Monitor would not show it. Needs a small menu bar app or
-  CLI in `Install.pkg`. Cannot be tested without a macOS VM.
+- **macOS** (`guest-tools/macos/agent/macmulator-sensors-agent.c`, in Install.pkg): a launchd daemon keeps the last
+  snapshot in `/var/run/macmulator-host-sensors`, and `macmulator-sensors` shows it. In Apple VMs (`hw.model`
+  `VirtualMac*`) it listens on vsock port 19795; in Qemu VMs it reads the virtio serial port, which
+  `AppleVirtIOConsole` shows as `/dev/cu.macmulator.sensors`. `MacMulator Battery.app`
+  (`guest-tools/macos/battery`), started at login, shows the battery in the menu bar, and hides when macOS has a battery
+  of its own. In Qemu VMs `postinstall` removes the launchd jobs of the SPICE agent, not tried there, and of the tools
+  agent.
+  - In Apple VMs, in both flavors, this is all: macOS only believes in a battery of its kernel, and the apps that show
+    temperatures and fans read the SMC, which is there too. `IOPSCreatePowerSource` of IOKit, which is private, makes a
+    battery without the kernel, but macOS still thinks that the VM is on AC and recommends to service the battery: tried in a Qemu VM,
+    and removed. The Enthusiast flavor can do better in Intel Qemu VMs, where OpenCore loads a plugin in the kernel:
+  - Temperatures and fans, in Intel Qemu VMs with macOS Monterey or later (so only in the Enthusiast flavor, the only one
+    with OpenCore): the agent (`agent/smc-sensors.c`) gives them to `SMCMacMulator.kext` (`opencore/SMCMacMulator`), a
+    plugin of VirtualSMC in the OpenCore image, that shows them as read-only SMC keys (`TC0P`, `F0Ac`, ...) to the apps
+    that read the SMC. The keys are the ones of the Mac, with the same names. Only root can give values to the plugin, it
+    only takes `T***`, `FNum` and `F<n>Ac|Mn|Mx`, and temperatures and speeds go to 0 after 30 seconds without data.
+    VirtualSMC does not allow to add keys later, so the ones of the first snapshot stay until the VM restarts.
+  - VirtualSMC turns itself off when it finds the SMC of Qemu ("disabling itself due to multiple devices present"), so
+    these VMs are started without `isa-applesmc` (`Utils.isVirtualSMCUsed`). Older guests, and VMs with a custom Qemu
+    command that has it, keep the SMC of Qemu and get no keys.
+  - Tried in a copy of a Sequoia VM: it starts up to the login window, and in its Recovery `smcread` reads the values
+    given to the agent. Not tried: other versions of macOS, and the apps that show the sensors.
+  - The battery, in the same VMs: the agent (`smc_battery_update`) gives it to the plugin, which emulates an SMBus
+    controller with a battery (`opencore/SMCMacMulator/Battery.cpp`, after SMCBatteryManager of VirtualSMC). The driver of
+    Apple finds it and makes the `AppleSmartBattery` service, that `powerd`, System Information and System Settings read.
+    It appears when the first snapshot with a battery arrives, so never on a desktop Mac. Without data for 60 seconds it
+    stays with its last charge, on AC. `MacMulator Battery.app` hides.
+    - macOS shows more than the capacity says over 20% (95% is already 100%), so the agent sends less to make the VM show
+      the percentage of the Mac. Measured in Sequoia: other versions may be off by up to 5 points.
+    - A Qemu VM does not wake up from sleep with the keyboard or the mouse, so on battery the agent keeps it from sleeping
+      when idle, and never sends less than 5%: at a critical level macOS would put it to sleep.
+    - macOS shows the remaining time about 2 minutes after the power source changes, as in a real Mac.
+    - Tried in the Recovery of a copy of a Sequoia VM, with `pmset` and `ioreg`.
 - **Windows (QEMU VMs)**: the same virtio serial port as Linux, which only has to be added to the Windows VMs
   (`isHostSensorsSupported` only allows Linux). In the guest a service has to read it, as the virtio-win serial driver
-  gives it as `\\.\Global\it.valedev.macmulator.sensors`. A real battery in Windows needs a virtual battery driver (a
+  gives it as `\\.\Global\macmulator.sensors`. A real battery in Windows needs a virtual battery driver (a
   Windows kernel driver, signed), so the first step would be a service that exposes the data as a file or as WMI.
 
 ## Not done

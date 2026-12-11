@@ -372,6 +372,31 @@ class UtilsTest: XCTestCase {
         XCTAssertEqual(MacMulatorConstants.MACMULATOR_TOOLS_MACOS_ARCHIVE, QemuUtils.macMulatorToolsArchive(for: sequoia))
     }
 
+    func testHostSensorsSnapshotSerialization() {
+        var snapshot = HostSensorsSnapshot()
+        snapshot.acOnline = false
+        snapshot.battery = HostSensorsSnapshot.Battery(percent: 37, state: .discharging, minutesToEmpty: 95, cycleCount: 12, temperature: 30.25, health: .fair)
+        XCTAssertEqual("macmulator-sensors 1\nac.online=0\nbattery.present=1\nbattery.percent=37\nbattery.state=discharging\nbattery.minutes_to_empty=95\nbattery.cycles=12\nbattery.temperature=30.2\nbattery.health=fair\n\n", snapshot.serialized())
+        snapshot.battery = HostSensorsSnapshot.Battery(percent: 80, state: .charging, voltage: 12600, current: -15, fullCapacity: 7041, designCapacity: 8790)
+        XCTAssertEqual("macmulator-sensors 1\nac.online=0\nbattery.present=1\nbattery.percent=80\nbattery.state=charging\nbattery.voltage=12600\nbattery.current=-15\nbattery.full_capacity=7041\nbattery.design_capacity=8790\n\n", snapshot.serialized())
+        // A desktop Mac
+        XCTAssertEqual("macmulator-sensors 1\nac.online=1\nbattery.present=0\n\n", HostSensorsSnapshot(acOnline: true).serialized())
+    }
+
+    func testMacMulatorToolsMediaType() throws {
+        let mac = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_CATALINA)
+        let appleMac = VirtualMachineFactory.makeVirtualMachine(subtype: QemuConstants.SUB_MAC_SEQUOIA, type: MacMulatorConstants.APPLE_VM)
+        let linux = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN)
+        let windows = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_11)
+
+        // The image of macOS is a disk with 512 byte blocks, which macOS cannot read as a CD-ROM
+        XCTAssertEqual(QemuConstants.MEDIATYPE_USB_READONLY, QemuUtils.macMulatorToolsMediaType(for: mac))
+        // Apple VMs attach it read-only for a CD-ROM type
+        XCTAssertEqual(QemuConstants.MEDIATYPE_USB_CDROM, QemuUtils.macMulatorToolsMediaType(for: appleMac))
+        XCTAssertEqual(QemuConstants.MEDIATYPE_USB_CDROM, QemuUtils.macMulatorToolsMediaType(for: linux))
+        XCTAssertEqual(QemuConstants.MEDIATYPE_USB_CDROM, QemuUtils.macMulatorToolsMediaType(for: windows))
+    }
+
     func testMacMulatorToolsStatus() throws {
         let current = QemuUtils.macMulatorToolsVersion()
         let build = Int(current[current.index(after: current.lastIndex(of: "(")!) ..< current.lastIndex(of: ")")!])!
@@ -433,6 +458,60 @@ class UtilsTest: XCTestCase {
     func testGuestOSProfilesAreUnique() throws {
         let keys = VmDefaults.guestOSProfiles.map { $0.os + "/" + $0.subtype }
         XCTAssertEqual(keys.count, Set(keys).count)
+    }
+
+    private func macSubtypes(qemuMacGuests: Bool, hostArchitecture: String) -> [String] {
+        Utils.getOfferedProfiles(qemuMacGuests: qemuMacGuests, hostArchitecture: hostArchitecture).filter { $0.os == QemuConstants.OS_MAC }.map(\.subtype)
+    }
+
+    func testEnthusiastOffersEveryMacGuest() throws {
+        XCTAssertTrue(Utils.QEMU_MAC_GUESTS_SUPPORTED)
+        for host in [QemuConstants.HOST_ARM64, "x86_64"] {
+            XCTAssertEqual(Utils.getOfferedProfiles(qemuMacGuests: true, hostArchitecture: host).count, VmDefaults.guestOSProfiles.count)
+            XCTAssertEqual(Utils.getOfferedVMTypes(qemuMacGuests: true, hostArchitecture: host).first, QemuConstants.OS_MAC)
+        }
+    }
+
+    func testAppStoreOffersOnlyTheMacGuestsOfAppleSilicon() throws {
+        XCTAssertEqual(macSubtypes(qemuMacGuests: false, hostArchitecture: QemuConstants.HOST_ARM64), [
+            QemuConstants.SUB_MAC_GOLDEN_GATE,
+            QemuConstants.SUB_MAC_TAHOE,
+            QemuConstants.SUB_MAC_SEQUOIA,
+            QemuConstants.SUB_MAC_SONOMA,
+            QemuConstants.SUB_MAC_VENTURA,
+            QemuConstants.SUB_MAC_MONTEREY,
+        ])
+        XCTAssertEqual(Utils.getOfferedVMTypes(qemuMacGuests: false, hostArchitecture: QemuConstants.HOST_ARM64),
+                       [QemuConstants.OS_MAC, QemuConstants.OS_WIN, QemuConstants.OS_LINUX, QemuConstants.OS_OTHER])
+    }
+
+    func testAppStoreHasNoMacGuestsOnIntelHosts() throws {
+        XCTAssertEqual(macSubtypes(qemuMacGuests: false, hostArchitecture: "x86_64"), [])
+        XCTAssertEqual(Utils.getOfferedVMTypes(qemuMacGuests: false, hostArchitecture: "x86_64"),
+                       [QemuConstants.OS_WIN, QemuConstants.OS_LINUX, QemuConstants.OS_OTHER])
+        // The other systems are the same everywhere
+        let others = VmDefaults.guestOSProfiles.filter { $0.os != QemuConstants.OS_MAC }.count
+        XCTAssertEqual(Utils.getOfferedProfiles(qemuMacGuests: false, hostArchitecture: "x86_64").count, others)
+    }
+
+    func testAppStoreQemuVMsCannotBecomeMacGuests() throws {
+        let linux = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN)
+        XCTAssertFalse(Utils.getOfferedVMTypes(for: linux, qemuMacGuests: false, hostArchitecture: QemuConstants.HOST_ARM64).contains(QemuConstants.OS_MAC))
+        XCTAssertTrue(Utils.getOfferedVMTypes(for: linux, qemuMacGuests: true, hostArchitecture: QemuConstants.HOST_ARM64).contains(QemuConstants.OS_MAC))
+    }
+
+    func testUnsupportedMacGuests() throws {
+        let sequoia = VirtualMachineFactory.makeVirtualMachine(subtype: QemuConstants.SUB_MAC_SEQUOIA, architecture: QemuConstants.ARCH_X64)
+        let tiger = VirtualMachineFactory.makeVirtualMachine(subtype: QemuConstants.SUB_MAC_TIGER, architecture: QemuConstants.ARCH_PPC)
+        let apple = VirtualMachineFactory.makeVirtualMachine(subtype: QemuConstants.SUB_MAC_SEQUOIA, type: MacMulatorConstants.APPLE_VM)
+        let linux = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN)
+
+        XCTAssertTrue(Utils.isUnsupportedMacGuest(sequoia, qemuMacGuests: false))
+        XCTAssertTrue(Utils.isUnsupportedMacGuest(tiger, qemuMacGuests: false))
+        XCTAssertFalse(Utils.isUnsupportedMacGuest(apple, qemuMacGuests: false))
+        XCTAssertFalse(Utils.isUnsupportedMacGuest(linux, qemuMacGuests: false))
+        XCTAssertFalse(Utils.isUnsupportedMacGuest(sequoia))
+        XCTAssertTrue(QemuUtils.requiresOpenCore(sequoia))
     }
 
     func testGuestOSProfileMinimumsDoNotExceedDefaults() throws {

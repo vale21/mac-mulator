@@ -287,6 +287,7 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
     }
 
     func installedMacMulatorToolsVersion(uponCompletion: @escaping (String?) -> Void) {
+        // macOS comes with its own Qemu guest agent (AppleQEMUGuestAgent)
         guard Utils.isGuestAgentSupported(managedVm), Utils.isMacMulatorToolsSupported(managedVm) else {
             uponCompletion(nil)
             return
@@ -310,21 +311,27 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
         let deviceId = QemuUtils.usbImageDeviceId(virtualDrive.path)
         let driveId = deviceId + "-drive"
         let isCdrom = virtualDrive.mediaType == QemuConstants.MEDIATYPE_USB_CDROM
+        let readOnly = isCdrom || virtualDrive.mediaType == QemuConstants.MEDIATYPE_USB_READONLY
         let path = virtualDrive.path
 
         runMonitorCommands({ monitor in
             // MacMulator opens the image and hands it over: a sandboxed Qemu cannot open files picked after it started
-            let fileDescriptor = open(path, isCdrom ? O_RDONLY : O_RDWR)
+            // The access mode of the descriptor has to be the one Qemu opens the image with, or it finds none that matches
+            let fileDescriptor = open(path, readOnly ? O_RDONLY : O_RDWR)
             guard fileDescriptor >= 0 else { throw QemuMonitorError(message: String(cString: strerror(errno))) }
             defer { close(fileDescriptor) }
             let fdsetId = try monitor.addFileDescriptor(fileDescriptor)
 
             // Only the legacy drive syntax has media=cdrom, which makes the USB stick a CD-ROM drive for the guest
             var options = "if=none,id=" + driveId + ",format=raw,file.filename=/dev/fdset/" + String(fdsetId) + ",file.locking=off"
-            options += isCdrom ? ",media=cdrom,readonly=on" : ",media=disk,cache=writethrough"
+            if isCdrom {
+                options += ",media=cdrom,readonly=on"
+            } else {
+                options += readOnly ? ",media=disk,readonly=on" : ",media=disk,cache=writethrough"
+            }
             try monitor.executeHumanMonitorCommand("drive_add 0 " + QemuRunner.quotedHumanMonitorArgument(options))
             do {
-                try monitor.execute("device_add", arguments: ["driver": "usb-storage", "id": deviceId, "drive": driveId, "removable": isCdrom])
+                try monitor.execute("device_add", arguments: ["driver": "usb-storage", "id": deviceId, "drive": driveId, "removable": readOnly])
             } catch {
                 try? monitor.executeHumanMonitorCommand("drive_del " + driveId)
                 throw error
@@ -503,7 +510,9 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
             .withPortMappings(managedVm.portMappings)
             .withDevice(QemuConstants.USB_KEYBOARD)
             .withDevice(QemuConstants.USB_TABLET)
-            .withDevice(QemuConstants.APPLE_SMC)
+        #if ENTHUSIAST
+            .withDevice(Utils.isVirtualSMCUsed(os: managedVm.os, subtype: managedVm.subtype) ? nil : QemuConstants.APPLE_SMC)
+        #endif
             .withNetwork(name: "network-0", device: networkDevice, macAddress: managedVm.macAddress, backend: networkBackend())
     }
 

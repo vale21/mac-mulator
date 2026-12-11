@@ -180,6 +180,10 @@ class VirtualMachineViewController: NSViewController {
                 if Utils.isVMAvailable(vm) {
                     startVMButton.isEnabled = true
                     qemuUnavailableLabel.isHidden = true
+                } else if Utils.isUnsupportedMacGuest(vm) {
+                    startVMButton.isEnabled = false
+                    qemuUnavailableLabel.stringValue = Utils.getUnavailabilityMessage(vm)
+                    qemuUnavailableLabel.isHidden = false
                 } else if vm.subtype == QemuConstants.SUB_WINDOWS_11, QemuCapabilitiesReporter.getInstance(forQemuPath: QemuUtils.getQemuPath(for: vm))?.hasSwtpmBinary == false {
                     startVMButton.isEnabled = false
                     qemuUnavailableLabel.stringValue = String(format: NSLocalizedString("VirtualMachineViewController.swTpmNotAvailable", comment: ""), vmArchitecture.stringValue)

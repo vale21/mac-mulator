@@ -21,12 +21,27 @@ struct HostSensorsSnapshot: Equatable {
             case charged
         }
 
+        enum Health: String {
+            case good
+            case fair
+            case poor
+        }
+
         var percent: Int
         var state: State
         var minutesToEmpty: Int?
         var minutesToFull: Int?
         var cycleCount: Int?
         var temperature: Double?
+        var health: Health?
+        /// Millivolts
+        var voltage: Int?
+        /// Milliamperes, negative when the battery discharges
+        var current: Int?
+        /// Milliampere-hours
+        var fullCapacity: Int?
+        /// Milliampere-hours, when the battery was new
+        var designCapacity: Int?
     }
 
     struct Fan: Equatable {
@@ -64,6 +79,11 @@ struct HostSensorsSnapshot: Equatable {
             if let minutes = battery.minutesToFull { lines.append("battery.minutes_to_full=\(minutes)") }
             if let cycles = battery.cycleCount { lines.append("battery.cycles=\(cycles)") }
             if let temperature = battery.temperature { lines.append("battery.temperature=\(Self.format(temperature))") }
+            if let health = battery.health { lines.append("battery.health=\(health.rawValue)") }
+            if let voltage = battery.voltage { lines.append("battery.voltage=\(voltage)") }
+            if let current = battery.current { lines.append("battery.current=\(current)") }
+            if let capacity = battery.fullCapacity { lines.append("battery.full_capacity=\(capacity)") }
+            if let capacity = battery.designCapacity { lines.append("battery.design_capacity=\(capacity)") }
         } else {
             lines.append("battery.present=0")
         }
@@ -141,6 +161,11 @@ class HostSensorsReader {
             if state == .charging, let minutes = description[kIOPSTimeToFullChargeKey] as? Int, minutes >= 0 { battery.minutesToFull = minutes }
             battery.cycleCount = registry.cycleCount
             battery.temperature = registry.temperature
+            battery.health = (description[kIOPSBatteryHealthKey] as? String).flatMap { .init(rawValue: $0.lowercased()) }
+            battery.voltage = registry.voltage
+            battery.current = registry.current
+            battery.fullCapacity = registry.fullCapacity
+            battery.designCapacity = registry.designCapacity
             snapshot.battery = battery
             snapshot.acOnline = onAC
             return
@@ -154,9 +179,13 @@ class HostSensorsReader {
         var notChargingReason: Int?
         var cycleCount: Int?
         var temperature: Double?
+        var voltage: Int?
+        var current: Int?
+        var fullCapacity: Int?
+        var designCapacity: Int?
     }
 
-    /// Charger state, cycle count and temperature are only in the registry entry of the battery
+    /// Charger state, cycle count, temperature, voltage, current and capacity are only in the registry entry of the battery
     private func readSmartBattery() -> SmartBatteryDetails {
         var details = SmartBatteryDetails()
         let service = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("AppleSmartBattery"))
@@ -172,6 +201,14 @@ class HostSensorsReader {
         if let temperature = property("Temperature") as? Int, temperature > 0, temperature < 15000 {
             details.temperature = Double(temperature) / 100
         }
+        func positive(_ key: String) -> Int? {
+            (property(key) as? Int).flatMap { $0 > 0 ? $0 : nil }
+        }
+        details.voltage = positive("Voltage")
+        details.current = (property("Amperage") as? NSNumber).map { Int(truncatingIfNeeded: $0.int64Value) }
+        // On Apple Silicon MaxCapacity is a percentage
+        details.fullCapacity = positive("AppleRawMaxCapacity") ?? positive("MaxCapacity").flatMap { $0 > 100 ? $0 : nil }
+        details.designCapacity = positive("DesignCapacity")
         return details
     }
 }

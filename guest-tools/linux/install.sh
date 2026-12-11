@@ -42,7 +42,7 @@ SENSORS_VSOCK_PORT=19795
 SENSORS_FILE="/run/macmulator-host-sensors"
 SENSORS_CLI="/usr/local/bin/macmulator-sensors"
 # Qemu VMs get the sensors on a virtio serial port (MACMULATOR_SENSORS_VIRTIO_PORT_NAME)
-SENSORS_PORT="/dev/virtio-ports/it.valedev.macmulator.sensors"
+SENSORS_PORT="/dev/virtio-ports/macmulator.sensors"
 SENSORS_PORT_SERVICE_UNIT="macmulator-sensors-port.service"
 SENSORS_PORT_SCRIPT="/usr/local/libexec/macmulator-sensors-port"
 # The virtual battery of the Mac: a kernel module that DKMS builds for each kernel of the VM (dkms/)

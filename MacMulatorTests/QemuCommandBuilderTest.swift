@@ -370,7 +370,7 @@ class QemuCommandBuilderTest: XCTestCase {
         let arguments = try arguments(of: builder)
 
         XCTAssertEqual(["socket,id=sensors0,path=/tmp/hs.sock,server=on,wait=off"], values(of: "-chardev", in: arguments))
-        XCTAssertEqual(["virtio-serial-pci", "virtserialport,chardev=sensors0,name=it.valedev.macmulator.sensors"], values(of: "-device", in: arguments))
+        XCTAssertEqual(["virtio-serial-pci", "virtserialport,chardev=sensors0,name=macmulator.sensors"], values(of: "-device", in: arguments))
     }
 
     func testGuestAgentAndHostSensorsShareOneSerialController() throws {

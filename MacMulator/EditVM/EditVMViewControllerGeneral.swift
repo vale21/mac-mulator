@@ -105,14 +105,14 @@ class EditVMViewControllerGeneral: NSViewController, NSTableViewDataSource, NSTa
 
     func numberOfItems(in comboBox: NSComboBox) -> Int {
         if comboBox == vmType {
-            return QemuConstants.supportedVMTypes.count
+            return Utils.getOfferedVMTypes(for: virtualMachine).count
         }
         return vmType == nil ? 1 : Utils.countSubTypes(vmType.stringValue)
     }
 
     func comboBox(_ comboBox: NSComboBox, objectValueForItemAt index: Int) -> Any? {
         if comboBox == vmType {
-            return index < 0 ? nil : QemuConstants.supportedVMTypes[index]
+            return index < 0 ? nil : Utils.getOfferedVMTypes(for: virtualMachine)[index]
         }
         return vmType == nil ? 1 : Utils.getSubType(vmType.stringValue, index)
     }
@@ -122,7 +122,7 @@ class EditVMViewControllerGeneral: NSViewController, NSTableViewDataSource, NSTa
             vmSubType.stringValue = Utils.getSubType(comboBox(vmType, objectValueForItemAt: vmType.indexOfSelectedItem) as? String, 0)
             vmSubType.reloadData()
 
-            virtualMachine?.os = QemuConstants.supportedVMTypes[vmType.indexOfSelectedItem]
+            virtualMachine?.os = Utils.getOfferedVMTypes(for: virtualMachine)[vmType.indexOfSelectedItem]
             virtualMachine?.subtype = Utils.getSubType(virtualMachine?.os, 0)
 
         } else {

@@ -123,13 +123,19 @@ Component                      Version   License               Flavor      Origi
 EDK2 OVMF / AAVMF images
   (EFI_*.fd, SECURE_EFI_*.fd)  -         BSD-2-Clause-Patent   both        https://github.com/tianocore/edk2
 OpenCore (OPENCORE.zip, with
-  OpenCanopy and OpenHfsPlus)  1.0.8     BSD-3-Clause          both        https://github.com/acidanthera/OpenCorePkg
-  Lilu (in the OpenCore image) 1.7.2     BSD-3-Clause          both        https://github.com/acidanthera/Lilu
+  OpenCanopy and OpenHfsPlus)  1.0.8     BSD-3-Clause          Enthusiast  https://github.com/acidanthera/OpenCorePkg
+  Lilu (in the OpenCore image) 1.7.2     BSD-3-Clause          Enthusiast  https://github.com/acidanthera/Lilu
   VirtualSMC (in the OpenCore
-  image)                       1.3.8     BSD-3-Clause          both        https://github.com/acidanthera/VirtualSMC
+  image)                       1.3.8     BSD-3-Clause          Enthusiast  https://github.com/acidanthera/VirtualSMC
+  SMCMacMulator, plugin of
+  VirtualSMC (in the OpenCore
+  image), built with the SDKs
+  of Lilu and VirtualSMC       1.1.0     BSD-3-Clause (SDKs)   Enthusiast  opencore/SMCMacMulator of the MacMulator repository
+  FakeSMC for 32-bit kernels
+  (in the OpenCore image)      2.5       see below             Enthusiast  org.netkas.fakesmc
   OpenCanopy fonts, labels
   and GoldenGate icons (in
-  the OpenCore image)          c97da35   see below             both        https://github.com/acidanthera/OcBinaryData
+  the OpenCore image)          c97da35   see below             Enthusiast  https://github.com/acidanthera/OcBinaryData
 virtio-win drivers, Windows
   11 setup disc
   (windows-11-drivers.iso.zip) 0.1.271   BSD-3-Clause          both        https://github.com/virtio-win/kvm-guest-drivers-windows,
@@ -185,9 +191,11 @@ EDK2 is Copyright (c) TianoCore contributors and Intel Corporation; OpenCore is
 Copyright (c) the Acidanthera team; the virtio-win drivers are Copyright (c)
 Red Hat, Inc.; spice-vdagent is Copyright (C) Red Hat, Inc., and its macOS
 port is Copyright (c) osy and the UTM contributors; Lilu and VirtualSMC are
-Copyright (c) vit9696 and the Acidanthera team; the OpenCanopy fonts, labels
+Copyright (c) vit9696 and the Acidanthera team; the battery of SMCMacMulator follows
+SMCBatteryManager of VirtualSMC, Copyright (c) 2018 usrsse2; the OpenCanopy fonts, labels
 and icons are the sample resources published by the Acidanthera team in the
-OcBinaryData repository, which states no explicit license; SwiftTerm is Copyright (c)
+OcBinaryData repository, which states no explicit license; FakeSMC carries no
+copyright notice and no license; SwiftTerm is Copyright (c)
 2019-2026 Miguel de Icaza and includes code Copyright (c) the xterm.js authors,
 SourceLair Private Company and Christopher Jeffrey; ZIPFoundation is Copyright
 (c) 2017-2024 Thomas Zoechling (https://www.peakstep.com); Socket.swift is

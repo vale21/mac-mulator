@@ -246,7 +246,6 @@
 		3BFB2B773078F067005A4B51 /* MacMulator.icon in Resources */ = {isa = PBXBuildFile; fileRef = 3B57F5B72E01D2C400B68CE7 /* MacMulator.icon */; };
 		3BFB2B783078F067005A4B51 /* EFI_VARS_ARM.fd in Resources */ = {isa = PBXBuildFile; fileRef = 3BC4761E2CE4A77A00AEC13A /* EFI_VARS_ARM.fd */; };
 		3BFB2B7A3078F067005A4B51 /* EFI_ARM.fd in Resources */ = {isa = PBXBuildFile; fileRef = 3BC4761C2CE4A71D00AEC13A /* EFI_ARM.fd */; };
-		3BFB2B7B3078F067005A4B51 /* OPENCORE.zip in Resources */ = {isa = PBXBuildFile; fileRef = 3BDB19072CDE5F5100B8D3A6 /* OPENCORE.zip */; };
 		3BFB2B7C3078F067005A4B51 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3BBB473725CABDCB00A4DBA7 /* Assets.xcassets */; };
 		3BFB2B7D3078F067005A4B51 /* parallels_template in Resources */ = {isa = PBXBuildFile; fileRef = 3B7F3C2329326F9900F1396D /* parallels_template */; };
 		3BFB2B7E3078F067005A4B51 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 3BA6C6E12DA32AE80067415E /* Main.storyboard */; };
@@ -911,7 +910,6 @@
 				3BFB2B773078F067005A4B51 /* MacMulator.icon in Resources */,
 				3BFB2B783078F067005A4B51 /* EFI_VARS_ARM.fd in Resources */,
 				3BFB2B7A3078F067005A4B51 /* EFI_ARM.fd in Resources */,
-				3BFB2B7B3078F067005A4B51 /* OPENCORE.zip in Resources */,
 				3BFB2B7C3078F067005A4B51 /* Assets.xcassets in Resources */,
 				3BFB2B7D3078F067005A4B51 /* parallels_template in Resources */,
 				3BFB2B7E3078F067005A4B51 /* Main.storyboard in Resources */,

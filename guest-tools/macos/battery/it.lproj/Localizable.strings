@@ -1,0 +1,12 @@
+"battery" = "Batteria";
+"powerSource" = "Alimentazione: %@";
+"powerAdapter" = "Alimentatore";
+"untilFull" = "%@ alla carica completa";
+"remaining" = "%@ rimanenti";
+"charging" = "In carica";
+"notCharging" = "Non in carica";
+"charged" = "Carica completa";
+"calculating" = "Calcolo del tempo rimanente…";
+"showPercentage" = "Mostra percentuale";
+"fromMac" = "Batteria del Mac che esegue questa VM";
+"quit" = "Esci";

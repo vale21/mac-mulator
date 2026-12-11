@@ -545,12 +545,44 @@ class Utils {
         return FileManager.default.fileExists(atPath: path, isDirectory: &isDir)
     }
 
+    /// Whether the macOS guests that run in Qemu (Intel, PowerPC and 68K) are supported: the Intel ones need OpenCore and
+    /// the key of the Apple SMC, which the App Store flavor does not have, and the others are left out for consistency.
+    #if ENTHUSIAST
+        static let QEMU_MAC_GUESTS_SUPPORTED = true
+    #else
+        static let QEMU_MAC_GUESTS_SUPPORTED = false
+    #endif
+
+    /// The guest systems that can be chosen for a VM, while `VmDefaults.guestOSProfiles` also describes the ones of existing VMs
+    static func getOfferedProfiles(qemuMacGuests: Bool = QEMU_MAC_GUESTS_SUPPORTED, hostArchitecture: String? = Utils.hostArchitecture()) -> [GuestOSProfile] {
+        VmDefaults.guestOSProfiles.filter { profile in
+            profile.os != QemuConstants.OS_MAC || qemuMacGuests ||
+                (hostArchitecture == QemuConstants.HOST_ARM64 && isMacVersionWithVirtualizationFramework(os: profile.os, subtype: profile.subtype))
+        }
+    }
+
+    /// The operating systems that can be chosen for a new VM or, when given, for an existing one
+    static func getOfferedVMTypes(for vm: VirtualMachine? = nil, qemuMacGuests: Bool = QEMU_MAC_GUESTS_SUPPORTED, hostArchitecture: String? = Utils.hostArchitecture()) -> [String] {
+        let offered = Set(getOfferedProfiles(qemuMacGuests: qemuMacGuests, hostArchitecture: hostArchitecture).map(\.os))
+        return [QemuConstants.OS_MAC, QemuConstants.OS_WIN, QemuConstants.OS_LINUX, QemuConstants.OS_OTHER].filter { os in
+            if os == QemuConstants.OS_MAC, !qemuMacGuests, let vm, isQemuVirtualMachine(vm) {
+                return false
+            }
+            return offered.contains(os)
+        }
+    }
+
+    /// Whether the VM is a macOS guest that needs Qemu, in a flavor that does not support it
+    static func isUnsupportedMacGuest(_ vm: VirtualMachine, qemuMacGuests: Bool = QEMU_MAC_GUESTS_SUPPORTED) -> Bool {
+        !qemuMacGuests && vm.os == QemuConstants.OS_MAC && isQemuVirtualMachine(vm)
+    }
+
     static func countSubTypes(_ os: String?) -> Int {
         if os == nil {
             return 1
         }
 
-        return VmDefaults.guestOSProfiles.filter { $0.os == os }.count
+        return getOfferedProfiles().filter { $0.os == os }.count
     }
 
     static func getSubType(_ os: String?, _ index: Int?) -> String {
@@ -558,7 +590,7 @@ class Utils {
             return QemuConstants.SUB_OTHER_GENERIC
         }
 
-        let profiles = VmDefaults.guestOSProfiles.filter { $0.os == os }
+        let profiles = getOfferedProfiles().filter { $0.os == os }
         return profiles.indices.contains(index) ? profiles[index].subtype : QemuConstants.SUB_OTHER_GENERIC
     }
 
@@ -587,10 +619,6 @@ class Utils {
         default:
             QemuConstants.SUB_MAC_GENERIC
         }
-    }
-
-    static func getIndexOfSubType(_ os: String, _ subtype: String) -> Int {
-        VmDefaults.guestOSProfiles.filter { $0.os == os }.firstIndex { $0.subtype == subtype } ?? 0
     }
 
     static func getIconForSubType(_ os: String, _ subtype: String?) -> String {
@@ -1043,9 +1071,10 @@ class Utils {
         isQemuVirtualMachine(vm) && [QemuConstants.ARCH_X86, QemuConstants.ARCH_X64, QemuConstants.ARCH_ARM64, QemuConstants.ARCH_PPC, QemuConstants.ARCH_PPC64].contains(vm.architecture)
     }
 
-    /// Qemu VMs get the sensors of the Mac on a virtio serial port, which the MacMulator Tools of Linux read
+    /// Qemu VMs get the sensors of the Mac on a virtio serial port, which the MacMulator Tools of Linux and macOS read
     static func isHostSensorsSupported(_ vm: VirtualMachine) -> Bool {
-        vm.qemuCommand == nil && vm.os == QemuConstants.OS_LINUX && isGuestAgentSupported(vm) && HostSensorsPublisher.isEnabled
+        let isIntelMacGuest = vm.os == QemuConstants.OS_MAC && vm.architecture == QemuConstants.ARCH_X64
+        return vm.qemuCommand == nil && (vm.os == QemuConstants.OS_LINUX || isIntelMacGuest) && isGuestAgentSupported(vm) && HostSensorsPublisher.isEnabled
     }
 
     static func isMacMulatorToolsSupported(_ vm: VirtualMachine) -> Bool {
@@ -1053,7 +1082,9 @@ class Utils {
             // In macOS VMs the tools are the SPICE agent, for the clipboard sharing of macOS 15 and later
             return (vm.os == QemuConstants.OS_LINUX || isMacClipboardSharingSupported(vm)) && isUSBImageAttachSupported(vm)
         }
-        return [QemuConstants.OS_WIN, QemuConstants.OS_LINUX].contains(vm.os) && isQemuVirtualMachine(vm) && isUSBImageAttachSupported(vm)
+        // In Intel macOS guests of Qemu the tools only bring the sensors of the Mac
+        let isIntelMacGuest = vm.os == QemuConstants.OS_MAC && vm.architecture == QemuConstants.ARCH_X64
+        return ([QemuConstants.OS_WIN, QemuConstants.OS_LINUX].contains(vm.os) || isIntelMacGuest) && isQemuVirtualMachine(vm) && isUSBImageAttachSupported(vm)
     }
 
     static func isCloudInitSupported(_ vm: VirtualMachine) -> Bool {
@@ -1118,7 +1149,9 @@ class Utils {
     }
 
     static func getUnavailabilityMessage(_ vm: VirtualMachine) -> String {
-        if Utils.findMainDrive(vm.drives)?.format == QemuConstants.FORMAT_ASIF, !isAsifSupported(vm) {
+        if isUnsupportedMacGuest(vm) {
+            return NSLocalizedString("Utils.qemuMacGuestsNotSupported", comment: "")
+        } else if Utils.findMainDrive(vm.drives)?.format == QemuConstants.FORMAT_ASIF, !isAsifSupported(vm) {
             return NSLocalizedString("Utils.asifNotSupported", comment: "")
         } else if #available(macOS 13.0, *) {
             let hostArchitecture = Utils.hostArchitecture()
@@ -1454,7 +1487,7 @@ class Utils {
 
     static func isVMAvailable(_ vm: VirtualMachine) -> Bool {
         // iPod touch guests are no longer supported, but VMs created by older versions may still exist
-        if vm.os == QemuConstants.OS_IOS {
+        if vm.os == QemuConstants.OS_IOS || isUnsupportedMacGuest(vm) {
             return false
         }
         return if vm.type == nil || vm.type == MacMulatorConstants.QEMU_VM {
@@ -1679,6 +1712,12 @@ class Utils {
 
     private static func getProfile(_ os: String, _ subtype: String?) -> GuestOSProfile? {
         VmDefaults.guestOSProfiles.first { $0.os == os && $0.subtype == subtype }
+    }
+
+    /// VirtualSMC, in the OpenCore image, gives the sensors of the Mac to the apps of the guest. It turns itself off when it finds the SMC of Qemu,
+    /// so these guests must not have that one. The sensors need macOS Monterey, like the MacMulator Tools: older guests keep the SMC of Qemu.
+    static func isVirtualSMCUsed(os: String, subtype: String) -> Bool {
+        os == QemuConstants.OS_MAC && isMacVersionGreaterOrEqualThan(subtype: subtype, target: QemuConstants.SUB_MAC_MONTEREY)
     }
 
     private static func isMacVersionWithVirtualizationFramework(os: String, subtype: String) -> Bool {
