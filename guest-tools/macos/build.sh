@@ -34,6 +34,9 @@ if [[ -n "${TARGET_BUILD_DIR:-}" ]]; then
         /bin/zsh "$0" "$@"
 fi
 [[ -n "${DEVELOPER_DIR:-}" ]] || unset DEVELOPER_DIR
+# Within Xcode the PATH has the clang of the toolchain, not the /usr/bin/clang shim: without SDKROOT (removed above)
+# it finds no system headers at all, and every configure check of GLib fails
+export SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"
 
 MARKETING_VERSION="${1:-0.0.0}"
 BUILD_NUMBER="${2:-0}"
