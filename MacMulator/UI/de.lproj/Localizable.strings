@@ -138,6 +138,7 @@
 "EditVMViewControllerHardware.drivesTableLabel" = "Laufwerke";
 "EditVMViewControllerHardware.imageAlreadyLoaded" = "Es wurde bereits ein Abbild unter dem Pfad\n\"%@\"\nkonfiguriert, das in MacMulator geladen wird.";
 "EditVMViewControllerHardware.memoryLabel" = "Arbeitsspeicher (MB)";
+"EditVMViewControllerHardware.memoryAboveSafeLimit" = "Dieser Mac hat %@ Arbeitsspeicher. Wenn die VM so viel erhält, bleibt macOS und den anderen Apps möglicherweise zu wenig, und alles wird langsamer.";
 "EditVMViewControllerHardware.openImageButton" = "Abbild öffnen...";
 "EditVMViewControllerHardware.importDriveButton" = "Laufwerk importieren...";
 "EditVMViewControllerHardware.importDriveUnreadable" = "„%@“ ist kein Disk-Image, das MacMulator importieren kann.\n\n%@";
@@ -291,6 +292,7 @@
 "ManageVmnetNetworksViewController.title" = "vmnet-Netzwerke";
 "NewDiskViewController.cowDescriptionLabel" = "Die Copy-On-Write-Funktion reduziert den Speicherplatzverbrauch des Laufwerks erheblich und wird dringend empfohlen.";
 "NewDiskViewController.cowNotSupported" = "Diese virtuelle Maschine basiert auf dem Apple Virtualization Framework. Bei diesem Typ virtueller Maschinen wird Copy On Write derzeit nicht unterstützt.";
+"NewDiskViewController.diskLargerThanFreeSpace" = "Das Laufwerk kann bis zu %@ groß werden, auf diesem Volume sind aber nur %@ frei. Das Laufwerk belegt nur Platz, wenn die VM Daten schreibt, aber die VM kann anhalten, wenn das Volume voll ist. Möchtest du fortfahren?";
 "NewDiskViewController.createDisk" = "Neue Festplatte erstellen";
 "NewDiskViewController.diskCreationFailed" = "Das Erstellen der Festplatte ist mit folgendem Fehler fehlgeschlagen: %@";
 "NewDiskViewController.diskSizeTextField" = "Größe (GB)";

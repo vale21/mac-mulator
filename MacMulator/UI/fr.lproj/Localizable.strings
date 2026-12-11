@@ -138,6 +138,7 @@
 "EditVMViewControllerHardware.drivesTableLabel" = "Disques";
 "EditVMViewControllerHardware.imageAlreadyLoaded" = "Vous avez déjà configuré une image au chemin\n\"%@\"\npour être chargée dans MacMulator.";
 "EditVMViewControllerHardware.memoryLabel" = "Mémoire (Mo)";
+"EditVMViewControllerHardware.memoryAboveSafeLimit" = "Ce Mac dispose de %@ de mémoire. En attribuer autant à la machine virtuelle risque d’en laisser trop peu à macOS et aux autres apps, et de tout ralentir.";
 "EditVMViewControllerHardware.openImageButton" = "Ouvrir une image...";
 "EditVMViewControllerHardware.importDriveButton" = "Importer un disque...";
 "EditVMViewControllerHardware.importDriveUnreadable" = "« %@ » n'est pas une image disque que MacMulator peut importer.\n\n%@";
@@ -291,6 +292,7 @@
 "ManageVmnetNetworksViewController.title" = "Réseaux vmnet";
 "NewDiskViewController.cowDescriptionLabel" = "La fonctionnalité Copy On Write (COW) permet de réduire considérablement l’espace disque utilisé par le lecteur. Elle est fortement recommandée.";
 "NewDiskViewController.cowNotSupported" = "Cette machine virtuelle est basée sur le Framework de virtualisation d’Apple. La fonctionnalité Copy On Write n’est pas encore prise en charge pour ce type de machines.";
+"NewDiskViewController.diskLargerThanFreeSpace" = "Le disque peut atteindre %@, mais seuls %@ sont libres sur ce volume. Le disque n’occupe de l’espace qu’à mesure que la machine virtuelle écrit des données, mais elle peut s’arrêter si le volume est plein. Voulez-vous continuer ?";
 "NewDiskViewController.createDisk" = "Créer un nouveau disque";
 "NewDiskViewController.diskCreationFailed" = "La création du disque a échoué avec l'erreur : %@";
 "NewDiskViewController.diskSizeTextField" = "Taille (Go)";

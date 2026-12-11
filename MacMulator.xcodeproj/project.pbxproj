@@ -38,6 +38,8 @@
 		3B25EBC030AC484A00028C39 /* DiskImageConverter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B25EBBF30AC484A00028C39 /* DiskImageConverter.swift */; };
 		3B25EBC130AC484A00028C39 /* DiskImageConverter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B25EBBF30AC484A00028C39 /* DiskImageConverter.swift */; };
 		3B26A3CC28D5F9A300ED336B /* VirtualizationFrameworkMacOSSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26A3CB28D5F9A300ED336B /* VirtualizationFrameworkMacOSSupport.swift */; };
+		3B26D5A330CBEF5A000AC020 /* VmDefaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26D5A230CBEF5A000AC020 /* VmDefaults.swift */; };
+		3B26D5A430CBEF5A000AC020 /* VmDefaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26D5A230CBEF5A000AC020 /* VmDefaults.swift */; };
 		3B2E0F6D30ADDFC80032F2CF /* VmnetNetwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2E0F6C30ADDFC80032F2CF /* VmnetNetwork.swift */; };
 		3B2E0F6E30ADDFC80032F2CF /* VmnetNetwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2E0F6C30ADDFC80032F2CF /* VmnetNetwork.swift */; };
 		3B2E0F7030ADE0340032F2CF /* ManageVmnetNetworksViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2E0F6F30ADE0340032F2CF /* ManageVmnetNetworksViewController.swift */; };
@@ -294,6 +296,7 @@
 		3B25EBB930AB767A00028C39 /* ImportDriveViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportDriveViewController.swift; sourceTree = "<group>"; };
 		3B25EBBF30AC484A00028C39 /* DiskImageConverter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiskImageConverter.swift; sourceTree = "<group>"; };
 		3B26A3CB28D5F9A300ED336B /* VirtualizationFrameworkMacOSSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VirtualizationFrameworkMacOSSupport.swift; sourceTree = "<group>"; };
+		3B26D5A230CBEF5A000AC020 /* VmDefaults.swift */ = {isa = PBXFileReference; path = VmDefaults.swift; sourceTree = "<group>"; };
 		3B2E0F6C30ADDFC80032F2CF /* VmnetNetwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VmnetNetwork.swift; sourceTree = "<group>"; };
 		3B2E0F6F30ADE0340032F2CF /* ManageVmnetNetworksViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManageVmnetNetworksViewController.swift; sourceTree = "<group>"; };
 		3B2E0F7230ADE0470032F2CF /* EditVmnetNetworkViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditVmnetNetworkViewController.swift; sourceTree = "<group>"; };
@@ -688,6 +691,7 @@
 				3BF881D9307FBFB100334D3A /* QemuCapabilitiesReporter.swift */,
 				3B2E0F6C30ADDFC80032F2CF /* VmnetNetwork.swift */,
 				3BE52D9730BD96CF0085175B /* SharedFolder.swift */,
+				3B26D5A230CBEF5A000AC020 /* VmDefaults.swift */,
 			);
 			path = Model;
 			sourceTree = "<group>";
@@ -1015,6 +1019,7 @@
 				3BD88E0E26DCF0A500B4A0E5 /* AboutBoxViewController.swift in Sources */,
 				3BE72EDC3074F0D600599EBB /* RunningVMManagerViewController.swift in Sources */,
 				3BBD5EB630C06B16008A88A5 /* CreateImageFromFolderViewController.swift in Sources */,
+				3B26D5A330CBEF5A000AC020 /* VmDefaults.swift in Sources */,
 				3B2E0F7030ADE0340032F2CF /* ManageVmnetNetworksViewController.swift in Sources */,
 				3B7F94A225C2B4B700A13B26 /* VirtualMachinesListViewController.swift in Sources */,
 				3BAC69FE2A4AC89A00B6A027 /* VirtualizationFrameworkDiskImageManager.swift in Sources */,
@@ -1133,6 +1138,7 @@
 				3BFB2B383078F067005A4B51 /* AboutBoxViewController.swift in Sources */,
 				3BFB2B393078F067005A4B51 /* RunningVMManagerViewController.swift in Sources */,
 				3BBD5EB730C06B16008A88A5 /* CreateImageFromFolderViewController.swift in Sources */,
+				3B26D5A430CBEF5A000AC020 /* VmDefaults.swift in Sources */,
 				3B2E0F7130ADE0340032F2CF /* ManageVmnetNetworksViewController.swift in Sources */,
 				3BFB2B3A3078F067005A4B51 /* VirtualMachinesListViewController.swift in Sources */,
 				3BFB2B3B3078F067005A4B51 /* VirtualizationFrameworkDiskImageManager.swift in Sources */,
