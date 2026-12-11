@@ -41,8 +41,12 @@ Restart the VM after changing it. Guests: Linux, in Apple VMs and in Qemu VMs, f
   The battery is the `macmulator_power` kernel module (`guest-tools/linux/dkms`, `macmulator_ac` and
   `macmulator_battery` in `/sys/class/power_supply`), which `install.sh` builds with DKMS: the kernel's `test_power`
   would do the same, but distributions rarely enable it (Debian does not). It needs the headers of the kernel and a
-  compiler, which `install.sh` installs. Temperatures and fans are only in the file: Linux has no virtual hwmon device
-  to put them in without a module of its own.
+  compiler, which `install.sh` installs. The same module has an hwmon device, `macmulator` (`sensors` shows it as
+  `macmulator-isa-0000`), with the temperatures and fans, which lm-sensors, psensor and the desktops read: the script
+  writes them to its `hwmon_sensors` parameter, one sensor per line (`t|<label>|<millidegrees>`,
+  `f|<label>|<rpm>|<min>|<max>`). At most 64 temperatures and 8 fans, so that the text fits in one write of sysfs. hwmon
+  only decides which channels exist when it registers a device, so the module registers it at the first snapshot that
+  has sensors, and again when the sensors change. No thermal zone: the kernel would act on the trip points.
 
 ## What the other guests need
 

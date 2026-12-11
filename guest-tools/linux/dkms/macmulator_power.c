@@ -1,17 +1,29 @@
 // SPDX-License-Identifier: GPL-2.0
 /*
- * MacMulator Tools: a virtual AC adapter and battery for the battery of the Mac that runs the VM.
+ * MacMulator Tools: a virtual AC adapter and battery for the battery of the Mac that runs the VM, and an hwmon device
+ * with its temperatures and fans, which lm-sensors, psensor and the desktops read as any other.
  *
  * Kernels rarely have CONFIG_TEST_POWER, which does the same with fixed values. The values here are the parameters of
  * the module, which macmulator-sensors writes in /sys/module/macmulator_power/parameters each time MacMulator sends the
  * sensors of the Mac. The battery is not present until battery_present is set, so that a Mac without battery shows none.
+ * The hwmon device is not there until the first write of hwmon_sensors, and is registered again when the sensors of
+ * the snapshot change, as hwmon only decides which channels exist when it registers the device.
  */
 
 #include <linux/err.h>
+#include <linux/hwmon.h>
 #include <linux/kernel.h>
 #include <linux/module.h>
 #include <linux/moduleparam.h>
+#include <linux/mutex.h>
+#include <linux/platform_device.h>
 #include <linux/power_supply.h>
+#include <linux/slab.h>
+#include <linux/string.h>
+
+#define MACMULATOR_MAX_TEMPS 64
+#define MACMULATOR_MAX_FANS 8
+#define MACMULATOR_LABEL_SIZE 32
 
 static int ac_online;
 static int battery_present;
@@ -196,6 +208,268 @@ static const struct power_supply_desc battery_desc = {
 	.get_property = battery_get_property,
 };
 
+/*
+ * The sensors that the hwmon device has: a new layout is a new device. The device keeps a pointer to its layout, so
+ * that the labels it prints never change under it
+ */
+struct macmulator_hwmon_layout {
+	int temp_count;
+	int fan_count;
+	u32 fan_has_min;
+	u32 fan_has_max;
+	char temp_labels[MACMULATOR_MAX_TEMPS][MACMULATOR_LABEL_SIZE];
+	char fan_labels[MACMULATOR_MAX_FANS][MACMULATOR_LABEL_SIZE];
+};
+
+struct macmulator_hwmon_values {
+	long temps[MACMULATOR_MAX_TEMPS];
+	long fan_rpm[MACMULATOR_MAX_FANS];
+	long fan_min[MACMULATOR_MAX_FANS];
+	long fan_max[MACMULATOR_MAX_FANS];
+};
+
+static struct platform_device *hwmon_parent;
+static struct device *hwmon_device;
+static struct macmulator_hwmon_layout *hwmon_layout;
+static struct macmulator_hwmon_values hwmon_values;
+/* Serializes the writes of hwmon_sensors and the registrations of the device */
+static DEFINE_MUTEX(hwmon_update_lock);
+/* Only guards hwmon_values: readers never wait for a registration, which waits for the readers */
+static DEFINE_MUTEX(hwmon_values_lock);
+static bool hwmon_stopping;
+
+static u32 hwmon_temp_config[MACMULATOR_MAX_TEMPS + 1];
+static u32 hwmon_fan_config[MACMULATOR_MAX_FANS + 1];
+
+static const struct hwmon_channel_info hwmon_temp_info = {
+	.type = hwmon_temp,
+	.config = hwmon_temp_config,
+};
+
+static const struct hwmon_channel_info hwmon_fan_info = {
+	.type = hwmon_fan,
+	.config = hwmon_fan_config,
+};
+
+static const struct hwmon_channel_info *hwmon_info[] = {
+	&hwmon_temp_info,
+	&hwmon_fan_info,
+	NULL,
+};
+
+static umode_t macmulator_hwmon_is_visible(const void *data, enum hwmon_sensor_types type, u32 attr, int channel)
+{
+	const struct macmulator_hwmon_layout *layout = data;
+
+	switch (type) {
+	case hwmon_temp:
+		return channel < layout->temp_count ? 0444 : 0;
+	case hwmon_fan:
+		if (channel >= layout->fan_count)
+			return 0;
+		if (attr == hwmon_fan_min && !(layout->fan_has_min & BIT(channel)))
+			return 0;
+		if (attr == hwmon_fan_max && !(layout->fan_has_max & BIT(channel)))
+			return 0;
+		return 0444;
+	default:
+		return 0;
+	}
+}
+
+static int macmulator_hwmon_read(struct device *dev, enum hwmon_sensor_types type, u32 attr, int channel, long *val)
+{
+	int ret = 0;
+
+	mutex_lock(&hwmon_values_lock);
+	if (type == hwmon_temp && attr == hwmon_temp_input && channel < MACMULATOR_MAX_TEMPS)
+		*val = hwmon_values.temps[channel];
+	else if (type == hwmon_fan && attr == hwmon_fan_input && channel < MACMULATOR_MAX_FANS)
+		*val = hwmon_values.fan_rpm[channel];
+	else if (type == hwmon_fan && attr == hwmon_fan_min && channel < MACMULATOR_MAX_FANS)
+		*val = hwmon_values.fan_min[channel];
+	else if (type == hwmon_fan && attr == hwmon_fan_max && channel < MACMULATOR_MAX_FANS)
+		*val = hwmon_values.fan_max[channel];
+	else
+		ret = -EOPNOTSUPP;
+	mutex_unlock(&hwmon_values_lock);
+	return ret;
+}
+
+static int macmulator_hwmon_read_string(struct device *dev, enum hwmon_sensor_types type, u32 attr, int channel,
+					const char **str)
+{
+	const struct macmulator_hwmon_layout *layout = dev_get_drvdata(dev);
+
+	if (type == hwmon_temp && attr == hwmon_temp_label && channel < layout->temp_count)
+		*str = layout->temp_labels[channel];
+	else if (type == hwmon_fan && attr == hwmon_fan_label && channel < layout->fan_count)
+		*str = layout->fan_labels[channel];
+	else
+		return -EOPNOTSUPP;
+	return 0;
+}
+
+static const struct hwmon_ops macmulator_hwmon_ops = {
+	.is_visible = macmulator_hwmon_is_visible,
+	.read = macmulator_hwmon_read,
+	.read_string = macmulator_hwmon_read_string,
+};
+
+static const struct hwmon_chip_info macmulator_hwmon_chip = {
+	.ops = &macmulator_hwmon_ops,
+	.info = hwmon_info,
+};
+
+static void copy_label(char *destination, const char *label)
+{
+	int i;
+
+	strscpy(destination, label, MACMULATOR_LABEL_SIZE);
+	for (i = 0; destination[i]; i++)
+		if (destination[i] < ' ' || destination[i] > '~')
+			destination[i] = '_';
+}
+
+/*
+ * One sensor per line, fields separated by "|": "t|<label>|<millidegrees>" or "f|<label>|<rpm>|<min>|<max>", with -1
+ * for a minimum or a maximum that the Mac does not have. Lines that do not parse, and sensors past the maximums, are
+ * left out
+ */
+static void parse_sensors(char *text, struct macmulator_hwmon_layout *layout, struct macmulator_hwmon_values *values)
+{
+	char *line;
+
+	while ((line = strsep(&text, "\n")) != NULL) {
+		char *kind = strsep(&line, "|");
+		char *label = strsep(&line, "|");
+		char *value = strsep(&line, "|");
+		long number;
+
+		if (!kind || !label || !value || !*label || kstrtol(value, 10, &number))
+			continue;
+		if (!strcmp(kind, "t") && layout->temp_count < MACMULATOR_MAX_TEMPS) {
+			copy_label(layout->temp_labels[layout->temp_count], label);
+			values->temps[layout->temp_count++] = number;
+		} else if (!strcmp(kind, "f") && layout->fan_count < MACMULATOR_MAX_FANS) {
+			char *minimum = strsep(&line, "|");
+			char *maximum = strsep(&line, "|");
+			int fan = layout->fan_count++;
+			long limit;
+
+			copy_label(layout->fan_labels[fan], label);
+			values->fan_rpm[fan] = number;
+			if (minimum && !kstrtol(minimum, 10, &limit) && limit >= 0) {
+				layout->fan_has_min |= BIT(fan);
+				values->fan_min[fan] = limit;
+			}
+			if (maximum && !kstrtol(maximum, 10, &limit) && limit >= 0) {
+				layout->fan_has_max |= BIT(fan);
+				values->fan_max[fan] = limit;
+			}
+		}
+	}
+}
+
+static void unregister_hwmon(void)
+{
+	if (hwmon_device)
+		hwmon_device_unregister(hwmon_device);
+	hwmon_device = NULL;
+	kfree(hwmon_layout);
+	hwmon_layout = NULL;
+}
+
+static int set_hwmon_sensors(const char *value, const struct kernel_param *param)
+{
+	struct macmulator_hwmon_layout *layout;
+	struct macmulator_hwmon_values *values;
+	char *text;
+	int ret = 0;
+
+	/* On the command line of modprobe there is no device yet: the first snapshot comes a few seconds later */
+	if (!hwmon_parent)
+		return 0;
+	layout = kzalloc(sizeof(*layout), GFP_KERNEL);
+	values = kzalloc(sizeof(*values), GFP_KERNEL);
+	text = kstrdup(value, GFP_KERNEL);
+	if (!layout || !values || !text) {
+		ret = -ENOMEM;
+		goto out;
+	}
+	parse_sensors(text, layout, values);
+
+	mutex_lock(&hwmon_update_lock);
+	if (hwmon_stopping) {
+		mutex_unlock(&hwmon_update_lock);
+		goto out;
+	}
+	if (hwmon_layout && !memcmp(layout, hwmon_layout, sizeof(*layout))) {
+		mutex_lock(&hwmon_values_lock);
+		hwmon_values = *values;
+		mutex_unlock(&hwmon_values_lock);
+		mutex_unlock(&hwmon_update_lock);
+		goto out;
+	}
+	unregister_hwmon();
+	mutex_lock(&hwmon_values_lock);
+	hwmon_values = *values;
+	mutex_unlock(&hwmon_values_lock);
+	if (layout->temp_count || layout->fan_count) {
+		struct device *device = hwmon_device_register_with_info(&hwmon_parent->dev, "macmulator", layout,
+									&macmulator_hwmon_chip, NULL);
+
+		if (IS_ERR(device)) {
+			ret = PTR_ERR(device);
+		} else {
+			hwmon_device = device;
+			hwmon_layout = layout;
+			layout = NULL;
+		}
+	}
+	mutex_unlock(&hwmon_update_lock);
+out:
+	kfree(layout);
+	kfree(values);
+	kfree(text);
+	return ret;
+}
+
+static const struct kernel_param_ops hwmon_sensors_ops = {
+	.set = set_hwmon_sensors,
+};
+
+module_param_cb(hwmon_sensors, &hwmon_sensors_ops, NULL, 0200);
+MODULE_PARM_DESC(hwmon_sensors, "Temperatures and fans of the Mac: lines of t|label|millidegrees or f|label|rpm|min|max");
+
+static int __init macmulator_hwmon_init(void)
+{
+	int i;
+
+	for (i = 0; i < MACMULATOR_MAX_TEMPS; i++)
+		hwmon_temp_config[i] = HWMON_T_INPUT | HWMON_T_LABEL;
+	for (i = 0; i < MACMULATOR_MAX_FANS; i++)
+		hwmon_fan_config[i] = HWMON_F_INPUT | HWMON_F_LABEL | HWMON_F_MIN | HWMON_F_MAX;
+	hwmon_parent = platform_device_register_simple("macmulator-sensors", PLATFORM_DEVID_NONE, NULL, 0);
+	if (IS_ERR(hwmon_parent)) {
+		int ret = PTR_ERR(hwmon_parent);
+
+		hwmon_parent = NULL;
+		return ret;
+	}
+	return 0;
+}
+
+static void macmulator_hwmon_exit(void)
+{
+	mutex_lock(&hwmon_update_lock);
+	hwmon_stopping = true;
+	unregister_hwmon();
+	mutex_unlock(&hwmon_update_lock);
+	platform_device_unregister(hwmon_parent);
+	hwmon_parent = NULL;
+}
+
 static int __init macmulator_power_init(void)
 {
 	struct power_supply_config ac_config = {
@@ -203,21 +477,24 @@ static int __init macmulator_power_init(void)
 		.num_supplicants = ARRAY_SIZE(ac_supplied_to),
 	};
 	struct power_supply_config battery_config = {};
+	int ret = macmulator_hwmon_init();
 
-	ac_supply = power_supply_register(NULL, &ac_desc, &ac_config);
+	if (ret)
+		return ret;
+	ac_supply = power_supply_register(&hwmon_parent->dev, &ac_desc, &ac_config);
 	if (IS_ERR(ac_supply)) {
-		int ret = PTR_ERR(ac_supply);
-
+		ret = PTR_ERR(ac_supply);
 		ac_supply = NULL;
+		macmulator_hwmon_exit();
 		return ret;
 	}
-	battery_supply = power_supply_register(NULL, &battery_desc, &battery_config);
+	battery_supply = power_supply_register(&hwmon_parent->dev, &battery_desc, &battery_config);
 	if (IS_ERR(battery_supply)) {
-		int ret = PTR_ERR(battery_supply);
-
+		ret = PTR_ERR(battery_supply);
 		battery_supply = NULL;
 		power_supply_unregister(ac_supply);
 		ac_supply = NULL;
+		macmulator_hwmon_exit();
 		return ret;
 	}
 	return 0;
@@ -229,11 +506,12 @@ static void __exit macmulator_power_exit(void)
 	power_supply_unregister(ac_supply);
 	battery_supply = NULL;
 	ac_supply = NULL;
+	macmulator_hwmon_exit();
 }
 
 module_init(macmulator_power_init);
 module_exit(macmulator_power_exit);
 
-MODULE_DESCRIPTION("Virtual AC adapter and battery for the battery of the Mac, from MacMulator Tools");
+MODULE_DESCRIPTION("Virtual battery, temperatures and fans of the Mac, from MacMulator Tools");
 MODULE_AUTHOR("MacMulator");
 MODULE_LICENSE("GPL");

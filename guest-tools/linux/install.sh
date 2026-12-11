@@ -387,7 +387,13 @@ install_apple_vm_power_module() {
 # VMs, which only differ in how the sensors reach the script
 install_sensors_tools() {
     info "Setting up the sensors of the Mac (battery, temperatures, fans)"
-    install_apple_vm_power_module || info "Warning: the virtual battery of the Mac could not be built (it needs DKMS and the headers of the kernel): only the sensors file will be there"
+    install_apple_vm_power_module || info "Warning: the virtual battery and sensors of the Mac could not be built (they need DKMS and the headers of the kernel): only the sensors file will be there"
+    # The "sensors" command, which shows the hwmon devices: psensor and the desktops only need its library
+    case "$PACKAGE_MANAGER" in
+        apt) install_first_available lm-sensors || true ;;
+        dnf | pacman) install_first_available lm_sensors || true ;;
+        zypper) install_first_available sensors || true ;;
+    esac
     mkdir -p "$(dirname "$SENSORS_SCRIPT")"
     cat >"$SENSORS_SCRIPT" <<EOF
 #!/bin/sh
@@ -398,9 +404,12 @@ EOF
 # Reads, from the connection that systemd gives it as standard input, the snapshots of the sensors of the Mac that
 # MacMulator sends while "shareHostSensors" is on: a "macmulator-sensors 1" line, key=value lines, an empty line.
 # The last one is in $SENSORS_FILE, and the battery of the Mac is the one of a virtual battery (the macmulator_power
-# module, built by DKMS), which the desktop shows as any other. Only known characters get past the checks of each line.
+# module, built by DKMS), which the desktop shows as any other. The temperatures and fans go to the hwmon device of the
+# same module, for lm-sensors and psensor. Only known characters get past the checks of each line.
 POWER_PARAMS="/sys/module/$POWER_MODULE/parameters"
 TMP_FILE="$SENSORS_FILE.$$"
+NL='
+'
 trap 'rm -f "$TMP_FILE"' EXIT
 
 set_power_param() {
@@ -417,6 +426,9 @@ reset_values() {
     minutes_to_full=-1
     cycles=-1
     temperature=""
+    hwmon_sensors=""
+    temperature_count=0
+    fan_index=""
 }
 
 # "30.3" in tenths of a degree: 303
@@ -429,6 +441,75 @@ temperature_tenths() {
             ;;
         *) echo $(($1 * 10)) ;;
     esac
+}
+
+# The hwmon label of an SMC key: its name, when it has one that means something, and the key
+temperature_label() {
+    case "$1" in
+        TC0P) name="CPU proximity" ;;
+        TC0D) name="CPU die" ;;
+        TC0E | TC0F) name="CPU" ;;
+        TCXC) name="CPU PECI" ;;
+        TCMX) name="CPU maximum" ;;
+        TCSA) name="CPU system agent" ;;
+        TG0P) name="GPU proximity" ;;
+        TG1P) name="GPU 2 proximity" ;;
+        TGDD) name="GPU die" ;;
+        TM0P) name="Memory proximity" ;;
+        TB0T) name="Battery 1" ;;
+        TB1T) name="Battery 2" ;;
+        TB2T) name="Battery 3" ;;
+        TA0P | TA0V) name="Ambient" ;;
+        TW0P) name="Wi-Fi proximity" ;;
+        Ts0P) name="Palm rest" ;;
+        TPCD) name="PCH die" ;;
+        *) name="" ;;
+    esac
+    if [ -n "$name" ]; then echo "$name ($1)"; else echo "$1"; fi
+}
+
+# "1200.0" in whole rpm: 1200, or -1 when it is not a number
+whole_number() {
+    value="${1%.*}"
+    case "$value" in
+        '' | *[!0-9]*) echo -1 ;;
+        *) echo "$value" ;;
+    esac
+}
+
+# At most the 64 temperatures of the module, so that the text fits in the single write that sysfs takes
+add_temperature() {
+    tenths="$(temperature_tenths "$2")"
+    [ -n "$tenths" ] && [ "$temperature_count" -lt 64 ] || return 0
+    hwmon_sensors="${hwmon_sensors}t|$(temperature_label "$1")|$((tenths * 100))$NL"
+    temperature_count=$((temperature_count + 1))
+}
+
+# The lines of a fan come one after the other: the fan is complete when the next one, or the end, comes
+flush_fan() {
+    [ -n "$fan_index" ] && [ "$fan_rpm" != -1 ] && hwmon_sensors="${hwmon_sensors}f|Fan $fan_index|$fan_rpm|$fan_min|$fan_max$NL"
+    fan_index=""
+}
+
+add_fan_value() {
+    index="${1%%.*}"
+    if [ "$index" != "$fan_index" ]; then
+        flush_fan
+        fan_index="$index"
+        fan_rpm=-1
+        fan_min=-1
+        fan_max=-1
+    fi
+    case "${1#*.}" in
+        rpm) fan_rpm="$(whole_number "$2")" ;;
+        min) fan_min="$(whole_number "$2")" ;;
+        max) fan_max="$(whole_number "$2")" ;;
+    esac
+}
+
+apply_hwmon() {
+    flush_fan
+    [ -n "$hwmon_sensors" ] && set_power_param hwmon_sensors "$hwmon_sensors"
 }
 
 apply_battery() {
@@ -467,7 +548,9 @@ while IFS= read -r line; do
                 chmod 644 "$TMP_FILE"
                 mv "$TMP_FILE" "$SENSORS_FILE"
                 apply_battery
+                apply_hwmon
                 : >"$TMP_FILE"
+                reset_values
             fi
             ;;
         *=*)
@@ -485,6 +568,8 @@ while IFS= read -r line; do
                 battery.minutes_to_full) minutes_to_full="$value" ;;
                 battery.cycles) cycles="$value" ;;
                 battery.temperature) temperature="$value" ;;
+                temp.*) add_temperature "${key#temp.}" "$value" ;;
+                fan.[0-9]*.*) add_fan_value "${key#fan.}" "$value" ;;
             esac
             ;;
     esac
