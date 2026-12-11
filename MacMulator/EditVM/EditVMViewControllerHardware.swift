@@ -69,6 +69,7 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
     @IBAction func sliderChanged(_ sender: Any) {
         if sender as? NSObject == memorySlider {
             if let virtualMachine {
+                memorySlider.intValue = nearestMemoryStep(memorySlider.intValue)
                 virtualMachine.memory = memorySlider.intValue
                 memoryTextView.stringValue = String(virtualMachine.memory)
                 memoryStepper.intValue = virtualMachine.memory
@@ -576,6 +577,21 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
     private func cpuRange(_ virtualMachine: VirtualMachine) -> ClosedRange<Int> {
         let minCpus = min(Utils.getMinCpus(virtualMachine), max(virtualMachine.cpus, 1))
         return minCpus ... max(Utils.getMaxCpus(virtualMachine), virtualMachine.cpus, minCpus)
+    }
+
+    private func nearestMemoryStep(_ memory: Int32) -> Int32 {
+        let minMemory = Int32(memorySlider.minValue)
+        let maxMemory = Int32(memorySlider.maxValue)
+        var steps = [minMemory, maxMemory]
+        // Powers of two up to 4 GB, then multiples of 2 GB
+        var step: Int32 = 16
+        while step < maxMemory {
+            if step > minMemory {
+                steps.append(step)
+            }
+            step = step < 4096 ? step * 2 : step + 2048
+        }
+        return steps.min { abs($0 - memory) < abs($1 - memory) } ?? memory
     }
 
     private func updateMemoryRow(_ virtualMachine: VirtualMachine) {
