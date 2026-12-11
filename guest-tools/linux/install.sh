@@ -41,6 +41,10 @@ SENSORS_SCRIPT="/usr/local/libexec/macmulator-sensors"
 SENSORS_VSOCK_PORT=19795
 SENSORS_FILE="/run/macmulator-host-sensors"
 SENSORS_CLI="/usr/local/bin/macmulator-sensors"
+# Qemu VMs get the sensors on a virtio serial port (MACMULATOR_SENSORS_VIRTIO_PORT_NAME)
+SENSORS_PORT="/dev/virtio-ports/it.valedev.macmulator.sensors"
+SENSORS_PORT_SERVICE_UNIT="macmulator-sensors-port.service"
+SENSORS_PORT_SCRIPT="/usr/local/libexec/macmulator-sensors-port"
 # The virtual battery of the Mac: a kernel module that DKMS builds for each kernel of the VM (dkms/)
 POWER_MODULE="macmulator_power"
 POWER_DKMS_NAME="macmulator-power"
@@ -379,7 +383,9 @@ install_apple_vm_power_module() {
     printf '%s\n' "$POWER_MODULE" >"$POWER_MODULES_LOAD"
 }
 
-install_apple_vm_sensors() {
+# The virtual battery, the script that applies the sensors, and the command that shows them: the same in Apple and Qemu
+# VMs, which only differ in how the sensors reach the script
+install_sensors_tools() {
     info "Setting up the sensors of the Mac (battery, temperatures, fans)"
     install_apple_vm_power_module || info "Warning: the virtual battery of the Mac could not be built (it needs DKMS and the headers of the kernel): only the sensors file will be there"
     mkdir -p "$(dirname "$SENSORS_SCRIPT")"
@@ -548,6 +554,10 @@ END {
 }' "$FILE"
 EOF
     chmod 755 "$SENSORS_CLI"
+}
+
+install_apple_vm_sensors() {
+    install_sensors_tools
     cat >"$UNIT_DIR/$SENSORS_SOCKET_UNIT" <<EOF
 [Unit]
 Description=Sensors of the Mac, from MacMulator
@@ -570,6 +580,45 @@ StandardOutput=null
 EOF
     systemctl daemon-reload
     systemctl enable --now "$SENSORS_SOCKET_UNIT" >/dev/null 2>&1 || info "Warning: the sensors of the Mac will not reach the VM: this kernel has no vsock support"
+}
+
+install_qemu_vm_sensors() {
+    # Only if MacMulator gave this VM the port: it does while it shares the sensors, in the VMs it starts from this version on
+    if [ ! -e "$SENSORS_PORT" ]; then
+        info "This VM has no port for the sensors of the Mac (MacMulator adds it when it starts the VM, if it shares them): skipping them"
+        return 0
+    fi
+    install_sensors_tools
+    cat >"$SENSORS_PORT_SCRIPT" <<EOF
+#!/bin/sh
+# Gives the sensors script what MacMulator writes on the virtio serial port. A port that the host has not opened reads
+# as an end of file, so it tries again every few seconds, and does nothing while the port is not there
+PORT="$SENSORS_PORT"
+SCRIPT="$SENSORS_SCRIPT"
+EOF
+    cat >>"$SENSORS_PORT_SCRIPT" <<'EOF'
+while :; do
+    if [ -e "$PORT" ]; then
+        "$SCRIPT" <"$PORT"
+    fi
+    sleep 2
+done
+EOF
+    chmod 755 "$SENSORS_PORT_SCRIPT"
+    cat >"$UNIT_DIR/$SENSORS_PORT_SERVICE_UNIT" <<EOF
+[Unit]
+Description=Sensors of the Mac, from MacMulator
+
+[Service]
+ExecStart=$SENSORS_PORT_SCRIPT
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
+EOF
+    systemctl daemon-reload
+    systemctl enable --now "$SENSORS_PORT_SERVICE_UNIT" >/dev/null 2>&1 || info "Warning: the sensors of the Mac could not be started"
 }
 
 install_apple_vm_mount() {
@@ -782,6 +831,7 @@ else
     enable_qemu_vm_services
     configure_davfs
     install_qemu_vm_mount
+    install_qemu_vm_sensors
 fi
 HOME_LINK=""
 if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then

@@ -88,6 +88,8 @@ class MacMulatorConstants {
     // Apple VMs get the sensors of the Mac (battery and, in the Enthusiast flavor, temperatures and fans) on this vsock
     // port ("MS"), when the tools of the guest listen on it
     static let MACMULATOR_SENSORS_VSOCK_PORT: UInt32 = 0x4D53
+    // Qemu VMs get them on this virtio serial port, which the guest sees as /dev/virtio-ports/<name>
+    static let MACMULATOR_SENSORS_VIRTIO_PORT_NAME = "it.valedev.macmulator.sensors"
     static let MACMULATOR_TOOLS_VERSION_FILES_MACOS = ["/Library/Application Support/MacMulator Tools/VERSION"]
     static let MACMULATOR_TOOLS_VERSION_FILES_WINDOWS = ["C:\\Program Files (x86)\\MacMulator Tools\\VERSION", "C:\\Program Files\\MacMulator Tools\\VERSION"]
 

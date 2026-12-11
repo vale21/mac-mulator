@@ -18,6 +18,7 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
     private let startup = DispatchGroup()
     private var liveAttachedImagePaths = Set<String>()
     private var vmnetNetworkAcquired = false
+    private var hostSensorsPublisher: HostSensorsPublisher?
 
     private var spiceServerEnabled: Bool {
         QemuUtils.isSpiceSupported(managedVm)
@@ -91,6 +92,9 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
             if Utils.isGuestAgentSupported(managedVm) {
                 builder = builder.withGuestAgentSocket(QemuUtils.guestAgentSocketPath(forVMAt: managedVm.path))
             }
+            if Utils.isHostSensorsSupported(managedVm) {
+                builder = builder.withHostSensorsSocket(QemuUtils.hostSensorsSocketPath(forVMAt: managedVm.path))
+            }
             if Utils.sharedFoldersBackend(managedVm) == .virtFS {
                 builder = builder.withVirtFSShares(QemuUtils.virtFSShares(for: managedVm))
             }
@@ -146,7 +150,11 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
                     }
                     // A stop that came meanwhile keeps Qemu from starting: the completion still releases everything
                     self.shell.pidFilePath = QemuUtils.qemuPidFilePath(forVMAt: self.managedVm.path)
+                    // Before the command, so that its end always finds it: it waits until Qemu runs and has the socket
+                    self.startHostSensorsPublisher()
                     self.shell.runCommand(command, self.managedVm.path, uponCompletion: { result, _ in
+                        self.hostSensorsPublisher?.stop()
+                        self.hostSensorsPublisher = nil
                         self.stopTpm()
                         self.stopNetwork()
                         self.startup.leave()
@@ -621,6 +629,14 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
             // Without its vmnet network the VM doesn't start: falling back to NAT would give it more access than configured
             throw VmnetUnsupportedError(virtualMachineName: managedVm.displayName)
         }
+    }
+
+    /// The publisher connects to the socket of the sensors port as soon as Qemu has created it
+    private func startHostSensorsPublisher() {
+        guard Utils.isHostSensorsSupported(managedVm), !shell.isKillRequested else { return }
+        let publisher = HostSensorsPublisher(unixSocketPath: QemuUtils.hostSensorsSocketPath(forVMAt: managedVm.path), isRunning: { [weak self] in self?.isVMRunning() ?? false })
+        hostSensorsPublisher = publisher
+        publisher.start()
     }
 
     private func startTpm() {

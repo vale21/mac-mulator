@@ -27,6 +27,8 @@ SENSORS_SERVICE_UNIT="macmulator-sensors@.service"
 SENSORS_SCRIPT="/usr/local/libexec/macmulator-sensors"
 SENSORS_FILE="/run/macmulator-host-sensors"
 SENSORS_CLI="/usr/local/bin/macmulator-sensors"
+SENSORS_PORT_SERVICE_UNIT="macmulator-sensors-port.service"
+SENSORS_PORT_SCRIPT="/usr/local/libexec/macmulator-sensors-port"
 POWER_MODULE="macmulator_power"
 POWER_DKMS_NAME="macmulator-power"
 POWER_DKMS_VERSION="1.0"
@@ -86,6 +88,9 @@ remove_sensors() {
     systemctl disable --now "$SENSORS_SOCKET_UNIT" >/dev/null 2>&1 || true
     # The connection that MacMulator keeps open runs an instance of the service
     systemctl stop "macmulator-sensors@*.service" >/dev/null 2>&1 || true
+    # Qemu VMs: the service that reads the virtio serial port
+    systemctl disable --now "$SENSORS_PORT_SERVICE_UNIT" >/dev/null 2>&1 || true
+    rm -f "$UNIT_DIR/$SENSORS_PORT_SERVICE_UNIT" "$SENSORS_PORT_SCRIPT"
     rm -f "$UNIT_DIR/$SENSORS_SOCKET_UNIT" "$UNIT_DIR/$SENSORS_SERVICE_UNIT" "$SENSORS_SCRIPT" "$SENSORS_CLI" "$SENSORS_FILE"
     # The virtual battery: its module, its DKMS build and the sources DKMS has
     rm -f "$POWER_MODULES_LOAD"

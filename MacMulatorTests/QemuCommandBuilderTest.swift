@@ -363,6 +363,24 @@ class QemuCommandBuilderTest: XCTestCase {
         XCTAssertEqual(["virtio-serial-pci", "virtserialport,chardev=qga0,name=org.qemu.guest_agent.0"], values(of: "-device", in: arguments))
     }
 
+    func testHostSensorsPort() throws {
+        let builder = QemuCommandBuilder(qemuPath: qemuPath, architecture: QemuConstants.ARCH_X64)
+            .withHostSensorsSocket("/tmp/hs.sock")
+
+        let arguments = try arguments(of: builder)
+
+        XCTAssertEqual(["socket,id=sensors0,path=/tmp/hs.sock,server=on,wait=off"], values(of: "-chardev", in: arguments))
+        XCTAssertEqual(["virtio-serial-pci", "virtserialport,chardev=sensors0,name=it.valedev.macmulator.sensors"], values(of: "-device", in: arguments))
+    }
+
+    func testGuestAgentAndHostSensorsShareOneSerialController() throws {
+        let builder = QemuCommandBuilder(qemuPath: qemuPath, architecture: QemuConstants.ARCH_X64)
+            .withGuestAgentSocket("/tmp/ga.sock")
+            .withHostSensorsSocket("/tmp/hs.sock")
+
+        XCTAssertEqual(1, try values(of: "-device", in: arguments(of: builder)).filter { $0 == "virtio-serial-pci" }.count)
+    }
+
     func testSpiceAndGuestAgentShareOneSerialController() throws {
         let builder = QemuCommandBuilder(qemuPath: qemuPath, architecture: QemuConstants.ARCH_X64)
             .withEnableSpice(true, basePath: "/VMs/Linux.qvm")

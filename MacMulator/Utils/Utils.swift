@@ -1043,6 +1043,11 @@ class Utils {
         isQemuVirtualMachine(vm) && [QemuConstants.ARCH_X86, QemuConstants.ARCH_X64, QemuConstants.ARCH_ARM64, QemuConstants.ARCH_PPC, QemuConstants.ARCH_PPC64].contains(vm.architecture)
     }
 
+    /// Qemu VMs get the sensors of the Mac on a virtio serial port, which the MacMulator Tools of Linux read
+    static func isHostSensorsSupported(_ vm: VirtualMachine) -> Bool {
+        vm.qemuCommand == nil && vm.os == QemuConstants.OS_LINUX && isGuestAgentSupported(vm) && HostSensorsPublisher.isEnabled
+    }
+
     static func isMacMulatorToolsSupported(_ vm: VirtualMachine) -> Bool {
         if vm.type == MacMulatorConstants.APPLE_VM {
             // In macOS VMs the tools are the SPICE agent, for the clipboard sharing of macOS 15 and later

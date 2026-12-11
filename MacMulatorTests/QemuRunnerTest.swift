@@ -203,9 +203,30 @@ class QemuRunnerTest: XCTestCase {
 
         XCTAssertEqual(["unix:" + QemuUtils.serialSocketPath(forVMAt: vm.path) + ",server=on,wait=off"], values(of: "-serial", in: arguments))
         XCTAssertEqual(["unix:" + QemuUtils.qmpSocketPath(forVMAt: vm.path) + ",server=on,wait=off"], values(of: "-qmp", in: arguments))
-        XCTAssertEqual(["socket,id=qga0,path=" + QemuUtils.guestAgentSocketPath(forVMAt: vm.path) + ",server=on,wait=off"], values(of: "-chardev", in: arguments))
-        XCTAssertTrue(values(of: "-device", in: arguments).contains("virtio-serial-pci"))
+        XCTAssertEqual([
+            "socket,id=qga0,path=" + QemuUtils.guestAgentSocketPath(forVMAt: vm.path) + ",server=on,wait=off",
+            "socket,id=sensors0,path=" + QemuUtils.hostSensorsSocketPath(forVMAt: vm.path) + ",server=on,wait=off",
+        ], values(of: "-chardev", in: arguments))
+        XCTAssertEqual(1, values(of: "-device", in: arguments).filter { $0 == "virtio-serial-pci" }.count)
         XCTAssertTrue(values(of: "-device", in: arguments).contains("virtserialport,chardev=qga0,name=org.qemu.guest_agent.0"))
+        XCTAssertTrue(values(of: "-device", in: arguments).contains("virtserialport,chardev=sensors0,name=it.valedev.macmulator.sensors"))
+    }
+
+    func testLinuxHasNoSensorsPortWhenTheSharingIsOff() throws {
+        UserDefaults.standard.set(false, forKey: MacMulatorConstants.PREFERENCE_KEY_SHARE_HOST_SENSORS)
+        defer { UserDefaults.standard.removeObject(forKey: MacMulatorConstants.PREFERENCE_KEY_SHARE_HOST_SENSORS) }
+        let vm = makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_X64)
+
+        let arguments = try arguments(for: vm)
+
+        XCTAssertEqual(["socket,id=qga0,path=" + QemuUtils.guestAgentSocketPath(forVMAt: vm.path) + ",server=on,wait=off"], values(of: "-chardev", in: arguments))
+        XCTAssertFalse(values(of: "-device", in: arguments).contains { $0.contains("it.valedev.macmulator.sensors") })
+    }
+
+    func testOnlyLinuxGetsTheSensorsPort() throws {
+        let vm = makeVirtualMachine(os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_11, architecture: QemuConstants.ARCH_X64)
+
+        XCTAssertFalse(try values(of: "-device", in: arguments(for: vm)).contains { $0.contains("it.valedev.macmulator.sensors") })
     }
 
     func testWindows11UsesLocalTimeAndTpm() throws {

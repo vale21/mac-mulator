@@ -46,6 +46,7 @@ class QemuCommandBuilder {
     var portMappings: [PortMapping] = []
     var qmpSocketPath: String?
     var guestAgentSocketPath: String?
+    var hostSensorsSocketPath: String?
     var virtFSShares: [QemuVirtFSShare] = []
     var rtcLocalTime = true
     var nic: String?
@@ -279,6 +280,11 @@ class QemuCommandBuilder {
         return self
     }
 
+    func withHostSensorsSocket(_ hostSensorsSocketPath: String) -> QemuCommandBuilder {
+        self.hostSensorsSocketPath = hostSensorsSocketPath
+        return self
+    }
+
     func withNetworkDisabled(_ networkDisabled: Bool) -> QemuCommandBuilder {
         self.networkDisabled = networkDisabled
         return self
@@ -389,8 +395,8 @@ class QemuCommandBuilder {
         if let network, !networkDisabled {
             cmd += " " + network
         }
-        if spice != nil || guestAgentSocketPath != nil {
-            // The SPICE agent, SPICE WebDAV and QEMU guest agent channels share one virtio serial controller
+        if spice != nil || guestAgentSocketPath != nil || hostSensorsSocketPath != nil {
+            // The SPICE agent, SPICE WebDAV, QEMU guest agent and sensors channels share one virtio serial controller
             cmd += FORMATTER + "-device virtio-serial-pci"
         }
         if let spice {
@@ -404,6 +410,10 @@ class QemuCommandBuilder {
         if let guestAgentSocketPath {
             cmd += FORMATTER + "-chardev socket,id=qga0,path=" + Utils.shellQuote(guestAgentSocketPath) + ",server=on,wait=off"
             cmd += FORMATTER + "-device virtserialport,chardev=qga0,name=org.qemu.guest_agent.0"
+        }
+        if let hostSensorsSocketPath {
+            cmd += FORMATTER + "-chardev socket,id=sensors0,path=" + Utils.shellQuote(hostSensorsSocketPath) + ",server=on,wait=off"
+            cmd += FORMATTER + "-device virtserialport,chardev=sensors0,name=" + MacMulatorConstants.MACMULATOR_SENSORS_VIRTIO_PORT_NAME
         }
         if let qmpSocketPath {
             cmd += FORMATTER + "-qmp unix:" + Utils.shellQuote(qmpSocketPath) + ",server=on,wait=off"

@@ -312,6 +312,10 @@ class QemuUtils {
         socketPath("ga", vmPath)
     }
 
+    static func hostSensorsSocketPath(forVMAt vmPath: String) -> String {
+        socketPath("hs", vmPath)
+    }
+
     static func isQemuCommandTrusted(_ vm: VirtualMachine) -> Bool {
         guard let command = vm.qemuCommand else { return true }
         // Trust is kept in the user defaults, out of the VM bundle: a VM made by someone else cannot mark its own command as trusted
