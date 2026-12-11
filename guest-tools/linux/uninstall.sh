@@ -22,6 +22,16 @@ VIRTFS_STAGING="/run/macmulator-9p"
 VIRTIOFS_MOUNT_UNIT="run-macmulator.mount"
 VERSION_SOCKET_UNIT="macmulator-tools-version.socket"
 VERSION_SERVICE_UNIT="macmulator-tools-version@.service"
+SENSORS_SOCKET_UNIT="macmulator-sensors.socket"
+SENSORS_SERVICE_UNIT="macmulator-sensors@.service"
+SENSORS_SCRIPT="/usr/local/libexec/macmulator-sensors"
+SENSORS_FILE="/run/macmulator-host-sensors"
+SENSORS_CLI="/usr/local/bin/macmulator-sensors"
+POWER_MODULE="macmulator_power"
+POWER_DKMS_NAME="macmulator-power"
+POWER_DKMS_VERSION="1.0"
+POWER_SOURCES="/usr/src/macmulator-power-1.0"
+POWER_MODULES_LOAD="/etc/modules-load.d/macmulator-power.conf"
 ROSETTA_UNIT="macmulator-rosetta.service"
 ROSETTA_SCRIPT="/usr/local/libexec/macmulator-rosetta"
 ROSETTAD_UNIT="macmulator-rosettad.service"
@@ -70,6 +80,20 @@ remove_apple_vm_mount() {
     if mountpoint -q "$MOUNT_POINT" && [ "$(stat -f -c %T "$MOUNT_POINT")" = virtiofs ]; then
         umount "$MOUNT_POINT" || true
     fi
+}
+
+remove_sensors() {
+    systemctl disable --now "$SENSORS_SOCKET_UNIT" >/dev/null 2>&1 || true
+    # The connection that MacMulator keeps open runs an instance of the service
+    systemctl stop "macmulator-sensors@*.service" >/dev/null 2>&1 || true
+    rm -f "$UNIT_DIR/$SENSORS_SOCKET_UNIT" "$UNIT_DIR/$SENSORS_SERVICE_UNIT" "$SENSORS_SCRIPT" "$SENSORS_CLI" "$SENSORS_FILE"
+    # The virtual battery: its module, its DKMS build and the sources DKMS has
+    rm -f "$POWER_MODULES_LOAD"
+    modprobe -r "$POWER_MODULE" >/dev/null 2>&1 || true
+    if command -v dkms >/dev/null 2>&1; then
+        dkms remove -m "$POWER_DKMS_NAME" -v "$POWER_DKMS_VERSION" --all >/dev/null 2>&1 || true
+    fi
+    rm -rf "$POWER_SOURCES"
 }
 
 remove_rosetta() {
@@ -142,6 +166,7 @@ reset_mouse_scrolling() {
 command -v systemctl >/dev/null 2>&1 || fail "systemd is required"
 
 remove_apple_vm_mount
+remove_sensors
 remove_rosetta
 remove_qemu_vm_mount
 systemctl daemon-reload

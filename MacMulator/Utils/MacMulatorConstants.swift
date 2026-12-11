@@ -68,6 +68,9 @@ class MacMulatorConstants {
     static let PREFERENCE_KEY_QEMU_PATH = "qemuPath"
     static let PREFERENCE_KEY_VMNET_NETWORKS = "vmnetNetworks"
     static let PREFERENCE_KEY_TRUSTED_QEMU_COMMANDS = "trustedQemuCommands"
+    // On by default: `defaults write <bundle id> shareHostSensors -bool NO` stops sharing the sensors of the Mac. The bundle id of
+    // the App Store flavor is it.valedev.MacMulator.appstore
+    static let PREFERENCE_KEY_SHARE_HOST_SENSORS = "shareHostSensors"
 
     static let APP_STATE_FILE = ".macmulator.plist"
     static let MACMULATOR_TOOLS = "MacMulator Tools"
@@ -82,6 +85,9 @@ class MacMulatorConstants {
     static let MACMULATOR_TOOLS_VERSION_FILES_LINUX = ["/usr/local/share/macmulator-tools/VERSION"]
     // Apple VMs have no guest agent: the tools answer with their version on this vsock port ("MM")
     static let MACMULATOR_TOOLS_VSOCK_PORT: UInt32 = 0x4D4D
+    // Apple VMs get the sensors of the Mac (battery and, in the Enthusiast flavor, temperatures and fans) on this vsock
+    // port ("MS"), when the tools of the guest listen on it
+    static let MACMULATOR_SENSORS_VSOCK_PORT: UInt32 = 0x4D53
     static let MACMULATOR_TOOLS_VERSION_FILES_MACOS = ["/Library/Application Support/MacMulator Tools/VERSION"]
     static let MACMULATOR_TOOLS_VERSION_FILES_WINDOWS = ["C:\\Program Files (x86)\\MacMulator Tools\\VERSION", "C:\\Program Files\\MacMulator Tools\\VERSION"]
 

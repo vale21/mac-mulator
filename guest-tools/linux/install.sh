@@ -34,6 +34,19 @@ VIRTIOFS_MOUNT_UNIT="run-macmulator.mount"
 VERSION_SOCKET_UNIT="macmulator-tools-version.socket"
 VERSION_SERVICE_UNIT="macmulator-tools-version@.service"
 VERSION_VSOCK_PORT=19789
+# MacMulator sends the sensors of the Mac on this vsock port (MACMULATOR_SENSORS_VSOCK_PORT, "MS")
+SENSORS_SOCKET_UNIT="macmulator-sensors.socket"
+SENSORS_SERVICE_UNIT="macmulator-sensors@.service"
+SENSORS_SCRIPT="/usr/local/libexec/macmulator-sensors"
+SENSORS_VSOCK_PORT=19795
+SENSORS_FILE="/run/macmulator-host-sensors"
+SENSORS_CLI="/usr/local/bin/macmulator-sensors"
+# The virtual battery of the Mac: a kernel module that DKMS builds for each kernel of the VM (dkms/)
+POWER_MODULE="macmulator_power"
+POWER_DKMS_NAME="macmulator-power"
+POWER_DKMS_VERSION="1.0"
+POWER_SOURCES="/usr/src/$POWER_DKMS_NAME-$POWER_DKMS_VERSION"
+POWER_MODULES_LOAD="/etc/modules-load.d/macmulator-power.conf"
 # The tag of the Rosetta device of Apple VMs (VirtualizationFrameworkSupport.ROSETTA_TAG)
 ROSETTA_TAG="rosetta"
 ROSETTA_DIR="/run/macmulator-rosetta"
@@ -328,6 +341,236 @@ EOF
     systemctl enable --now "$VERSION_SOCKET_UNIT" >/dev/null 2>&1 || info "Warning: MacMulator will not see the version of the tools: this kernel has no vsock support"
 }
 
+install_apple_vm_power_module() {
+    info "Building the virtual battery of the Mac, with DKMS"
+    case "$PACKAGE_MANAGER" in
+        apt)
+            install_first_available dkms || true
+            install_first_available build-essential gcc || true
+            install_first_available "linux-headers-$(uname -r)" "linux-headers-$(dpkg --print-architecture)" linux-headers-generic || true
+            ;;
+        dnf)
+            install_first_available dkms || true
+            install_first_available gcc || true
+            install_first_available make || true
+            install_first_available "kernel-devel-$(uname -r)" kernel-devel || true
+            ;;
+        zypper)
+            install_first_available dkms || true
+            install_first_available gcc || true
+            install_first_available make || true
+            install_first_available kernel-default-devel kernel-devel || true
+            ;;
+        pacman)
+            install_first_available dkms || true
+            install_first_available gcc || true
+            install_first_available make || true
+            install_first_available linux-headers || true
+            ;;
+    esac
+    command -v dkms >/dev/null 2>&1 || return 1
+    mkdir -p "$POWER_SOURCES"
+    cp "$(dirname "$0")/dkms/macmulator_power.c" "$(dirname "$0")/dkms/dkms.conf" "$POWER_SOURCES/"
+    # Written here, not copied: the disc has lower case names (ISO 9660), and the kernel only reads "Kbuild" and "Makefile"
+    printf 'obj-m := %s.o\n' "$POWER_MODULE" >"$POWER_SOURCES/Kbuild"
+    dkms add -m "$POWER_DKMS_NAME" -v "$POWER_DKMS_VERSION" && dkms install -m "$POWER_DKMS_NAME" -v "$POWER_DKMS_VERSION" || return 1
+    modprobe "$POWER_MODULE" || return 1
+    # Loaded at boot, so that the battery is there before MacMulator sends the first sensors
+    printf '%s\n' "$POWER_MODULE" >"$POWER_MODULES_LOAD"
+}
+
+install_apple_vm_sensors() {
+    info "Setting up the sensors of the Mac (battery, temperatures, fans)"
+    install_apple_vm_power_module || info "Warning: the virtual battery of the Mac could not be built (it needs DKMS and the headers of the kernel): only the sensors file will be there"
+    mkdir -p "$(dirname "$SENSORS_SCRIPT")"
+    cat >"$SENSORS_SCRIPT" <<EOF
+#!/bin/sh
+SENSORS_FILE="$SENSORS_FILE"
+POWER_MODULE="$POWER_MODULE"
+EOF
+    cat >>"$SENSORS_SCRIPT" <<'EOF'
+# Reads, from the connection that systemd gives it as standard input, the snapshots of the sensors of the Mac that
+# MacMulator sends while "shareHostSensors" is on: a "macmulator-sensors 1" line, key=value lines, an empty line.
+# The last one is in $SENSORS_FILE, and the battery of the Mac is the one of a virtual battery (the macmulator_power
+# module, built by DKMS), which the desktop shows as any other. Only known characters get past the checks of each line.
+POWER_PARAMS="/sys/module/$POWER_MODULE/parameters"
+TMP_FILE="$SENSORS_FILE.$$"
+trap 'rm -f "$TMP_FILE"' EXIT
+
+set_power_param() {
+    [ -w "$POWER_PARAMS/$1" ] && printf '%s' "$2" >"$POWER_PARAMS/$1" 2>/dev/null
+    return 0
+}
+
+reset_values() {
+    ac_online=0
+    battery_present=0
+    battery_percent=""
+    battery_state=""
+    minutes_to_empty=-1
+    minutes_to_full=-1
+    cycles=-1
+    temperature=""
+}
+
+# "30.3" in tenths of a degree: 303
+temperature_tenths() {
+    case "$1" in
+        '' | *[!0-9.]* | *.*.*) echo "" ;;
+        *.*)
+            fraction="${1#*.}"
+            echo $((${1%.*} * 10 + ${fraction%"${fraction#?}"}))
+            ;;
+        *) echo $(($1 * 10)) ;;
+    esac
+}
+
+apply_battery() {
+    [ -d "/sys/module/$POWER_MODULE" ] || modprobe "$POWER_MODULE" >/dev/null 2>&1 || return 0
+    # The numbers of POWER_SUPPLY_STATUS_*
+    case "$battery_state" in
+        charging) status=2 ;;
+        charged) status=5 ;;
+        *) status=3 ;;
+    esac
+    set_power_param ac_online "$ac_online"
+    set_power_param battery_status "$status"
+    case "$battery_percent" in
+        '' | *[!0-9]*) ;;
+        *) set_power_param battery_capacity "$battery_percent" ;;
+    esac
+    set_power_param time_to_empty "$minutes_to_empty"
+    set_power_param time_to_full "$minutes_to_full"
+    set_power_param cycle_count "$cycles"
+    tenths="$(temperature_tenths "$temperature")"
+    [ -n "$tenths" ] && set_power_param temperature "$tenths"
+    set_power_param battery_present "$battery_present"
+}
+
+reset_values
+: >"$TMP_FILE"
+while IFS= read -r line; do
+    case "$line" in
+        "macmulator-sensors 1")
+            : >"$TMP_FILE"
+            reset_values
+            ;;
+        "")
+            if [ -s "$TMP_FILE" ]; then
+                chmod 644 "$TMP_FILE"
+                mv "$TMP_FILE" "$SENSORS_FILE"
+                apply_battery
+                : >"$TMP_FILE"
+            fi
+            ;;
+        *=*)
+            key="${line%%=*}"
+            value="${line#*=}"
+            case "$key" in *[!A-Za-z0-9._]*) continue ;; esac
+            case "$value" in *[!A-Za-z0-9._-]*) continue ;; esac
+            printf '%s\n' "$line" >>"$TMP_FILE"
+            case "$key" in
+                ac.online) ac_online="$value" ;;
+                battery.present) battery_present="$value" ;;
+                battery.percent) battery_percent="$value" ;;
+                battery.state) battery_state="$value" ;;
+                battery.minutes_to_empty) minutes_to_empty="$value" ;;
+                battery.minutes_to_full) minutes_to_full="$value" ;;
+                battery.cycles) cycles="$value" ;;
+                battery.temperature) temperature="$value" ;;
+            esac
+            ;;
+    esac
+done
+EOF
+    chmod 755 "$SENSORS_SCRIPT"
+    # What the sensors file has, with names that mean something
+    cat >"$SENSORS_CLI" <<'EOF'
+#!/bin/sh
+# Shows the sensors of the Mac that MacMulator sends to this VM. "macmulator-sensors --raw" shows the file as it is.
+FILE="/run/macmulator-host-sensors"
+if [ ! -r "$FILE" ]; then
+    echo "MacMulator has not sent the sensors of the Mac yet: turn on the sharing in MacMulator and wait a few seconds." >&2
+    exit 1
+fi
+if [ "${1:-}" = "--raw" ]; then
+    exec cat "$FILE"
+fi
+awk -F= '
+BEGIN {
+    names["TC0P"] = "CPU proximity"; names["TC0D"] = "CPU die"; names["TC0E"] = "CPU"; names["TC0F"] = "CPU"
+    names["TCXC"] = "CPU PECI"; names["TCMX"] = "CPU maximum"; names["TCSA"] = "CPU system agent"
+    names["TG0P"] = "GPU proximity"; names["TG1P"] = "GPU 2 proximity"; names["TGDD"] = "GPU die"
+    names["TM0P"] = "Memory proximity"; names["TB0T"] = "Battery 1"; names["TB1T"] = "Battery 2"; names["TB2T"] = "Battery 3"
+    names["TA0P"] = "Ambient"; names["TA0V"] = "Ambient"; names["TW0P"] = "Wi-Fi proximity"; names["Ts0P"] = "Palm rest"
+    names["TPCD"] = "PCH die"
+}
+$1 == "ac.online" { ac = $2 }
+$1 == "battery.present" { present = $2 }
+$1 == "battery.percent" { percent = $2 }
+$1 == "battery.state" { state = $2 }
+$1 == "battery.minutes_to_empty" { empty = $2 }
+$1 == "battery.minutes_to_full" { full = $2 }
+$1 == "battery.cycles" { cycles = $2 }
+$1 == "battery.temperature" { batteryTemp = $2 }
+$1 ~ /^temp\./ { key = substr($1, 6); temps[++temperatureCount] = key; temperature[key] = $2 }
+$1 ~ /^fan\.[0-9]+\.rpm$/ { split($1, part, "."); fans[++fanCount] = part[2]; rpm[part[2]] = $2 }
+$1 ~ /^fan\.[0-9]+\.min$/ { split($1, part, "."); fanMin[part[2]] = $2 }
+$1 ~ /^fan\.[0-9]+\.max$/ { split($1, part, "."); fanMax[part[2]] = $2 }
+END {
+    if (present == 1) {
+        line = "Battery: " percent "% (" state ")"
+        if (empty != "") line = line ", " empty " min left"
+        if (full != "") line = line ", " full " min to full"
+        if (cycles != "") line = line ", " cycles " cycles"
+        if (batteryTemp != "") line = line ", " batteryTemp " °C"
+        print line
+    } else {
+        print "Battery: none"
+    }
+    print "Power: " (ac == 1 ? "AC" : "battery")
+    if (temperatureCount > 0) {
+        print "Temperatures:"
+        for (i = 1; i <= temperatureCount; i++) {
+            key = temps[i]
+            printf "  %-30s %6.1f °C\n", (key in names) ? names[key] " (" key ")" : key, temperature[key]
+        }
+    }
+    if (fanCount > 0) {
+        print "Fans:"
+        for (i = 1; i <= fanCount; i++) {
+            n = fans[i]
+            range = (n in fanMin && n in fanMax) ? "  (" fanMin[n] "-" fanMax[n] ")" : ""
+            printf "  Fan %s: %s rpm%s\n", n, rpm[n], range
+        }
+    }
+}' "$FILE"
+EOF
+    chmod 755 "$SENSORS_CLI"
+    cat >"$UNIT_DIR/$SENSORS_SOCKET_UNIT" <<EOF
+[Unit]
+Description=Sensors of the Mac, from MacMulator
+
+[Socket]
+ListenStream=vsock::$SENSORS_VSOCK_PORT
+Accept=yes
+
+[Install]
+WantedBy=sockets.target
+EOF
+    cat >"$UNIT_DIR/$SENSORS_SERVICE_UNIT" <<EOF
+[Unit]
+Description=Sensors of the Mac, from MacMulator
+
+[Service]
+ExecStart=$SENSORS_SCRIPT
+StandardInput=socket
+StandardOutput=null
+EOF
+    systemctl daemon-reload
+    systemctl enable --now "$SENSORS_SOCKET_UNIT" >/dev/null 2>&1 || info "Warning: the sensors of the Mac will not reach the VM: this kernel has no vsock support"
+}
+
 install_apple_vm_mount() {
     owner="${SUDO_USER:-root}"
 
@@ -531,6 +774,7 @@ if is_apple_vm; then
     enable_spice_agent
     install_apple_vm_mount
     install_apple_vm_version_socket
+    install_apple_vm_sensors
     install_apple_vm_rosetta
 else
     install_qemu_vm_packages

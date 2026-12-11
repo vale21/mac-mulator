@@ -17,6 +17,10 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
     var passthroughDevices: [UInt64: AnyObject] = [:]
     var pendingPassthroughIDs: Set<UInt64> = []
     var liveAttachedImages: [String: AnyObject] = [:]
+    private lazy var hostSensorsPublisher = HostSensorsPublisher(
+        socketDevice: { [weak self] in self?.vzVirtualMachine?.socketDevices.first as? VZVirtioSocketDevice },
+        isRunning: { [weak self] in self?.isVMRunning() ?? false }
+    )
     var vmView: VZVirtualMachineView?
     var vmViewController: VirtualMachineContainerViewController?
     weak var vmController: VirtualMachineViewController?
@@ -130,6 +134,7 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
         if let vzVirtualMachine {
             vzVirtualMachine.delegate = self
             configureVmView()
+            hostSensorsPublisher.start()
             if #available(macOS 13.0, *), Utils.isMacVMWithOSVirtualizationFramework(os: managedVm.os, subtype: managedVm.subtype) {
                 #if arch(arm64)
                     let options = VZMacOSVirtualMachineStartOptions()
@@ -229,6 +234,7 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
         if let vzVirtualMachine {
             vzVirtualMachine.delegate = self
             configureVmView()
+            hostSensorsPublisher.start()
             vzVirtualMachine.resume(completionHandler: { result in
                 if case let .failure(error) = result {
                     Utils.showAlert(window: self.alertWindow, style: NSAlert.Style.critical, message: self.startFailureMessage(error, resuming: true), completionHandler: { _ in self.stopVM(guestStopped: true) }, virtualMachine: self.managedVm)
@@ -783,6 +789,7 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
             vmView?.virtualMachine = nil
         }
         stoppedVirtualMachine.delegate = nil
+        hostSensorsPublisher.stop()
         vzVirtualMachine = nil
         liveAttachedImages.removeAll()
         releaseNetworking()
