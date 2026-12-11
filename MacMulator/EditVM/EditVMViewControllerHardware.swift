@@ -69,9 +69,11 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
     @IBAction func sliderChanged(_ sender: Any) {
         if sender as? NSObject == memorySlider {
             if let virtualMachine {
+                memorySlider.intValue = nearestMemoryStep(memorySlider.intValue)
                 virtualMachine.memory = memorySlider.intValue
                 memoryTextView.stringValue = String(virtualMachine.memory)
                 memoryStepper.intValue = virtualMachine.memory
+                updateMemoryWarning(virtualMachine)
             }
         }
     }
@@ -82,6 +84,7 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
                 virtualMachine.memory = memoryStepper.intValue
                 memoryTextView.stringValue = String(virtualMachine.memory)
                 memorySlider.intValue = virtualMachine.memory
+                updateMemoryWarning(virtualMachine)
             }
         }
     }
@@ -331,7 +334,7 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
             return QemuConstants.ALL_ARCHITECTURES_DESC.count
         } else {
             if let virtualMachine {
-                return QemuConstants.MAX_CPUS[virtualMachine.architecture] ?? 0
+                return cpuRange(virtualMachine).count
             }
         }
         return 0
@@ -340,6 +343,9 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
     func comboBox(_ comboBox: NSComboBox, objectValueForItemAt index: Int) -> Any? {
         if comboBox == architectureComboBox {
             return index >= 0 ? QemuConstants.ALL_ARCHITECTURES_DESC[QemuConstants.ALL_ARCHITECTURES[index]] : ""
+        }
+        if let virtualMachine {
+            return cpuRange(virtualMachine).lowerBound + index
         }
         return index + 1
     }
@@ -350,13 +356,14 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
                 virtualMachine.architecture = QemuConstants.ALL_ARCHITECTURES[architectureComboBox.indexOfSelectedItem]
 
                 cpusComboBox.reloadData()
-                cpusComboBox.selectItem(at: virtualMachine.cpus - 1)
+                cpusComboBox.selectItem(at: virtualMachine.cpus - cpuRange(virtualMachine).lowerBound)
+                updateMemoryRow(virtualMachine)
             }
-        } else {
+        } else if let virtualMachine {
             if cpusComboBox.indexOfSelectedItem >= 0 {
-                virtualMachine?.cpus = cpusComboBox.indexOfSelectedItem + 1
+                virtualMachine.cpus = cpuRange(virtualMachine).lowerBound + cpusComboBox.indexOfSelectedItem
             } else {
-                virtualMachine?.cpus = 1
+                virtualMachine.cpus = Utils.getMinCpus(virtualMachine)
             }
         }
     }
@@ -371,13 +378,14 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
                     memoryStepper.intValue = virtualMachine.memory
                     memorySlider.intValue = virtualMachine.memory
 
-                    if memory < Utils.getMinMemoryForSubType(virtualMachine.os, virtualMachine.subtype) || memory > Utils.getMaxMemoryForSubType(virtualMachine.os, virtualMachine.subtype) {
+                    if memory < Utils.getMinMemory(virtualMachine) || memory > Utils.getMaxMemory(virtualMachine) {
                         memoryStepper.isEnabled = false
                         memorySlider.isEnabled = false
                     } else {
                         memoryStepper.isEnabled = true
                         memorySlider.isEnabled = true
                     }
+                    updateMemoryWarning(virtualMachine)
                 }
             }
         }
@@ -462,29 +470,9 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
             architectureComboBox.selectItem(at: QemuConstants.ALL_ARCHITECTURES.firstIndex(of: virtualMachine.architecture) ?? -1)
 
             cpusComboBox.reloadData()
-            cpusComboBox.selectItem(at: virtualMachine.cpus - 1)
+            cpusComboBox.selectItem(at: virtualMachine.cpus - cpuRange(virtualMachine).lowerBound)
 
-            memoryStepper.intValue = virtualMachine.memory
-            memorySlider.intValue = virtualMachine.memory
-            memoryTextView.stringValue = String(virtualMachine.memory)
-
-            let minMemory = Utils.getMinMemoryForSubType(virtualMachine.os, virtualMachine.subtype)
-            let maxMemory = Utils.getMaxMemoryForSubType(virtualMachine.os, virtualMachine.subtype)
-
-            minMemoryLabel.stringValue = Utils.formatMemory(Int32(minMemory))
-            maxMemoryLabel.stringValue = Utils.formatMemory(Int32(maxMemory))
-            memoryStepper.minValue = Double(minMemory)
-            memoryStepper.maxValue = Double(maxMemory)
-            memorySlider.minValue = Double(minMemory)
-            memorySlider.maxValue = Double(maxMemory)
-
-            if virtualMachine.memory < Utils.getMinMemoryForSubType(virtualMachine.os, virtualMachine.subtype) || virtualMachine.memory > Utils.getMaxMemoryForSubType(virtualMachine.os, virtualMachine.subtype) {
-                memoryStepper.isEnabled = false
-                memorySlider.isEnabled = false
-            } else {
-                memoryStepper.isEnabled = !vmLocked
-                memorySlider.isEnabled = !vmLocked
-            }
+            updateMemoryRow(virtualMachine)
             for control in [architectureComboBox, cpusComboBox, memoryTextView] as [NSControl] {
                 control.isEnabled = !vmLocked
             }
@@ -583,6 +571,61 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
         for (button, state) in [(openImageButton!, openImage), (createNewDiskButton!, createNewDisk), (importDriveButton!, importDrive)] {
             button.isEnabled = state.enabled
             button.toolTip = NSLocalizedString("EditVMViewControllerHardware." + state.tooltip, comment: "")
+        }
+    }
+
+    private func cpuRange(_ virtualMachine: VirtualMachine) -> ClosedRange<Int> {
+        let minCpus = min(Utils.getMinCpus(virtualMachine), max(virtualMachine.cpus, 1))
+        return minCpus ... max(Utils.getMaxCpus(virtualMachine), virtualMachine.cpus, minCpus)
+    }
+
+    private func nearestMemoryStep(_ memory: Int32) -> Int32 {
+        let minMemory = Int32(memorySlider.minValue)
+        let maxMemory = Int32(memorySlider.maxValue)
+        var steps = [minMemory, maxMemory]
+        // Powers of two up to 4 GB, then multiples of 2 GB
+        var step: Int32 = 16
+        while step < maxMemory {
+            if step > minMemory {
+                steps.append(step)
+            }
+            step = step < 4096 ? step * 2 : step + 2048
+        }
+        return steps.min { abs($0 - memory) < abs($1 - memory) } ?? memory
+    }
+
+    private func updateMemoryRow(_ virtualMachine: VirtualMachine) {
+        let minMemory = Utils.getMinMemory(virtualMachine)
+        let maxMemory = Utils.getMaxMemory(virtualMachine)
+
+        minMemoryLabel.stringValue = Utils.formatMemory(Int32(minMemory))
+        maxMemoryLabel.stringValue = Utils.formatMemory(Int32(maxMemory))
+        memoryStepper.minValue = Double(minMemory)
+        memoryStepper.maxValue = Double(maxMemory)
+        memorySlider.minValue = Double(minMemory)
+        memorySlider.maxValue = Double(maxMemory)
+
+        memoryStepper.intValue = virtualMachine.memory
+        memorySlider.intValue = virtualMachine.memory
+        memoryTextView.stringValue = String(virtualMachine.memory)
+
+        if virtualMachine.memory < minMemory || virtualMachine.memory > maxMemory {
+            memoryStepper.isEnabled = false
+            memorySlider.isEnabled = false
+        } else {
+            memoryStepper.isEnabled = !vmLocked
+            memorySlider.isEnabled = !vmLocked
+        }
+        updateMemoryWarning(virtualMachine)
+    }
+
+    private func updateMemoryWarning(_ virtualMachine: VirtualMachine) {
+        if Utils.isMemoryAboveSafeLimit(virtualMachine) {
+            memoryTextView.textColor = .systemOrange
+            memoryTextView.toolTip = String(format: NSLocalizedString("EditVMViewControllerHardware.memoryAboveSafeLimit", comment: ""), Utils.formatMemory(Int32(Utils.getHostMemory())))
+        } else {
+            memoryTextView.textColor = .controlTextColor
+            memoryTextView.toolTip = nil
         }
     }
 

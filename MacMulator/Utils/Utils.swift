@@ -550,30 +550,16 @@ class Utils {
             return 1
         }
 
-        var count = 0
-        for vmDefault in QemuConstants.vmDefaults {
-            if vmDefault[0] as? String == os {
-                count += 1
-            }
-        }
-        return count
+        return VmDefaults.guestOSProfiles.filter { $0.os == os }.count
     }
 
     static func getSubType(_ os: String?, _ index: Int?) -> String {
-        if os == nil || index == nil {
+        guard let os, let index else {
             return QemuConstants.SUB_OTHER_GENERIC
         }
 
-        var count = -1
-        for vmDefault in QemuConstants.vmDefaults {
-            if vmDefault[0] as? String == os {
-                count += 1
-                if count == index {
-                    return vmDefault[1] as! String
-                }
-            }
-        }
-        return QemuConstants.SUB_OTHER_GENERIC
+        let profiles = VmDefaults.guestOSProfiles.filter { $0.os == os }
+        return profiles.indices.contains(index) ? profiles[index].subtype : QemuConstants.SUB_OTHER_GENERIC
     }
 
     static func getMacOSSubType(_ os: String?) -> String {
@@ -604,20 +590,11 @@ class Utils {
     }
 
     static func getIndexOfSubType(_ os: String, _ subtype: String) -> Int {
-        var count = -1
-        for vmDefault in QemuConstants.vmDefaults {
-            if vmDefault[0] as? String == os {
-                count += 1
-                if vmDefault[1] as? String == subtype {
-                    return count
-                }
-            }
-        }
-        return 0
+        VmDefaults.guestOSProfiles.filter { $0.os == os }.firstIndex { $0.subtype == subtype } ?? 0
     }
 
     static func getIconForSubType(_ os: String, _ subtype: String?) -> String {
-        getStringValueForSubType(os, subtype, 10) ?? QemuConstants.OTHER
+        getProfile(os, subtype)?.icon ?? QemuConstants.OTHER
     }
 
     static func getIconWithOverlay(_ backgroundName: String, _ overlayName: String) -> NSImage? {
@@ -639,43 +616,41 @@ class Utils {
     }
 
     static func getArchitectureForSubType(_ os: String, _ subtype: String?) -> String {
-        getStringValueForSubType(os, subtype, 2) ?? QemuConstants.ARCH_X64
+        getProfile(os, subtype)?.architecture ?? QemuConstants.ARCH_X64
     }
 
     static func getCpusForSubType(_ os: String, _ subtype: String?) -> Int {
-        getIntValueForSubType(os, subtype, 3, 1)
+        min(getProfile(os, subtype)?.cpus ?? 1, getHostCpus())
+    }
+
+    static func getMinCpusForSubType(_ os: String, _ subtype: String?) -> Int {
+        getProfile(os, subtype)?.minCpus ?? 1
     }
 
     static func getMinMemoryForSubType(_ os: String, _ subtype: String?) -> Int {
-        getIntValueForSubType(os, subtype, 4, 16)
-    }
-
-    static func getMaxMemoryForSubType(_ os: String, _ subtype: String?) -> Int {
-        getIntValueForSubType(os, subtype, 5, 2048)
+        getProfile(os, subtype)?.minMemory ?? 16
     }
 
     static func getDefaultMemoryForSubType(_ os: String, _ subtype: String?) -> Int {
-        getIntValueForSubType(os, subtype, 6, 1024)
+        let minMemory = getMinMemoryForSubType(os, subtype)
+        let defaultMemory = getProfile(os, subtype)?.memory ?? 1024
+        return max(minMemory, min(defaultMemory, getSafeMemoryLimit(getHostMemory())))
     }
 
     static func getMinDiskSizeForSubType(_ os: String, _ subtype: String?) -> Int {
-        getIntValueForSubType(os, subtype, 7, 1)
-    }
-
-    static func getMaxDiskSizeForSubType(_ os: String, _ subtype: String?) -> Int {
-        getIntValueForSubType(os, subtype, 8, 1024)
+        getProfile(os, subtype)?.minDiskSize ?? 1
     }
 
     static func getDefaultDiskSizeForSubType(_ os: String, _ subtype: String?) -> Int {
-        getIntValueForSubType(os, subtype, 9, 250)
+        getProfile(os, subtype)?.diskSize ?? 64
     }
 
     static func getMachineTypeForSubType(_ os: String, _ subtype: String?) -> String {
-        getStringValueForSubType(os, subtype, 11) ?? QemuConstants.MACHINE_TYPE_Q35
+        getProfile(os, subtype)?.machineType ?? QemuConstants.MACHINE_TYPE_Q35
     }
 
     static func getCpuTypeForSubType(_ os: String, _ subtype: String?, _ isNative: Bool) -> String {
-        let definedCpu = getStringValueForSubType(os, subtype, 12)
+        let definedCpu = getProfile(os, subtype)?.cpuType
         if let cpu = definedCpu {
             return cpu
         } else {
@@ -684,43 +659,113 @@ class Utils {
     }
 
     static func getAccelForSubType(_ os: String, _ subtype: String?) -> Bool {
-        getBoolValueForSubType(os, subtype, 13, true)
+        getProfile(os, subtype)?.hvf ?? true
     }
 
     static func getNetworkForSubType(_ os: String, _ subtype: String, _ type: String) -> String {
         if type == MacMulatorConstants.QEMU_VM {
-            getStringValueForSubType(os, subtype, 14) ?? QemuConstants.NETWORK_VIRTIO_NET_PCI
+            getProfile(os, subtype)?.network ?? QemuConstants.NETWORK_VIRTIO_NET_PCI
         } else {
             QemuConstants.ATTACHMENT_NAT
         }
     }
 
     static func getVideoForSubType(_ os: String, _ subtype: String?) -> String {
-        getStringValueForSubType(os, subtype, 19) ?? QemuConstants.VGA_VIRTIO_GPU
+        getProfile(os, subtype)?.videoDevice ?? QemuConstants.VGA_VIRTIO_GPU
     }
 
     static func getSoundForSubType(_ os: String, _ subtype: String?) -> String {
-        getStringValueForSubType(os, subtype, 15) ?? QemuConstants.SOUND_HDA
+        getProfile(os, subtype)?.sound ?? QemuConstants.SOUND_HDA
     }
 
     static func getIUrlForSubType(_ os: String, _ subtype: String?) -> String {
-        getStringValueForSubType(os, subtype, 16) ?? QemuConstants.URL_APPLE_COM
+        getProfile(os, subtype)?.downloadURL ?? QemuConstants.URL_APPLE_COM
     }
 
     static func getMediaTypeForSubType(_ os: String, _ subtype: String?) -> String {
-        getStringValueForSubType(os, subtype, 17) ?? QemuConstants.MEDIATYPE_DISK
+        getProfile(os, subtype)?.mediaType ?? QemuConstants.MEDIATYPE_DISK
     }
 
     static func getTPMForSubType(_ os: String, _ subtype: String?) -> Bool {
-        getBoolValueForSubType(os, subtype, 18, false)
+        getProfile(os, subtype)?.tpm ?? false
     }
 
     static func getBootModeForSubType(_ os: String, _ subtype: String?) -> String {
-        getStringValueForSubType(os, subtype, 20) ?? QemuConstants.BOOT_BIOS
+        getProfile(os, subtype)?.bootMode ?? QemuConstants.BOOT_BIOS
     }
 
     static func getDisplayForSubType(_ os: String, _ subtype: String?) -> String {
-        getStringValueForSubType(os, subtype, 21) ?? QemuConstants.DISPLAY_DEFAULT
+        getProfile(os, subtype)?.display ?? QemuConstants.DISPLAY_DEFAULT
+    }
+
+    static func getHostCpus() -> Int {
+        ProcessInfo.processInfo.processorCount
+    }
+
+    static func getHostMemory() -> Int {
+        Int(ProcessInfo.processInfo.physicalMemory / (1024 * 1024))
+    }
+
+    static func getSafeMemoryLimit(_ hostMemory: Int) -> Int {
+        // Leave at least 4 GB, or half of the memory on small hosts, to macOS and the other apps
+        max(hostMemory - 4096, hostMemory / 2)
+    }
+
+    static func getMinCpus(_ vm: VirtualMachine) -> Int {
+        let minCpus = getMinCpusForSubType(vm.os, vm.subtype)
+        return isQemuVirtualMachine(vm) ? minCpus : max(minCpus, VZVirtualMachineConfiguration.minimumAllowedCPUCount)
+    }
+
+    static func getMaxCpus(_ vm: VirtualMachine) -> Int {
+        var maxCpus = getHostCpus()
+        if isQemuVirtualMachine(vm) {
+            maxCpus = min(maxCpus, VmDefaults.MAX_CPUS[vm.architecture] ?? maxCpus)
+        } else {
+            maxCpus = min(maxCpus, VZVirtualMachineConfiguration.maximumAllowedCPUCount)
+        }
+        return max(maxCpus, 1)
+    }
+
+    static func getMinMemory(_ vm: VirtualMachine) -> Int {
+        let minMemory = getMinMemoryForSubType(vm.os, vm.subtype)
+        return isQemuVirtualMachine(vm) ? minMemory : max(minMemory, Int(VZVirtualMachineConfiguration.minimumAllowedMemorySize / (1024 * 1024)))
+    }
+
+    static func getMaxMemory(_ vm: VirtualMachine) -> Int {
+        var limits = [
+            getHostMemory(),
+            VmDefaults.MAX_MEMORY_BY_ARCHITECTURE[vm.architecture],
+            VmDefaults.MAX_MEMORY_BY_SUBTYPE[vm.subtype],
+        ].compactMap(\.self)
+        if isQemuVirtualMachine(vm) {
+            limits.append(VmDefaults.MAX_MEMORY_BY_MACHINE_TYPE[getMachineTypeForSubType(vm.os, vm.subtype)] ?? Int.max)
+        } else {
+            limits.append(Int(VZVirtualMachineConfiguration.maximumAllowedMemorySize / (1024 * 1024)))
+        }
+        return limits.min() ?? getHostMemory()
+    }
+
+    static func isMemoryAboveSafeLimit(_ vm: VirtualMachine) -> Bool {
+        Int(vm.memory) > getSafeMemoryLimit(getHostMemory())
+    }
+
+    static func getMaxDiskSize(_ vm: VirtualMachine) -> Int {
+        let volumeCapacity = getVolumeCapacity(vm.path).total
+        return min(volumeCapacity, VmDefaults.MAX_DISK_SIZE_BY_SUBTYPE[vm.subtype] ?? volumeCapacity)
+    }
+
+    static func getVolumeCapacity(_ path: String) -> (total: Int, available: Int) {
+        let gigabyte = 1024 * 1024 * 1024
+        var url = URL(fileURLWithPath: path)
+        while !FileManager.default.fileExists(atPath: url.path), url.pathComponents.count > 1 {
+            url.deleteLastPathComponent()
+        }
+        guard let values = try? url.resourceValues(forKeys: [.volumeTotalCapacityKey, .volumeAvailableCapacityForImportantUsageKey]) else {
+            return (Int(Int32.max), Int(Int32.max))
+        }
+        let total = values.volumeTotalCapacity.map { $0 / gigabyte } ?? Int(Int32.max)
+        let available = values.volumeAvailableCapacityForImportantUsage.map { Int($0) / gigabyte } ?? Int(Int32.max)
+        return (total, available)
     }
 
     static func getCaptureMouseForSubType(_: String, _ subtype: String?) -> Bool {
@@ -1148,14 +1193,6 @@ class Utils {
             return QemuConstants.CPU_HOST
         #else
             return QemuConstants.CPU_SKYLAKE_CLIENT
-        #endif
-    }
-
-    static func getPreferredDriveSize() -> Int {
-        #if arch(arm64)
-            return 120
-        #else
-            return 250
         #endif
     }
 
@@ -1635,31 +1672,8 @@ class Utils {
         return true
     }
 
-    private static func getStringValueForSubType(_ os: String, _ subtype: String?, _ index: Int) -> String? {
-        for vmDefault in QemuConstants.vmDefaults {
-            if vmDefault[0] as? String == os, vmDefault[1] as? String == subtype {
-                return vmDefault[index] as? String
-            }
-        }
-        return nil
-    }
-
-    private static func getIntValueForSubType(_ os: String, _ subtype: String?, _ index: Int, _ defaultValue: Int) -> Int {
-        for vmDefault in QemuConstants.vmDefaults {
-            if vmDefault[0] as? String == os, vmDefault[1] as? String == subtype {
-                return vmDefault[index] as! Int
-            }
-        }
-        return defaultValue
-    }
-
-    private static func getBoolValueForSubType(_ os: String, _ subtype: String?, _ index: Int, _ defaultValue: Bool) -> Bool {
-        for vmDefault in QemuConstants.vmDefaults {
-            if vmDefault[0] as? String == os, vmDefault[1] as? String == subtype {
-                return vmDefault[index] as! Bool
-            }
-        }
-        return defaultValue
+    private static func getProfile(_ os: String, _ subtype: String?) -> GuestOSProfile? {
+        VmDefaults.guestOSProfiles.first { $0.os == os && $0.subtype == subtype }
     }
 
     private static func isMacVersionWithVirtualizationFramework(os: String, subtype: String) -> Bool {

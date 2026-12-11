@@ -429,4 +429,90 @@ class UtilsTest: XCTestCase {
 
         XCTAssertNotNil(failure)
     }
+
+    func testGuestOSProfilesAreUnique() throws {
+        let keys = VmDefaults.guestOSProfiles.map { $0.os + "/" + $0.subtype }
+        XCTAssertEqual(keys.count, Set(keys).count)
+    }
+
+    func testGuestOSProfileMinimumsDoNotExceedDefaults() throws {
+        for profile in VmDefaults.guestOSProfiles {
+            let name = profile.os + "/" + profile.subtype
+            XCTAssertGreaterThanOrEqual(profile.minCpus, 1, name)
+            XCTAssertLessThanOrEqual(profile.minCpus, profile.cpus, name)
+            XCTAssertGreaterThanOrEqual(profile.minMemory, 1, name)
+            XCTAssertLessThanOrEqual(profile.minMemory, profile.memory, name)
+            XCTAssertGreaterThanOrEqual(profile.minDiskSize, 1, name)
+            XCTAssertLessThanOrEqual(profile.minDiskSize, profile.diskSize, name)
+        }
+    }
+
+    func testGuestOSProfileDefaultsFitPlatformCaps() throws {
+        for profile in VmDefaults.guestOSProfiles {
+            let name = profile.os + "/" + profile.subtype
+            let memoryCaps = [
+                VmDefaults.MAX_MEMORY_BY_ARCHITECTURE[profile.architecture],
+                VmDefaults.MAX_MEMORY_BY_MACHINE_TYPE[profile.machineType ?? ""],
+                VmDefaults.MAX_MEMORY_BY_SUBTYPE[profile.subtype],
+            ].compactMap(\.self)
+            XCTAssertLessThanOrEqual(profile.memory, memoryCaps.min() ?? Int.max, name)
+            XCTAssertLessThanOrEqual(profile.cpus, VmDefaults.MAX_CPUS[profile.architecture] ?? Int.max, name)
+            XCTAssertLessThanOrEqual(profile.diskSize, VmDefaults.MAX_DISK_SIZE_BY_SUBTYPE[profile.subtype] ?? Int.max, name)
+        }
+    }
+
+    func testDefaultsAreClampedToTheHost() throws {
+        for profile in VmDefaults.guestOSProfiles {
+            let name = profile.os + "/" + profile.subtype
+            XCTAssertLessThanOrEqual(Utils.getCpusForSubType(profile.os, profile.subtype), Utils.getHostCpus(), name)
+            let memory = Utils.getDefaultMemoryForSubType(profile.os, profile.subtype)
+            XCTAssertGreaterThanOrEqual(memory, profile.minMemory, name)
+            XCTAssertLessThanOrEqual(memory, max(profile.minMemory, Utils.getSafeMemoryLimit(Utils.getHostMemory())), name)
+        }
+    }
+
+    func testSafeMemoryLimitLeavesMemoryToTheHost() throws {
+        XCTAssertEqual(Utils.getSafeMemoryLimit(8192), 4096)
+        XCTAssertEqual(Utils.getSafeMemoryLimit(16384), 12288)
+        XCTAssertEqual(Utils.getSafeMemoryLimit(65536), 61440)
+    }
+
+    func testMaxMemoryIsLimitedByHostAndPlatform() throws {
+        let linux = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_X64)
+        XCTAssertEqual(Utils.getMaxMemory(linux), Utils.getHostMemory())
+
+        let tiger = VirtualMachineFactory.makeVirtualMachine(subtype: QemuConstants.SUB_MAC_TIGER, architecture: QemuConstants.ARCH_PPC)
+        XCTAssertEqual(Utils.getMaxMemory(tiger), min(2048, Utils.getHostMemory()))
+
+        let windows98 = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_98, architecture: QemuConstants.ARCH_X86)
+        XCTAssertEqual(Utils.getMaxMemory(windows98), min(512, Utils.getHostMemory()))
+
+        let system7 = VirtualMachineFactory.makeVirtualMachine(subtype: QemuConstants.SUB_SYSTEM_7, architecture: QemuConstants.ARCH_68K)
+        XCTAssertEqual(Utils.getMaxMemory(system7), min(1024, Utils.getHostMemory()))
+    }
+
+    func testMaxCpusIsLimitedByHostAndArchitecture() throws {
+        let linux = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_ARM64)
+        XCTAssertEqual(Utils.getMaxCpus(linux), Utils.getHostCpus())
+
+        let tiger = VirtualMachineFactory.makeVirtualMachine(subtype: QemuConstants.SUB_MAC_TIGER, architecture: QemuConstants.ARCH_PPC)
+        XCTAssertEqual(Utils.getMaxCpus(tiger), 1)
+
+        let appleVM = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_ARM64, type: MacMulatorConstants.APPLE_VM)
+        XCTAssertLessThanOrEqual(Utils.getMaxCpus(appleVM), VZVirtualMachineConfiguration.maximumAllowedCPUCount)
+        XCTAssertGreaterThanOrEqual(Utils.getMinCpus(appleVM), VZVirtualMachineConfiguration.minimumAllowedCPUCount)
+    }
+
+    func testMaxDiskSizeIsLimitedByVolumeAndLegacyOS() throws {
+        let linux = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_X64)
+        linux.path = FileManager.default.temporaryDirectory.appendingPathComponent("not-created-yet.vm").path
+        let capacity = Utils.getVolumeCapacity(linux.path)
+        XCTAssertGreaterThan(capacity.total, 0)
+        XCTAssertLessThanOrEqual(capacity.available, capacity.total)
+        XCTAssertEqual(Utils.getMaxDiskSize(linux), capacity.total)
+
+        let windows98 = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_98, architecture: QemuConstants.ARCH_X86)
+        windows98.path = linux.path
+        XCTAssertEqual(Utils.getMaxDiskSize(windows98), min(128, capacity.total))
+    }
 }

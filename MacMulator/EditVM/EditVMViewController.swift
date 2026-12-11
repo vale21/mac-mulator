@@ -146,6 +146,7 @@ class EditVMViewController: NSTabViewController {
             virtualMachine.writeToPlist()
             // The folder of the VM follows its name.
             (NSApp.delegate as? AppDelegate)?.rootController?.renameVMFolderToMatchName(virtualMachine)
+            (NSApp.delegate as? AppDelegate)?.rootController?.vmSettingsChanged(virtualMachine)
         }
     }
 

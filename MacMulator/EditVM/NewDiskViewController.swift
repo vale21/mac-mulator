@@ -31,6 +31,7 @@ class NewDiskViewController: NSViewController, NSTextFieldDelegate {
     var parentController: EditVMViewControllerHardware?
     var isVisible: Bool = false
     var mode: Mode = .ADD
+    private var freeSpaceWarningConfirmed = false
 
     func setVirtualDrive(_ virtualDrive: VirtualDrive) {
         originalVirtualDrive = virtualDrive
@@ -112,7 +113,7 @@ class NewDiskViewController: NSViewController, NSTextFieldDelegate {
 
                 if let parentController {
                     if let virtualMachine = parentController.virtualMachine {
-                        if size < Utils.getMinDiskSizeForSubType(virtualMachine.os, virtualMachine.subtype) || size > Utils.getMaxDiskSizeForSubType(virtualMachine.os, virtualMachine.subtype) {
+                        if size < Utils.getMinDiskSizeForSubType(virtualMachine.os, virtualMachine.subtype) || size > Utils.getMaxDiskSize(virtualMachine) {
                             diskSizeStepper.isEnabled = false
                             diskSizeSlider.isEnabled = false
                         } else {
@@ -125,7 +126,31 @@ class NewDiskViewController: NSViewController, NSTextFieldDelegate {
         }
     }
 
+    override func shouldPerformSegue(withIdentifier identifier: NSStoryboardSegue.Identifier, sender: Any?) -> Bool {
+        guard identifier == MacMulatorConstants.CREATE_DISK_FILE_SEGUE, !freeSpaceWarningConfirmed,
+              let virtualMachine = parentController?.virtualMachine, let newVirtualDrive
+        else {
+            return true
+        }
+
+        let growth = Int(newVirtualDrive.size) - (mode == Mode.EDIT ? Int(oldVirtualDrive?.size ?? 0) : 0)
+        let freeSpace = Utils.getVolumeCapacity(virtualMachine.path).available
+        guard growth > freeSpace else {
+            return true
+        }
+
+        let message = String(format: NSLocalizedString("NewDiskViewController.diskLargerThanFreeSpace", comment: ""), Utils.formatDisk(newVirtualDrive.size), Utils.formatDisk(Int32(clamping: freeSpace)))
+        Utils.showPrompt(window: view.window, style: .warning, message: message, completionHandler: { response in
+            if response == .alertFirstButtonReturn {
+                self.freeSpaceWarningConfirmed = true
+                self.performSegue(withIdentifier: identifier, sender: sender)
+            }
+        }, virtualMachine: virtualMachine)
+        return false
+    }
+
     override func prepare(for segue: NSStoryboardSegue, sender _: Any?) {
+        freeSpaceWarningConfirmed = false
         if segue.identifier == MacMulatorConstants.CREATE_DISK_FILE_SEGUE {
             if let newVirtualDrive {
                 let destinationController = segue.destinationController as! CreateDiskFileViewController
@@ -215,7 +240,7 @@ class NewDiskViewController: NSViewController, NSTextFieldDelegate {
                     }
 
                     let minDiskSize = Utils.getMinDiskSizeForSubType(virtualMachine.os, virtualMachine.subtype)
-                    let maxDiskSize = Utils.getMaxDiskSizeForSubType(virtualMachine.os, virtualMachine.subtype)
+                    let maxDiskSize = max(Utils.getMaxDiskSize(virtualMachine), minDiskSize, Int(newVirtualDrive.size))
 
                     minDiskSizeLabel.stringValue = Utils.formatDisk(Int32(minDiskSize))
                     maxDiskSizeLabel.stringValue = Utils.formatDisk(Int32(maxDiskSize))
