@@ -855,6 +855,12 @@ class VirtualMachineViewController: NSViewController {
     private func startCurrentVM(inRecovery: Bool) {
         if let rootController {
             if let vm = rootController.currentVm {
+                // No VM may be larger than the main screen, or have a resolution that it does not support
+                let resolution = Utils.allowedResolution(for: vm)
+                if resolution != vm.displayResolution {
+                    vm.displayResolution = resolution
+                    vm.writeToPlist()
+                }
                 let runner: VirtualMachineRunner = VirtualMachineRunnerFactory().create(vm: vm)
 
                 rootController.setRunningVM(vm, runner)

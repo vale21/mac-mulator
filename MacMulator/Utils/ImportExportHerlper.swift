@@ -51,6 +51,7 @@ class ImportExportHerlper {
         let bootMode = Utils.getBootModeForSubType(os, subtype)
 
         let vm = VirtualMachine(os: os, subtype: subtype, architecture: architecture, path: path, displayName: displayName, description: description, memory: Int32(memory), cpus: cpus, displayResolution: displayResolution, displayOrigin: displayOrigin, networkDevice: networkDevice, physicalBridgeNetworkDevice: nil, videoDevice: videoDevice, qemuDisplay: qemuDisplay, enable3DAcceleration: enable3DAcceleration, enableSpiceDisplay: enableSpiceDisplay, hvf: hvf, macAddress: VZMACAddress.randomLocallyAdministered().string, type: vmType, bootMode: bootMode)
+        vm.displayResolution = Utils.allowedResolution(for: vm)
 
         try Utils.createDocumentPackage(vm.path)
 

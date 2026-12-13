@@ -414,7 +414,7 @@ class UtilsTest: XCTestCase {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let vm = VirtualMachineFactory.makeVirtualMachine(architecture: QemuConstants.ARCH_X64, bootMode: QemuConstants.BOOT_BIOS)
         vm.path = root.path
-        vm.displayResolution = "1920x1080x32"
+        vm.displayResolution = "1280x800x32"
 
         let completed = expectation(description: "OpenCore image prepared")
         var failure: Error?
@@ -428,7 +428,7 @@ class UtilsTest: XCTestCase {
         XCTAssertTrue(vm.containsVirtualDrive(root.path + "/opencore-0.img"))
         let config = try String(decoding: FatImage(path: root.path + "/opencore-0.img").readFile("EFI/OC/config.plist"), as: UTF8.self)
         XCTAssertFalse(config.contains("{"))
-        XCTAssertTrue(config.contains("<string>1920x1080</string>"))
+        XCTAssertTrue(config.contains("<string>1280x800</string>"))
         XCTAssertNotNil(try PropertyListSerialization.propertyList(from: Data(config.utf8), format: nil))
         let details = HostMachineDetails()
         XCTAssertNotNil(details.model)
@@ -593,5 +593,54 @@ class UtilsTest: XCTestCase {
         let windows98 = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_98, architecture: QemuConstants.ARCH_X86)
         windows98.path = linux.path
         XCTAssertEqual(Utils.getMaxDiskSize(windows98), min(128, capacity.total))
+    }
+
+    func testResolutionsOfIntelMacGuests() throws {
+        let mac = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_SEQUOIA, architecture: QemuConstants.ARCH_X64)
+        guard QemuUtils.requiresOpenCore(mac) else { return }
+        mac.enable3DAcceleration = true
+        for resolution in [QemuConstants.RES_1440_900, QemuConstants.RES_1920_1200, QemuConstants.RES_2560_1440, QemuConstants.RES_800_600] {
+            XCTAssertTrue(Utils.isResolutionSupported(resolution, by: mac), resolution)
+        }
+        for resolution in [QemuConstants.RES_2048_1152, QemuConstants.RES_3840_2160, "1792x1120x32", "1440x896x32"] {
+            XCTAssertFalse(Utils.isResolutionSupported(resolution, by: mac), resolution)
+        }
+        mac.enable3DAcceleration = false
+        for resolution in [QemuConstants.RES_1280_800, QemuConstants.RES_1920_1080, QemuConstants.RES_1600_1200, QemuConstants.RES_1280_768] {
+            XCTAssertTrue(Utils.isResolutionSupported(resolution, by: mac), resolution)
+        }
+        for resolution in [QemuConstants.RES_1440_900, QemuConstants.RES_1680_1050, QemuConstants.RES_800_600, QemuConstants.RES_1920_1200] {
+            XCTAssertFalse(Utils.isResolutionSupported(resolution, by: mac), resolution)
+        }
+        mac.displayResolution = QemuConstants.RES_1440_900
+        XCTAssertEqual(Utils.allowedResolution(for: mac), QemuConstants.RES_1280_800)
+        for paravirtualized in [false, true] {
+            mac.enable3DAcceleration = paravirtualized
+            for resolution in QemuConstants.ALL_RESOLUTIONS + ["1440x896x32", "100000x100000x32"] {
+                mac.displayResolution = resolution
+                let allowed = Utils.allowedResolution(for: mac)
+                XCTAssertTrue(Utils.isResolutionAllowed(allowed, by: mac), resolution)
+                XCTAssertEqual(allowed == resolution, Utils.isResolutionAllowed(resolution, by: mac), resolution)
+            }
+            XCTAssertTrue(Utils.getAvailableResolutions(for: mac).allSatisfy { Utils.isResolutionAllowed($0, by: mac) && Utils.fitsMainScreen($0) })
+        }
+
+        let linux = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_UBUNTU, architecture: QemuConstants.ARCH_X64)
+        linux.enable3DAcceleration = false
+        XCTAssertTrue(Utils.isResolutionSupported(QemuConstants.RES_1440_900, by: linux))
+    }
+
+    func testNoVMIsLargerThanTheMainScreen() throws {
+        XCTAssertTrue(Utils.fitsMainScreen(Utils.getMainScreenSize()))
+        XCTAssertFalse(Utils.fitsMainScreen("100000x100000x32"))
+        for vm in [VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_UBUNTU, architecture: QemuConstants.ARCH_X64),
+                   VirtualMachineFactory.makeVirtualMachine(type: MacMulatorConstants.APPLE_VM)]
+        {
+            XCTAssertTrue(Utils.getAvailableResolutions(for: vm).allSatisfy(Utils.fitsMainScreen))
+            vm.displayResolution = "100000x100000x32"
+            XCTAssertTrue(Utils.fitsMainScreen(Utils.allowedResolution(for: vm)))
+            vm.displayResolution = Utils.getMainScreenSize()
+            XCTAssertEqual(Utils.allowedResolution(for: vm), Utils.getMainScreenSize())
+        }
     }
 }

@@ -68,6 +68,8 @@ class EditVMViewControllerVideo: NSViewController, NSComboBoxDataSource, NSCombo
     @IBAction func enable3DAccelerationToggleChanged(_: Any) {
         if let virtualMachine {
             virtualMachine.enable3DAcceleration = accelDescriptionSwitch.state == .on
+            // Without paravirtualization an Intel macOS guest supports fewer resolutions (Utils.isResolutionSupported)
+            virtualMachine.displayResolution = Utils.allowedResolution(for: virtualMachine)
         }
     }
 
@@ -207,6 +209,7 @@ class EditVMViewControllerVideo: NSViewController, NSComboBoxDataSource, NSCombo
 
                     accelDescriptionSwitch.state = .off
                     virtualMachine.enable3DAcceleration = false
+                    virtualMachine.displayResolution = Utils.allowedResolution(for: virtualMachine)
                 } else {
                     accelDescriptionText.isEnabled = true
                     accelDescriptionLabel.isEnabled = true

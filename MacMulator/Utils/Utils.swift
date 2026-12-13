@@ -862,6 +862,55 @@ class Utils {
         resolutionWithDepth.replacingOccurrences(of: "x32", with: "")
     }
 
+    /// The resolutions that the UEFI firmware of Qemu VMs offers to OpenCore: with another one OpenCore, and so the guest,
+    /// gets 1280x800. Tried with virtio-vga and apple-gfx-pci
+    private static let FIRMWARE_RESOLUTIONS: Set<String> = [
+        "640x480", "800x600", "1024x600", "1024x768", "1280x720", "1280x768", "1280x800", "1280x1024", "1440x900",
+        "1600x1200", "1680x1050", "1920x1080", "1920x1200", "2560x1440",
+    ]
+
+    /// Whether an Intel macOS guest in Qemu, that only has the resolution that OpenCore gives it, can have this one. The
+    /// firmware only has some (FIRMWARE_RESOLUTIONS). Without paravirtualization the guest draws in an emulated VGA,
+    /// with a framebuffer of 8 MiB, and Qemu 11 with HVF on Intel aborts when it ends within a page of 4 KiB
+    /// ("do_hv_vm_protect: assertion failed: (!(size & ~page_mask))"): width x height x 4 bytes must fill whole pages.
+    /// Every resolution is supported by the other VMs.
+    static func isResolutionSupported(_ resolution: String, by vm: VirtualMachine) -> Bool {
+        guard QemuUtils.requiresOpenCore(vm), isQemuVirtualMachine(vm) else { return true }
+        guard let dims = parseDimensions(resolution), FIRMWARE_RESOLUTIONS.contains("\(dims.width)x\(dims.height)") else { return false }
+        if vm.enable3DAcceleration ?? true {
+            return true
+        }
+        let bytes = dims.width * dims.height * 4
+        return bytes <= 8 * 1024 * 1024 && bytes % 4096 == 0
+    }
+
+    /// Whether the resolution fits in the main screen of the Mac, which no VM may exceed
+    static func fitsMainScreen(_ resolution: String) -> Bool {
+        guard let dims = parseDimensions(resolution), let screen = parseDimensions(getMainScreenSize()) else { return false }
+        return dims.width <= screen.width && dims.height <= screen.height
+    }
+
+    /// Whether the VM may have the resolution: it fits in the main screen, and the VM supports it
+    static func isResolutionAllowed(_ resolution: String, by vm: VirtualMachine) -> Bool {
+        fitsMainScreen(resolution) && isResolutionSupported(resolution, by: vm)
+    }
+
+    /// The resolution of the VM if it is allowed, or else the largest allowed one that fits in it (the largest allowed
+    /// one at all if none fits)
+    static func allowedResolution(for vm: VirtualMachine) -> String {
+        if isResolutionAllowed(vm.displayResolution, by: vm) {
+            return vm.displayResolution
+        }
+        let current = parseDimensions(vm.displayResolution) ?? (width: Int.max, height: Int.max)
+        let allowed = QemuConstants.ALL_RESOLUTIONS.filter { isResolutionAllowed($0, by: vm) }.compactMap { resolution in
+            parseDimensions(resolution).map { (resolution: resolution, width: $0.width, height: $0.height) }
+        }
+        let largest: ([(resolution: String, width: Int, height: Int)]) -> String? = { candidates in
+            candidates.max { $0.width * $0.height < $1.width * $1.height }?.resolution
+        }
+        return largest(allowed.filter { $0.width <= current.width && $0.height <= current.height }) ?? largest(allowed) ?? vm.displayResolution
+    }
+
     static func getResolutionElements(_ resolutionWithDepth: String) -> [Int] {
         let stringElements: [Substring] = resolutionWithDepth.split(separator: "x")
         var ret: [Int] = []
@@ -1608,6 +1657,11 @@ class Utils {
         }
 
         return filtered
+    }
+
+    /// The resolutions offered for the VM: the ones that fit in the main screen and that it supports
+    static func getAvailableResolutions(for vm: VirtualMachine) -> [String] {
+        getAvailableResolutions().filter { isResolutionAllowed($0, by: vm) }
     }
 
     static func getAvailableResolutionsDesc() -> [String: String] {

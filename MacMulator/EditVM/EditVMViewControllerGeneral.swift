@@ -31,13 +31,19 @@ class EditVMViewControllerGeneral: NSViewController, NSTableViewDataSource, NSTa
     var vmLocked = false
     let allowedEditsWhileLocked = AllowedEditsWhileLocked.nameAndDescription
 
-    let availableResolutions = Utils.getAvailableResolutions()
+    var availableResolutions = Utils.getAvailableResolutions()
     let availableResolutionsDesc = Utils.getAvailableResolutionsDesc()
 
     func setVirtualMachine(_ vm: VirtualMachine) {
         virtualMachine = vm
-        updateView()
         currentResolution = Utils.getResolutionElements(vm.displayResolution)
+        updateView()
+    }
+
+    /// The first row shows the last resolution of the VM, that the user can not choose when the VM may not have it
+    private var isLastUsedResolutionSupported: Bool {
+        guard let virtualMachine, currentResolution.count == 2 else { return false }
+        return Utils.isResolutionAllowed("\(currentResolution[0])x\(currentResolution[1])", by: virtualMachine)
     }
 
     func setVMLocked(_ locked: Bool) {
@@ -69,7 +75,7 @@ class EditVMViewControllerGeneral: NSViewController, NSTableViewDataSource, NSTa
                 }
             }
             if tableView == resolutionTable {
-                return availableResolutionsDesc.count + 1
+                return availableResolutions.count + 1
             }
         }
         return 0
@@ -89,9 +95,14 @@ class EditVMViewControllerGeneral: NSViewController, NSTableViewDataSource, NSTa
 
             if tableView == resolutionTable {
                 if row == 0 {
-                    cell.addSubview(NSTextField(labelWithString: Utils.getCustomScreenSizeDesc(width: currentResolution[0], heigh: currentResolution[1])))
+                    let label = NSTextField(labelWithString: Utils.getCustomScreenSizeDesc(width: currentResolution[0], heigh: currentResolution[1]))
+                    if !isLastUsedResolutionSupported {
+                        label.textColor = .disabledControlTextColor
+                    }
+                    cell.addSubview(label)
                 } else {
-                    cell.addSubview(NSTextField(labelWithString: availableResolutionsDesc[availableResolutions[row - 1]]!))
+                    let resolution = availableResolutions[row - 1]
+                    cell.addSubview(NSTextField(labelWithString: availableResolutionsDesc[resolution] ?? Utils.getResolutionOnly(resolution)))
                 }
             }
         }
@@ -99,8 +110,8 @@ class EditVMViewControllerGeneral: NSViewController, NSTableViewDataSource, NSTa
         return cell
     }
 
-    func tableView(_: NSTableView, shouldSelectRow _: Int) -> Bool {
-        true
+    func tableView(_ tableView: NSTableView, shouldSelectRow row: Int) -> Bool {
+        tableView != resolutionTable || row != 0 || isLastUsedResolutionSupported
     }
 
     func numberOfItems(in comboBox: NSComboBox) -> Int {
@@ -209,11 +220,19 @@ class EditVMViewControllerGeneral: NSViewController, NSTableViewDataSource, NSTa
                 bootOrderLabel.stringValue = NSLocalizedString("QemuConstants.bootDrive", comment: "")
             }
 
+            // Intel macOS guests only get the resolutions that OpenCore can give them
+            availableResolutions = Utils.getAvailableResolutions(for: virtualMachine)
             bootOrderTable.reloadData()
             resolutionTable.reloadData()
 
             selectBootDrive(virtualMachine)
-            resolutionTable.selectRowIndexes(IndexSet(integer: IndexSet.Element(0)), byExtendingSelection: false)
+            if isLastUsedResolutionSupported {
+                resolutionTable.selectRowIndexes(IndexSet(integer: IndexSet.Element(0)), byExtendingSelection: false)
+            } else if let index = availableResolutions.firstIndex(of: virtualMachine.displayResolution) {
+                resolutionTable.selectRowIndexes(IndexSet(integer: IndexSet.Element(index + 1)), byExtendingSelection: false)
+            } else {
+                resolutionTable.deselectAll(nil)
+            }
 
             for control in [vmType, vmSubType, bootOrderTable, resolutionTable] as [NSControl] {
                 control.isEnabled = !vmLocked

@@ -415,6 +415,12 @@ class QemuUtils {
             virtualMachine.writeToPlist()
         }
         let vmPath = virtualMachine.path
+        // OpenCore would show another resolution than the one of the VM, or Qemu would stop: see Utils.isResolutionSupported
+        let allowedResolution = Utils.allowedResolution(for: virtualMachine)
+        if allowedResolution != virtualMachine.displayResolution {
+            virtualMachine.displayResolution = allowedResolution
+            virtualMachine.writeToPlist()
+        }
         let screenResolution = Utils.getResolutionOnly(virtualMachine.displayResolution)
 
         DispatchQueue.global(qos: .userInitiated).async {
