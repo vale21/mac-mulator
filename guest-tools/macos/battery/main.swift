@@ -4,6 +4,7 @@
 import AppKit
 
 RenderBoxDefaults.update()
+MenuBarPresence.exitIfHidden(.battery)
 
 let application = NSApplication.shared
 let batteryMenu = BatteryMenu()

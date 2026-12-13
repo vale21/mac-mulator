@@ -26,9 +26,13 @@ esac
 
 # Keeps the sensors of the Mac that MacMulator sends to the VM, for "macmulator-sensors"
 /bin/launchctl bootstrap system /Library/LaunchDaemons/it.valedev.MacMulator.tools.sensors.plist
-# Shows the battery of the Mac in the menu bar of the logged in user (the others get it at their next login)
+# Shows the battery of the Mac in the menu bar of the logged in user (the others get it at their next login), and in the
+# Enthusiast flavor its temperatures and fans
 if [ "$GUI_USER" != "root" ]; then
     /bin/launchctl bootstrap "gui/$(id -u "$GUI_USER")" /Library/LaunchAgents/it.valedev.MacMulator.tools.battery.plist
+    if [ -f /Library/LaunchAgents/it.valedev.MacMulator.tools.sensorsmenu.plist ]; then
+        /bin/launchctl bootstrap "gui/$(id -u "$GUI_USER")" /Library/LaunchAgents/it.valedev.MacMulator.tools.sensorsmenu.plist
+    fi
 fi
 
 # The files of UTM's spice-vdagent package now belong to MacMulator Tools

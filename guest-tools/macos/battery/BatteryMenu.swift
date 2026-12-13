@@ -5,12 +5,11 @@ import AppKit
 final class BatteryMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private static let showPercentageKey = "ShowPercentage"
 
-    private let path = ProcessInfo.processInfo.environment["MACMULATOR_SENSORS_FILE"] ?? "/var/run/macmulator-host-sensors"
-    private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+    private let presence = MenuBarPresence(item: .battery)
+    private var statusItem: NSStatusItem { presence.statusItem }
     private let menu = NSMenu()
     private var battery: HostBattery?
-    private var directorySource: DispatchSourceFileSystemObject?
-    private var timer: Timer?
+    private var watcher: SensorsFileWatcher?
 
     func applicationDidFinishLaunching(_: Notification) {
         menu.delegate = self
@@ -19,30 +18,13 @@ final class BatteryMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         statusItem.button?.imagePosition = .imageRight
         // The digits keep their width, so that the item does not move at every change
         statusItem.button?.font = .monospacedDigitSystemFont(ofSize: 12, weight: .regular)
-        statusItem.isVisible = false
 
-        watchDirectory()
-        // Also notices that the snapshots have stopped
-        let timer = Timer(timeInterval: 5, repeats: true) { [weak self] _ in self?.refresh() }
-        timer.tolerance = 1
-        RunLoop.main.add(timer, forMode: .common)
-        self.timer = timer
+        watcher = SensorsFileWatcher { [weak self] in self?.refresh() }
         refresh()
     }
 
-    /// Every snapshot replaces the file: the folder tells at once, the old file would not
-    private func watchDirectory() {
-        let descriptor = open((path as NSString).deletingLastPathComponent, O_EVTONLY)
-        guard descriptor >= 0 else { return }
-        let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor: descriptor, eventMask: .write, queue: .main)
-        source.setEventHandler { [weak self] in self?.refresh() }
-        source.setCancelHandler { close(descriptor) }
-        source.resume()
-        directorySource = source
-    }
-
     private func refresh() {
-        let latest = HostBattery.systemHasBattery && !ignoresSystemBattery ? nil : HostBattery.read(from: path)
+        let latest = HostBattery.systemHasBattery && !ignoresSystemBattery ? nil : HostBattery.read()
         guard latest != battery else { return }
         battery = latest
         update()
@@ -61,7 +43,7 @@ final class BatteryMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
             button.title = showsPercentage ? Self.percentage(battery) + " " : ""
             button.setAccessibilityLabel(Self.localized("battery") + ", " + Self.percentage(battery) + ", " + Self.status(battery))
         }
-        statusItem.isVisible = battery != nil
+        presence.setHasContent(battery != nil)
         rebuildMenu()
     }
 
@@ -86,7 +68,9 @@ final class BatteryMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(percentage)
         menu.addItem(.separator())
         addInformation(Self.localized("fromMac"))
-        menu.addItem(NSMenuItem(title: Self.localized("quit"), action: #selector(NSApplication.terminate), keyEquivalent: ""))
+        let quit = NSMenuItem(title: Self.localized("quit"), action: #selector(MenuBarPresence.hide), keyEquivalent: "")
+        quit.target = presence
+        menu.addItem(quit)
     }
 
     private func addInformation(_ text: String) {

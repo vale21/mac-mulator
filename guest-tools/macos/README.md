@@ -14,6 +14,14 @@ Sets up a macOS VM running in MacMulator (an Apple VM with macOS 15 Sequoia or l
   In Intel VMs with paravirtualized graphics it also sets `RBUseBinaryArchive` = NO and `RBAllowDebuggingDefaults` in
   the global preferences of the user, without which SwiftUI apps like the Battery pane of System Settings crash in
   Metal (see docs/host-sensors.md); it removes them when the VM no longer has that GPU, and so does `uninstall.sh`
+- `MacMulator Sensors.app`, only in the Enthusiast flavor, the only one that gets them from the Mac: shows the
+  temperatures and the fans of the Mac in the menu bar of Apple VMs, with readable names for the keys of the SMC
+  (`sensors/SensorNames.swift`) and a °C/°F switch. Intel Qemu VMs don't need it: there macOS finds them in its SMC
+- `MacMulator Tools.app`, in `/Applications`: a switch for each of the two items of the menu bar, which shows again
+  one that the user hid with Quit or by dragging it out of the menu bar with ⌘ (the preferences
+  `it.valedev.MacMulator.tools.settings`, `ShowBattery` and `ShowSensors`). The switches are dimmed where the item is of
+  no use: both in Intel VMs, and Sensors in the App Store flavor. Its icon is made at build time from the icon of
+  MacMulator of the same flavor, with a wrench on top (`icon/make-icon.swift`), so it follows changes to that icon
 
 The agent is built from source, at the tag `v0.22.1-2` of UTM's repository, with GLib 2.90.0 and gettext 1.0 linked
 statically, as UTM's own CI builds it. MacMulator adds its own install scripts, uninstaller and version file.

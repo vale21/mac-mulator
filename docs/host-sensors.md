@@ -14,7 +14,7 @@ The App Store flavor has its own bundle identifier, so its preference is in anot
 defaults write it.valedev.MacMulator.appstore shareHostSensors -bool NO
 ```
 
-Restart the VM after changing it. Guests: Linux (Apple and Qemu VMs) and macOS (Apple VMs, and Intel macOS Qemu VMs). In macOS Apple VMs they are only a file and a command, and the battery in the menu bar. In Intel macOS Qemu VMs the apps that read the SMC see temperatures and fans too.
+Restart the VM after changing it. Guests: Linux (Apple and Qemu VMs) and macOS (Apple VMs, and Intel macOS Qemu VMs). In macOS Apple VMs they are only a file and a command, and the battery and the sensors in the menu bar. In Intel macOS Qemu VMs the apps that read the SMC see temperatures and fans too.
 
 ## How it works
 
@@ -55,7 +55,8 @@ Restart the VM after changing it. Guests: Linux (Apple and Qemu VMs) and macOS (
   `VirtualMac*`) it listens on vsock port 19795; in Qemu VMs it reads the virtio serial port, which
   `AppleVirtIOConsole` shows as `/dev/cu.macmulator.sensors`. `MacMulator Battery.app`
   (`guest-tools/macos/battery`), started at login, shows the battery in the menu bar, and hides when macOS has a battery
-  of its own. In Qemu VMs `postinstall` removes the launchd jobs of the SPICE agent, not tried there, and of the tools
+  of its own. In Apple VMs of the Enthusiast flavor, `MacMulator Sensors.app` (`guest-tools/macos/sensors`) shows the
+  temperatures and the fans there too, and `MacMulator Tools.app` shows again either of them when the user hid it. In Qemu VMs `postinstall` removes the launchd jobs of the SPICE agent, not tried there, and of the tools
   agent.
   - In Apple VMs, in both flavors, this is all: macOS only believes in a battery of its kernel, and the apps that show
     temperatures and fans read the SMC, which is there too. `IOPSCreatePowerSource` of IOKit, which is private, makes a

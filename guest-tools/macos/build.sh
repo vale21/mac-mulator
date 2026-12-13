@@ -263,18 +263,49 @@ codesign --sign "${MACMULATOR_APPLICATION_IDENTITY:--}" --force --identifier "$P
     "${TIMESTAMP[@]}" "$SUPPORT/macmulator-sensors-agent"
 cp "$HERE/agent/$PACKAGE_ID.sensors.plist" "$ROOT/Library/LaunchDaemons/"
 install -m 755 "$HERE/agent/macmulator-sensors" "$ROOT/usr/local/bin/macmulator-sensors"
+# swift_app <app bundle> <module> <folder>: an app of <folder>/*.swift and the code shared by the apps, for both
+# architectures, with the Info.plist and the localizations of the folder
+SWIFT_FLAGS=()
+if [[ "$FLAVOR" == enthusiast ]]; then
+    SWIFT_FLAGS=(-D ENTHUSIAST)
+fi
+swift_app() {
+    local app="$1" executable="${${1:t}%.app}"
+    mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+    for arch in $ARCHS; do
+        xcrun --sdk macosx swiftc -sdk "$SDKROOT" -O -warnings-as-errors "${SWIFT_FLAGS[@]}" -module-name "$2" \
+            -target "$arch-apple-macos$MACOSX_DEPLOYMENT_TARGET" -o "$BUILD/$2-$arch" "$HERE/$3"/*.swift "$HERE"/shared/*.swift
+    done
+    lipo -create "$BUILD/$2"-${^ARCHS} -output "$app/Contents/MacOS/$executable"
+    sed "s/__PACKAGE_VERSION__/$PACKAGE_VERSION/g" "$HERE/$3/Info.plist" > "$app/Contents/Info.plist"
+    cp -R "$HERE/$3"/*.lproj "$app/Contents/Resources/"
+}
+sign_app() {
+    codesign --sign "${MACMULATOR_APPLICATION_IDENTITY:--}" --force --options runtime "${TIMESTAMP[@]}" "$1"
+}
 # Shows the battery of the Mac in the menu bar
 BATTERY_APP="$SUPPORT/MacMulator Battery.app"
-mkdir -p "$BATTERY_APP/Contents/MacOS" "$BATTERY_APP/Contents/Resources"
-for arch in $ARCHS; do
-    xcrun --sdk macosx swiftc -sdk "$SDKROOT" -O -warnings-as-errors -module-name MacMulatorBattery \
-        -target "$arch-apple-macos$MACOSX_DEPLOYMENT_TARGET" -o "$BUILD/battery-$arch" "$HERE"/battery/*.swift
-done
-lipo -create "$BUILD"/battery-${^ARCHS} -output "$BATTERY_APP/Contents/MacOS/MacMulator Battery"
-sed "s/__PACKAGE_VERSION__/$PACKAGE_VERSION/g" "$HERE/battery/Info.plist" > "$BATTERY_APP/Contents/Info.plist"
-cp -R "$HERE"/battery/*.lproj "$BATTERY_APP/Contents/Resources/"
-codesign --sign "${MACMULATOR_APPLICATION_IDENTITY:--}" --force --options runtime "${TIMESTAMP[@]}" "$BATTERY_APP"
+swift_app "$BATTERY_APP" MacMulatorBattery battery
+sign_app "$BATTERY_APP"
 cp "$HERE/battery/$PACKAGE_ID.battery.plist" "$ROOT/Library/LaunchAgents/"
+# Shows the temperatures and the fans of the Mac in the menu bar, which only the Enthusiast flavor sends
+if [[ "$FLAVOR" == enthusiast ]]; then
+    SENSORS_APP="$SUPPORT/MacMulator Sensors.app"
+    swift_app "$SENSORS_APP" MacMulatorSensors sensors
+    sign_app "$SENSORS_APP"
+    cp "$HERE/sensors/$PACKAGE_ID.sensorsmenu.plist" "$ROOT/Library/LaunchAgents/"
+fi
+# Shows again the items of the menu bar that the user hid. Its icon is the one of MacMulator, of the same flavor, with a
+# wrench (icon/make-icon.swift), compiled by actool as Xcode does for MacMulator
+TOOLS_APP="$ROOT/Applications/MacMulator Tools.app"
+mkdir -p "$ROOT/Applications"
+swift_app "$TOOLS_APP" MacMulatorTools tools
+xcrun --sdk macosx swiftc -O -warnings-as-errors -o "$BUILD/make-icon" "$HERE/icon/make-icon.swift"
+"$BUILD/make-icon" "$HERE/../../Resources/Originals/Icon/icon/MacMulator${FLAVOR:+-EE}.icon" "$BUILD/AppIcon.icon"
+logged "$BUILD/actool.log" xcrun actool "$BUILD/AppIcon.icon" --compile "$TOOLS_APP/Contents/Resources" --app-icon AppIcon \
+    --platform macosx --minimum-deployment-target "$MACOSX_DEPLOYMENT_TARGET" \
+    --output-partial-info-plist "$BUILD/AppIcon-partial.plist"
+sign_app "$TOOLS_APP"
 
 # The App Store flavor embeds these tools: nothing in them may know of a kernel extension
 if [[ "$FLAVOR" != enthusiast ]] && LC_ALL=C /usr/bin/grep -raqE "SMCMacMulator" "$ROOT"; then
@@ -297,10 +328,16 @@ product() {
 }
 
 # By default Installer updates an app wherever it finds it, and keeps a newer one: launchd starts MacMulator Battery
-# from here, and it has to be of the same version as the other tools
+# and MacMulator Sensors from here, and MacMulator Tools.app starts them: they have to be of the same version as the
+# other tools
 pkgbuild --quiet --analyze --root "$ROOT" "$BUILD/components.plist"
-plutil -replace 0.BundleIsRelocatable -bool NO "$BUILD/components.plist"
-plutil -replace 0.BundleIsVersionChecked -bool NO "$BUILD/components.plist"
+# One component for each app
+i=0
+while plutil -extract $i.RootRelativeBundlePath raw "$BUILD/components.plist" >/dev/null 2>&1; do
+    plutil -replace $i.BundleIsRelocatable -bool NO "$BUILD/components.plist"
+    plutil -replace $i.BundleIsVersionChecked -bool NO "$BUILD/components.plist"
+    i=$((i + 1))
+done
 pkgbuild --quiet --root "$ROOT" --component-plist "$BUILD/components.plist" --scripts "$HERE/scripts" \
     --identifier "$PACKAGE_ID" --version "$PACKAGE_VERSION" \
     --install-location / "$BUILD/tools.pkg"
