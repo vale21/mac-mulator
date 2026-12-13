@@ -3,6 +3,8 @@
 
 import AppKit
 
+RenderBoxDefaults.update()
+
 let application = NSApplication.shared
 let batteryMenu = BatteryMenu()
 application.delegate = batteryMenu

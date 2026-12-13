@@ -17,6 +17,7 @@
 #include <Headers/kern_time.hpp>
 #include <Headers/kern_util.hpp>
 #include <Headers/kern_version.hpp>
+#include <IOKit/IODeviceTreeSupport.h>
 #include <IOKit/IOLib.h>
 #include <IOKit/IOService.h>
 #include <IOKit/IOUserClient.h>
@@ -224,6 +225,22 @@ IOReturn SMCMacMulator::update(const uint8_t *records, size_t count) {
 	return kIOReturnSuccess;
 }
 
+// macOS has the settings of a battery (Battery in System Settings, the "Battery Power" profile of IOPSPowerSourceSupported)
+// only on Macs whose firmware says that they are portable: system-type 2 at the root of the device tree, which boot.efi
+// takes from the PM profile of the ACPI FADT. Qemu says "unspecified" there.
+static void markPortable() {
+	auto root = IORegistryEntry::fromPath("/", gIODTPlane);
+	if (!root)
+		return;
+	uint8_t portable = 2;
+	auto type = OSData::withBytes(&portable, sizeof(portable));
+	if (type) {
+		root->setProperty("system-type", type);
+		type->release();
+	}
+	root->release();
+}
+
 // Called with the lock held, once: a VM on a Mac without battery must not get one
 IOReturn SMCMacMulator::startBattery() {
 	// Without VirtualSMC the battery would be half there
@@ -238,6 +255,7 @@ IOReturn SMCMacMulator::startBattery() {
 		return kIOReturnError;
 	}
 	batteryBus = bus;
+	markPortable();
 	return kIOReturnSuccess;
 }
 

@@ -13,6 +13,12 @@ GUI_USER=$(stat -f%Su /dev/console)
 if [ "$GUI_USER" != "root" ]; then
     /bin/launchctl bootout "gui/$(id -u "$GUI_USER")/com.redhat.spice.vdagent" 2>/dev/null
     /bin/launchctl bootout "gui/$(id -u "$GUI_USER")/it.valedev.MacMulator.tools.battery" 2>/dev/null
+    # The preferences that MacMulator Battery set for RenderBox (battery/RenderBoxDefaults.swift)
+    if [ "$(sudo -u "$GUI_USER" defaults read it.valedev.MacMulator.tools.battery SetRenderBoxDefaults 2>/dev/null)" = 1 ]; then
+        sudo -u "$GUI_USER" defaults delete -g RBAllowDebuggingDefaults 2>/dev/null
+        sudo -u "$GUI_USER" defaults delete -g RBUseBinaryArchive 2>/dev/null
+        sudo -u "$GUI_USER" defaults delete it.valedev.MacMulator.tools.battery SetRenderBoxDefaults 2>/dev/null
+    fi
 fi
 /bin/launchctl bootout system/com.redhat.spice.vdagentd 2>/dev/null
 /bin/launchctl bootout system/it.valedev.MacMulator.tools.agent 2>/dev/null

@@ -82,6 +82,17 @@ Restart the VM after changing it. Guests: Linux (Apple and Qemu VMs) and macOS (
     - A Qemu VM does not wake up from sleep with the keyboard or the mouse, so on battery the agent keeps it from sleeping
       when idle, and never sends less than 5%: at a critical level macOS would put it to sleep.
     - macOS shows the remaining time about 2 minutes after the power source changes, as in a real Mac.
+    - System Settings shows Battery instead of Energy, and `pmset` a "Battery Power" profile, only on a portable Mac:
+      `IOPSPowerSourceSupported` wants `system-type` 2 at the root of the device tree, which boot.efi takes from the PM
+      profile of the ACPI FADT, "unspecified" in Qemu. The plugin sets it when it makes the battery. System Settings
+      decides once per login, so the battery has to be there before it (the agent starts at boot).
+      With Apple paravirtualized graphics (apple-gfx-pci) the Battery pane crashes in Metal, not in the battery:
+      `AppleParavirtGPUMetal` gives no GPU slice to the binary archives of RenderBox in Intel guests
+      (`+[MTLLoader sliceIDForDevice:...]`), and SwiftUI aborts. RenderBox skips them with `RBUseBinaryArchive` = NO
+      in the global preferences, read when `RBAllowDebuggingDefaults` is set there too (or with the environment
+      variable `RB_USE_BINARY_ARCHIVE=0`, which `launchctl setenv` does not bring to the pane): MacMulator Battery
+      sets both at login when the GPU has `MetalPluginName` AppleParavirtGPU…, and removes them without it. Tried
+      by hand in a Sequoia VM: the pane opens.
     - Tried in the Recovery of a copy of a Sequoia VM, with `pmset` and `ioreg`.
 - **Windows (QEMU VMs)**: the same virtio serial port as Linux, which only has to be added to the Windows VMs
   (`isHostSensorsSupported` only allows Linux). In the guest a service has to read it, as the virtio-win serial driver

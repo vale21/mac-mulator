@@ -8,7 +8,7 @@
 # Requires: Xcode
 set -e
 
-VERSION="1.1.0"
+VERSION="1.1.1"
 # The oldest macOS of MacMulator Tools, which send the values: opencore/config.plist loads the kext from there on too
 DEPLOYMENT_TARGET="12.0"
 

@@ -10,7 +10,10 @@ Sets up a macOS VM running in MacMulator (an Apple VM with macOS 15 Sequoia or l
   gives temperatures and fans to the SMC of the VM, for the apps that read it, and the battery to its kernel
 - `MacMulator Battery.app`: shows the battery of the Mac in the menu bar of the VM, with an icon like the one of macOS.
   It starts at login, and only uses public API, as the App Store flavor of MacMulator embeds it too.
-  It hides when macOS has a battery of its own, which the Enthusiast flavor gives to Intel Qemu VMs
+  It hides when macOS has a battery of its own, which the Enthusiast flavor gives to Intel Qemu VMs.
+  In Intel VMs with paravirtualized graphics it also sets `RBUseBinaryArchive` = NO and `RBAllowDebuggingDefaults` in
+  the global preferences of the user, without which SwiftUI apps like the Battery pane of System Settings crash in
+  Metal (see docs/host-sensors.md); it removes them when the VM no longer has that GPU, and so does `uninstall.sh`
 
 The agent is built from source, at the tag `v0.22.1-2` of UTM's repository, with GLib 2.90.0 and gettext 1.0 linked
 statically, as UTM's own CI builds it. MacMulator adds its own install scripts, uninstaller and version file.
