@@ -24,7 +24,7 @@ Restart the VM after changing it. Guests: Linux (Apple and Qemu VMs), macOS (App
   - Apple VMs: vsock port 19795 (`MACMULATOR_SENSORS_VSOCK_PORT`, "MS").
   - Qemu VMs: a virtio serial port named `macmulator.sensors` (`-chardev socket,id=sensors0` and
     `virtserialport`, next to the one of the guest agent), on a unix socket that MacMulator connects to. In Linux,
-    Windows and Intel macOS VMs, on any network, without a custom Qemu command, and while the sharing is on when the VM starts.
+    Windows and Intel macOS VMs (Monterey and later, as the tools), on any network, without a custom Qemu command, and while the sharing is on when the VM starts.
 - **Battery**: IOPowerSources, plus `AppleSmartBattery` of the registry for cycles and temperature. Allowed in the
   sandbox, so it is in both flavors.
 - **Temperatures and fans**: AppleSMC, through its undocumented user client. The keys are listed at the start (`T*` of

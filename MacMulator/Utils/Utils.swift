@@ -967,10 +967,6 @@ class Utils {
         vm.os == QemuConstants.OS_MAC && isMacVersionGreaterOrEqualThan(subtype: vm.subtype, target: QemuConstants.SUB_MAC_SONOMA)
     }
 
-    static func isMacClipboardSharingSupported(_ vm: VirtualMachine) -> Bool {
-        vm.os == QemuConstants.OS_MAC && isMacVersionGreaterOrEqualThan(subtype: vm.subtype, target: QemuConstants.SUB_MAC_SEQUOIA)
-    }
-
     static func isAsifSupported(_ vm: VirtualMachine) -> Bool {
         if #available(macOS 26.0, *) {
             vm.type == MacMulatorConstants.APPLE_VM || vm.type == MacMulatorConstants.APPLE_TEMPLATE_VM
@@ -1122,18 +1118,16 @@ class Utils {
 
     /// Qemu VMs get the sensors of the Mac on a virtio serial port, which the MacMulator Tools of Linux, Windows and macOS read
     static func isHostSensorsSupported(_ vm: VirtualMachine) -> Bool {
-        let isIntelMacGuest = vm.os == QemuConstants.OS_MAC && vm.architecture == QemuConstants.ARCH_X64
-        return vm.qemuCommand == nil && ([QemuConstants.OS_LINUX, QemuConstants.OS_WIN].contains(vm.os) || isIntelMacGuest) && isGuestAgentSupported(vm) && HostSensorsPublisher.isEnabled
+        vm.qemuCommand == nil && ([QemuConstants.OS_LINUX, QemuConstants.OS_WIN].contains(vm.os) || isIntelMacGuestWithTools(vm)) && isGuestAgentSupported(vm) && HostSensorsPublisher.isEnabled
     }
 
     static func isMacMulatorToolsSupported(_ vm: VirtualMachine) -> Bool {
         if vm.type == MacMulatorConstants.APPLE_VM {
-            // In macOS VMs the tools are the SPICE agent, for the clipboard sharing of macOS 15 and later
-            return (vm.os == QemuConstants.OS_LINUX || isMacClipboardSharingSupported(vm)) && isUSBImageAttachSupported(vm)
+            // Every macOS of Apple VMs (Monterey and later) gets the battery and the sensors; the clipboard needs macOS 15
+            return [QemuConstants.OS_LINUX, QemuConstants.OS_MAC].contains(vm.os) && isUSBImageAttachSupported(vm)
         }
         // In Intel macOS guests of Qemu the tools only bring the sensors of the Mac
-        let isIntelMacGuest = vm.os == QemuConstants.OS_MAC && vm.architecture == QemuConstants.ARCH_X64
-        return ([QemuConstants.OS_WIN, QemuConstants.OS_LINUX].contains(vm.os) || isIntelMacGuest) && isQemuVirtualMachine(vm) && isUSBImageAttachSupported(vm)
+        return ([QemuConstants.OS_WIN, QemuConstants.OS_LINUX].contains(vm.os) || isIntelMacGuestWithTools(vm)) && isQemuVirtualMachine(vm) && isUSBImageAttachSupported(vm)
     }
 
     static func isCloudInitSupported(_ vm: VirtualMachine) -> Bool {
@@ -1772,6 +1766,11 @@ class Utils {
     /// so these guests must not have that one. The sensors need macOS Monterey, like the MacMulator Tools: older guests keep the SMC of Qemu.
     static func isVirtualSMCUsed(os: String, subtype: String) -> Bool {
         os == QemuConstants.OS_MAC && isMacVersionGreaterOrEqualThan(subtype: subtype, target: QemuConstants.SUB_MAC_MONTEREY)
+    }
+
+    /// The tools of macOS are built for Monterey, which SMCMacMulator needs too: older Intel guests cannot run them
+    private static func isIntelMacGuestWithTools(_ vm: VirtualMachine) -> Bool {
+        vm.architecture == QemuConstants.ARCH_X64 && isVirtualSMCUsed(os: vm.os, subtype: vm.subtype)
     }
 
     private static func isMacVersionWithVirtualizationFramework(os: String, subtype: String) -> Bool {

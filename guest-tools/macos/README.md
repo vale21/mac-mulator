@@ -1,9 +1,9 @@
 # MacMulator Tools for macOS
 
-Sets up a macOS VM running in MacMulator (an Apple VM with macOS 15 Sequoia or later):
+Sets up a macOS VM running in MacMulator (an Apple VM, or an Intel macOS Qemu VM, with macOS 12 Monterey or later):
 
 - the SPICE agent of UTM (`spice-vdagent` and `spice-vdagentd`, from https://github.com/utmapp/vd_agent): copy and
-  paste between the Mac and the VM
+  paste between the Mac and the VM, in Apple VMs with macOS 15 Sequoia or later (`Install.pkg` removes it from older ones)
 - `macmulator-sensors-agent` and the `macmulator-sensors` command: the battery, temperatures and fans of the Mac that
   runs the VM, in `/var/run/macmulator-host-sensors` (see docs/host-sensors.md). In Qemu VMs (Intel macOS guests)
   this and the next are the only parts of the tools that `Install.pkg` starts. There, the agent of the Enthusiast flavor also

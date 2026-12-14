@@ -63,7 +63,7 @@ GLIB_SHA256="17d15cac2af80a33271127408e0abc2748eb297c595c2a26409e81e14e7d1b8f"
 GETTEXT_VERSION="1.0"
 GETTEXT_SHA256="71132a3fb71e68245b8f2ac4e9e97137d3e5c02f415636eb508ae607bc01add7"
 ARCHS=(arm64 x86_64)
-# The oldest macOS current Xcode builds for (vd_agent's project says 10.13): the tools are for macOS 15 and later
+# The oldest macOS current Xcode builds for (vd_agent's project says 10.13): the tools are for macOS 12 and later
 # guests anyway. The libraries must not need a later macOS than the binaries
 export MACOSX_DEPLOYMENT_TARGET="12.0"
 
@@ -357,6 +357,8 @@ cp "$STAGE/VERSION" "$OUT/VERSION"
 
 # HFS+ keeps the volume name. Raw, as Apple VMs attach images as USB drives, and 16 MB:
 # Virtualization rejects some images of a few MB ("The disk image format is not recognized")
+# A run that stopped halfway leaves it, and hdiutil does not overwrite it
+rm -f "$BUILD/disc.cdr"
 hdiutil create -quiet -size 16m -fs HFS+ -volname "MacMulator Tools" -srcfolder "$STAGE" -format UDTO -o "$BUILD/disc"
 mv "$BUILD/disc.cdr" "$OUT/macmulator-tools-macos.img"
 # AppDelegate.installToolsMenuBarClicked expects macmulator-tools-macos.img inside the zip

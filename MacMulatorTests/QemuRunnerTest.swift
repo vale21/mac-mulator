@@ -255,6 +255,17 @@ class QemuRunnerTest: XCTestCase {
         XCTAssertLessThanOrEqual(("tty." + MacMulatorConstants.MACMULATOR_SENSORS_VIRTIO_PORT_NAME).utf8.count, 31)
     }
 
+    func testIntelMacGuestsOlderThanMontereyHaveNoToolsNorSensors() throws {
+        let mountainLion = makeVirtualMachine(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_MOUNTAIN_LION, architecture: QemuConstants.ARCH_X64)
+        XCTAssertFalse(try arguments(for: mountainLion).contains { $0.contains("sensors0") })
+        XCTAssertFalse(Utils.isMacMulatorToolsSupported(mountainLion))
+        XCTAssertFalse(Utils.isHostSensorsSupported(mountainLion))
+
+        let monterey = makeVirtualMachine(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_MONTEREY, architecture: QemuConstants.ARCH_X64)
+        XCTAssertTrue(try values(of: "-device", in: arguments(for: monterey)).contains("virtserialport,chardev=sensors0,name=macmulator.sensors"))
+        XCTAssertEqual(Utils.isUSBImageAttachSupported(monterey), Utils.isMacMulatorToolsSupported(monterey))
+    }
+
     func testClassicMacGuestsHaveNoSensors() throws {
         let vm = makeVirtualMachine(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_SYSTEM_7, architecture: QemuConstants.ARCH_68K)
 
