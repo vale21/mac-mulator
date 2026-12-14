@@ -1120,10 +1120,10 @@ class Utils {
         isQemuVirtualMachine(vm) && [QemuConstants.ARCH_X86, QemuConstants.ARCH_X64, QemuConstants.ARCH_ARM64, QemuConstants.ARCH_PPC, QemuConstants.ARCH_PPC64].contains(vm.architecture)
     }
 
-    /// Qemu VMs get the sensors of the Mac on a virtio serial port, which the MacMulator Tools of Linux and macOS read
+    /// Qemu VMs get the sensors of the Mac on a virtio serial port, which the MacMulator Tools of Linux, Windows and macOS read
     static func isHostSensorsSupported(_ vm: VirtualMachine) -> Bool {
         let isIntelMacGuest = vm.os == QemuConstants.OS_MAC && vm.architecture == QemuConstants.ARCH_X64
-        return vm.qemuCommand == nil && (vm.os == QemuConstants.OS_LINUX || isIntelMacGuest) && isGuestAgentSupported(vm) && HostSensorsPublisher.isEnabled
+        return vm.qemuCommand == nil && ([QemuConstants.OS_LINUX, QemuConstants.OS_WIN].contains(vm.os) || isIntelMacGuest) && isGuestAgentSupported(vm) && HostSensorsPublisher.isEnabled
     }
 
     static func isMacMulatorToolsSupported(_ vm: VirtualMachine) -> Bool {

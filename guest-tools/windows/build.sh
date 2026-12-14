@@ -14,7 +14,11 @@
 # shows "1.0.0 Beta 29 (484)", has 1.0.0.484 as file version, and writes it in its install folder as VERSION, the file MacMulator reads in the guest.
 # The ISO has the same VERSION file at its root
 #
-# Requires: brew install makensis sevenzip
+# The battery and the sensors of the Mac (sensors/) are built here, for x86, x64 and ARM64, with zig as a C compiler.
+# Their icon is the one of MacMulator Tools for macOS (guest-tools/macos/icon/make-icon.swift), compiled by actool of
+# Xcode and made an .ico by icon/make-ico.swift
+#
+# Requires: brew install makensis sevenzip zig
 
 set -euo pipefail
 
@@ -55,12 +59,13 @@ RESOURCES="${HERE:h:h}/MacMulator/Resources"
 missing=()
 command -v makensis >/dev/null || missing+=(makensis)
 command -v 7zz >/dev/null || missing+=(sevenzip)
+command -v zig >/dev/null || missing+=(zig)
 if (( ${#missing} )); then
     (( ${#missing} == 1 )) && verb="is" || verb="are"
     echo "error: MacMulator Tools for Windows needs Homebrew's ${(j: and :)missing}, which $verb not installed. Install with: brew install ${missing}" >&2
     exit 1
 fi
-for tool in hdiutil zip; do
+for tool in hdiutil zip xcrun; do
     command -v "$tool" >/dev/null || { echo "error: MacMulator Tools for Windows needs $tool, which is part of macOS but was not found" >&2; exit 1; }
 done
 
@@ -104,6 +109,52 @@ for driver in $EXCLUDED_DRIVERS; do
     rm -rf "$STAGE/drivers/virtio/$driver"
 done
 cp -R "$BUILD/virtio-win/viogpudo" "$STAGE/drivers/virtio/viogpudo"
+# The sensors: the service, the command, the tray app and MacMulator Tools, with no runtime but the Universal C Runtime
+# of Windows 10
+echo "Building the icon of MacMulator Tools"
+RESOURCES_DIR="$BUILD/sensors-resources"
+rm -rf "$RESOURCES_DIR"
+mkdir -p "$RESOURCES_DIR/actool"
+xcrun --sdk macosx swiftc -O -warnings-as-errors -o "$RESOURCES_DIR/make-icon" "$HERE/../macos/icon/make-icon.swift"
+xcrun --sdk macosx swiftc -O -warnings-as-errors -o "$RESOURCES_DIR/make-ico" "$HERE/icon/make-ico.swift"
+"$RESOURCES_DIR/make-icon" "$HERE/../../Resources/Originals/Icon/icon/MacMulator.icon" "$RESOURCES_DIR/AppIcon.icon"
+if ! xcrun actool "$RESOURCES_DIR/AppIcon.icon" --compile "$RESOURCES_DIR/actool" --app-icon AppIcon --platform macosx \
+    --minimum-deployment-target 12.0 --output-partial-info-plist "$RESOURCES_DIR/AppIcon-partial.plist" >"$RESOURCES_DIR/actool.log" 2>&1; then
+    tail -40 "$RESOURCES_DIR/actool.log" >&2
+    echo "error: actool failed, see $RESOURCES_DIR/actool.log" >&2
+    exit 1
+fi
+"$RESOURCES_DIR/make-ico" "$RESOURCES_DIR/actool/AppIcon.icns" "$RESOURCES_DIR/AppIcon.ico"
+cp "$HERE/sensors/manifest.xml" "$RESOURCES_DIR/"
+# resources <name> <description>: the .rc of a program
+resources() {
+    sed -e "s|@ICON_FILE@|AppIcon.ico|" -e "s|@MANIFEST_FILE@|manifest.xml|" -e "s|@FILE_VERSION_NUMBERS@|${FILE_VERSION//./,}|" \
+        -e "s|@VERSION_STRING@|$VERSION|" -e "s|@DESCRIPTION@|$2|" "$HERE/sensors/resources.rc.in" > "$RESOURCES_DIR/$1.rc"
+    echo "$RESOURCES_DIR/$1.rc"
+}
+SERVICE_RC="$(resources service "MacMulator Sensors")"
+COMMAND_RC="$(resources command "MacMulator Sensors")"
+TOOLS_RC="$(resources tools "MacMulator Tools")"
+
+export ZIG_GLOBAL_CACHE_DIR="$BUILD/zig-cache" ZIG_LOCAL_CACHE_DIR="$BUILD/zig-cache"
+SENSORS="$HERE/sensors"
+for arch target in x86 x86-windows-gnu x64 x86_64-windows-gnu arm64 aarch64-windows-gnu; do
+    echo "Building the sensors for $arch"
+    out="$STAGE/bin/sensors_$arch"
+    mkdir -p "$out"
+    flags=(-target "$target" -std=c11 -O2 -s -Wall -Wextra -Werror -DUNICODE -D_UNICODE -I"$SENSORS")
+    gui=(-Wl,--subsystem,windows)
+    zig cc $flags -o "$out/macmulator-sensors-service.exe" "$SENSORS/macmulator-sensors-service.c" "$SENSORS/sensors.c" \
+        "$SERVICE_RC" -ladvapi32 -lshell32
+    zig cc $flags -o "$out/macmulator-sensors.exe" "$SENSORS/macmulator-sensors.c" "$SENSORS/sensors.c" "$COMMAND_RC" \
+        -ladvapi32 -lshell32
+    zig cc $flags $gui -o "$out/macmulator-tray.exe" "$SENSORS/macmulator-tray.c" "$SENSORS/sensors.c" "$TOOLS_RC" \
+        -luser32 -lgdi32 -lshell32 -ladvapi32
+    zig cc $flags $gui -o "$out/macmulator-tools.exe" "$SENSORS/macmulator-tools.c" "$SENSORS/sensors.c" "$TOOLS_RC" \
+        -luser32 -lgdi32 -ladvapi32
+    rm -f "$out"/*.(pdb|lib)(N)
+done
+
 cp "$HERE/macmulator-tools.nsis" "$HERE/driver.nsh" "$HERE/drvsetup.nsh" "$HERE/DumpLog.nsh" "$HERE/virtio-win_license.txt" "$STAGE/"
 printf '%s\n' "MacMulator Tools $VERSION" "Based on UTM Guest Tools $UTM_VERSION" \
     "virtio GPU display-only driver (viogpudo) from virtio-win $VIRTIO_WIN_VERSION" > "$STAGE/version.txt"

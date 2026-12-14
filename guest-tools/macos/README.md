@@ -22,7 +22,7 @@ Sets up a macOS VM running in MacMulator (an Apple VM with macOS 15 Sequoia or l
   one that the user hid with Quit or by dragging it out of the menu bar with ⌘ (the preferences
   `it.valedev.MacMulator.tools.settings`, `ShowBattery` and `ShowSensors`). The switches are dimmed where the item is of
   no use: both in Intel VMs, and Sensors in the App Store flavor. Its icon is made at build time from the icon of
-  MacMulator of the same flavor, with a wrench and a screwdriver on top (`icon/make-icon.swift`), so it follows changes to that icon
+  MacMulator, the standard one in both flavors as in Windows, with a wrench and a screwdriver on top (`icon/make-icon.swift`), so it follows changes to that icon
 
 The agent is built from source, at the tag `v0.22.1-2` of UTM's repository, with GLib 2.90.0 and gettext 1.0 linked
 statically, as UTM's own CI builds it. MacMulator adds its own install scripts, uninstaller and version file.

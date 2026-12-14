@@ -1,6 +1,6 @@
 // Makes the icon of MacMulator Tools.app from the one of MacMulator, so that it follows it: build.sh runs it on the
-// Icon Composer file of the flavor (Resources/Originals/Icon/icon/MacMulator*.icon), then compiles the result with
-// actool, like Xcode does for MacMulator.
+// standard Icon Composer file (Resources/Originals/Icon/icon/MacMulator.icon) in both flavors, then compiles the result
+// with actool, like Xcode does for MacMulator. The build of the Windows tools does the same.
 //
 //   make-icon <MacMulator.icon> <output .icon>
 //
@@ -123,7 +123,7 @@ do {
         "specular": true,
         "position": ["scale": 0.8, "translation-in-points": [150, 0]],
     ]
-    // Over the artwork, the last group, and under the badges of the flavor, such as "EE"
+    // Over the artwork, the last group, and under the badges of the icon, if any
     groups.insert(tools, at: max(groups.count - 1, 0))
     icon["groups"] = groups
     try JSONSerialization.data(withJSONObject: icon, options: [.prettyPrinted, .sortedKeys]).write(to: json)

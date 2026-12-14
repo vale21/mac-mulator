@@ -295,13 +295,13 @@ if [[ "$FLAVOR" == enthusiast ]]; then
     sign_app "$SENSORS_APP"
     cp "$HERE/sensors/$PACKAGE_ID.sensorsmenu.plist" "$ROOT/Library/LaunchAgents/"
 fi
-# Shows again the items of the menu bar that the user hid. Its icon is the one of MacMulator, of the same flavor, with a
-# wrench and a screwdriver (icon/make-icon.swift), compiled by actool as Xcode does for MacMulator
+# Shows again the items of the menu bar that the user hid. Its icon is the standard one of MacMulator, in both flavors, as
+# in Windows, with a wrench and a screwdriver (icon/make-icon.swift), compiled by actool as Xcode does for MacMulator
 TOOLS_APP="$ROOT/Applications/MacMulator Tools.app"
 mkdir -p "$ROOT/Applications"
 swift_app "$TOOLS_APP" MacMulatorTools tools
 xcrun --sdk macosx swiftc -O -warnings-as-errors -o "$BUILD/make-icon" "$HERE/icon/make-icon.swift"
-"$BUILD/make-icon" "$HERE/../../Resources/Originals/Icon/icon/MacMulator${FLAVOR:+-EE}.icon" "$BUILD/AppIcon.icon"
+"$BUILD/make-icon" "$HERE/../../Resources/Originals/Icon/icon/MacMulator.icon" "$BUILD/AppIcon.icon"
 logged "$BUILD/actool.log" xcrun actool "$BUILD/AppIcon.icon" --compile "$TOOLS_APP/Contents/Resources" --app-icon AppIcon \
     --platform macosx --minimum-deployment-target "$MACOSX_DEPLOYMENT_TARGET" \
     --output-partial-info-plist "$BUILD/AppIcon-partial.plist"

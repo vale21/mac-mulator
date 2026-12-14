@@ -238,6 +238,18 @@ class QemuRunnerTest: XCTestCase {
         }
     }
 
+    func testWindowsGetsTheSensorsPort() throws {
+        for architecture in [QemuConstants.ARCH_X64, QemuConstants.ARCH_ARM64] {
+            let vm = makeVirtualMachine(os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_11, architecture: architecture)
+
+            let arguments = try arguments(for: vm)
+
+            XCTAssertTrue(values(of: "-chardev", in: arguments).contains("socket,id=sensors0,path=" + QemuUtils.hostSensorsSocketPath(forVMAt: vm.path) + ",server=on,wait=off"), architecture)
+            XCTAssertTrue(values(of: "-device", in: arguments).contains("virtserialport,chardev=sensors0,name=macmulator.sensors"), architecture)
+            XCTAssertEqual(1, values(of: "-device", in: arguments).filter { $0 == "virtio-serial-pci" }.count, architecture)
+        }
+    }
+
     func testSensorsPortNameFitsInTheDeviceNamesOfMacOS() {
         // devfs refuses longer names, and the port has no device in the guest
         XCTAssertLessThanOrEqual(("tty." + MacMulatorConstants.MACMULATOR_SENSORS_VIRTIO_PORT_NAME).utf8.count, 31)
@@ -248,12 +260,6 @@ class QemuRunnerTest: XCTestCase {
 
         XCTAssertFalse(try arguments(for: vm).contains { $0.contains("sensors0") })
         XCTAssertFalse(Utils.isMacMulatorToolsSupported(vm))
-    }
-
-    func testWindowsHasNoSensorsPort() throws {
-        let vm = makeVirtualMachine(os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_11, architecture: QemuConstants.ARCH_X64)
-
-        XCTAssertFalse(try values(of: "-device", in: arguments(for: vm)).contains { $0.contains("macmulator.sensors") })
     }
 
     func testWindows11UsesLocalTimeAndTpm() throws {

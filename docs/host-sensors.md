@@ -14,7 +14,7 @@ The App Store flavor has its own bundle identifier, so its preference is in anot
 defaults write it.valedev.MacMulator.appstore shareHostSensors -bool NO
 ```
 
-Restart the VM after changing it. Guests: Linux (Apple and Qemu VMs) and macOS (Apple VMs, and Intel macOS Qemu VMs). In macOS Apple VMs they are only a file and a command, and the battery and the sensors in the menu bar. In Intel macOS Qemu VMs the apps that read the SMC see temperatures and fans too.
+Restart the VM after changing it. Guests: Linux (Apple and Qemu VMs), macOS (Apple VMs, and Intel macOS Qemu VMs) and Windows 10 and later (Qemu VMs). In Windows they are a file, a command, and the battery and the sensors in the notification area. In macOS Apple VMs they are only a file and a command, and the battery and the sensors in the menu bar. In Intel macOS Qemu VMs the apps that read the SMC see temperatures and fans too.
 
 ## How it works
 
@@ -23,8 +23,8 @@ Restart the VM after changing it. Guests: Linux (Apple and Qemu VMs) and macOS (
   opens again when the guest refuses it or closes it. The transport depends on the VM:
   - Apple VMs: vsock port 19795 (`MACMULATOR_SENSORS_VSOCK_PORT`, "MS").
   - Qemu VMs: a virtio serial port named `macmulator.sensors` (`-chardev socket,id=sensors0` and
-    `virtserialport`, next to the one of the guest agent), on a unix socket that MacMulator connects to. In Linux and
-    Intel macOS VMs, on any network, without a custom Qemu command, and while the sharing is on when the VM starts.
+    `virtserialport`, next to the one of the guest agent), on a unix socket that MacMulator connects to. In Linux,
+    Windows and Intel macOS VMs, on any network, without a custom Qemu command, and while the sharing is on when the VM starts.
 - **Battery**: IOPowerSources, plus `AppleSmartBattery` of the registry for cycles and temperature. Allowed in the
   sandbox, so it is in both flavors.
 - **Temperatures and fans**: AppleSMC, through its undocumented user client. The keys are listed at the start (`T*` of
@@ -101,10 +101,23 @@ Restart the VM after changing it. Guests: Linux (Apple and Qemu VMs) and macOS (
       sets both at login when the GPU has `MetalPluginName` AppleParavirtGPU…, and removes them without it. Tried
       by hand in a Sequoia VM: the pane opens.
     - Tried in the Recovery of a copy of a Sequoia VM, with `pmset` and `ioreg`.
-- **Windows (QEMU VMs)**: the same virtio serial port as Linux, which only has to be added to the Windows VMs
-  (`isHostSensorsSupported` only allows Linux). In the guest a service has to read it, as the virtio-win serial driver
-  gives it as `\\.\Global\macmulator.sensors`. A real battery in Windows needs a virtual battery driver (a
-  Windows kernel driver, signed), so the first step would be a service that exposes the data as a file or as WMI.
+- **Windows (Qemu VMs, Windows 10 and later)** (`guest-tools/windows/sensors`, in the MacMulator Tools installer, built
+  for x86, x64 and ARM64 with `zig cc`): the `MacMulatorSensors` service reads the virtio serial port, which the
+  virtio-win serial driver shows as `\\.\Global\macmulator.sensors`, opens it again every 2 seconds when the reads
+  end, and keeps the last snapshot in `%ProgramData%\MacMulator Tools\host-sensors` (only SYSTEM and the administrators
+  can write in the folder). `macmulator-sensors` (copied to `C:\Windows`, so on the PATH) shows it as in the other
+  guests. `macmulator-tray.exe`, started at logon by the `Run` key of HKLM, shows the battery and, when MacMulator sends
+  them, the temperatures and the fans in the notification area, with their details in the menu of each icon. The battery
+  icon hides when Windows has a battery of its own. "Hide" in a menu hides that icon, and MacMulator Tools
+  (`macmulator-tools.exe`, in the Start menu) shows it again, as MacMulator Tools.app in macOS: a window with a switch
+  for each icon, dimmed with the reason where it is of no use. The programs have the icon of MacMulator Tools.app,
+  made an `.ico` by `guest-tools/windows/icon/make-ico.swift`.
+  - A battery of Windows is not possible: Windows only believes in the batteries of its kernel, either a battery
+    miniclass driver (which has to be signed by Microsoft, and built with the WDK on Windows) or an ACPI control method
+    battery (`PNP0C0A`, whose `_BST` would have to read values that MacMulator changes while the VM runs: the Qemu of
+    Homebrew and of UTM have no ACPI battery and, on macOS, no ivshmem, the only ways to get them there). The
+    temperatures and fans have no system-wide place either: the apps that show them read the hardware.
+  - Not tried in a VM yet.
 
 ## Not done
 
