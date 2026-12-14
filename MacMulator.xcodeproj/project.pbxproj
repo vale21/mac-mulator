@@ -260,7 +260,9 @@
 		B1A5E0020000000000000001 /* HostSensors.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A5E0010000000000000001 /* HostSensors.swift */; };
 		B1A5E0030000000000000001 /* HostSensors.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A5E0010000000000000001 /* HostSensors.swift */; };
 		B1A5E0020000000000000002 /* AppleSMCReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A5E0010000000000000002 /* AppleSMCReader.swift */; };
+		C7D3E1020000000000000001 /* HIDTemperatureReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7D3E1010000000000000001 /* HIDTemperatureReader.swift */; };
 		B1A5E0030000000000000002 /* AppleSMCReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A5E0010000000000000002 /* AppleSMCReader.swift */; };
+		C7D3E1030000000000000001 /* HIDTemperatureReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7D3E1010000000000000001 /* HIDTemperatureReader.swift */; };
 		B1A5E0020000000000000003 /* HostSensorsPublisher.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A5E0010000000000000003 /* HostSensorsPublisher.swift */; };
 		B1A5E0030000000000000003 /* HostSensorsPublisher.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A5E0010000000000000003 /* HostSensorsPublisher.swift */; };
 /* End PBXBuildFile section */
@@ -287,6 +289,7 @@
 		3B15E94725CD87760046891B /* QemuConstants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QemuConstants.swift; sourceTree = "<group>"; };
 		3B18445C25E4F86A00CDAA20 /* MacMulatorConstants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacMulatorConstants.swift; sourceTree = "<group>"; };
 		B1A5E0010000000000000002 /* AppleSMCReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSMCReader.swift; sourceTree = "<group>"; };
+		C7D3E1010000000000000001 /* HIDTemperatureReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HIDTemperatureReader.swift; sourceTree = "<group>"; };
 		B1A5E0010000000000000001 /* HostSensors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostSensors.swift; sourceTree = "<group>"; };
 		3B1BDFC4280804A000E353CE /* VirtualMachineContainerViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VirtualMachineContainerViewController.swift; sourceTree = "<group>"; };
 		3B1FC5E426315DC4004E64DC /* PreferencesViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesViewController.swift; sourceTree = "<group>"; };
@@ -645,6 +648,7 @@
 				3BBB471E25CABDAE00A4DBA7 /* Utils.swift */,
 				3B18445C25E4F86A00CDAA20 /* MacMulatorConstants.swift */,
 				B1A5E0010000000000000002 /* AppleSMCReader.swift */,
+				C7D3E1010000000000000001 /* HIDTemperatureReader.swift */,
 				B1A5E0010000000000000001 /* HostSensors.swift */,
 				3B7365F629337C34004ACBE5 /* ImportExportHerlper.swift */,
 				3BBC26A5307A83E200603BA6 /* SandboxBookmarks.swift */,
@@ -1073,6 +1077,7 @@
 				3B246AFA30738ACE00EA2B5C /* QemuSpiceViewerViewController.swift in Sources */,
 				3B18445D25E4F86A00CDAA20 /* MacMulatorConstants.swift in Sources */,
 				B1A5E0020000000000000002 /* AppleSMCReader.swift in Sources */,
+				C7D3E1020000000000000001 /* HIDTemperatureReader.swift in Sources */,
 				B1A5E0020000000000000001 /* HostSensors.swift in Sources */,
 				3B03B07D284A4FCE002D465F /* PortMapping.swift in Sources */,
 				3B25EBB130AB603800028C39 /* ISO9660Image.swift in Sources */,
@@ -1195,6 +1200,7 @@
 				3BFB2B4F3078F067005A4B51 /* QemuSpiceViewerViewController.swift in Sources */,
 				3BFB2B503078F067005A4B51 /* MacMulatorConstants.swift in Sources */,
 				B1A5E0030000000000000002 /* AppleSMCReader.swift in Sources */,
+				C7D3E1030000000000000001 /* HIDTemperatureReader.swift in Sources */,
 				B1A5E0030000000000000001 /* HostSensors.swift in Sources */,
 				3BFB2B513078F067005A4B51 /* PortMapping.swift in Sources */,
 				3B25EBB030AB603800028C39 /* ISO9660Image.swift in Sources */,

@@ -1,7 +1,10 @@
-// Readable names for the temperature keys of the SMC. Apple documents none of them, and each Mac model has its own: the
-// ones of Intel Macs are known by name, the ones of Apple silicon Macs only by family (Tp: performance cores, Te:
-// efficiency cores, Tg: GPU...), so the sensors of a family are numbered in the order of their keys. Any other key keeps
-// its own name.
+// Readable names for the temperature sensors of the Mac. Apple documents none of them.
+// - The keys of the SMC: each Mac model has its own. The ones of Intel Macs are known by name, others only by family
+//   (TC: CPU, TH: disk...), and the sensors of a family are numbered in the order of their keys. Any other key keeps its
+//   own name. On Apple silicon Macs, which also have HID sensors, only the keys known by name are shown: the others are
+//   dozens, with no known meaning.
+// - The HID sensors of Apple silicon Macs, which have a name of their own, the same from M1 on: "pACC MTR Temp Sensor2"
+//   is a performance core, "GPU MTR Temp Sensor1" a cluster of the GPU... Numbered by family, in the order of the names.
 
 import Foundation
 
@@ -34,7 +37,48 @@ enum SensorNames {
         ("TP", "PCH"), ("TN", "Northbridge"), ("TL", "LCD"), ("TV", "Voltage Regulator"), ("TS", "System"),
     ]
 
-    static func names(for keys: [String]) -> [String: String] {
+    /// By HID name, without the sensors that are not temperatures of a part ("PMU tcal" is a calibration)
+    private static let hidFamilies: [(prefix: String, name: String)] = [
+        ("pACC MTR Temp Sensor", "CPU Performance Core"), ("eACC MTR Temp Sensor", "CPU Efficiency Core"),
+        ("GPU MTR Temp Sensor", "GPU Cluster"), ("ANE MTR Temp Sensor", "Neural Engine"),
+        ("ISP MTR Temp Sensor", "Image Processor"), ("SOC MTR Temp Sensor", "SoC"), ("PMGR SOC Die Temp Sensor", "SoC Die"),
+        ("PMU tdie", "Power Manager Die"), ("PMU tdev", "Power Manager"), ("PMU2 tdie", "Power Manager 2 Die"),
+        ("PMU2 tdev", "Power Manager 2"), ("NAND", "SSD NAND I/O"), ("gas gauge battery", "Gas Gauge Battery"),
+    ]
+    private static let hiddenHID = ["tcal"]
+
+    static func names(forHID sensors: [String]) -> [String: String] {
+        var names: [String: String] = [:]
+        var family: [String: [String]] = [:]
+        for sensor in sensors.sorted(by: { $0.localizedStandardCompare($1) == .orderedAscending }) {
+            if hiddenHID.contains(where: { sensor.localizedCaseInsensitiveContains($0) }) {
+                continue
+            }
+            if let match = hidFamilies.first(where: { sensor.lowercased().hasPrefix($0.prefix.lowercased()) }) {
+                family[match.name, default: []].append(sensor)
+            } else {
+                names[sensor] = sensor
+            }
+        }
+        for (name, members) in family {
+            for (number, sensor) in members.enumerated() {
+                names[sensor] = members.count == 1 ? name : "\(name) \(number + 1)"
+            }
+        }
+        return names
+    }
+
+    /// With onlyKnown, the keys known by name, once per name
+    static func names(for keys: [String], onlyKnown: Bool = false) -> [String: String] {
+        if onlyKnown {
+            var names: [String: String] = [:]
+            for key in keys.sorted() {
+                if let name = known[key], !names.values.contains(name) {
+                    names[key] = name
+                }
+            }
+            return names
+        }
         var names: [String: String] = [:]
         var family: [String: [String]] = [:]
         for key in keys.sorted() {

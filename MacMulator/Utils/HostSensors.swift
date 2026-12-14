@@ -57,9 +57,16 @@ struct HostSensorsSnapshot: Equatable {
         var celsius: Double
     }
 
+    /// Temperatures in Celsius, by the name of the sensor: the HID sensors of Apple silicon Macs
+    struct NamedTemperature: Equatable {
+        var name: String
+        var celsius: Double
+    }
+
     var acOnline: Bool?
     var battery: Battery?
     var temperatures: [Temperature] = []
+    var namedTemperatures: [NamedTemperature] = []
     var fans: [Fan] = []
 
     static let protocolHeader = "macmulator-sensors 1"
@@ -90,6 +97,12 @@ struct HostSensorsSnapshot: Equatable {
         for temperature in temperatures {
             lines.append("temp.\(Self.sanitized(temperature.key))=\(Self.format(temperature.celsius))")
         }
+        // Values only have letters, digits, ".", "_" and "-", which the guests check: "_" for any other character of the
+        // name, e.g. pACC_MTR_Temp_Sensor0
+        for (index, temperature) in namedTemperatures.enumerated() {
+            lines.append("sensor.\(index).name=\(Self.value(temperature.name))")
+            lines.append("sensor.\(index).celsius=\(Self.format(temperature.celsius))")
+        }
         for fan in fans {
             lines.append("fan.\(fan.index).rpm=\(Self.format(fan.rpm))")
             if let minimum = fan.minimumRpm { lines.append("fan.\(fan.index).min=\(Self.format(minimum))") }
@@ -102,6 +115,11 @@ struct HostSensorsSnapshot: Equatable {
         String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), value)
     }
 
+    private static func value(_ text: String) -> String {
+        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: ".-"))
+        return String(String.UnicodeScalarView(text.unicodeScalars.map { allowed.contains($0) && $0.isASCII ? $0 : "_" }))
+    }
+
     private static func sanitized(_ key: String) -> String {
         String(key.unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) && $0.isASCII })
     }
@@ -110,6 +128,7 @@ struct HostSensorsSnapshot: Equatable {
 class HostSensorsReader {
     #if ENTHUSIAST
         private let smc = AppleSMCReader()
+        private let hid = HIDTemperatureReader()
     #endif
 
     func read() -> HostSensorsSnapshot {
@@ -119,6 +138,9 @@ class HostSensorsReader {
             if let smc {
                 snapshot.temperatures = smc.readTemperatures()
                 snapshot.fans = smc.readFans()
+            }
+            if let hid {
+                snapshot.namedTemperatures = hid.readTemperatures()
             }
         #endif
         return snapshot

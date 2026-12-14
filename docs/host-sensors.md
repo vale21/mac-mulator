@@ -30,8 +30,14 @@ Restart the VM after changing it. Guests: Linux (Apple and Qemu VMs) and macOS (
 - **Temperatures and fans**: AppleSMC, through its undocumented user client. The keys are listed at the start (`T*` of
   type `flt `/`sp78`, `FNum`, `F<n>Ac|Mn|Mx`) and the Mac model decides which exist. Only in the Enthusiast flavor
   (`#if ENTHUSIAST`): the sandbox does not allow to open `AppleSMC`.
+- **Temperatures of Apple silicon Macs**: their SMC keys are dozens, with no known meaning (`TC10`, `TD00`, `TPD0`...),
+  while the cores and the GPU are HID services with a name of their own (`pACC MTR Temp Sensor2`, `GPU MTR Temp
+  Sensor1`, `NAND CH0 temp`...), which `HIDTemperatureReader.swift` reads through `IOHIDEventSystemClient`, a private
+  API of IOKit: only in the Enthusiast flavor. Intel Macs have none.
 - **Protocol**: text, `macmulator-sensors 1`, then `key=value` lines (`battery.percent`, `battery.state`, `ac.online`,
-  `temp.TC0P`, `fan.0.rpm`, ...), then an empty line. See `HostSensorsSnapshot.serialized()`.
+  `temp.TC0P`, `sensor.0.name`, `sensor.0.celsius`, `fan.0.rpm`, ...), then an empty line. Values only have letters,
+  digits, `.`, `_` and `-`, which the guests check: the HID names have `_` for their spaces. See
+  `HostSensorsSnapshot.serialized()`. The Linux guest and the SMC plugin of Intel guests only use `temp.*`.
 - **Linux guest** (`guest-tools/linux/install.sh`, `install_sensors_tools`): `/usr/local/libexec/macmulator-sensors`
   keeps the last snapshot in `/run/macmulator-host-sensors` and sets a virtual battery that desktops show as a real one.
   `macmulator-sensors` shows the file with readable names. In Apple VMs a systemd socket on `vsock::19795` runs the

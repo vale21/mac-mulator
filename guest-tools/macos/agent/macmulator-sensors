@@ -27,6 +27,8 @@ $1 == "battery.minutes_to_full" { full = $2 }
 $1 == "battery.cycles" { cycles = $2 }
 $1 == "battery.temperature" { batteryTemp = $2 }
 $1 ~ /^temp\./ { key = substr($1, 6); temps[++temperatureCount] = key; temperature[key] = $2 }
+$1 ~ /^sensor\.[0-9]+\.name$/ { split($1, part, "."); sensors[++sensorCount] = part[2]; sensorName[part[2]] = $2; gsub(/_/, " ", sensorName[part[2]]) }
+$1 ~ /^sensor\.[0-9]+\.celsius$/ { split($1, part, "."); sensorValue[part[2]] = $2 }
 $1 ~ /^fan\.[0-9]+\.rpm$/ { split($1, part, "."); fans[++fanCount] = part[2]; rpm[part[2]] = $2 }
 $1 ~ /^fan\.[0-9]+\.min$/ { split($1, part, "."); fanMin[part[2]] = $2 }
 $1 ~ /^fan\.[0-9]+\.max$/ { split($1, part, "."); fanMax[part[2]] = $2 }
@@ -50,6 +52,13 @@ END {
         for (i = 1; i <= temperatureCount; i++) {
             key = temps[i]
             printf "  %-30s %6.1f °C\n", (key in names) ? names[key] " (" key ")" : key, temperature[key]
+        }
+    }
+    if (sensorCount > 0) {
+        print "Sensors of the chip:"
+        for (i = 1; i <= sensorCount; i++) {
+            n = sensors[i]
+            printf "  %-30s %6.1f °C\n", sensorName[n], sensorValue[n]
         }
     }
     if (fanCount > 0) {

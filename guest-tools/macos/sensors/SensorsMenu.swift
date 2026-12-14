@@ -14,8 +14,7 @@ final class SensorsMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.delegate = self
         menu.autoenablesItems = false
         statusItem.menu = menu
-        let symbol = ["thermometer.medium", "thermometer"].lazy
-            .compactMap { NSImage(systemSymbolName: $0, accessibilityDescription: NSLocalizedString("sensors", comment: "")) }.first
+        let symbol = NSImage(systemSymbolName: "gauge", accessibilityDescription: NSLocalizedString("sensors", comment: ""))
         symbol?.isTemplate = true
         statusItem.button?.image = symbol
 

@@ -381,6 +381,11 @@ class UtilsTest: XCTestCase {
         XCTAssertEqual("macmulator-sensors 1\nac.online=0\nbattery.present=1\nbattery.percent=80\nbattery.state=charging\nbattery.voltage=12600\nbattery.current=-15\nbattery.full_capacity=7041\nbattery.design_capacity=8790\n\n", snapshot.serialized())
         // A desktop Mac
         XCTAssertEqual("macmulator-sensors 1\nac.online=1\nbattery.present=0\n\n", HostSensorsSnapshot(acOnline: true).serialized())
+        // The HID sensors of Apple silicon Macs, by name, after the SMC keys
+        var named = HostSensorsSnapshot(acOnline: true)
+        named.temperatures = [HostSensorsSnapshot.Temperature(key: "TB0T", celsius: 25)]
+        named.namedTemperatures = [HostSensorsSnapshot.NamedTemperature(name: "pACC MTR Temp Sensor0", celsius: 61.04)]
+        XCTAssertEqual("macmulator-sensors 1\nac.online=1\nbattery.present=0\ntemp.TB0T=25.0\nsensor.0.name=pACC_MTR_Temp_Sensor0\nsensor.0.celsius=61.0\n\n", named.serialized())
     }
 
     func testMacMulatorToolsMediaType() throws {

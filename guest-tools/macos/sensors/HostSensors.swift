@@ -1,5 +1,7 @@
-// The temperatures and the fans of the Mac that runs the VM, from the snapshots of its sensors (SensorsFile): the
-// "temp.<SMC key>=<°C>" and "fan.<n>.rpm" lines, which MacMulator sends in the Enthusiast flavor.
+// The temperatures and the fans of the Mac that runs the VM, from the snapshots of its sensors (SensorsFile), which
+// MacMulator sends in the Enthusiast flavor: "temp.<SMC key>=<°C>", "fan.<n>.rpm", and on Apple silicon Macs
+// "sensor.<n>.name" and "sensor.<n>.celsius", the HID sensors of the chip, with "_" for the spaces of their names.
+// There the keys of the SMC mostly have no known meaning, so only the known ones are shown, as other apps do.
 
 import Foundation
 
@@ -21,9 +23,14 @@ struct HostSensors: Equatable {
 
     init?(values: [String: String]) {
         var celsius: [String: Double] = [:]
+        var named: [String: Double] = [:]
         var fans: [Fan] = []
         for (key, value) in values {
-            if key.hasPrefix("temp."), let degrees = Double(value) {
+            if key.hasPrefix("sensor."), key.hasSuffix(".celsius"), let degrees = Double(value),
+               let name = values[String(key.dropLast(8)) + ".name"]
+            {
+                named[name.replacingOccurrences(of: "_", with: " ")] = degrees
+            } else if key.hasPrefix("temp."), let degrees = Double(value) {
                 celsius[String(key.dropFirst(5))] = degrees
             } else if key.hasPrefix("fan."), key.hasSuffix(".rpm"), let rpm = Double(value),
                       let index = Int(key.dropFirst(4).dropLast(4))
@@ -31,10 +38,12 @@ struct HostSensors: Equatable {
                 fans.append(Fan(index: index, rpm: rpm))
             }
         }
-        guard !celsius.isEmpty || !fans.isEmpty else { return nil }
-        let names = SensorNames.names(for: Array(celsius.keys))
-        temperatures = celsius.map { Temperature(key: $0.key, name: names[$0.key] ?? $0.key, celsius: $0.value) }
+        let smcNames = SensorNames.names(for: Array(celsius.keys), onlyKnown: !named.isEmpty)
+        let hidNames = SensorNames.names(forHID: Array(named.keys))
+        temperatures = (celsius.compactMap { key, value in smcNames[key].map { Temperature(key: key, name: $0, celsius: value) } }
+            + named.compactMap { name, value in hidNames[name].map { Temperature(key: name, name: $0, celsius: value) } })
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        guard !temperatures.isEmpty || !fans.isEmpty else { return nil }
         self.fans = fans.sorted { $0.index < $1.index }
     }
 

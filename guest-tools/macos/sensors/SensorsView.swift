@@ -1,5 +1,6 @@
-// The panel of the menu: the title, then the temperatures, with a °C/°F switch, and the fans next to them. Long lists of
-// temperatures (Apple silicon Macs have dozens) scroll, so that the menu fits in the screen.
+// The panel of the menu: the title, then the temperatures, with a °C/°F switch, and the fans next to them. When it is
+// higher than the screen (Apple silicon Macs have dozens of temperatures), the whole panel scrolls, so that the menu
+// fits.
 
 import AppKit
 
@@ -57,8 +58,7 @@ final class SensorsView: NSView {
                 temperatureLabels[temperature.key] = value
                 return (temperature.name, value)
             }
-            columns.append(column(symbol: ["thermometer.medium", "thermometer"], accessory: unitControl, rows: rows,
-                                  maximumHeight: maximumHeight))
+            columns.append(column(symbol: ["thermometer.medium", "thermometer"], accessory: unitControl, rows: rows))
         }
         if !sensors.fans.isEmpty {
             let rows = sensors.fans.map { fan -> (String, NSTextField) in
@@ -66,7 +66,7 @@ final class SensorsView: NSView {
                 fanLabels[fan.name] = value
                 return (fan.name, value)
             }
-            columns.append(column(symbol: ["fan", "fanblades", "wind"], accessory: nil, rows: rows, maximumHeight: maximumHeight))
+            columns.append(column(symbol: ["fan", "fanblades", "wind"], accessory: nil, rows: rows))
         }
 
         let columnStack = NSStackView(views: columns)
@@ -78,22 +78,38 @@ final class SensorsView: NSView {
         stack.alignment = .leading
         stack.spacing = 8
         stack.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(stack)
+        let content = FlippedView()
+        content.addSubview(stack)
         // Not edgeInsets, which a stack view aligned to the leading edge does not keep on the trailing one
         NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Self.margin),
-            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Self.margin),
-            stack.topAnchor.constraint(equalTo: topAnchor, constant: 6),
-            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -6),
+            stack.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: Self.margin),
+            stack.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -Self.margin),
+            stack.topAnchor.constraint(equalTo: content.topAnchor, constant: 6),
+            stack.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -6),
         ])
         // The grids only know their size after a first layout
-        setFrameSize(fittingSize)
-        layoutSubtreeIfNeeded()
-        setFrameSize(fittingSize)
+        content.setFrameSize(content.fittingSize)
+        content.layoutSubtreeIfNeeded()
+        content.setFrameSize(content.fittingSize)
+
+        let size = content.frame.size
+        guard size.height > maximumHeight else {
+            addSubview(content)
+            setFrameSize(size)
+            return
+        }
+        let scrollerWidth = NSScroller.scrollerWidth(for: .regular, scrollerStyle: NSScroller.preferredScrollerStyle)
+        let scrollView = NSScrollView(frame: NSRect(x: 0, y: 0, width: size.width + scrollerWidth, height: maximumHeight))
+        scrollView.drawsBackground = false
+        scrollView.hasVerticalScroller = true
+        scrollView.autohidesScrollers = true
+        scrollView.documentView = content
+        addSubview(scrollView)
+        setFrameSize(scrollView.frame.size)
     }
 
-    /// An icon and an optional control above a grid of names and values, which scrolls when it is too high
-    private func column(symbol: [String], accessory: NSView?, rows: [(String, NSTextField)], maximumHeight: CGFloat) -> NSView {
+    /// An icon and an optional control above a grid of names and values
+    private func column(symbol: [String], accessory: NSView?, rows: [(String, NSTextField)]) -> NSView {
         let icon = NSImageView()
         icon.image = symbol.lazy.compactMap { NSImage(systemSymbolName: $0, accessibilityDescription: nil) }.first
         icon.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 16, weight: .regular)
@@ -114,29 +130,12 @@ final class SensorsView: NSView {
         header.column(at: 1).xPlacement = .trailing
         header.rowAlignment = .none
 
-        var body: NSView = grid
-        let gridSize = grid.fittingSize
-        if gridSize.height > maximumHeight {
-            let scrollView = NSScrollView()
-            scrollView.drawsBackground = false
-            scrollView.hasVerticalScroller = true
-            scrollView.autohidesScrollers = true
-            let document = FlippedView(frame: NSRect(origin: .zero, size: gridSize))
-            grid.frame = document.bounds
-            document.addSubview(grid)
-            scrollView.documentView = document
-            scrollView.translatesAutoresizingMaskIntoConstraints = false
-            scrollView.widthAnchor.constraint(equalToConstant: gridSize.width + NSScroller.scrollerWidth(for: .regular, scrollerStyle: .overlay) + 4).isActive = true
-            scrollView.heightAnchor.constraint(equalToConstant: maximumHeight).isActive = true
-            body = scrollView
-        }
-
-        let stack = NSStackView(views: [header, body])
+        let stack = NSStackView(views: [header, grid])
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 6
         header.translatesAutoresizingMaskIntoConstraints = false
-        header.widthAnchor.constraint(equalTo: body.widthAnchor).isActive = true
+        header.widthAnchor.constraint(equalTo: grid.widthAnchor).isActive = true
         // As high as its rows, at the top of the panel, also next to a longer column
         for view in [grid, header, stack] {
             view.setContentHuggingPriority(.required, for: .vertical)
@@ -167,7 +166,7 @@ final class SensorsView: NSView {
     }
 }
 
-/// The document of the scroll view starts at the top
+/// The panel, which as the document of a scroll view starts at the top
 private final class FlippedView: NSView {
     override var isFlipped: Bool { true }
 }

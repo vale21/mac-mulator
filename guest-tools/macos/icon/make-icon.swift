@@ -4,8 +4,8 @@
 //
 //   make-icon <MacMulator.icon> <output .icon>
 //
-// The output is a copy with a vertical wrench on top: a group of its own, first in icon.json, so that Icon Composer's
-// lighting and shadow apply to it as to the rest. The wrench is drawn here, not an SF Symbol, which may not be used in
+// The output is a copy with a vertical wrench on the right frame of the screen: a group of its own in icon.json, so
+// that Icon Composer's lighting and shadow apply to it as to the rest, over the artwork and under the badges. The wrench is drawn here, not an SF Symbol, which may not be used in
 // app icons.
 
 import AppKit
@@ -76,9 +76,10 @@ do {
         "lighting": "combined",
         "shadow": ["kind": "neutral", "opacity": 0.5],
         "specular": true,
-        "position": ["scale": 0.85, "translation-in-points": [0, 0]],
+        "position": ["scale": 0.95, "translation-in-points": [300, -40]],
     ]
-    groups.insert(wrench, at: 0)
+    // Over the artwork, the last group, and under the badges of the flavor, such as "EE"
+    groups.insert(wrench, at: max(groups.count - 1, 0))
     icon["groups"] = groups
     try JSONSerialization.data(withJSONObject: icon, options: [.prettyPrinted, .sortedKeys]).write(to: json)
 } catch {
