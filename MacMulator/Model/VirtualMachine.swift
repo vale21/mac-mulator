@@ -214,6 +214,14 @@ class VirtualMachine: Codable, Hashable {
                 vm.type = MacMulatorConstants.QEMU_VM
                 migrated = true
             }
+            if vm.type == MacMulatorConstants.QEMU_VM, vm.os == QemuConstants.OS_MAC,
+               vm.architecture == QemuConstants.ARCH_X64, vm.videoDevice != QemuConstants.VGA_VIRTIO
+            {
+                // Intel macOS guests only work with virtio-vga without paravirtualized graphics (see QemuRunner): older
+                // VMs have virtio-gpu or nothing, which the Edit window does not let change for them
+                vm.videoDevice = QemuConstants.VGA_VIRTIO
+                migrated = true
+            }
             if migrated {
                 vm.writeToPlist()
             }

@@ -676,8 +676,11 @@ class QemuRunnerTest: XCTestCase {
 
         let plain = makeVirtualMachine(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_CATALINA, architecture: QemuConstants.ARCH_X64)
         plain.enable3DAcceleration = false
+        // Also when the VM has virtio-gpu saved, as the older ones do
+        plain.videoDevice = QemuConstants.VGA_VIRTIO_GPU
         let plainArguments = try arguments(for: plain)
-        XCTAssertTrue(values(of: "-device", in: plainArguments).contains(QemuConstants.VGA_VIRTIO_GPU))
+        XCTAssertTrue(values(of: "-device", in: plainArguments).contains(QemuConstants.VGA_VIRTIO))
+        XCTAssertFalse(values(of: "-device", in: plainArguments).contains(QemuConstants.VGA_VIRTIO_GPU))
         XCTAssertTrue(values(of: "-vga", in: plainArguments).isEmpty)
     }
 

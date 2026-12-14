@@ -63,6 +63,7 @@ class VmDefaults {
         $0.minCpus = 1
         $0.memory = 4096
         $0.diskSize = 80
+        $0.videoDevice = QemuConstants.VGA_VIRTIO
     }
 
     private static let PPC_MAC_PROFILE = MAC_PROFILE.with(QemuConstants.SUB_MAC_GENERIC) {

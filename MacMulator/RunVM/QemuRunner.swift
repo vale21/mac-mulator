@@ -461,7 +461,7 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
         }
 
         if managedVm.os == QemuConstants.OS_MAC {
-            return createBuilderForMacGuestX86_64(isNative, hvfConfigured, networkDevice, videoDevice)
+            return createBuilderForMacGuestX86_64(isNative, hvfConfigured, networkDevice)
         }
 
         var builder = QemuCommandBuilder(qemuPath: QemuUtils.getQemuPath(for: managedVm), architecture: managedVm.architecture)
@@ -492,7 +492,11 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
         return builder
     }
 
-    private func createBuilderForMacGuestX86_64(_ isNative: Bool, _ hvfConfigured: Bool, _ networkDevice: String, _ videoDevice: String) -> QemuCommandBuilder {
+    /// Without paravirtualized graphics, macOS guests always get virtio-vga, whatever the VM has saved (older VMs have
+    /// virtio-gpu, which the Edit window does not let change for them). macOS has no driver for virtio-gpu, so Qemu adds
+    /// its standard VGA next to it: the UEFI firmware draws in it at 800x600, and Qemu 11 with HVF aborts there
+    /// ("do_hv_vm_protect: assertion failed: (!(size & ~page_mask))"). virtio-vga takes the place of that VGA.
+    private func createBuilderForMacGuestX86_64(_ isNative: Bool, _ hvfConfigured: Bool, _ networkDevice: String) -> QemuCommandBuilder {
         QemuCommandBuilder(qemuPath: QemuUtils.getQemuPath(for: managedVm), architecture: managedVm.architecture)
             .withBios(QemuConstants.PC_BIOS)
             .withCpu(Utils.getCpuTypeForSubType(managedVm.os, managedVm.subtype, isNative && hvfConfigured))
@@ -502,7 +506,7 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
             .withEnableSpice(spiceServerEnabled, basePath: managedVm.path)
             .withMachine(QemuConstants.MACHINE_TYPE_Q35, [])
             .withMemory(managedVm.memory)
-            .withVga((managedVm.enable3DAcceleration ?? true) ? Utils.buildParavirtualizedVgaString(displayResolution: managedVm.displayResolution) : videoDevice)
+            .withVga((managedVm.enable3DAcceleration ?? true) ? Utils.buildParavirtualizedVgaString(displayResolution: managedVm.displayResolution) : QemuConstants.VGA_VIRTIO)
             .withAccel(isNative && hvfConfigured ? QemuConstants.ACCEL_HVF : QemuConstants.ACCEL_TCG)
             .withSound(QemuConstants.SOUND_HDA)
             .withSound(QemuConstants.SOUND_HDA_DUPLEX)

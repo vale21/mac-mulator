@@ -270,6 +270,24 @@ class UtilsTest: XCTestCase {
         XCTAssertNil(VirtualMachine.readFromPlist(NSTemporaryDirectory() + UUID().uuidString, MacMulatorConstants.INFO_PLIST))
     }
 
+    func testReadFromPlistMovesIntelMacGuestsToVirtioVga() throws {
+        let folder = NSTemporaryDirectory() + UUID().uuidString
+        try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(atPath: folder) }
+        let plist = folder + "/" + MacMulatorConstants.INFO_PLIST
+
+        let intel = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_MOJAVE, architecture: QemuConstants.ARCH_X64)
+        intel.writeToPlist(plist)
+        XCTAssertEqual(QemuConstants.VGA_VIRTIO, VirtualMachine.readFromPlist(folder, MacMulatorConstants.INFO_PLIST)?.videoDevice)
+        // Saved, not only changed in memory
+        let saved = try PropertyListDecoder().decode(VirtualMachine.self, from: Data(contentsOf: URL(fileURLWithPath: plist)))
+        XCTAssertEqual(QemuConstants.VGA_VIRTIO, saved.videoDevice)
+
+        let linux = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_LINUX_GENERIC, architecture: QemuConstants.ARCH_X64)
+        linux.writeToPlist(plist)
+        XCTAssertEqual(QemuConstants.VGA_VIRTIO_GPU, VirtualMachine.readFromPlist(folder, MacMulatorConstants.INFO_PLIST)?.videoDevice)
+    }
+
     func testDriveIndexWithOneDriveAndOneCD() throws {
         let drive1 = VirtualMachineFactory.makeDrive(name: "disk-0", mediaType: QemuConstants.MEDIATYPE_DISK)
         vm?.drives.append(drive1)
