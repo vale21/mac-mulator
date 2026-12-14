@@ -62,8 +62,6 @@ typedef struct {
 
 BOOL sensors_directory_path(wchar_t *path, size_t size);
 BOOL sensors_file_path(wchar_t *path, size_t size);
-void sensors_parse(const char *text, size_t length, SensorValues *values);
-const char *sensors_get(const SensorValues *values, const char *key);
 // FALSE when there is no snapshot. The age is in seconds
 BOOL sensors_read(SensorValues *values, LONGLONG *age);
 // FALSE when there is no snapshot, or it is stale: old values would be misleading
@@ -91,5 +89,8 @@ BOOL sensors_service_ensure_running(void);
 // Whether Windows has a battery of its own, which makes the one of the Mac useless. MACMULATOR_IGNORE_SYSTEM_BATTERY
 // ignores it, for testing on a PC that has one
 BOOL windows_has_battery(void);
+
+// The strings of the language of the user interface, English when it is none of the others
+const wchar_t **localized_strings(const wchar_t **english, const wchar_t **italian, const wchar_t **french, const wchar_t **german);
 
 #endif

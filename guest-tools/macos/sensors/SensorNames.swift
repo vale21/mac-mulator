@@ -1,11 +1,12 @@
 // Readable names for the temperature sensors of the Mac. Apple documents none of them.
 // - The keys of the SMC: each Mac model has its own. The ones of Intel Macs are known by name, others only by family
 //   (TC: CPU, TH: disk...), and the sensors of a family are numbered in the order of their keys. Any other key keeps its
-//   own name. On Apple silicon Macs, which also have HID sensors, only the keys known by name are shown: the others are
-//   dozens, with no known meaning.
-// - The HID sensors of Apple silicon Macs, which have a name of their own, the same from M1 on: "pACC MTR Temp Sensor2"
-//   is a performance core, "GPU MTR Temp Sensor1" a cluster of the GPU... Numbered by family, in the order of the names.
-//   Only the parts of the chip, the SSD and the battery are shown, as other apps do.
+//   own name.
+// - Apple silicon Macs, which also have HID sensors: their keys are dozens, with no known meaning, and those of the
+//   chip are points of measure, not one per core (an M1 Pro with 6 + 2 cores has 11 Tp and 3 Te keys). So the parts
+//   of the chip, the memory and the disk are one sensor each, of all their SMC keys and HID sensors ("pACC MTR Temp
+//   Sensor2", "GPU MTR Temp Sensor1"...), and HostSensors shows the hottest. Of the other keys only the ones known
+//   by name are shown, as other apps do.
 
 import Foundation
 
@@ -38,58 +39,32 @@ enum SensorNames {
         ("TP", "PCH"), ("TN", "Northbridge"), ("TL", "LCD"), ("TV", "Voltage Regulator"), ("TS", "System"),
     ]
 
-    /// By HID name: only these are shown
-    private static let hidFamilies: [(prefix: String, name: String)] = [
-        ("pACC MTR Temp Sensor", "CPU Performance Core"), ("eACC MTR Temp Sensor", "CPU Efficiency Core"),
-        ("GPU MTR Temp Sensor", "GPU Cluster"), ("ANE MTR Temp Sensor", "Neural Engine"),
+    /// By HID name: only these are shown. The others are the power managers of the chip (PMU tdie, tdev, TP...), a
+    /// dozen or more, which say little
+    private static let hidParts: [(prefix: String, name: String)] = [
+        ("pACC MTR Temp Sensor", "CPU Performance Cores"), ("eACC MTR Temp Sensor", "CPU Efficiency Cores"),
+        ("GPU MTR Temp Sensor", "GPU"), ("ANE MTR Temp Sensor", "Neural Engine"),
         ("ISP MTR Temp Sensor", "Image Processor"), ("SOC MTR Temp Sensor", "SoC"), ("PMGR SOC Die Temp Sensor", "SoC Die"),
         ("NAND", "SSD NAND I/O"), ("gas gauge battery", "Gas Gauge Battery"),
     ]
 
-    static func names(forHID sensors: [String]) -> [String: String] {
-        var names: [String: String] = [:]
-        var family: [String: [String]] = [:]
-        for sensor in sensors.sorted(by: { $0.localizedStandardCompare($1) == .orderedAscending }) {
-            // The others are the power managers of the chip (PMU tdie, tdev, TP...), a dozen or more, which say little
-            if let match = hidFamilies.first(where: { sensor.lowercased().hasPrefix($0.prefix.lowercased()) }) {
-                family[match.name, default: []].append(sensor)
-            }
-        }
-        for (name, members) in family {
-            for (number, sensor) in members.enumerated() {
-                names[sensor] = members.count == 1 ? name : "\(name) \(number + 1)"
-            }
-        }
-        return names
-    }
-
-    /// The families of the cores, the GPU and the memory of Apple silicon Macs, by prefix
-    private static let appleSiliconFamilies: [(prefix: String, name: String)] = [
-        ("Tp", "CPU Core"), ("Te", "CPU Efficiency Core"), ("Tg", "GPU Cluster"), ("Tm", "Memory Bank"),
+    /// The SMC keys of the parts of Apple silicon Macs, by prefix
+    private static let appleSiliconParts: [(prefix: String, name: String)] = [
+        ("Tp", "CPU Performance Cores"), ("Te", "CPU Efficiency Cores"), ("Tg", "GPU"), ("Tm", "Memory"), ("TH", "Disk Drive"),
     ]
 
-    /// With onlyKnown (Apple silicon Macs), the keys known by name, once per name, and with chipFamilies the families of
-    /// the cores, the GPU and the memory, numbered: not when the HID sensors already have them
-    static func names(for keys: [String], onlyKnown: Bool = false, chipFamilies: Bool = true) -> [String: String] {
-        if onlyKnown {
-            var names: [String: String] = [:]
-            var family: [String: [String]] = [:]
-            for key in keys.sorted() {
-                if let match = appleSiliconFamilies.first(where: { key.hasPrefix($0.prefix) }) {
-                    if chipFamilies {
-                        family[match.name, default: []].append(key)
-                    }
-                } else if let name = known[key], !names.values.contains(name) {
-                    names[key] = name
-                }
-            }
-            for (name, members) in family {
-                for (number, key) in members.enumerated() {
-                    names[key] = members.count == 1 ? name : "\(name) \(number + 1)"
-                }
-            }
-            return names
-        }
+    /// The part of an Apple silicon Mac that a HID sensor measures, if it is shown
+    static func appleSiliconName(forHID sensor: String) -> String? {
+        hidParts.first { sensor.lowercased().hasPrefix($0.prefix.lowercased()) }?.name
+    }
+
+    /// The part of an Apple silicon Mac that an SMC key measures, or its name if it is known
+    static func appleSiliconName(for key: String) -> String? {
+        appleSiliconParts.first { key.hasPrefix($0.prefix) }?.name ?? known[key]
+    }
+
+    /// The keys of Intel Macs, each with a name of its own
+    static func names(for keys: [String]) -> [String: String] {
         var names: [String: String] = [:]
         var family: [String: [String]] = [:]
         for key in keys.sorted() {

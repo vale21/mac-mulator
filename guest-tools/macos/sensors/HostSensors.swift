@@ -1,7 +1,7 @@
 // The temperatures and the fans of the Mac that runs the VM, from the snapshots of its sensors (SensorsFile), which
 // MacMulator sends in the Enthusiast flavor: "temp.<SMC key>=<°C>", "fan.<n>.rpm", and on Apple silicon Macs
 // "sensor.<n>.name" and "sensor.<n>.celsius", the HID sensors of the chip, with "_" for the spaces of their names.
-// There the keys of the SMC mostly have no known meaning, so only the known ones are shown, as other apps do.
+// There the keys of the SMC mostly have no known meaning: only the parts of the chip and the known keys are shown.
 
 import Foundation
 
@@ -38,12 +38,20 @@ struct HostSensors: Equatable {
                 fans.append(Fan(index: index, rpm: rpm))
             }
         }
-        let hidNames = SensorNames.names(forHID: Array(named.keys))
-        let hidHasCores = hidNames.values.contains { $0.hasPrefix("CPU") }
-        let smcNames = SensorNames.names(for: Array(celsius.keys), onlyKnown: !named.isEmpty, chipFamilies: !hidHasCores)
-        temperatures = (celsius.compactMap { key, value in smcNames[key].map { Temperature(key: key, name: $0, celsius: value) } }
-            + named.compactMap { name, value in hidNames[name].map { Temperature(key: name, name: $0, celsius: value) } })
-            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        if named.isEmpty {
+            let names = SensorNames.names(for: Array(celsius.keys))
+            temperatures = celsius.compactMap { key, value in names[key].map { Temperature(key: key, name: $0, celsius: value) } }
+        } else {
+            // Apple silicon: one sensor for each part, the hottest of the keys and HID sensors that measure it
+            var hottest: [String: Double] = [:]
+            let parts = celsius.compactMap { key, value in SensorNames.appleSiliconName(for: key).map { ($0, value) } }
+                + named.compactMap { name, value in SensorNames.appleSiliconName(forHID: name).map { ($0, value) } }
+            for (name, value) in parts {
+                hottest[name] = max(hottest[name] ?? value, value)
+            }
+            temperatures = hottest.map { name, value in Temperature(key: name, name: name, celsius: value) }
+        }
+        temperatures.sort { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         guard !temperatures.isEmpty || !fans.isEmpty else { return nil }
         self.fans = fans.sorted { $0.index < $1.index }
     }

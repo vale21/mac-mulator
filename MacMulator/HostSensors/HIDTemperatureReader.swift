@@ -30,7 +30,7 @@
         private let client: CFTypeRef
         private let copyEvent: CopyEvent
         private let getFloatValue: GetFloatValue
-        private var sensors: [(name: String, service: CFTypeRef)] = []
+        private let sensors: [(name: String, service: CFTypeRef)]
 
         init?() {
             guard let iokit = dlopen("/System/Library/Frameworks/IOKit.framework/IOKit", RTLD_NOW),
@@ -53,9 +53,9 @@
             var found: [(name: String, service: CFTypeRef)] = []
             for service in services {
                 guard let name = copyProperty(service, "Product" as CFString)?.takeRetainedValue() as? String,
-                      let value = read(service), value > 0
+                      let value = Self.temperature(of: service, copyEvent: copyEvent, getFloatValue: getFloatValue), value > 0
                 else { continue }
-                found.append((Self.cleaned(name), service))
+                found.append((name.trimmingCharacters(in: .whitespacesAndNewlines), service))
             }
             sensors = Array(found.sorted { first, second in
                 let firstRank = Self.rank(first.name), secondRank = Self.rank(second.name)
@@ -72,9 +72,13 @@
         }
 
         private func read(_ service: CFTypeRef) -> Double? {
-            guard let event = copyEvent(service, Self.temperatureEvent, 0, 0)?.takeRetainedValue() else { return nil }
-            let value = getFloatValue(event, Self.temperatureField)
-            return Self.plausibleTemperatures.contains(value) ? value : nil
+            Self.temperature(of: service, copyEvent: copyEvent, getFloatValue: getFloatValue)
+        }
+
+        private static func temperature(of service: CFTypeRef, copyEvent: CopyEvent, getFloatValue: GetFloatValue) -> Double? {
+            guard let event = copyEvent(service, temperatureEvent, 0, 0)?.takeRetainedValue() else { return nil }
+            let value = getFloatValue(event, temperatureField)
+            return plausibleTemperatures.contains(value) ? value : nil
         }
 
         /// The cores, the GPU and the other parts of the chip, the SSD and the battery, before the rest
@@ -82,10 +86,6 @@
 
         private static func rank(_ name: String) -> Int {
             parts.contains { name.lowercased().hasPrefix($0.lowercased()) } ? 0 : 1
-        }
-
-        private static func cleaned(_ name: String) -> String {
-            name.trimmingCharacters(in: .whitespacesAndNewlines)
         }
 
         private static func function<T>(_ name: String, _: T.Type, in library: UnsafeMutableRawPointer) -> T? {

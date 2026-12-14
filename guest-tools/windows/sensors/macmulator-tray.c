@@ -84,22 +84,6 @@ static HICON icons[3];
 // What the icons were drawn for, so that they are drawn again only when it changes
 static wchar_t drawn[3][64];
 
-static void choose_language(void) {
-    switch (PRIMARYLANGID(GetUserDefaultUILanguage())) {
-    case LANG_ITALIAN:
-        strings = italian;
-        break;
-    case LANG_FRENCH:
-        strings = french;
-        break;
-    case LANG_GERMAN:
-        strings = german;
-        break;
-    default:
-        strings = english;
-    }
-}
-
 static const wchar_t *hidden_setting(UINT icon) {
     return icon == BATTERY_ICON ? SETTING_HIDE_BATTERY : SETTING_HIDE_SENSORS;
 }
@@ -550,7 +534,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, i
         return 0;
     }
 
-    choose_language();
+    strings = localized_strings(english, italian, french, german);
     WNDCLASSW window_class = {.lpfnWndProc = window_procedure, .hInstance = instance, .lpszClassName = TRAY_WINDOW_CLASS};
     if (!RegisterClassW(&window_class)) {
         return 1;

@@ -86,22 +86,6 @@ static UINT dpi = 96;
 static Availability battery_availability = AVAILABLE, sensors_availability = AVAILABLE;
 static BOOL shared = TRUE;
 
-static void choose_language(void) {
-    switch (PRIMARYLANGID(GetUserDefaultUILanguage())) {
-    case LANG_ITALIAN:
-        strings = italian;
-        break;
-    case LANG_FRENCH:
-        strings = french;
-        break;
-    case LANG_GERMAN:
-        strings = german;
-        break;
-    default:
-        strings = english;
-    }
-}
-
 static int scaled(int value) {
     return MulDiv(value, (int)dpi, 96);
 }
@@ -398,7 +382,7 @@ int WINAPI WinMain(HINSTANCE current, HINSTANCE previous, LPSTR command_line, in
         SetForegroundWindow(running);
         return 0;
     }
-    choose_language();
+    strings = localized_strings(english, italian, french, german);
     read_version();
 
     WNDCLASSEXW window_class = {

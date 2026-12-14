@@ -23,7 +23,7 @@ BOOL sensors_file_path(wchar_t *path, size_t size) {
     return sensors_directory_path(directory, MAX_PATH) && _snwprintf(path, size, L"%ls\\host-sensors", directory) > 0;
 }
 
-void sensors_parse(const char *text, size_t length, SensorValues *values) {
+static void sensors_parse(const char *text, size_t length, SensorValues *values) {
     values->count = 0;
     size_t start = 0;
     while (start < length && values->count < SENSORS_MAX_VALUES) {
@@ -47,7 +47,7 @@ void sensors_parse(const char *text, size_t length, SensorValues *values) {
     }
 }
 
-const char *sensors_get(const SensorValues *values, const char *key) {
+static const char *sensors_get(const SensorValues *values, const char *key) {
     for (int i = 0; i < values->count; i++) {
         if (strcmp(values->values[i].key, key) == 0) {
             return values->values[i].value;
@@ -130,8 +130,9 @@ BOOL sensors_battery(const SensorValues *values, Battery *battery) {
 }
 
 // Readable names for the temperature keys of the SMC, as guest-tools/macos/sensors/SensorNames.swift: Apple documents
-// none of them, and each Mac model has its own. The ones of Intel Macs are known by name, the ones of Apple silicon Macs
-// only by family, so the sensors of a family are numbered in the order of their keys. Any other key keeps its own name.
+// none of them, and each Mac model has its own. The ones of Intel Macs are known by name, others only by family, so the
+// sensors of a family are numbered in the order of their keys. Any other key keeps its own name. Apple silicon Macs,
+// which also send HID sensors, get one sensor for each part (sensors_temperatures).
 static const struct {
     const char *key;
     const wchar_t *name;
@@ -169,6 +170,73 @@ static const struct {
 
 #define FAMILY_COUNT ((int)(sizeof(families) / sizeof(families[0])))
 
+// Apple silicon Macs: the keys of the chip are points of measure, not one per core (an M1 Pro with 6 + 2 cores has 11
+// Tp and 3 Te keys), so each part is one sensor, the hottest of its keys and HID sensors
+static const struct {
+    const char *prefix;
+    const wchar_t *name;
+} apple_silicon_parts[] = {
+    {"Tp", L"CPU Performance Cores"}, {"Te", L"CPU Efficiency Cores"}, {"Tg", L"GPU"}, {"Tm", L"Memory"}, {"TH", L"Disk Drive"},
+};
+
+// Only these HID sensors are shown: the others are the power managers of the chip (PMU tdie, tdev...), which say little.
+// The snapshot has "_" for the spaces of their names
+static const struct {
+    const char *prefix;
+    const wchar_t *name;
+} hid_parts[] = {
+    {"pACC_MTR_Temp_Sensor", L"CPU Performance Cores"}, {"eACC_MTR_Temp_Sensor", L"CPU Efficiency Cores"},
+    {"GPU_MTR_Temp_Sensor", L"GPU"}, {"ANE_MTR_Temp_Sensor", L"Neural Engine"}, {"ISP_MTR_Temp_Sensor", L"Image Processor"},
+    {"SOC_MTR_Temp_Sensor", L"SoC"}, {"PMGR_SOC_Die_Temp_Sensor", L"SoC Die"}, {"NAND", L"SSD NAND I/O"},
+    {"gas_gauge_battery", L"Gas Gauge Battery"},
+};
+
+static const wchar_t *known_name(const char *key) {
+    for (size_t k = 0; k < sizeof(known_names) / sizeof(known_names[0]); k++) {
+        if (strcmp(known_names[k].key, key) == 0) {
+            return known_names[k].name;
+        }
+    }
+    return NULL;
+}
+
+static const wchar_t *apple_silicon_key_name(const char *key) {
+    for (size_t p = 0; p < sizeof(apple_silicon_parts) / sizeof(apple_silicon_parts[0]); p++) {
+        if (strncmp(key, apple_silicon_parts[p].prefix, strlen(apple_silicon_parts[p].prefix)) == 0) {
+            return apple_silicon_parts[p].name;
+        }
+    }
+    return known_name(key);
+}
+
+static const wchar_t *apple_silicon_hid_name(const char *sensor) {
+    for (size_t p = 0; p < sizeof(hid_parts) / sizeof(hid_parts[0]); p++) {
+        if (_strnicmp(sensor, hid_parts[p].prefix, strlen(hid_parts[p].prefix)) == 0) {
+            return hid_parts[p].name;
+        }
+    }
+    return NULL;
+}
+
+// Keeps the hottest value of each part. The name is the key too, so that it is shown alone
+static int add_part(Temperature *temperatures, int count, int max, const wchar_t *name, double celsius) {
+    for (int i = 0; i < count; i++) {
+        if (wcscmp(temperatures[i].name, name) == 0) {
+            if (celsius > temperatures[i].celsius) {
+                temperatures[i].celsius = celsius;
+            }
+            return count;
+        }
+    }
+    if (count == max) {
+        return count;
+    }
+    wcscpy(temperatures[count].name, name);
+    WideCharToMultiByte(CP_UTF8, 0, name, -1, temperatures[count].key, SENSORS_MAX_KEY, NULL, NULL);
+    temperatures[count].celsius = celsius;
+    return count + 1;
+}
+
 // The keys are ASCII: letters and digits
 static void widen(const char *text, wchar_t *wide, size_t size) {
     size_t i = 0;
@@ -197,14 +265,9 @@ static void name_temperatures(Temperature *temperatures, int count) {
         const char *key = temperatures[i].key;
         size_t length = strlen(key);
         family_of[i] = -1;
-        temperatures[i].name[0] = L'\0';
-        for (size_t k = 0; k < sizeof(known_names) / sizeof(known_names[0]); k++) {
-            if (strcmp(known_names[k].key, key) == 0) {
-                wcscpy(temperatures[i].name, known_names[k].name);
-                break;
-            }
-        }
-        if (temperatures[i].name[0]) {
+        const wchar_t *known = known_name(key);
+        if (known) {
+            wcscpy(temperatures[i].name, known);
             continue;
         }
         // TC1C...TC9C: the cores of an Intel CPU. Th1H, Th2H...: the heatpipes
@@ -269,6 +332,30 @@ int sensors_temperatures(const SensorValues *values, Temperature *temperatures, 
     int count = 0;
     if (max > SENSORS_MAX_TEMPERATURES) {
         max = SENSORS_MAX_TEMPERATURES;
+    }
+    BOOL apple_silicon = FALSE;
+    for (int i = 0; i < values->count && !apple_silicon; i++) {
+        apple_silicon = strncmp(values->values[i].key, "sensor.", 7) == 0;
+    }
+    if (apple_silicon) {
+        for (int i = 0; i < values->count; i++) {
+            const SensorValue *value = &values->values[i];
+            const wchar_t *name = NULL;
+            int index;
+            char suffix[16], key[SENSORS_MAX_KEY];
+            if (strncmp(value->key, "temp.", 5) == 0) {
+                name = apple_silicon_key_name(value->key + 5);
+            } else if (sscanf(value->key, "sensor.%d.%15s", &index, suffix) == 2 && strcmp(suffix, "celsius") == 0) {
+                snprintf(key, sizeof(key), "sensor.%d.name", index);
+                const char *sensor = sensors_get(values, key);
+                name = sensor ? apple_silicon_hid_name(sensor) : NULL;
+            }
+            if (name) {
+                count = add_part(temperatures, count, max, name, strtod(value->value, NULL));
+            }
+        }
+        qsort(temperatures, (size_t)count, sizeof(Temperature), compare_names);
+        return count;
     }
     for (int i = 0; i < values->count && count < max; i++) {
         const SensorValue *value = &values->values[i];
@@ -355,4 +442,17 @@ BOOL sensors_service_ensure_running(void) {
     }
     CloseServiceHandle(manager);
     return running;
+}
+
+const wchar_t **localized_strings(const wchar_t **english, const wchar_t **italian, const wchar_t **french, const wchar_t **german) {
+    switch (PRIMARYLANGID(GetUserDefaultUILanguage())) {
+    case LANG_ITALIAN:
+        return italian;
+    case LANG_FRENCH:
+        return french;
+    case LANG_GERMAN:
+        return german;
+    default:
+        return english;
+    }
 }

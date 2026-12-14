@@ -20,6 +20,13 @@
             let type: UInt32
         }
 
+        private struct FanKeys {
+            let index: Int
+            let actual: Key
+            let minimum: Key?
+            let maximum: Key?
+        }
+
         // Layout of the SMCKeyData_t structure that the AppleSMC user client takes and returns, in bytes
         private enum Layout {
             static let size = 80
@@ -48,7 +55,7 @@
 
         private var connection: io_connect_t = IO_OBJECT_NULL
         private var temperatureKeys: [Key] = []
-        private var fanCount = 0
+        private var fanKeys: [FanKeys] = []
 
         init?() {
             let service = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("AppleSMC"))
@@ -72,15 +79,15 @@
         }
 
         func readFans() -> [HostSensorsSnapshot.Fan] {
-            (0 ..< fanCount).compactMap { index in
-                guard let rpm = readNumber(named: "F\(index)Ac") else { return nil }
-                return HostSensorsSnapshot.Fan(index: index, rpm: rpm, minimumRpm: readNumber(named: "F\(index)Mn"), maximumRpm: readNumber(named: "F\(index)Mx"))
+            fanKeys.compactMap { fan in
+                guard let rpm = readNumber(fan.actual) else { return nil }
+                return HostSensorsSnapshot.Fan(index: fan.index, rpm: rpm, minimumRpm: fan.minimum.flatMap { readNumber($0) }, maximumRpm: fan.maximum.flatMap { readNumber($0) })
             }
         }
 
         // MARK: - Keys
 
-        /// The keys that exist depend on the model: they are listed once, and only the temperature ones are read after
+        /// The keys that exist depend on the model: they are listed once, and only the temperature and fan ones are read after
         private func discoverKeys() {
             if let countKey = keyInfo(named: "#KEY"), let count = readNumber(countKey) {
                 for index in 0 ..< UInt32(count) where temperatureKeys.count < Self.maximumTemperatures {
@@ -94,7 +101,9 @@
             let first = temperatureKeys.filter { key in Self.firstFamilies.contains { key.name.hasPrefix($0) } }
             temperatureKeys = first + temperatureKeys.filter { key in !Self.firstFamilies.contains { key.name.hasPrefix($0) } }
             if let fanKey = keyInfo(named: "FNum"), let count = readNumber(fanKey) {
-                fanCount = Int(count)
+                fanKeys = (0 ..< Int(count)).compactMap { index in
+                    keyInfo(named: "F\(index)Ac").map { FanKeys(index: index, actual: $0, minimum: keyInfo(named: "F\(index)Mn"), maximum: keyInfo(named: "F\(index)Mx")) }
+                }
             }
         }
 
@@ -107,9 +116,7 @@
             input[Layout.command] = Command.readIndex.rawValue
             Self.store(index, in: &input, at: Layout.index)
             guard let output = call(input) else { return nil }
-            let code = Self.load(output, at: Layout.key)
-            let characters = (0 ..< 4).map { UInt8((code >> UInt32(24 - 8 * $0)) & 0xFF) }
-            return String(bytes: characters, encoding: .ascii)
+            return Self.name(of: Self.load(output, at: Layout.key))
         }
 
         private func keyInfo(named name: String) -> Key? {
@@ -123,10 +130,6 @@
         }
 
         // MARK: - Values
-
-        private func readNumber(named name: String) -> Double? {
-            keyInfo(named: name).flatMap { readNumber($0) }
-        }
 
         private func readNumber(_ key: Key) -> Double? {
             var input = [UInt8](repeating: 0, count: Layout.size)

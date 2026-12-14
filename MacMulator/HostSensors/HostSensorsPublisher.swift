@@ -14,6 +14,9 @@ final class HostSensorsPublisher {
     static let interval: TimeInterval = 5
     /// How long a write waits for a guest that does not read, before the snapshot is dropped
     private static let writeTimeout: TimeInterval = 1
+    /// One for all the VMs, made and used on its queue: listing the sensors of the Mac takes a while
+    private static let readerQueue = DispatchQueue(label: "it.valedev.MacMulator.hostSensors.reader", qos: .utility)
+    private static let reader = HostSensorsReader()
 
     /// On unless it was turned off with the preference
     static var isEnabled: Bool {
@@ -37,7 +40,6 @@ final class HostSensorsPublisher {
 
     private let connector: Connector
     private let isRunning: () -> Bool
-    private let reader = HostSensorsReader()
     private let queue = DispatchQueue(label: "it.valedev.MacMulator.hostSensors", qos: .utility)
     private var timer: DispatchSourceTimer?
     private var connection: Connection?
@@ -108,8 +110,9 @@ final class HostSensorsPublisher {
         queue.async { [weak self] in
             // The reading may take a while on a Mac with many SMC keys, so it is off the main thread
             guard let self else { return }
+            let snapshot = Self.readerQueue.sync { Self.reader.read(reusingWithin: 1) }
             // The empty line ends what is left of a snapshot dropped halfway: the header comes on a line of its own
-            let result = Self.write(Array(("\n" + reader.read().serialized()).utf8), to: descriptor)
+            let result = Self.write(Array(("\n" + snapshot.serialized()).utf8), to: descriptor)
             if result == .failed {
                 // The guest closed the connection (it restarted, or its tools were removed): connect again
                 DispatchQueue.main.async {

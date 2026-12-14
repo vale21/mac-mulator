@@ -16,8 +16,9 @@ Sets up a macOS VM running in MacMulator (an Apple VM, or an Intel macOS Qemu VM
   Metal (see docs/host-sensors.md); it removes them when the VM no longer has that GPU, and so does `uninstall.sh`
 - `MacMulator Sensors.app`, only in the Enthusiast flavor, the only one that gets them from the Mac: shows the
   temperatures and the fans of the Mac in the menu bar of Apple VMs, with readable names (`sensors/SensorNames.swift`)
-  and a °C/°F switch. From an Apple silicon Mac, the HID sensors of the chip (cores, GPU, SSD...) and only the SMC keys
-  known by name. Intel Qemu VMs don't need it: there macOS finds them in its SMC
+  and a °C/°F switch. From an Apple silicon Mac, one temperature for each part (performance and efficiency cores, GPU,
+  memory, disk, SSD...), the hottest of its SMC keys and HID sensors, as they are points of measure and not one per
+  core, and only the other SMC keys known by name. Intel Qemu VMs don't need it: there macOS finds them in its SMC
 - `MacMulator Tools.app`, in `/Applications`: a switch for each of the two items of the menu bar, which shows again
   one that the user hid with Quit or by dragging it out of the menu bar with ⌘ (the preferences
   `it.valedev.MacMulator.tools.settings`, `ShowBattery` and `ShowSensors`). The switches are dimmed where the item is of

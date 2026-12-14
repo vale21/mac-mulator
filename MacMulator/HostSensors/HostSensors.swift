@@ -125,13 +125,25 @@ struct HostSensorsSnapshot: Equatable {
     }
 }
 
-class HostSensorsReader {
+/// Not thread-safe: HostSensorsPublisher only uses it on its queue
+final class HostSensorsReader {
     #if ENTHUSIAST
         private let smc = AppleSMCReader()
         private let hid = HIDTemperatureReader()
     #endif
+    private var cached: (snapshot: HostSensorsSnapshot, date: Date)?
 
-    func read() -> HostSensorsSnapshot {
+    /// The VMs that run at the same time share the snapshot, which takes a while to read with many sensors
+    func read(reusingWithin maximumAge: TimeInterval) -> HostSensorsSnapshot {
+        if let cached, Date().timeIntervalSince(cached.date) < maximumAge {
+            return cached.snapshot
+        }
+        let snapshot = read()
+        cached = (snapshot, Date())
+        return snapshot
+    }
+
+    private func read() -> HostSensorsSnapshot {
         var snapshot = HostSensorsSnapshot()
         readPowerSources(into: &snapshot)
         #if ENTHUSIAST
