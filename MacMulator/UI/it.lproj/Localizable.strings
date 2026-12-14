@@ -25,7 +25,7 @@
 "AppDelegate.openSpiceSession" = "Apri una sessione SPICE";
 "AppDelegate.openTerminalSession" = "Apri una sessione Terminale";
 "AppDelegate.showVMScreen" = "Mostra lo schermo della VM";
-"AppDelegate.toolsAttached" = "%@ è ora disponibile nella VM come unità CD. In Windows, aprila ed esegui macmulator-tools.exe.";
+"AppDelegate.toolsAttached" = "%@ è ora disponibile nella VM come unità CD. In Windows, aprila ed esegui install-macmulator-tools.exe.";
 "AppDelegate.toolsAttachedLinux" = "%@ è ora disponibile nella VM come unità CD. In Linux, aprila ed esegui: sudo sh install.sh";
 "AppDelegate.toolsAttachedLinuxUSB" = "%@ è ora disponibile nella VM come unità USB. In Linux, aprila ed esegui: sudo sh install.sh";
 "AppDelegate.toolsAttachedMacOS" = "%@ è ora disponibile nella VM come unità USB. In macOS, aprila e fai doppio clic su Install.pkg. Se macOS si rifiuta di aprirlo, fai clic su Apri comunque in Impostazioni di Sistema > Privacy e sicurezza.";

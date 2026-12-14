@@ -5,7 +5,7 @@
 //
 // It reads the snapshots that the MacMulator Sensors service keeps (sensors.h), and shows an icon for the battery when
 // the Mac has one and Windows has none, and one for the temperatures and fans when MacMulator sends them (Enthusiast
-// flavor). "Hide" in the menu of an icon hides it until MacMulator Tools (macmulator-tools.exe, in the Start menu) shows
+// flavor). "Hide" in the menu of an icon hides it until MacMulator Tools (MacMulator Tools.exe, in the Start menu) shows
 // it again. Started at logon by the Run key of HKLM.
 
 #include "sensors.h"

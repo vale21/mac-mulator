@@ -109,7 +109,7 @@ Restart the VM after changing it. Guests: Linux (Apple and Qemu VMs), macOS (App
   guests. `macmulator-tray.exe`, started at logon by the `Run` key of HKLM, shows the battery and, when MacMulator sends
   them, the temperatures and the fans in the notification area, with their details in the menu of each icon. The battery
   icon hides when Windows has a battery of its own. "Hide" in a menu hides that icon, and MacMulator Tools
-  (`macmulator-tools.exe`, in the Start menu) shows it again, as MacMulator Tools.app in macOS: a window with a switch
+  (`MacMulator Tools.exe`, in the Start menu) shows it again, as MacMulator Tools.app in macOS: a window with a switch
   for each icon, dimmed with the reason where it is of no use. The programs have the icon of MacMulator Tools.app,
   made an `.ico` by `guest-tools/windows/icon/make-ico.swift`.
   - A battery of Windows is not possible: Windows only believes in the batteries of its kernel, either a battery

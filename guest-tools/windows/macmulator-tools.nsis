@@ -80,7 +80,7 @@ SetCompressor /SOLID lzma
 
 Name "${NAME}"
 Caption "${NAME} Installer"
-OutFile "${FILENAME}-${FILENAME_VERSION}.exe"
+OutFile "install-${FILENAME}-${FILENAME_VERSION}.exe"
 VIProductVersion "${FILE_VERSION}"
 VIFileVersion "${FILE_VERSION}"
 VIAddVersionKey "ProductName" "${NAME}"
@@ -542,7 +542,7 @@ FunctionEnd
   # They hold their executables, and show the version that is going away
   nsExec::ExecToLog 'taskkill.exe /F /IM macmulator-tray.exe'
   Pop $0
-  nsExec::ExecToLog 'taskkill.exe /F /IM macmulator-tools.exe'
+  nsExec::ExecToLog 'taskkill.exe /F /IM "MacMulator Tools.exe"'
   Pop $0
 !macroend
 
@@ -554,17 +554,17 @@ Function InstallSensors
     File "bin\sensors_arm64\macmulator-sensors-service.exe"
     File "bin\sensors_arm64\macmulator-sensors.exe"
     File "bin\sensors_arm64\macmulator-tray.exe"
-    File "bin\sensors_arm64\macmulator-tools.exe"
+    File "bin\sensors_arm64\MacMulator Tools.exe"
   ${ElseIf} ${IsNativeAMD64}
     File "bin\sensors_x64\macmulator-sensors-service.exe"
     File "bin\sensors_x64\macmulator-sensors.exe"
     File "bin\sensors_x64\macmulator-tray.exe"
-    File "bin\sensors_x64\macmulator-tools.exe"
+    File "bin\sensors_x64\MacMulator Tools.exe"
   ${Else}
     File "bin\sensors_x86\macmulator-sensors-service.exe"
     File "bin\sensors_x86\macmulator-sensors.exe"
     File "bin\sensors_x86\macmulator-tray.exe"
-    File "bin\sensors_x86\macmulator-tools.exe"
+    File "bin\sensors_x86\MacMulator Tools.exe"
   ${EndIf}
   # On the PATH, as /usr/local/bin/macmulator-sensors in Linux. The Windows folder is not redirected for 32 bit programs
   CopyFiles /SILENT "$INSTDIR\Sensors\macmulator-sensors.exe" "$WINDIR\macmulator-sensors.exe"
@@ -594,9 +594,9 @@ Function InstallSensors
 
   # Shows again the icons that the user hid
   SetShellVarContext all
-  CreateShortCut "$SMPROGRAMS\MacMulator Tools.lnk" "$INSTDIR\Sensors\macmulator-tools.exe"
+  CreateShortCut "$SMPROGRAMS\MacMulator Tools.lnk" "$INSTDIR\Sensors\MacMulator Tools.exe"
   SetShellVarContext current
-  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${REGKEYNAME}" "DisplayIcon" "$INSTDIR\Sensors\macmulator-tools.exe"
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${REGKEYNAME}" "DisplayIcon" "$INSTDIR\Sensors\MacMulator Tools.exe"
 
   # Started by Explorer, so that it runs as the user and not elevated as the installer
   Exec '"$WINDIR\explorer.exe" "$INSTDIR\Sensors\macmulator-tray.exe"'
@@ -621,7 +621,7 @@ Function un.UninstallSensors
   Delete /rebootok "$INSTDIR\Sensors\macmulator-sensors-service.exe"
   Delete /rebootok "$INSTDIR\Sensors\macmulator-sensors.exe"
   Delete /rebootok "$INSTDIR\Sensors\macmulator-tray.exe"
-  Delete /rebootok "$INSTDIR\Sensors\macmulator-tools.exe"
+  Delete /rebootok "$INSTDIR\Sensors\MacMulator Tools.exe"
   RMDir /rebootok "$INSTDIR\Sensors"
 FunctionEnd
 

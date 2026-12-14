@@ -27,7 +27,7 @@ brew install makensis sevenzip zig
 The script downloads UTM Guest Tools and Fedora's virtio-win at pinned versions, checks their SHA-256, takes
 the binaries from UTM's, replaces its virtio GPU driver with virtio-win's, and produces in `build/out/`:
 
-- `macmulator-tools-<version>.exe`: the installer
+- `install-macmulator-tools-<version>.exe`: the installer
 - `macmulator-tools.iso`: the installer, its license and this README, for attaching to a VM
 - `windows-11-drivers.iso.zip`: the Windows 11 setup disc, attached to new Windows 11 VMs. It holds
   `setup/Autounattend.xml` (OEM information, hibernation off) and the drivers Windows Setup loads, such as the

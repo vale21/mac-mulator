@@ -25,7 +25,7 @@
 "AppDelegate.openSpiceSession" = "SPICE-Sitzung öffnen";
 "AppDelegate.openTerminalSession" = "Terminal-Sitzung öffnen";
 "AppDelegate.showVMScreen" = "VM-Bildschirm anzeigen";
-"AppDelegate.toolsAttached" = "%@ ist jetzt als CD-Laufwerk in der VM verfügbar. Öffne es in Windows und führe macmulator-tools.exe aus.";
+"AppDelegate.toolsAttached" = "%@ ist jetzt als CD-Laufwerk in der VM verfügbar. Öffne es in Windows und führe install-macmulator-tools.exe aus.";
 "AppDelegate.toolsAttachedLinux" = "%@ ist jetzt als CD-Laufwerk in der VM verfügbar. Öffne es in Linux und führe aus: sudo sh install.sh";
 "AppDelegate.toolsAttachedLinuxUSB" = "%@ ist jetzt als USB-Laufwerk in der VM verfügbar. Öffne es in Linux und führe aus: sudo sh install.sh";
 "AppDelegate.toolsAttachedMacOS" = "%@ ist jetzt als USB-Laufwerk in der VM verfügbar. Öffne es in macOS und doppelklicke auf Install.pkg. Wenn macOS es nicht öffnet, klicke in Systemeinstellungen > Datenschutz & Sicherheit auf „Dennoch öffnen“.";

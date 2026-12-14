@@ -10,7 +10,7 @@
 #
 #   ./build.sh [--update-setup-disc] [version] [build number]
 #
-# The version is the one of MacMulator, e.g. "1.0.0 Beta 29" and 484: the installer, macmulator-tools-1.0.0-beta-29.exe,
+# The version is the one of MacMulator, e.g. "1.0.0 Beta 29" and 484: the installer, install-macmulator-tools-1.0.0-beta-29.exe,
 # shows "1.0.0 Beta 29 (484)", has 1.0.0.484 as file version, and writes it in its install folder as VERSION, the file MacMulator reads in the guest.
 # The ISO has the same VERSION file at its root
 #
@@ -150,7 +150,7 @@ for arch target in x86 x86-windows-gnu x64 x86_64-windows-gnu arm64 aarch64-wind
         -ladvapi32 -lshell32
     zig cc $flags $gui -o "$out/macmulator-tray.exe" "$SENSORS/macmulator-tray.c" "$SENSORS/sensors.c" "$TOOLS_RC" \
         -luser32 -lgdi32 -lshell32 -ladvapi32
-    zig cc $flags $gui -o "$out/macmulator-tools.exe" "$SENSORS/macmulator-tools.c" "$SENSORS/sensors.c" "$TOOLS_RC" \
+    zig cc $flags $gui -o "$out/MacMulator Tools.exe" "$SENSORS/macmulator-tools.c" "$SENSORS/sensors.c" "$TOOLS_RC" \
         -luser32 -lgdi32 -ladvapi32
     rm -f "$out"/*.(pdb|lib)(N)
 done
@@ -162,7 +162,7 @@ printf '%s\n' "$VERSION" > "$STAGE/VERSION"
 
 echo "Building the installer $VERSION"
 (cd "$STAGE" && makensis -V2 -DVERSION="$VERSION" -DFILE_VERSION="$FILE_VERSION" -DFILENAME_VERSION="$FILENAME_VERSION" macmulator-tools.nsis)
-INSTALLER="$STAGE/macmulator-tools-$FILENAME_VERSION.exe"
+INSTALLER="$STAGE/install-macmulator-tools-$FILENAME_VERSION.exe"
 
 mkdir -p "$OUT"
 cp "$INSTALLER" "$OUT/"
@@ -171,7 +171,7 @@ cp "$STAGE/VERSION" "$OUT/VERSION"
 echo "Building the MacMulator Tools ISO"
 ISO_STAGE="$BUILD/iso-stage"
 mkdir -p "$ISO_STAGE"
-cp "$INSTALLER" "$ISO_STAGE/macmulator-tools.exe"
+cp "$INSTALLER" "$ISO_STAGE/install-macmulator-tools.exe"
 cp "$HERE/virtio-win_license.txt" "$HERE/README.md" "$STAGE/VERSION" "$ISO_STAGE/"
 make_iso "$ISO_STAGE" "$OUT/macmulator-tools.iso" "MacMulator Tools" "MMTOOLS"
 # AppDelegate.installToolsMenuBarClicked expects macmulator-tools.iso inside the zip
