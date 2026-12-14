@@ -1,8 +1,8 @@
-# Sensors of the Mac in the VMs (proof of concept)
+# Sensors of the Mac in the VMs
 
-MacMulator can send the sensors of the Mac to a running Apple VM: battery, and, in the Enthusiast flavor, temperatures
-and fans. It is on by default, as the guest only gets them if its MacMulator Tools listen for them, and it has no UI
-yet. To turn it off:
+MacMulator sends the sensors of the Mac to the running VMs: battery, and, in the Enthusiast flavor, temperatures and
+fans. It is on by default, as the guest only gets them if its MacMulator Tools listen for them, and it has no UI, by
+design. To turn it off:
 
 ```sh
 defaults write it.valedev.MacMulator shareHostSensors -bool NO
@@ -117,8 +117,4 @@ Restart the VM after changing it. Guests: Linux (Apple and Qemu VMs), macOS (App
     battery (`PNP0C0A`, whose `_BST` would have to read values that MacMulator changes while the VM runs: the Qemu of
     Homebrew and of UTM have no ACPI battery and, on macOS, no ivshmem, the only ways to get them there). The
     temperatures and fans have no system-wide place either: the apps that show them read the hardware.
-  - Not tried in a VM yet.
-
-## Not done
-
-UI (per VM or global setting), unit tests of the serializer, a test with a running VM, friendly names for the SMC keys.
+  - Tried in a Windows VM: the battery in the notification area and `macmulator-sensors`.

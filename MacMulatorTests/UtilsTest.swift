@@ -388,6 +388,38 @@ class UtilsTest: XCTestCase {
         XCTAssertEqual("macmulator-sensors 1\nac.online=1\nbattery.present=0\ntemp.TB0T=25.0\nsensor.0.name=pACC_MTR_Temp_Sensor0\nsensor.0.celsius=61.0\n\n", named.serialized())
     }
 
+    func testHostSensorsSnapshotSerializationOfStatesFansAndKeys() {
+        var snapshot = HostSensorsSnapshot(acOnline: true)
+        snapshot.battery = HostSensorsSnapshot.Battery(percent: 64, state: .charging, minutesToFull: 41)
+        XCTAssertEqual("macmulator-sensors 1\nac.online=1\nbattery.present=1\nbattery.percent=64\nbattery.state=charging\nbattery.minutes_to_full=41\n\n", snapshot.serialized())
+        snapshot.battery = HostSensorsSnapshot.Battery(percent: 80, state: .notCharging)
+        XCTAssertTrue(snapshot.serialized().contains("\nbattery.state=not_charging\n"))
+        snapshot.battery = HostSensorsSnapshot.Battery(percent: 100, state: .charged)
+        XCTAssertTrue(snapshot.serialized().contains("\nbattery.state=charged\n"))
+
+        var sensors = HostSensorsSnapshot(acOnline: true)
+        // SMC keys keep only letters and digits, names get "_" for anything but letters, digits, "." and "-"
+        sensors.temperatures = [HostSensorsSnapshot.Temperature(key: "Tp0 ", celsius: -1.26), HostSensorsSnapshot.Temperature(key: "T=C\n0", celsius: 99.95)]
+        sensors.namedTemperatures = [
+            HostSensorsSnapshot.NamedTemperature(name: "GPU MTR Temp Sensor1", celsius: 45),
+            HostSensorsSnapshot.NamedTemperature(name: "NAND=CH0\ntemp°", celsius: 38.5),
+        ]
+        sensors.fans = [
+            HostSensorsSnapshot.Fan(index: 0, rpm: 1203.44, minimumRpm: 1200, maximumRpm: 6550),
+            HostSensorsSnapshot.Fan(index: 1, rpm: 0),
+        ]
+        XCTAssertEqual("macmulator-sensors 1\nac.online=1\nbattery.present=0\n"
+            + "temp.Tp0=-1.3\ntemp.TC0=100.0\n"
+            + "sensor.0.name=GPU_MTR_Temp_Sensor1\nsensor.0.celsius=45.0\nsensor.1.name=NAND_CH0_temp_\nsensor.1.celsius=38.5\n"
+            + "fan.0.rpm=1203.4\nfan.0.min=1200.0\nfan.0.max=6550.0\nfan.1.rpm=0.0\n\n", sensors.serialized())
+        // Every line but the header and the closing empty one is key=value, with no character that would break the protocol
+        for line in sensors.serialized().split(separator: "\n").dropFirst() {
+            let parts = line.split(separator: "=", omittingEmptySubsequences: false)
+            XCTAssertEqual(2, parts.count, String(line))
+            XCTAssertFalse(parts.joined().contains(where: { !$0.isASCII || $0 == " " }), String(line))
+        }
+    }
+
     func testMacMulatorToolsMediaType() throws {
         let mac = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_CATALINA)
         let appleMac = VirtualMachineFactory.makeVirtualMachine(subtype: QemuConstants.SUB_MAC_SEQUOIA, type: MacMulatorConstants.APPLE_VM)
