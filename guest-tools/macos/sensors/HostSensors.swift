@@ -38,8 +38,9 @@ struct HostSensors: Equatable {
                 fans.append(Fan(index: index, rpm: rpm))
             }
         }
-        let smcNames = SensorNames.names(for: Array(celsius.keys), onlyKnown: !named.isEmpty)
         let hidNames = SensorNames.names(forHID: Array(named.keys))
+        let hidHasCores = hidNames.values.contains { $0.hasPrefix("CPU") }
+        let smcNames = SensorNames.names(for: Array(celsius.keys), onlyKnown: !named.isEmpty, chipFamilies: !hidHasCores)
         temperatures = (celsius.compactMap { key, value in smcNames[key].map { Temperature(key: key, name: $0, celsius: value) } }
             + named.compactMap { name, value in hidNames[name].map { Temperature(key: name, name: $0, celsius: value) } })
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }

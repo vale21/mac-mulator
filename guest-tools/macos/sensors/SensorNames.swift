@@ -27,7 +27,7 @@ enum SensorNames {
         "TPCD": "PCH Die", "TP0P": "PCH Proximity",
         "TW0P": "Airport Proximity",
         "Ts0P": "Palm Rest", "Ts1P": "Palm Rest 2", "Ts0S": "Memory Proximity",
-        "TaLC": "Airflow Left", "TaRC": "Airflow Right", "TaLP": "Airflow Left", "TaRF": "Airflow Right",
+        "TaTP": "Airflow Top", "TaLC": "Airflow Left", "TaRC": "Airflow Right", "TaLP": "Airflow Left", "TaRF": "Airflow Right",
     ]
 
     /// Families of keys, by prefix: the longest that matches wins
@@ -63,13 +63,29 @@ enum SensorNames {
         return names
     }
 
-    /// With onlyKnown, the keys known by name, once per name
-    static func names(for keys: [String], onlyKnown: Bool = false) -> [String: String] {
+    /// The families of the cores, the GPU and the memory of Apple silicon Macs, by prefix
+    private static let appleSiliconFamilies: [(prefix: String, name: String)] = [
+        ("Tp", "CPU Core"), ("Te", "CPU Efficiency Core"), ("Tg", "GPU Cluster"), ("Tm", "Memory Bank"),
+    ]
+
+    /// With onlyKnown (Apple silicon Macs), the keys known by name, once per name, and with chipFamilies the families of
+    /// the cores, the GPU and the memory, numbered: not when the HID sensors already have them
+    static func names(for keys: [String], onlyKnown: Bool = false, chipFamilies: Bool = true) -> [String: String] {
         if onlyKnown {
             var names: [String: String] = [:]
+            var family: [String: [String]] = [:]
             for key in keys.sorted() {
-                if let name = known[key], !names.values.contains(name) {
+                if let match = appleSiliconFamilies.first(where: { key.hasPrefix($0.prefix) }) {
+                    if chipFamilies {
+                        family[match.name, default: []].append(key)
+                    }
+                } else if let name = known[key], !names.values.contains(name) {
                     names[key] = name
+                }
+            }
+            for (name, members) in family {
+                for (number, key) in members.enumerated() {
+                    names[key] = members.count == 1 ? name : "\(name) \(number + 1)"
                 }
             }
             return names

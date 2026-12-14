@@ -39,7 +39,10 @@
         }
 
         private static let handleEventSelector: UInt32 = 2
-        private static let maximumTemperatures = 64
+        /// An M1 Pro has more than 64, and the keys of its cores (Tp...) come after the others in the order of the SMC
+        private static let maximumTemperatures = 160
+        /// Cores, GPU and memory of Apple silicon Macs, first, for the guests that take fewer temperatures (Linux: 64)
+        private static let firstFamilies = ["Tp", "Te", "Tf", "Tg", "Tm"]
         /// Celsius values outside of this range are sensors that are off or not connected
         private static let plausibleTemperatures = 0.0 ... 150.0
 
@@ -88,6 +91,8 @@
                     temperatureKeys.append(key)
                 }
             }
+            let first = temperatureKeys.filter { key in Self.firstFamilies.contains { key.name.hasPrefix($0) } }
+            temperatureKeys = first + temperatureKeys.filter { key in !Self.firstFamilies.contains { key.name.hasPrefix($0) } }
             if let fanKey = keyInfo(named: "FNum"), let count = readNumber(fanKey) {
                 fanCount = Int(count)
             }

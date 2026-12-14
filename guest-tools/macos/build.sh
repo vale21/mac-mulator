@@ -296,7 +296,7 @@ if [[ "$FLAVOR" == enthusiast ]]; then
     cp "$HERE/sensors/$PACKAGE_ID.sensorsmenu.plist" "$ROOT/Library/LaunchAgents/"
 fi
 # Shows again the items of the menu bar that the user hid. Its icon is the one of MacMulator, of the same flavor, with a
-# wrench (icon/make-icon.swift), compiled by actool as Xcode does for MacMulator
+# wrench and a screwdriver (icon/make-icon.swift), compiled by actool as Xcode does for MacMulator
 TOOLS_APP="$ROOT/Applications/MacMulator Tools.app"
 mkdir -p "$ROOT/Applications"
 swift_app "$TOOLS_APP" MacMulatorTools tools
