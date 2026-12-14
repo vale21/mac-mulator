@@ -47,14 +47,21 @@
             self.getFloatValue = getFloatValue
             setMatching(client, ["PrimaryUsagePage": 0xFF00, "PrimaryUsage": 5] as CFDictionary)
             let services = copyServices(client)?.takeRetainedValue() as? [CFTypeRef] ?? []
-            // The services stay: they are listed once, by name, and only the ones that read a temperature are kept
-            for service in services where sensors.count < Self.maximumSensors {
+            // The services stay: they are listed once, by name, and only the ones that read a temperature are kept. An
+            // M1 Pro has more than the snapshot takes, most of them of its power managers (PMU): the parts of the chip
+            // come first
+            var found: [(name: String, service: CFTypeRef)] = []
+            for service in services {
                 guard let name = copyProperty(service, "Product" as CFString)?.takeRetainedValue() as? String,
                       let value = read(service), value > 0
                 else { continue }
-                sensors.append((Self.cleaned(name), service))
+                found.append((Self.cleaned(name), service))
             }
-            sensors.sort { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            sensors = Array(found.sorted { first, second in
+                let firstRank = Self.rank(first.name), secondRank = Self.rank(second.name)
+                return firstRank != secondRank ? firstRank < secondRank
+                    : first.name.localizedStandardCompare(second.name) == .orderedAscending
+            }.prefix(Self.maximumSensors))
             guard !sensors.isEmpty else { return nil }
         }
 
@@ -68,6 +75,13 @@
             guard let event = copyEvent(service, Self.temperatureEvent, 0, 0)?.takeRetainedValue() else { return nil }
             let value = getFloatValue(event, Self.temperatureField)
             return Self.plausibleTemperatures.contains(value) ? value : nil
+        }
+
+        /// The cores, the GPU and the other parts of the chip, the SSD and the battery, before the rest
+        private static let parts = ["pACC", "eACC", "GPU", "ANE", "ISP", "SOC", "PMGR", "NAND", "gas gauge"]
+
+        private static func rank(_ name: String) -> Int {
+            parts.contains { name.lowercased().hasPrefix($0.lowercased()) } ? 0 : 1
         }
 
         private static func cleaned(_ name: String) -> String {

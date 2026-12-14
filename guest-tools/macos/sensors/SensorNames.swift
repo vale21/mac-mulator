@@ -5,6 +5,7 @@
 //   dozens, with no known meaning.
 // - The HID sensors of Apple silicon Macs, which have a name of their own, the same from M1 on: "pACC MTR Temp Sensor2"
 //   is a performance core, "GPU MTR Temp Sensor1" a cluster of the GPU... Numbered by family, in the order of the names.
+//   Only the parts of the chip, the SSD and the battery are shown, as other apps do.
 
 import Foundation
 
@@ -37,27 +38,21 @@ enum SensorNames {
         ("TP", "PCH"), ("TN", "Northbridge"), ("TL", "LCD"), ("TV", "Voltage Regulator"), ("TS", "System"),
     ]
 
-    /// By HID name, without the sensors that are not temperatures of a part ("PMU tcal" is a calibration)
+    /// By HID name: only these are shown
     private static let hidFamilies: [(prefix: String, name: String)] = [
         ("pACC MTR Temp Sensor", "CPU Performance Core"), ("eACC MTR Temp Sensor", "CPU Efficiency Core"),
         ("GPU MTR Temp Sensor", "GPU Cluster"), ("ANE MTR Temp Sensor", "Neural Engine"),
         ("ISP MTR Temp Sensor", "Image Processor"), ("SOC MTR Temp Sensor", "SoC"), ("PMGR SOC Die Temp Sensor", "SoC Die"),
-        ("PMU tdie", "Power Manager Die"), ("PMU tdev", "Power Manager"), ("PMU2 tdie", "Power Manager 2 Die"),
-        ("PMU2 tdev", "Power Manager 2"), ("NAND", "SSD NAND I/O"), ("gas gauge battery", "Gas Gauge Battery"),
+        ("NAND", "SSD NAND I/O"), ("gas gauge battery", "Gas Gauge Battery"),
     ]
-    private static let hiddenHID = ["tcal"]
 
     static func names(forHID sensors: [String]) -> [String: String] {
         var names: [String: String] = [:]
         var family: [String: [String]] = [:]
         for sensor in sensors.sorted(by: { $0.localizedStandardCompare($1) == .orderedAscending }) {
-            if hiddenHID.contains(where: { sensor.localizedCaseInsensitiveContains($0) }) {
-                continue
-            }
+            // The others are the power managers of the chip (PMU tdie, tdev, TP...), a dozen or more, which say little
             if let match = hidFamilies.first(where: { sensor.lowercased().hasPrefix($0.prefix.lowercased()) }) {
                 family[match.name, default: []].append(sensor)
-            } else {
-                names[sensor] = sensor
             }
         }
         for (name, members) in family {
