@@ -184,7 +184,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         // Not added to the drives of the VM: the image is only needed until the tools are installed
-        let toolsDrive = VirtualDrive(path: imagePath, name: QemuConstants.MEDIATYPE_USB_CDROM + "-tools", format: QemuConstants.FORMAT_RAW, mediaType: QemuConstants.MEDIATYPE_USB_CDROM, size: 0)
+        let toolsMediaType = QemuUtils.macMulatorToolsMediaType(for: virtualMachine)
+        let toolsDrive = VirtualDrive(path: imagePath, name: toolsMediaType + "-tools", format: QemuConstants.FORMAT_RAW, mediaType: toolsMediaType, size: 0)
         let attach = {
             QemuUtils.macMulatorToolsQueue.async {
                 do {

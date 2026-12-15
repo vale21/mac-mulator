@@ -18,6 +18,7 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
     private let startup = DispatchGroup()
     private var liveAttachedImagePaths = Set<String>()
     private var vmnetNetworkAcquired = false
+    private var hostSensorsPublisher: HostSensorsPublisher?
 
     private var spiceServerEnabled: Bool {
         QemuUtils.isSpiceSupported(managedVm)
@@ -91,6 +92,9 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
             if Utils.isGuestAgentSupported(managedVm) {
                 builder = builder.withGuestAgentSocket(QemuUtils.guestAgentSocketPath(forVMAt: managedVm.path))
             }
+            if Utils.isHostSensorsSupported(managedVm) {
+                builder = builder.withHostSensorsSocket(QemuUtils.hostSensorsSocketPath(forVMAt: managedVm.path))
+            }
             if Utils.sharedFoldersBackend(managedVm) == .virtFS {
                 builder = builder.withVirtFSShares(QemuUtils.virtFSShares(for: managedVm))
             }
@@ -142,7 +146,11 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
                     }
                     // A stop that came meanwhile keeps Qemu from starting: the completion still releases everything
                     self.shell.pidFilePath = QemuUtils.qemuPidFilePath(forVMAt: self.managedVm.path)
+                    // Before the command, so that its end always finds it: it waits until Qemu runs and has the socket
+                    self.startHostSensorsPublisher()
                     self.shell.runCommand(command, self.managedVm.path, uponCompletion: { result, message in
+                        self.hostSensorsPublisher?.stop()
+                        self.hostSensorsPublisher = nil
                         self.stopTpm()
                         self.stopNetwork()
                         self.startup.leave()
@@ -282,6 +290,7 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
     }
 
     func installedMacMulatorToolsVersion(uponCompletion: @escaping (String?) -> Void) {
+        // macOS comes with its own Qemu guest agent (AppleQEMUGuestAgent)
         guard Utils.isGuestAgentSupported(managedVm), Utils.isMacMulatorToolsSupported(managedVm) else {
             uponCompletion(nil)
             return
@@ -305,21 +314,27 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
         let deviceId = QemuUtils.usbImageDeviceId(virtualDrive.path)
         let driveId = deviceId + "-drive"
         let isCdrom = virtualDrive.mediaType == QemuConstants.MEDIATYPE_USB_CDROM
+        let readOnly = isCdrom || virtualDrive.mediaType == QemuConstants.MEDIATYPE_USB_READONLY
         let path = virtualDrive.path
 
         runMonitorCommands({ monitor in
             // MacMulator opens the image and hands it over: a sandboxed Qemu cannot open files picked after it started
-            let fileDescriptor = open(path, isCdrom ? O_RDONLY : O_RDWR)
+            // The access mode of the descriptor has to be the one Qemu opens the image with, or it finds none that matches
+            let fileDescriptor = open(path, readOnly ? O_RDONLY : O_RDWR)
             guard fileDescriptor >= 0 else { throw QemuMonitorError(message: String(cString: strerror(errno))) }
             defer { close(fileDescriptor) }
             let fdsetId = try monitor.addFileDescriptor(fileDescriptor)
 
             // Only the legacy drive syntax has media=cdrom, which makes the USB stick a CD-ROM drive for the guest
             var options = "if=none,id=" + driveId + ",format=raw,file.filename=/dev/fdset/" + String(fdsetId) + ",file.locking=off"
-            options += isCdrom ? ",media=cdrom,readonly=on" : ",media=disk,cache=writethrough"
+            if isCdrom {
+                options += ",media=cdrom,readonly=on"
+            } else {
+                options += readOnly ? ",media=disk,readonly=on" : ",media=disk,cache=writethrough"
+            }
             try monitor.executeHumanMonitorCommand("drive_add 0 " + QemuRunner.quotedHumanMonitorArgument(options))
             do {
-                try monitor.execute("device_add", arguments: ["driver": "usb-storage", "id": deviceId, "drive": driveId, "removable": isCdrom])
+                try monitor.execute("device_add", arguments: ["driver": "usb-storage", "id": deviceId, "drive": driveId, "removable": readOnly])
             } catch {
                 try? monitor.executeHumanMonitorCommand("drive_del " + driveId)
                 throw error
@@ -449,7 +464,7 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
         }
 
         if managedVm.os == QemuConstants.OS_MAC {
-            return createBuilderForMacGuestX86_64(isNative, hvfConfigured, networkDevice, videoDevice)
+            return createBuilderForMacGuestX86_64(isNative, hvfConfigured, networkDevice)
         }
 
         var builder = QemuCommandBuilder(qemuPath: QemuUtils.getQemuPath(for: managedVm), architecture: managedVm.architecture)
@@ -480,7 +495,11 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
         return builder
     }
 
-    private func createBuilderForMacGuestX86_64(_ isNative: Bool, _ hvfConfigured: Bool, _ networkDevice: String, _ videoDevice: String) -> QemuCommandBuilder {
+    /// Without paravirtualized graphics, macOS guests always get virtio-vga, whatever the VM has saved (older VMs have
+    /// virtio-gpu, which the Edit window does not let change for them). macOS has no driver for virtio-gpu, so Qemu adds
+    /// its standard VGA next to it: the UEFI firmware draws in it at 800x600, and Qemu 11 with HVF aborts there
+    /// ("do_hv_vm_protect: assertion failed: (!(size & ~page_mask))"). virtio-vga takes the place of that VGA.
+    private func createBuilderForMacGuestX86_64(_ isNative: Bool, _ hvfConfigured: Bool, _ networkDevice: String) -> QemuCommandBuilder {
         QemuCommandBuilder(qemuPath: QemuUtils.getQemuPath(for: managedVm), architecture: managedVm.architecture)
             .withBios(QemuConstants.PC_BIOS)
             .withCpu(Utils.getCpuTypeForSubType(managedVm.os, managedVm.subtype, isNative && hvfConfigured))
@@ -490,7 +509,7 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
             .withEnableSpice(spiceServerEnabled, basePath: managedVm.path)
             .withMachine(QemuConstants.MACHINE_TYPE_Q35, [])
             .withMemory(managedVm.memory)
-            .withVga((managedVm.enable3DAcceleration ?? true) ? Utils.buildParavirtualizedVgaString(displayResolution: managedVm.displayResolution) : videoDevice)
+            .withVga((managedVm.enable3DAcceleration ?? true) ? Utils.buildParavirtualizedVgaString(displayResolution: managedVm.displayResolution) : QemuConstants.VGA_VIRTIO)
             .withAccel(isNative && hvfConfigured ? QemuConstants.ACCEL_HVF : QemuConstants.ACCEL_TCG)
             .withSound(QemuConstants.SOUND_HDA)
             .withSound(QemuConstants.SOUND_HDA_DUPLEX)
@@ -498,7 +517,9 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
             .withPortMappings(managedVm.portMappings)
             .withDevice(QemuConstants.USB_KEYBOARD)
             .withDevice(QemuConstants.USB_TABLET)
-            .withDevice(QemuConstants.APPLE_SMC)
+        #if ENTHUSIAST
+            .withDevice(Utils.isVirtualSMCUsed(os: managedVm.os, subtype: managedVm.subtype) ? nil : QemuConstants.APPLE_SMC)
+        #endif
             .withNetwork(name: "network-0", device: networkDevice, macAddress: managedVm.macAddress, backend: networkBackend())
     }
 
@@ -623,6 +644,14 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
             // Without its vmnet network the VM doesn't start: falling back to NAT would give it more access than configured
             throw VmnetUnsupportedError(virtualMachineName: managedVm.displayName)
         }
+    }
+
+    /// The publisher connects to the socket of the sensors port as soon as Qemu has created it
+    private func startHostSensorsPublisher() {
+        guard Utils.isHostSensorsSupported(managedVm), !shell.isKillRequested else { return }
+        let publisher = HostSensorsPublisher(unixSocketPath: QemuUtils.hostSensorsSocketPath(forVMAt: managedVm.path), isRunning: { [weak self] in self?.isVMRunning() ?? false })
+        hostSensorsPublisher = publisher
+        publisher.start()
     }
 
     private func startTpm() {

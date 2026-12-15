@@ -70,6 +70,7 @@ class CreateVMFileViewController: NSViewController {
             vm = VirtualMachine(os: os, subtype: subtype, architecture: architecture, path: path, displayName: displayName, description: description, memory: Int32(memory), cpus: cpus, displayResolution: displayResolution, displayOrigin: displayOrigin, networkDevice: networkDevice, physicalBridgeNetworkDevice: nil, videoDevice: videoDevice, qemuDisplay: qemuDisplay, enable3DAcceleration: enable3DAcceleration, enableSpiceDisplay: enableSpiceDisplay, hvf: hvf, macAddress: macAddress, type: vmType, bootMode: bootMode)
 
             if let vm {
+                vm.displayResolution = Utils.allowedResolution(for: vm)
                 let installMedia = parentController.installMedia.stringValue
                 if shouldDownloadIpsw(vm, installMedia) {
                     // Downloading IPSW

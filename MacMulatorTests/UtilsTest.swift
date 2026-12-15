@@ -270,6 +270,24 @@ class UtilsTest: XCTestCase {
         XCTAssertNil(VirtualMachine.readFromPlist(NSTemporaryDirectory() + UUID().uuidString, MacMulatorConstants.INFO_PLIST))
     }
 
+    func testReadFromPlistMovesIntelMacGuestsToVirtioVga() throws {
+        let folder = NSTemporaryDirectory() + UUID().uuidString
+        try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(atPath: folder) }
+        let plist = folder + "/" + MacMulatorConstants.INFO_PLIST
+
+        let intel = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_MOJAVE, architecture: QemuConstants.ARCH_X64)
+        intel.writeToPlist(plist)
+        XCTAssertEqual(QemuConstants.VGA_VIRTIO, VirtualMachine.readFromPlist(folder, MacMulatorConstants.INFO_PLIST)?.videoDevice)
+        // Saved, not only changed in memory
+        let saved = try PropertyListDecoder().decode(VirtualMachine.self, from: Data(contentsOf: URL(fileURLWithPath: plist)))
+        XCTAssertEqual(QemuConstants.VGA_VIRTIO, saved.videoDevice)
+
+        let linux = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_LINUX_GENERIC, architecture: QemuConstants.ARCH_X64)
+        linux.writeToPlist(plist)
+        XCTAssertEqual(QemuConstants.VGA_VIRTIO_GPU, VirtualMachine.readFromPlist(folder, MacMulatorConstants.INFO_PLIST)?.videoDevice)
+    }
+
     func testDriveIndexWithOneDriveAndOneCD() throws {
         let drive1 = VirtualMachineFactory.makeDrive(name: "disk-0", mediaType: QemuConstants.MEDIATYPE_DISK)
         vm?.drives.append(drive1)
@@ -366,10 +384,74 @@ class UtilsTest: XCTestCase {
         let mac = VirtualMachineFactory.makeVirtualMachine(subtype: QemuConstants.SUB_MAC_VENTURA, type: MacMulatorConstants.APPLE_VM)
 
         XCTAssertEqual(Utils.isUSBImageAttachSupported(linux), Utils.isMacMulatorToolsSupported(linux))
-        XCTAssertFalse(Utils.isMacMulatorToolsSupported(mac))
+        // Ventura gets the battery and the sensors, without the clipboard
+        XCTAssertEqual(Utils.isUSBImageAttachSupported(mac), Utils.isMacMulatorToolsSupported(mac))
+        XCTAssertEqual(MacMulatorConstants.MACMULATOR_TOOLS_MACOS_ARCHIVE, QemuUtils.macMulatorToolsArchive(for: mac))
         let sequoia = VirtualMachineFactory.makeVirtualMachine(subtype: QemuConstants.SUB_MAC_SEQUOIA, type: MacMulatorConstants.APPLE_VM)
         XCTAssertEqual(Utils.isUSBImageAttachSupported(sequoia), Utils.isMacMulatorToolsSupported(sequoia))
         XCTAssertEqual(MacMulatorConstants.MACMULATOR_TOOLS_MACOS_ARCHIVE, QemuUtils.macMulatorToolsArchive(for: sequoia))
+    }
+
+    func testHostSensorsSnapshotSerialization() {
+        var snapshot = HostSensorsSnapshot()
+        snapshot.acOnline = false
+        snapshot.battery = HostSensorsSnapshot.Battery(percent: 37, state: .discharging, minutesToEmpty: 95, cycleCount: 12, temperature: 30.25, health: .fair)
+        XCTAssertEqual("macmulator-sensors 1\nac.online=0\nbattery.present=1\nbattery.percent=37\nbattery.state=discharging\nbattery.minutes_to_empty=95\nbattery.cycles=12\nbattery.temperature=30.2\nbattery.health=fair\n\n", snapshot.serialized())
+        snapshot.battery = HostSensorsSnapshot.Battery(percent: 80, state: .charging, voltage: 12600, current: -15, fullCapacity: 7041, designCapacity: 8790)
+        XCTAssertEqual("macmulator-sensors 1\nac.online=0\nbattery.present=1\nbattery.percent=80\nbattery.state=charging\nbattery.voltage=12600\nbattery.current=-15\nbattery.full_capacity=7041\nbattery.design_capacity=8790\n\n", snapshot.serialized())
+        // A desktop Mac
+        XCTAssertEqual("macmulator-sensors 1\nac.online=1\nbattery.present=0\n\n", HostSensorsSnapshot(acOnline: true).serialized())
+        // The HID sensors of Apple silicon Macs, by name, after the SMC keys
+        var named = HostSensorsSnapshot(acOnline: true)
+        named.temperatures = [HostSensorsSnapshot.Temperature(key: "TB0T", celsius: 25)]
+        named.namedTemperatures = [HostSensorsSnapshot.NamedTemperature(name: "pACC MTR Temp Sensor0", celsius: 61.04)]
+        XCTAssertEqual("macmulator-sensors 1\nac.online=1\nbattery.present=0\ntemp.TB0T=25.0\nsensor.0.name=pACC_MTR_Temp_Sensor0\nsensor.0.celsius=61.0\n\n", named.serialized())
+    }
+
+    func testHostSensorsSnapshotSerializationOfStatesFansAndKeys() {
+        var snapshot = HostSensorsSnapshot(acOnline: true)
+        snapshot.battery = HostSensorsSnapshot.Battery(percent: 64, state: .charging, minutesToFull: 41)
+        XCTAssertEqual("macmulator-sensors 1\nac.online=1\nbattery.present=1\nbattery.percent=64\nbattery.state=charging\nbattery.minutes_to_full=41\n\n", snapshot.serialized())
+        snapshot.battery = HostSensorsSnapshot.Battery(percent: 80, state: .notCharging)
+        XCTAssertTrue(snapshot.serialized().contains("\nbattery.state=not_charging\n"))
+        snapshot.battery = HostSensorsSnapshot.Battery(percent: 100, state: .charged)
+        XCTAssertTrue(snapshot.serialized().contains("\nbattery.state=charged\n"))
+
+        var sensors = HostSensorsSnapshot(acOnline: true)
+        // SMC keys keep only letters and digits, names get "_" for anything but letters, digits, "." and "-"
+        sensors.temperatures = [HostSensorsSnapshot.Temperature(key: "Tp0 ", celsius: -1.26), HostSensorsSnapshot.Temperature(key: "T=C\n0", celsius: 99.95)]
+        sensors.namedTemperatures = [
+            HostSensorsSnapshot.NamedTemperature(name: "GPU MTR Temp Sensor1", celsius: 45),
+            HostSensorsSnapshot.NamedTemperature(name: "NAND=CH0\ntemp°", celsius: 38.5),
+        ]
+        sensors.fans = [
+            HostSensorsSnapshot.Fan(index: 0, rpm: 1203.44, minimumRpm: 1200, maximumRpm: 6550),
+            HostSensorsSnapshot.Fan(index: 1, rpm: 0),
+        ]
+        XCTAssertEqual("macmulator-sensors 1\nac.online=1\nbattery.present=0\n"
+            + "temp.Tp0=-1.3\ntemp.TC0=100.0\n"
+            + "sensor.0.name=GPU_MTR_Temp_Sensor1\nsensor.0.celsius=45.0\nsensor.1.name=NAND_CH0_temp_\nsensor.1.celsius=38.5\n"
+            + "fan.0.rpm=1203.4\nfan.0.min=1200.0\nfan.0.max=6550.0\nfan.1.rpm=0.0\n\n", sensors.serialized())
+        // Every line but the header and the closing empty one is key=value, with no character that would break the protocol
+        for line in sensors.serialized().split(separator: "\n").dropFirst() {
+            let parts = line.split(separator: "=", omittingEmptySubsequences: false)
+            XCTAssertEqual(2, parts.count, String(line))
+            XCTAssertFalse(parts.joined().contains(where: { !$0.isASCII || $0 == " " }), String(line))
+        }
+    }
+
+    func testMacMulatorToolsMediaType() throws {
+        let mac = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_CATALINA)
+        let appleMac = VirtualMachineFactory.makeVirtualMachine(subtype: QemuConstants.SUB_MAC_SEQUOIA, type: MacMulatorConstants.APPLE_VM)
+        let linux = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN)
+        let windows = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_11)
+
+        // The image of macOS is a disk with 512 byte blocks, which macOS cannot read as a CD-ROM
+        XCTAssertEqual(QemuConstants.MEDIATYPE_USB_READONLY, QemuUtils.macMulatorToolsMediaType(for: mac))
+        // Apple VMs attach it read-only for a CD-ROM type
+        XCTAssertEqual(QemuConstants.MEDIATYPE_USB_CDROM, QemuUtils.macMulatorToolsMediaType(for: appleMac))
+        XCTAssertEqual(QemuConstants.MEDIATYPE_USB_CDROM, QemuUtils.macMulatorToolsMediaType(for: linux))
+        XCTAssertEqual(QemuConstants.MEDIATYPE_USB_CDROM, QemuUtils.macMulatorToolsMediaType(for: windows))
     }
 
     func testMacMulatorToolsInWindowsVMs() throws {
@@ -421,7 +503,7 @@ class UtilsTest: XCTestCase {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let vm = VirtualMachineFactory.makeVirtualMachine(architecture: QemuConstants.ARCH_X64, bootMode: QemuConstants.BOOT_BIOS)
         vm.path = root.path
-        vm.displayResolution = "1920x1080x32"
+        vm.displayResolution = "1280x800x32"
 
         let completed = expectation(description: "OpenCore image prepared")
         var failure: Error?
@@ -435,7 +517,7 @@ class UtilsTest: XCTestCase {
         XCTAssertTrue(vm.containsVirtualDrive(root.path + "/opencore-0.img"))
         let config = try String(decoding: FatImage(path: root.path + "/opencore-0.img").readFile("EFI/OC/config.plist"), as: UTF8.self)
         XCTAssertFalse(config.contains("{"))
-        XCTAssertTrue(config.contains("<string>1920x1080</string>"))
+        XCTAssertTrue(config.contains("<string>1280x800</string>"))
         XCTAssertNotNil(try PropertyListSerialization.propertyList(from: Data(config.utf8), format: nil))
         let details = HostMachineDetails()
         XCTAssertNotNil(details.model)
@@ -465,6 +547,60 @@ class UtilsTest: XCTestCase {
     func testGuestOSProfilesAreUnique() throws {
         let keys = VmDefaults.guestOSProfiles.map { $0.os + "/" + $0.subtype }
         XCTAssertEqual(keys.count, Set(keys).count)
+    }
+
+    private func macSubtypes(qemuMacGuests: Bool, hostArchitecture: String) -> [String] {
+        Utils.getOfferedProfiles(qemuMacGuests: qemuMacGuests, hostArchitecture: hostArchitecture).filter { $0.os == QemuConstants.OS_MAC }.map(\.subtype)
+    }
+
+    func testEnthusiastOffersEveryMacGuest() throws {
+        XCTAssertTrue(Utils.QEMU_MAC_GUESTS_SUPPORTED)
+        for host in [QemuConstants.HOST_ARM64, "x86_64"] {
+            XCTAssertEqual(Utils.getOfferedProfiles(qemuMacGuests: true, hostArchitecture: host).count, VmDefaults.guestOSProfiles.count)
+            XCTAssertEqual(Utils.getOfferedVMTypes(qemuMacGuests: true, hostArchitecture: host).first, QemuConstants.OS_MAC)
+        }
+    }
+
+    func testAppStoreOffersOnlyTheMacGuestsOfAppleSilicon() throws {
+        XCTAssertEqual(macSubtypes(qemuMacGuests: false, hostArchitecture: QemuConstants.HOST_ARM64), [
+            QemuConstants.SUB_MAC_GOLDEN_GATE,
+            QemuConstants.SUB_MAC_TAHOE,
+            QemuConstants.SUB_MAC_SEQUOIA,
+            QemuConstants.SUB_MAC_SONOMA,
+            QemuConstants.SUB_MAC_VENTURA,
+            QemuConstants.SUB_MAC_MONTEREY,
+        ])
+        XCTAssertEqual(Utils.getOfferedVMTypes(qemuMacGuests: false, hostArchitecture: QemuConstants.HOST_ARM64),
+                       [QemuConstants.OS_MAC, QemuConstants.OS_WIN, QemuConstants.OS_LINUX, QemuConstants.OS_OTHER])
+    }
+
+    func testAppStoreHasNoMacGuestsOnIntelHosts() throws {
+        XCTAssertEqual(macSubtypes(qemuMacGuests: false, hostArchitecture: "x86_64"), [])
+        XCTAssertEqual(Utils.getOfferedVMTypes(qemuMacGuests: false, hostArchitecture: "x86_64"),
+                       [QemuConstants.OS_WIN, QemuConstants.OS_LINUX, QemuConstants.OS_OTHER])
+        // The other systems are the same everywhere
+        let others = VmDefaults.guestOSProfiles.filter { $0.os != QemuConstants.OS_MAC }.count
+        XCTAssertEqual(Utils.getOfferedProfiles(qemuMacGuests: false, hostArchitecture: "x86_64").count, others)
+    }
+
+    func testAppStoreQemuVMsCannotBecomeMacGuests() throws {
+        let linux = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN)
+        XCTAssertFalse(Utils.getOfferedVMTypes(for: linux, qemuMacGuests: false, hostArchitecture: QemuConstants.HOST_ARM64).contains(QemuConstants.OS_MAC))
+        XCTAssertTrue(Utils.getOfferedVMTypes(for: linux, qemuMacGuests: true, hostArchitecture: QemuConstants.HOST_ARM64).contains(QemuConstants.OS_MAC))
+    }
+
+    func testUnsupportedMacGuests() throws {
+        let sequoia = VirtualMachineFactory.makeVirtualMachine(subtype: QemuConstants.SUB_MAC_SEQUOIA, architecture: QemuConstants.ARCH_X64)
+        let tiger = VirtualMachineFactory.makeVirtualMachine(subtype: QemuConstants.SUB_MAC_TIGER, architecture: QemuConstants.ARCH_PPC)
+        let apple = VirtualMachineFactory.makeVirtualMachine(subtype: QemuConstants.SUB_MAC_SEQUOIA, type: MacMulatorConstants.APPLE_VM)
+        let linux = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN)
+
+        XCTAssertTrue(Utils.isUnsupportedMacGuest(sequoia, qemuMacGuests: false))
+        XCTAssertTrue(Utils.isUnsupportedMacGuest(tiger, qemuMacGuests: false))
+        XCTAssertFalse(Utils.isUnsupportedMacGuest(apple, qemuMacGuests: false))
+        XCTAssertFalse(Utils.isUnsupportedMacGuest(linux, qemuMacGuests: false))
+        XCTAssertFalse(Utils.isUnsupportedMacGuest(sequoia))
+        XCTAssertTrue(QemuUtils.requiresOpenCore(sequoia))
     }
 
     func testGuestOSProfileMinimumsDoNotExceedDefaults() throws {
@@ -546,5 +682,54 @@ class UtilsTest: XCTestCase {
         let windows98 = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_98, architecture: QemuConstants.ARCH_X86)
         windows98.path = linux.path
         XCTAssertEqual(Utils.getMaxDiskSize(windows98), min(128, capacity.total))
+    }
+
+    func testResolutionsOfIntelMacGuests() throws {
+        let mac = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_SEQUOIA, architecture: QemuConstants.ARCH_X64)
+        guard QemuUtils.requiresOpenCore(mac) else { return }
+        mac.enable3DAcceleration = true
+        for resolution in [QemuConstants.RES_1440_900, QemuConstants.RES_1920_1200, QemuConstants.RES_2560_1440, QemuConstants.RES_800_600] {
+            XCTAssertTrue(Utils.isResolutionSupported(resolution, by: mac), resolution)
+        }
+        for resolution in [QemuConstants.RES_2048_1152, QemuConstants.RES_3840_2160, "1792x1120x32", "1440x896x32"] {
+            XCTAssertFalse(Utils.isResolutionSupported(resolution, by: mac), resolution)
+        }
+        mac.enable3DAcceleration = false
+        for resolution in [QemuConstants.RES_1280_800, QemuConstants.RES_1920_1080, QemuConstants.RES_1600_1200, QemuConstants.RES_1280_768] {
+            XCTAssertTrue(Utils.isResolutionSupported(resolution, by: mac), resolution)
+        }
+        for resolution in [QemuConstants.RES_1440_900, QemuConstants.RES_1680_1050, QemuConstants.RES_800_600, QemuConstants.RES_1920_1200] {
+            XCTAssertFalse(Utils.isResolutionSupported(resolution, by: mac), resolution)
+        }
+        mac.displayResolution = QemuConstants.RES_1440_900
+        XCTAssertEqual(Utils.allowedResolution(for: mac), QemuConstants.RES_1280_800)
+        for paravirtualized in [false, true] {
+            mac.enable3DAcceleration = paravirtualized
+            for resolution in QemuConstants.ALL_RESOLUTIONS + ["1440x896x32", "100000x100000x32"] {
+                mac.displayResolution = resolution
+                let allowed = Utils.allowedResolution(for: mac)
+                XCTAssertTrue(Utils.isResolutionAllowed(allowed, by: mac), resolution)
+                XCTAssertEqual(allowed == resolution, Utils.isResolutionAllowed(resolution, by: mac), resolution)
+            }
+            XCTAssertTrue(Utils.getAvailableResolutions(for: mac).allSatisfy { Utils.isResolutionAllowed($0, by: mac) && Utils.fitsMainScreen($0) })
+        }
+
+        let linux = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_UBUNTU, architecture: QemuConstants.ARCH_X64)
+        linux.enable3DAcceleration = false
+        XCTAssertTrue(Utils.isResolutionSupported(QemuConstants.RES_1440_900, by: linux))
+    }
+
+    func testNoVMIsLargerThanTheMainScreen() throws {
+        XCTAssertTrue(Utils.fitsMainScreen(Utils.getMainScreenSize()))
+        XCTAssertFalse(Utils.fitsMainScreen("100000x100000x32"))
+        for vm in [VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_UBUNTU, architecture: QemuConstants.ARCH_X64),
+                   VirtualMachineFactory.makeVirtualMachine(type: MacMulatorConstants.APPLE_VM)]
+        {
+            XCTAssertTrue(Utils.getAvailableResolutions(for: vm).allSatisfy(Utils.fitsMainScreen))
+            vm.displayResolution = "100000x100000x32"
+            XCTAssertTrue(Utils.fitsMainScreen(Utils.allowedResolution(for: vm)))
+            vm.displayResolution = Utils.getMainScreenSize()
+            XCTAssertEqual(Utils.allowedResolution(for: vm), Utils.getMainScreenSize())
+        }
     }
 }

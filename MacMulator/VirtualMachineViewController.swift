@@ -180,6 +180,10 @@ class VirtualMachineViewController: NSViewController {
                 if Utils.isVMAvailable(vm) {
                     startVMButton.isEnabled = true
                     qemuUnavailableLabel.isHidden = true
+                } else if Utils.isUnsupportedMacGuest(vm) {
+                    startVMButton.isEnabled = false
+                    qemuUnavailableLabel.stringValue = Utils.getUnavailabilityMessage(vm)
+                    qemuUnavailableLabel.isHidden = false
                 } else if vm.subtype == QemuConstants.SUB_WINDOWS_11, QemuCapabilitiesReporter.getInstance(forQemuPath: QemuUtils.getQemuPath(for: vm))?.hasSwtpmBinary == false {
                     startVMButton.isEnabled = false
                     qemuUnavailableLabel.stringValue = String(format: NSLocalizedString("VirtualMachineViewController.swTpmNotAvailable", comment: ""), vmArchitecture.stringValue)
@@ -851,6 +855,17 @@ class VirtualMachineViewController: NSViewController {
     private func startCurrentVM(inRecovery: Bool) {
         if let rootController {
             if let vm = rootController.currentVm {
+                // Preserve the hardware configuration when restoring a saved Apple VM.
+                let hasSavedState = vm.type == MacMulatorConstants.APPLE_VM && FileManager.default.fileExists(
+                    atPath: URL(fileURLWithPath: vm.path).appendingPathComponent(MacMulatorConstants.SAVE_FILE_NAME).path
+                )
+                if !hasSavedState {
+                    let resolution = Utils.allowedResolution(for: vm)
+                    if resolution != vm.displayResolution {
+                        vm.displayResolution = resolution
+                        vm.writeToPlist()
+                    }
+                }
                 let runner: VirtualMachineRunner = VirtualMachineRunnerFactory().create(vm: vm)
 
                 rootController.setRunningVM(vm, runner)

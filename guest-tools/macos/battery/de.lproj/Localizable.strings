@@ -1,0 +1,12 @@
+"battery" = "Batterie";
+"powerSource" = "Stromquelle: %@";
+"powerAdapter" = "Netzteil";
+"untilFull" = "%@ bis zur vollen Ladung";
+"remaining" = "%@ verbleibend";
+"charging" = "Wird geladen";
+"notCharging" = "Wird nicht geladen";
+"charged" = "Vollständig geladen";
+"calculating" = "Verbleibende Zeit wird berechnet …";
+"showPercentage" = "Prozentsatz anzeigen";
+"fromMac" = "Batterie des Macs, auf dem diese VM läuft";
+"quit" = "Beenden";

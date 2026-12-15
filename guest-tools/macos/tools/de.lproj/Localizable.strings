@@ -1,0 +1,12 @@
+"version" = "Version %@";
+"menuBar" = "Menüleiste";
+"battery.title" = "Batterie";
+"battery.detail" = "Die Batterie des Macs, auf dem diese VM läuft.";
+"sensors.title" = "Sensoren";
+"sensors.detail" = "Die Temperaturen und Lüfter des Macs, auf dem diese VM läuft.";
+"shownByMacOS" = "In dieser VM nicht nötig: macOS zeigt die Batterie und die Sensoren des Macs selbst an.";
+"notInThisEdition" = "Mit dieser Edition von MacMulator nicht verfügbar.";
+"systemSettings" = "Ein in Systemeinstellungen > Menüleiste ausgeblendetes Symbol wird dort wieder eingeblendet.";
+"quit" = "MacMulator Tools beenden";
+"window" = "Fenster";
+"close" = "Schließen";

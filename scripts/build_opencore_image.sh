@@ -8,6 +8,8 @@
 #   - OpenCore, OpenShell and the OpenHfsPlus, OpenPartitionDxe, OpenRuntime,
 #     ResetNvramEntry and OpenCanopy drivers from the OpenCorePkg release
 #   - Lilu and VirtualSMC from their releases
+#   - SMCMacMulator.kext, a plugin of VirtualSMC that gives the sensors and the battery of the Mac
+#     to the guest, built from opencore/SMCMacMulator
 #   - FakeSMC-32.kext (needed by 32-bit kernels), taken from the current
 #     OPENCORE.zip, or from FAKESMC_KEXT if set
 #   - the OpenCanopy fonts, labels and GoldenGate icons from OcBinaryData
@@ -17,12 +19,14 @@
 #     QemuUtils.populateOpenCoreConfig before each boot.
 #
 # Usage: scripts/build_opencore_image.sh
+# Requires: Xcode
 set -e
 
 OPENCORE_VERSION="1.0.8"
 LILU_VERSION="1.7.2"
 VIRTUALSMC_VERSION="1.3.8"
 OCBINARYDATA_COMMIT="c97da35bc2e0f3905c70a99c9e0ff22435cbf0a7"
+MACKERNELSDK_COMMIT="3f750085caa17ec3a7880f11c11bf4f48cd6a164"
 IMAGE_SIZE="200m"
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -46,13 +50,22 @@ download () {
 download "https://github.com/acidanthera/OpenCorePkg/releases/download/$OPENCORE_VERSION/OpenCore-$OPENCORE_VERSION-RELEASE.zip" "$WORK/opencore.zip"
 download "https://github.com/acidanthera/Lilu/releases/download/$LILU_VERSION/Lilu-$LILU_VERSION-RELEASE.zip" "$WORK/lilu.zip"
 download "https://github.com/acidanthera/VirtualSMC/releases/download/$VIRTUALSMC_VERSION/VirtualSMC-$VIRTUALSMC_VERSION-RELEASE.zip" "$WORK/virtualsmc.zip"
+# The headers that SMCMacMulator builds with: the ones of Lilu are only in its DEBUG release
+download "https://github.com/acidanthera/Lilu/releases/download/$LILU_VERSION/Lilu-$LILU_VERSION-DEBUG.zip" "$WORK/lilu-debug.zip"
+download "https://codeload.github.com/acidanthera/VirtualSMC/tar.gz/refs/tags/$VIRTUALSMC_VERSION" "$WORK/virtualsmc-sources.tar.gz"
+download "https://codeload.github.com/acidanthera/MacKernelSDK/tar.gz/$MACKERNELSDK_COMMIT" "$WORK/mackernelsdk.tar.gz"
 download "https://codeload.github.com/acidanthera/OcBinaryData/tar.gz/$OCBINARYDATA_COMMIT" "$WORK/ocbinarydata.tar.gz"
 
-mkdir -p "$WORK/opencore" "$WORK/lilu" "$WORK/virtualsmc" "$WORK/ocbinarydata"
+mkdir -p "$WORK/opencore" "$WORK/lilu" "$WORK/lilu-debug" "$WORK/virtualsmc" "$WORK/virtualsmc-sources" "$WORK/mackernelsdk" "$WORK/ocbinarydata"
 unzip -q "$WORK/opencore.zip" -d "$WORK/opencore"
 unzip -q "$WORK/lilu.zip" -d "$WORK/lilu"
+unzip -q "$WORK/lilu-debug.zip" -d "$WORK/lilu-debug"
 unzip -q "$WORK/virtualsmc.zip" -d "$WORK/virtualsmc"
+tar -xzf "$WORK/virtualsmc-sources.tar.gz" -C "$WORK/virtualsmc-sources" --strip-components 1
+tar -xzf "$WORK/mackernelsdk.tar.gz" -C "$WORK/mackernelsdk" --strip-components 1
 tar -xzf "$WORK/ocbinarydata.tar.gz" -C "$WORK/ocbinarydata" --strip-components 1
+
+"$ROOT/opencore/SMCMacMulator/build.sh" "$WORK/mackernelsdk" "$WORK/lilu-debug/Lilu.kext" "$WORK/virtualsmc-sources" "$WORK/plugin"
 
 mkdir -p "$MOUNT"
 if [ -z "$FAKESMC_KEXT" ]; then
@@ -78,7 +91,7 @@ for driver in OpenHfsPlus OpenPartitionDxe OpenRuntime ResetNvramEntry OpenCanop
     cp "$OC_SOURCE/OC/Drivers/$driver.efi" "$OC/Drivers/"
 done
 cp "$OC_SOURCE/OC/Tools/OpenShell.efi" "$OC/Tools/"
-cp -R "$WORK/lilu/Lilu.kext" "$WORK/virtualsmc/Kexts/VirtualSMC.kext" "$FAKESMC_KEXT" "$OC/Kexts/"
+cp -R "$WORK/lilu/Lilu.kext" "$WORK/virtualsmc/Kexts/VirtualSMC.kext" "$WORK/plugin/SMCMacMulator.kext" "$FAKESMC_KEXT" "$OC/Kexts/"
 cp "$WORK/ocbinarydata/Resources/Font/"Font_*x.* "$OC/Resources/Font/"
 cp "$WORK/ocbinarydata/Resources/Label/"* "$OC/Resources/Label/"
 cp -R "$WORK/ocbinarydata/Resources/Image/Acidanthera/GoldenGate" "$OC/Resources/Image/Acidanthera/"

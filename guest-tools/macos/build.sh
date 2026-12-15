@@ -4,7 +4,11 @@
 # Install.pkg and Uninstall.pkg, and its zip, which the "Embed MacMulator Tools" build phase
 # (scripts/embed_macmulator_tools.sh) copies into the app.
 #
-#   ./build.sh [version] [build number]
+#   ./build.sh [version] [build number] [enthusiast]
+#
+# With "enthusiast", for that flavor of MacMulator, the tools also give the battery, the temperatures and the fans of the
+# Mac to Intel Qemu VMs, through a plugin in the OpenCore image (agent/smc-sensors.h), and go in build/out-enthusiast.
+# The App Store flavor has no OpenCore. Both only use public API.
 #
 # Install.pkg holds the SPICE agent for macOS (copy and paste with the Mac), built from source from UTM's fork of
 # spice-vdagent, https://github.com/utmapp/vd_agent, as UTM's own CI builds it: GLib and gettext as static libraries
@@ -40,6 +44,11 @@ export SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"
 
 MARKETING_VERSION="${1:-0.0.0}"
 BUILD_NUMBER="${2:-0}"
+FLAVOR="${3:-}"
+if [[ -n "$FLAVOR" && "$FLAVOR" != enthusiast ]]; then
+    echo "error: unknown flavor $FLAVOR" >&2
+    exit 1
+fi
 VERSION="$MARKETING_VERSION ($BUILD_NUMBER)"
 NUMBERS=(${(s:.:)${MARKETING_VERSION%%[^0-9.]*}} 0 0 0)
 PACKAGE_VERSION="${NUMBERS[1]:-0}.${NUMBERS[2]:-0}.${NUMBERS[3]:-0}.${BUILD_NUMBER//[^0-9]/}"
@@ -54,9 +63,9 @@ GLIB_SHA256="17d15cac2af80a33271127408e0abc2748eb297c595c2a26409e81e14e7d1b8f"
 GETTEXT_VERSION="1.0"
 GETTEXT_SHA256="71132a3fb71e68245b8f2ac4e9e97137d3e5c02f415636eb508ae607bc01add7"
 ARCHS=(arm64 x86_64)
-# The oldest macOS current Xcode builds for (vd_agent's project says 10.13): the tools are for macOS 15 and later
-# guests anyway. The libraries must not need a later macOS than the binaries
-export MACOSX_DEPLOYMENT_TARGET="12.0"
+# The oldest macOS of the guests that get the tools: Big Sur in Intel Qemu VMs (Apple VMs start with Monterey). The
+# libraries must not need a later macOS than the binaries
+export MACOSX_DEPLOYMENT_TARGET="11.0"
 
 HERE="${0:A:h}"
 BUILD="$HERE/build"
@@ -74,7 +83,7 @@ VD_AGENT="$SOURCES/vd_agent"
 ARCHIVE="$BUILD/vd_agent-$VD_AGENT_COMMIT.xcarchive"
 ROOT="$BUILD/root"
 STAGE="$BUILD/stage"
-OUT="$BUILD/out"
+OUT="$BUILD/out${FLAVOR:+-$FLAVOR}"
 
 # "error:" lines show up in Xcode's issues: the "Embed MacMulator Tools" build phase runs this script
 missing=()
@@ -242,6 +251,67 @@ xcrun --sdk macosx clang -isysroot "$(xcrun --sdk macosx --show-sdk-path)" -O2 -
 codesign --sign "${MACMULATOR_APPLICATION_IDENTITY:--}" --force --identifier "$PACKAGE_ID.agent" --options runtime \
     "${TIMESTAMP[@]}" "$SUPPORT/macmulator-tools-agent"
 cp "$HERE/agent/$PACKAGE_ID.agent.plist" "$ROOT/Library/LaunchDaemons/"
+# Keeps the sensors of the Mac that MacMulator sends (vsock in Apple VMs, a virtio serial port in Qemu VMs)
+SENSORS_SOURCES=("$HERE/agent/macmulator-sensors-agent.c")
+if [[ "$FLAVOR" == enthusiast ]]; then
+    SENSORS_SOURCES+=("$HERE/agent/smc-sensors.c" -DSMC_SENSORS -framework IOKit -framework CoreFoundation)
+fi
+xcrun --sdk macosx clang -isysroot "$(xcrun --sdk macosx --show-sdk-path)" -O2 -Wall -Werror -arch arm64 -arch x86_64 \
+    -mmacosx-version-min="$MACOSX_DEPLOYMENT_TARGET" \
+    -o "$SUPPORT/macmulator-sensors-agent" $SENSORS_SOURCES
+codesign --sign "${MACMULATOR_APPLICATION_IDENTITY:--}" --force --identifier "$PACKAGE_ID.sensors" --options runtime \
+    "${TIMESTAMP[@]}" "$SUPPORT/macmulator-sensors-agent"
+cp "$HERE/agent/$PACKAGE_ID.sensors.plist" "$ROOT/Library/LaunchDaemons/"
+install -m 755 "$HERE/agent/macmulator-sensors" "$ROOT/usr/local/bin/macmulator-sensors"
+# swift_app <app bundle> <module> <folder>: an app of <folder>/*.swift and the code shared by the apps, for both
+# architectures, with the Info.plist and the localizations of the folder
+SWIFT_FLAGS=()
+if [[ "$FLAVOR" == enthusiast ]]; then
+    SWIFT_FLAGS=(-D ENTHUSIAST)
+fi
+swift_app() {
+    local app="$1" executable="${${1:t}%.app}"
+    mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+    for arch in $ARCHS; do
+        xcrun --sdk macosx swiftc -sdk "$SDKROOT" -O -warnings-as-errors "${SWIFT_FLAGS[@]}" -module-name "$2" \
+            -target "$arch-apple-macos$MACOSX_DEPLOYMENT_TARGET" -o "$BUILD/$2-$arch" "$HERE/$3"/*.swift "$HERE"/shared/*.swift
+    done
+    lipo -create "$BUILD/$2"-${^ARCHS} -output "$app/Contents/MacOS/$executable"
+    sed "s/__PACKAGE_VERSION__/$PACKAGE_VERSION/g" "$HERE/$3/Info.plist" > "$app/Contents/Info.plist"
+    cp -R "$HERE/$3"/*.lproj "$app/Contents/Resources/"
+}
+sign_app() {
+    codesign --sign "${MACMULATOR_APPLICATION_IDENTITY:--}" --force --options runtime "${TIMESTAMP[@]}" "$1"
+}
+# Shows the battery of the Mac in the menu bar
+BATTERY_APP="$SUPPORT/MacMulator Battery.app"
+swift_app "$BATTERY_APP" MacMulatorBattery battery
+sign_app "$BATTERY_APP"
+cp "$HERE/battery/$PACKAGE_ID.battery.plist" "$ROOT/Library/LaunchAgents/"
+# Shows the temperatures and the fans of the Mac in the menu bar, which only the Enthusiast flavor sends
+if [[ "$FLAVOR" == enthusiast ]]; then
+    SENSORS_APP="$SUPPORT/MacMulator Sensors.app"
+    swift_app "$SENSORS_APP" MacMulatorSensors sensors
+    sign_app "$SENSORS_APP"
+    cp "$HERE/sensors/$PACKAGE_ID.sensorsmenu.plist" "$ROOT/Library/LaunchAgents/"
+fi
+# Shows again the items of the menu bar that the user hid. Its icon is the standard one of MacMulator, in both flavors, as
+# in Windows, with a wrench and a screwdriver (icon/make-icon.swift), compiled by actool as Xcode does for MacMulator
+TOOLS_APP="$ROOT/Applications/MacMulator Tools.app"
+mkdir -p "$ROOT/Applications"
+swift_app "$TOOLS_APP" MacMulatorTools tools
+xcrun --sdk macosx swiftc -O -warnings-as-errors -o "$BUILD/make-icon" "$HERE/icon/make-icon.swift"
+"$BUILD/make-icon" "$HERE/../../Resources/Originals/Icon/icon/MacMulator.icon" "$BUILD/AppIcon.icon"
+logged "$BUILD/actool.log" xcrun actool "$BUILD/AppIcon.icon" --compile "$TOOLS_APP/Contents/Resources" --app-icon AppIcon \
+    --platform macosx --minimum-deployment-target "$MACOSX_DEPLOYMENT_TARGET" \
+    --output-partial-info-plist "$BUILD/AppIcon-partial.plist"
+sign_app "$TOOLS_APP"
+
+# The App Store flavor embeds these tools: nothing in them may know of a kernel extension
+if [[ "$FLAVOR" != enthusiast ]] && LC_ALL=C /usr/bin/grep -raqE "SMCMacMulator" "$ROOT"; then
+    echo "error: MacMulator Tools for macOS use a kernel extension without the enthusiast flavor" >&2
+    exit 1
+fi
 
 SIGN=()
 if [[ -n "${MACMULATOR_INSTALLER_IDENTITY:-}" ]]; then
@@ -257,7 +327,19 @@ product() {
     productbuild --quiet --distribution "$BUILD/Distribution.xml" --package-path "$BUILD" "${SIGN[@]}" "$4"
 }
 
-pkgbuild --quiet --root "$ROOT" --scripts "$HERE/scripts" --identifier "$PACKAGE_ID" --version "$PACKAGE_VERSION" \
+# By default Installer updates an app wherever it finds it, and keeps a newer one: launchd starts MacMulator Battery
+# and MacMulator Sensors from here, and MacMulator Tools.app starts them: they have to be of the same version as the
+# other tools
+pkgbuild --quiet --analyze --root "$ROOT" "$BUILD/components.plist"
+# One component for each app
+i=0
+while plutil -extract $i.RootRelativeBundlePath raw "$BUILD/components.plist" >/dev/null 2>&1; do
+    plutil -replace $i.BundleIsRelocatable -bool NO "$BUILD/components.plist"
+    plutil -replace $i.BundleIsVersionChecked -bool NO "$BUILD/components.plist"
+    i=$((i + 1))
+done
+pkgbuild --quiet --root "$ROOT" --component-plist "$BUILD/components.plist" --scripts "$HERE/scripts" \
+    --identifier "$PACKAGE_ID" --version "$PACKAGE_VERSION" \
     --install-location / "$BUILD/tools.pkg"
 product "MacMulator Tools" "$PACKAGE_ID" "$BUILD/tools.pkg" "$STAGE/Install.pkg"
 
@@ -275,6 +357,8 @@ cp "$STAGE/VERSION" "$OUT/VERSION"
 
 # HFS+ keeps the volume name. Raw, as Apple VMs attach images as USB drives, and 16 MB:
 # Virtualization rejects some images of a few MB ("The disk image format is not recognized")
+# A run that stopped halfway leaves it, and hdiutil does not overwrite it
+rm -f "$BUILD/disc.cdr"
 hdiutil create -quiet -size 16m -fs HFS+ -volname "MacMulator Tools" -srcfolder "$STAGE" -format UDTO -o "$BUILD/disc"
 mv "$BUILD/disc.cdr" "$OUT/macmulator-tools-macos.img"
 # AppDelegate.installToolsMenuBarClicked expects macmulator-tools-macos.img inside the zip

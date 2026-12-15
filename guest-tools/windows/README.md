@@ -1,8 +1,11 @@
 # MacMulator Tools for Windows
 
 Windows installer for the drivers and agents that a Windows guest needs under MacMulator's QEMU VMs:
-virtio drivers, the SPICE agent (clipboard, display resolution), the SPICE WebDAV daemon (shared folders)
-and the QEMU guest agent.
+virtio drivers, the SPICE agent (clipboard, display resolution), the SPICE WebDAV daemon (shared folders),
+the QEMU guest agent and, in Windows 10 and later, the battery and the sensors of the Mac (`sensors/`, see
+`docs/host-sensors.md`): the MacMulator Sensors service, the `macmulator-sensors` command, MacMulator Tray, which
+shows them in the notification area, and MacMulator Tools, in the Start menu, which shows again the icons that the user
+hid.
 
 It's built from UTM Guest Tools, with one change that matters: **the virtio GPU driver is the standard
 display-only `viogpudo` of Fedora's virtio-win**, with its VioGpu Resolution Service, instead of UTM's build,
@@ -13,17 +16,18 @@ MacMulator attaches it to a running Windows VM with **VM → Install MacMulator 
 
 ## Build
 
-Requires Homebrew's `makensis` and `sevenzip`:
+Requires Homebrew's `makensis`, `sevenzip` and `zig` (the C compiler of the sensors, for x86, x64 and ARM64), and Xcode,
+whose `actool` compiles the icon of MacMulator Tools, the one of MacMulator with a wrench and a screwdriver, as for macOS:
 
 ```sh
-brew install makensis sevenzip
+brew install makensis sevenzip zig
 ./build.sh [--update-setup-disc] [version] [build number]
 ```
 
 The script downloads UTM Guest Tools and Fedora's virtio-win at pinned versions, checks their SHA-256, takes
 the binaries from UTM's, replaces its virtio GPU driver with virtio-win's, and produces in `build/out/`:
 
-- `macmulator-tools-<version>.exe`: the installer
+- `install-macmulator-tools-<version>.exe`: the installer
 - `macmulator-tools.iso`: the installer, its license and this README, for attaching to a VM
 - `windows-11-drivers.iso.zip`: the Windows 11 setup disc, attached to new Windows 11 VMs. It holds
   `setup/Autounattend.xml` (OEM information, hibernation off) and the drivers Windows Setup loads, such as the
@@ -51,6 +55,7 @@ virtio GPU driver, from Fedora's virtio-win 0.1.302 (`virtio-win-0.1.302.iso`):
 | SPICE WebDAV daemon (spice-webdavd) | GPL-2.0-or-later |
 | QEMU guest agent | GPL-2.0-only |
 | Microsoft Visual C++ Redistributable (ARM64) | Microsoft redistributable license |
+| MacMulator Sensors, `macmulator-sensors`, MacMulator Tray (`sensors/`, built from source) | as MacMulator |
 
 The sources of the GPL components are available from their projects (spice-space.org, qemu.org) and from UTM.
 

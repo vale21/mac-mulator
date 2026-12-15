@@ -17,6 +17,10 @@
 #   - services are managed with sc.exe instead of the SimpleSC plugin
 #   - the oVirt variant and the duplicate guest agent install, pointing to
 #     a path missing from the payload, are removed
+#   - Windows 10 and later get the battery and the sensors of the Mac
+#     (sensors/): the MacMulator Sensors service, macmulator-sensors.exe and
+#     the MacMulator Tray app, started at logon, and MacMulator Tools, in the
+#     Start menu, to show again the icons of the tray that the user hid
 #
 # Copyright (c) 2012-2017 Red Hat, Inc
 # Copyright (c) 2017 Lev Veyde <lveyde@redhat.com>
@@ -76,7 +80,7 @@ SetCompressor /SOLID lzma
 
 Name "${NAME}"
 Caption "${NAME} Installer"
-OutFile "${FILENAME}-${FILENAME_VERSION}.exe"
+OutFile "install-${FILENAME}-${FILENAME_VERSION}.exe"
 VIProductVersion "${FILE_VERSION}"
 VIFileVersion "${FILE_VERSION}"
 VIAddVersionKey "ProductName" "${NAME}"
@@ -276,6 +280,10 @@ Section "install"
   Call InstallGuestAgent
   Call InstallVdAgentService
 
+  ${If} ${AtLeastWin10}
+    Call InstallSensors
+  ${EndIf}
+
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${REGKEYNAME}" \
                  "DisplayName" "${NAME} ${DISPLAYED_VERSION}"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${REGKEYNAME}" \
@@ -301,6 +309,7 @@ SectionEnd
 Section "Uninstall"
   Call un.StopServices
   Call un.UninstallServices
+  Call un.UninstallSensors
   Call un.UninstallSpiceWebdavd
   Call un.UninstallGuestAgent
 
@@ -448,6 +457,9 @@ Function ${un}StopServices
 
   push "vgpusrv"
   Call ${un}StopService
+
+  push "MacMulatorSensors"
+  Call ${un}StopService
 FunctionEnd
 !macroend
 
@@ -472,6 +484,9 @@ Function un.UninstallServices
   Call un.UninstallService
 
   push "vgpusrv"
+  Call un.UninstallService
+
+  push "MacMulatorSensors"
   Call un.UninstallService
 FunctionEnd
 
@@ -521,6 +536,93 @@ Function InstallVdAgentService
   push $0
   push "vdservice"
   Call InstallService
+FunctionEnd
+
+!macro StopTray
+  # They hold their executables, and show the version that is going away
+  nsExec::ExecToLog 'taskkill.exe /F /IM macmulator-tray.exe'
+  Pop $0
+  nsExec::ExecToLog 'taskkill.exe /F /IM "MacMulator Tools.exe"'
+  Pop $0
+!macroend
+
+Function InstallSensors
+  !insertmacro StopTray
+
+  SetOutPath "$INSTDIR\Sensors"
+  ${If} ${IsNativeARM64}
+    File "bin\sensors_arm64\macmulator-sensors-service.exe"
+    File "bin\sensors_arm64\macmulator-sensors.exe"
+    File "bin\sensors_arm64\macmulator-tray.exe"
+    File "bin\sensors_arm64\MacMulator Tools.exe"
+  ${ElseIf} ${IsNativeAMD64}
+    File "bin\sensors_x64\macmulator-sensors-service.exe"
+    File "bin\sensors_x64\macmulator-sensors.exe"
+    File "bin\sensors_x64\macmulator-tray.exe"
+    File "bin\sensors_x64\MacMulator Tools.exe"
+  ${Else}
+    File "bin\sensors_x86\macmulator-sensors-service.exe"
+    File "bin\sensors_x86\macmulator-sensors.exe"
+    File "bin\sensors_x86\macmulator-tray.exe"
+    File "bin\sensors_x86\MacMulator Tools.exe"
+  ${EndIf}
+  # On the PATH, as /usr/local/bin/macmulator-sensors in Linux. The Windows folder is not redirected for 32 bit programs
+  CopyFiles /SILENT "$INSTDIR\Sensors\macmulator-sensors.exe" "$WINDIR\macmulator-sensors.exe"
+
+  push "MacMulator Sensors"
+  push "$INSTDIR\Sensors\macmulator-sensors-service.exe"
+  push "MacMulatorSensors"
+  Call InstallService
+  nsExec::ExecToLog 'sc.exe description MacMulatorSensors "Receives the battery and the sensors of the Mac that runs this VM from MacMulator."'
+  Pop $0
+  # Started again if it fails, also when it ends with an error instead of crashing
+  nsExec::ExecToLog 'sc.exe failure MacMulatorSensors reset= 86400 actions= restart/2000/restart/5000/restart/10000'
+  Pop $0
+  nsExec::ExecToLog 'sc.exe failureflag MacMulatorSensors 1'
+  Pop $0
+  # The default security of services, and the interactive users may start it (RP), not stop it nor change it: MacMulator
+  # Tray starts it when the snapshots stop and it is stopped
+  nsExec::ExecToLog 'sc.exe sdset MacMulatorSensors D:(A;;CCLCSWRPWPDTLOCRRC;;;SY)(A;;CCDCLCSWRPWPDTLOCRSDRCWDWO;;;BA)(A;;CCLCSWRPLOCRRC;;;IU)(A;;CCLCSWLOCRRC;;;SU)S:(AU;FA;CCDCLCSWRPWPDTLOCRSDRCWDWO;;;WD)'
+  Pop $0
+
+  # In the 64 bit registry, where the tray app is
+  ${If} ${IsWow64}
+    SetRegView 64
+  ${EndIf}
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Run" "MacMulatorTray" '"$INSTDIR\Sensors\macmulator-tray.exe"'
+  SetRegView 32
+
+  # Shows again the icons that the user hid
+  SetShellVarContext all
+  CreateShortCut "$SMPROGRAMS\MacMulator Tools.lnk" "$INSTDIR\Sensors\MacMulator Tools.exe"
+  SetShellVarContext current
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${REGKEYNAME}" "DisplayIcon" "$INSTDIR\Sensors\MacMulator Tools.exe"
+
+  # Started by Explorer, so that it runs as the user and not elevated as the installer
+  Exec '"$WINDIR\explorer.exe" "$INSTDIR\Sensors\macmulator-tray.exe"'
+FunctionEnd
+
+Function un.UninstallSensors
+  !insertmacro StopTray
+
+  ${If} ${IsWow64}
+    SetRegView 64
+  ${EndIf}
+  DeleteRegValue HKLM "Software\Microsoft\Windows\CurrentVersion\Run" "MacMulatorTray"
+  SetRegView 32
+
+  SetShellVarContext all
+  Delete "$SMPROGRAMS\MacMulator Tools.lnk"
+  # The last snapshot, in %ProgramData%\MacMulator Tools
+  RMDir /r "$APPDATA\MacMulator Tools"
+  SetShellVarContext current
+
+  Delete /rebootok "$WINDIR\macmulator-sensors.exe"
+  Delete /rebootok "$INSTDIR\Sensors\macmulator-sensors-service.exe"
+  Delete /rebootok "$INSTDIR\Sensors\macmulator-sensors.exe"
+  Delete /rebootok "$INSTDIR\Sensors\macmulator-tray.exe"
+  Delete /rebootok "$INSTDIR\Sensors\MacMulator Tools.exe"
+  RMDir /rebootok "$INSTDIR\Sensors"
 FunctionEnd
 
 Function InstallSpiceWebdavd

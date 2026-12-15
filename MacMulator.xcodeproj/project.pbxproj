@@ -40,6 +40,10 @@
 		3B26A3CC28D5F9A300ED336B /* VirtualizationFrameworkMacOSSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26A3CB28D5F9A300ED336B /* VirtualizationFrameworkMacOSSupport.swift */; };
 		3B26D5A330CBEF5A000AC020 /* VmDefaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26D5A230CBEF5A000AC020 /* VmDefaults.swift */; };
 		3B26D5A430CBEF5A000AC020 /* VmDefaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26D5A230CBEF5A000AC020 /* VmDefaults.swift */; };
+		3B26D5A730CFFBBE000AC020 /* HostSensorsPublisher+Virtualization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26D5A630CFFBBE000AC020 /* HostSensorsPublisher+Virtualization.swift */; };
+		3B26D5A830CFFBBE000AC020 /* HostSensorsPublisher+Virtualization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26D5A630CFFBBE000AC020 /* HostSensorsPublisher+Virtualization.swift */; };
+		3B26D5AA30CFFBC3000AC020 /* HostSensorsPublisher+Qemu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26D5A930CFFBC3000AC020 /* HostSensorsPublisher+Qemu.swift */; };
+		3B26D5AB30CFFBC3000AC020 /* HostSensorsPublisher+Qemu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26D5A930CFFBC3000AC020 /* HostSensorsPublisher+Qemu.swift */; };
 		3B2E0F6D30ADDFC80032F2CF /* VmnetNetwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2E0F6C30ADDFC80032F2CF /* VmnetNetwork.swift */; };
 		3B2E0F6E30ADDFC80032F2CF /* VmnetNetwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2E0F6C30ADDFC80032F2CF /* VmnetNetwork.swift */; };
 		3B2E0F7030ADE0340032F2CF /* ManageVmnetNetworksViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2E0F6F30ADE0340032F2CF /* ManageVmnetNetworksViewController.swift */; };
@@ -246,7 +250,6 @@
 		3BFB2B773078F067005A4B51 /* MacMulator.icon in Resources */ = {isa = PBXBuildFile; fileRef = 3B57F5B72E01D2C400B68CE7 /* MacMulator.icon */; };
 		3BFB2B783078F067005A4B51 /* EFI_VARS_ARM.fd in Resources */ = {isa = PBXBuildFile; fileRef = 3BC4761E2CE4A77A00AEC13A /* EFI_VARS_ARM.fd */; };
 		3BFB2B7A3078F067005A4B51 /* EFI_ARM.fd in Resources */ = {isa = PBXBuildFile; fileRef = 3BC4761C2CE4A71D00AEC13A /* EFI_ARM.fd */; };
-		3BFB2B7B3078F067005A4B51 /* OPENCORE.zip in Resources */ = {isa = PBXBuildFile; fileRef = 3BDB19072CDE5F5100B8D3A6 /* OPENCORE.zip */; };
 		3BFB2B7C3078F067005A4B51 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3BBB473725CABDCB00A4DBA7 /* Assets.xcassets */; };
 		3BFB2B7D3078F067005A4B51 /* parallels_template in Resources */ = {isa = PBXBuildFile; fileRef = 3B7F3C2329326F9900F1396D /* parallels_template */; };
 		3BFB2B7E3078F067005A4B51 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 3BA6C6E12DA32AE80067415E /* Main.storyboard */; };
@@ -258,6 +261,14 @@
 		3BFD6AA6289BD34400378325 /* NetworkMappingsTableCells.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BFD6AA5289BD34400378325 /* NetworkMappingsTableCells.swift */; };
 		3BFDBF0625C15FD800A1442F /* VirtualMachineViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BFDBF0525C15FD800A1442F /* VirtualMachineViewController.swift */; };
 		3BFF48DF26C2D2AD0093408E /* UtilsTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BFF48DE26C2D2AD0093408E /* UtilsTest.swift */; };
+		B1A5E0020000000000000001 /* HostSensors.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A5E0010000000000000001 /* HostSensors.swift */; };
+		B1A5E0020000000000000002 /* AppleSMCReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A5E0010000000000000002 /* AppleSMCReader.swift */; };
+		B1A5E0020000000000000003 /* HostSensorsPublisher.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A5E0010000000000000003 /* HostSensorsPublisher.swift */; };
+		B1A5E0030000000000000001 /* HostSensors.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A5E0010000000000000001 /* HostSensors.swift */; };
+		B1A5E0030000000000000002 /* AppleSMCReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A5E0010000000000000002 /* AppleSMCReader.swift */; };
+		B1A5E0030000000000000003 /* HostSensorsPublisher.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A5E0010000000000000003 /* HostSensorsPublisher.swift */; };
+		C7D3E1020000000000000001 /* HIDTemperatureReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7D3E1010000000000000001 /* HIDTemperatureReader.swift */; };
+		C7D3E1030000000000000001 /* HIDTemperatureReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7D3E1010000000000000001 /* HIDTemperatureReader.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -296,7 +307,9 @@
 		3B25EBB930AB767A00028C39 /* ImportDriveViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportDriveViewController.swift; sourceTree = "<group>"; };
 		3B25EBBF30AC484A00028C39 /* DiskImageConverter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiskImageConverter.swift; sourceTree = "<group>"; };
 		3B26A3CB28D5F9A300ED336B /* VirtualizationFrameworkMacOSSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VirtualizationFrameworkMacOSSupport.swift; sourceTree = "<group>"; };
-		3B26D5A230CBEF5A000AC020 /* VmDefaults.swift */ = {isa = PBXFileReference; path = VmDefaults.swift; sourceTree = "<group>"; };
+		3B26D5A230CBEF5A000AC020 /* VmDefaults.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VmDefaults.swift; sourceTree = "<group>"; };
+		3B26D5A630CFFBBE000AC020 /* HostSensorsPublisher+Virtualization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HostSensorsPublisher+Virtualization.swift"; sourceTree = "<group>"; };
+		3B26D5A930CFFBC3000AC020 /* HostSensorsPublisher+Qemu.swift */ = {isa = PBXFileReference; path = "HostSensorsPublisher+Qemu.swift"; sourceTree = "<group>"; };
 		3B2E0F6C30ADDFC80032F2CF /* VmnetNetwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VmnetNetwork.swift; sourceTree = "<group>"; };
 		3B2E0F6F30ADE0340032F2CF /* ManageVmnetNetworksViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManageVmnetNetworksViewController.swift; sourceTree = "<group>"; };
 		3B2E0F7230ADE0470032F2CF /* EditVmnetNetworkViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditVmnetNetworkViewController.swift; sourceTree = "<group>"; };
@@ -413,6 +426,10 @@
 		3BFDBF0525C15FD800A1442F /* VirtualMachineViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VirtualMachineViewController.swift; sourceTree = "<group>"; };
 		3BFF48DE26C2D2AD0093408E /* UtilsTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UtilsTest.swift; sourceTree = "<group>"; };
 		3BFF48E226C2D4AF0093408E /* MacMulatorTests-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "MacMulatorTests-Bridging-Header.h"; sourceTree = "<group>"; };
+		B1A5E0010000000000000001 /* HostSensors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostSensors.swift; sourceTree = "<group>"; };
+		B1A5E0010000000000000002 /* AppleSMCReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSMCReader.swift; sourceTree = "<group>"; };
+		B1A5E0010000000000000003 /* HostSensorsPublisher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostSensorsPublisher.swift; sourceTree = "<group>"; };
+		C7D3E1010000000000000001 /* HIDTemperatureReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HIDTemperatureReader.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -471,6 +488,17 @@
 				3B25EBB230AB603900028C39 /* SHA512Crypt.swift */,
 			);
 			path = CloudInit;
+			sourceTree = "<group>";
+		};
+		3B26D5A530CFFAE7000AC020 /* HostSensors */ = {
+			isa = PBXGroup;
+			children = (
+				B1A5E0010000000000000001 /* HostSensors.swift */,
+				B1A5E0010000000000000002 /* AppleSMCReader.swift */,
+				C7D3E1010000000000000001 /* HIDTemperatureReader.swift */,
+				B1A5E0010000000000000003 /* HostSensorsPublisher.swift */,
+			);
+			path = HostSensors;
 			sourceTree = "<group>";
 		};
 		3B2E6667309A07FD0033552E /* SerialConsole */ = {
@@ -539,6 +567,7 @@
 				3B25EBB830AB61F800028C39 /* CloudInit */,
 				3B59CBAE30B7233800EF86EC /* Preferences */,
 				3B59CBB530B9920E00EF86EC /* Networking */,
+				3B26D5A530CFFAE7000AC020 /* HostSensors */,
 			);
 			path = MacMulator;
 			sourceTree = "<group>";
@@ -591,6 +620,7 @@
 				3BB2A73D2AF68E250043D9B1 /* VirtualizationFrameworkPauseResumeVMViewController.swift */,
 				3B095905295C8B2E006166AB /* VirtualizationFrameworkSupport.swift */,
 				3B1BDFC4280804A000E353CE /* VirtualMachineContainerViewController.swift */,
+				3B26D5A630CFFBBE000AC020 /* HostSensorsPublisher+Virtualization.swift */,
 			);
 			path = Virtualization;
 			sourceTree = "<group>";
@@ -622,6 +652,7 @@
 				3B246AF930738AB700EA2B5C /* QemuSpiceViewerViewController.swift */,
 				3BE52D9D30BDB4840085175B /* SpiceSharedFolders.swift */,
 				3BBD5EB230C01A01008A88A5 /* QemuGuestAgent.swift */,
+				3B26D5A930CFFBC3000AC020 /* HostSensorsPublisher+Qemu.swift */,
 			);
 			path = Qemu;
 			sourceTree = "<group>";
@@ -899,7 +930,6 @@
 				3BFB2B773078F067005A4B51 /* MacMulator.icon in Resources */,
 				3BFB2B783078F067005A4B51 /* EFI_VARS_ARM.fd in Resources */,
 				3BFB2B7A3078F067005A4B51 /* EFI_ARM.fd in Resources */,
-				3BFB2B7B3078F067005A4B51 /* OPENCORE.zip in Resources */,
 				3BFB2B7C3078F067005A4B51 /* Assets.xcassets in Resources */,
 				3BFB2B7D3078F067005A4B51 /* parallels_template in Resources */,
 				3BFB2B7E3078F067005A4B51 /* Main.storyboard in Resources */,
@@ -1035,6 +1065,7 @@
 				3BD7455025E7AC85005ECECB /* DriveInfoViewController.swift in Sources */,
 				3B25EBB430AB603900028C39 /* SHA512Crypt.swift in Sources */,
 				3B9D7C5E280480E400C9510B /* MacOSVirtualMachineConfigurationHelper.swift in Sources */,
+				3B26D5AB30CFFBC3000AC020 /* HostSensorsPublisher+Qemu.swift in Sources */,
 				3B0327B92E52264E00AB6F84 /* EditVMViewControllerNetworkVF.swift in Sources */,
 				3B3FC24C308CF02100BE0317 /* ProvisioningInformation.swift in Sources */,
 				3BC81761309501F30025C20B /* TerminalSessionWindowController.swift in Sources */,
@@ -1062,6 +1093,9 @@
 				3B7C1BFE25D697E800DF30E2 /* EditVMViewControllerAdvanced.swift in Sources */,
 				3B246AFA30738ACE00EA2B5C /* QemuSpiceViewerViewController.swift in Sources */,
 				3B18445D25E4F86A00CDAA20 /* MacMulatorConstants.swift in Sources */,
+				B1A5E0020000000000000002 /* AppleSMCReader.swift in Sources */,
+				C7D3E1020000000000000001 /* HIDTemperatureReader.swift in Sources */,
+				B1A5E0020000000000000001 /* HostSensors.swift in Sources */,
 				3B03B07D284A4FCE002D465F /* PortMapping.swift in Sources */,
 				3B25EBB130AB603800028C39 /* ISO9660Image.swift in Sources */,
 				3B477A9525D69525008685BE /* EditVMViewController.swift in Sources */,
@@ -1085,9 +1119,11 @@
 				3B9B19E625C2C0B400AF3438 /* VirtualMachineTableCellView.swift in Sources */,
 				3BBD5EB330C01A01008A88A5 /* QemuGuestAgent.swift in Sources */,
 				3B095906295C8B2E006166AB /* VirtualizationFrameworkSupport.swift in Sources */,
+				B1A5E0020000000000000003 /* HostSensorsPublisher.swift in Sources */,
 				3BB2A73E2AF68E260043D9B1 /* VirtualizationFrameworkPauseResumeVMViewController.swift in Sources */,
 				3BB10094266F52D8005D0E44 /* QemuMonitor.swift in Sources */,
 				3BBB471F25CABDAE00A4DBA7 /* Shell.swift in Sources */,
+				3B26D5A730CFFBBE000AC020 /* HostSensorsPublisher+Virtualization.swift in Sources */,
 				3BBB474325CABDD000A4DBA7 /* VirtualDrive.swift in Sources */,
 				3B3FC248308CEA5E00BE0317 /* ProvisioningOptionsViewController.swift in Sources */,
 				3B39B8CF25C86A31004B9CBC /* MainWindowController.swift in Sources */,
@@ -1154,6 +1190,7 @@
 				3BFB2B413078F067005A4B51 /* DriveInfoViewController.swift in Sources */,
 				3B25EBB330AB603900028C39 /* SHA512Crypt.swift in Sources */,
 				3BFB2B423078F067005A4B51 /* MacOSVirtualMachineConfigurationHelper.swift in Sources */,
+				3B26D5AA30CFFBC3000AC020 /* HostSensorsPublisher+Qemu.swift in Sources */,
 				3BFB2B433078F067005A4B51 /* EditVMViewControllerNetworkVF.swift in Sources */,
 				3B3FC24B308CF02100BE0317 /* ProvisioningInformation.swift in Sources */,
 				3BC81762309501F30025C20B /* TerminalSessionWindowController.swift in Sources */,
@@ -1181,6 +1218,9 @@
 				3BFB2B4E3078F067005A4B51 /* EditVMViewControllerAdvanced.swift in Sources */,
 				3BFB2B4F3078F067005A4B51 /* QemuSpiceViewerViewController.swift in Sources */,
 				3BFB2B503078F067005A4B51 /* MacMulatorConstants.swift in Sources */,
+				B1A5E0030000000000000002 /* AppleSMCReader.swift in Sources */,
+				C7D3E1030000000000000001 /* HIDTemperatureReader.swift in Sources */,
+				B1A5E0030000000000000001 /* HostSensors.swift in Sources */,
 				3BFB2B513078F067005A4B51 /* PortMapping.swift in Sources */,
 				3B25EBB030AB603800028C39 /* ISO9660Image.swift in Sources */,
 				3BFB2B523078F067005A4B51 /* EditVMViewController.swift in Sources */,
@@ -1204,9 +1244,11 @@
 				3BFB2B5E3078F067005A4B51 /* VirtualMachineTableCellView.swift in Sources */,
 				3BBD5EB430C01A01008A88A5 /* QemuGuestAgent.swift in Sources */,
 				3BFB2B5F3078F067005A4B51 /* VirtualizationFrameworkSupport.swift in Sources */,
+				B1A5E0030000000000000003 /* HostSensorsPublisher.swift in Sources */,
 				3BFB2B603078F067005A4B51 /* VirtualizationFrameworkPauseResumeVMViewController.swift in Sources */,
 				3BFB2B613078F067005A4B51 /* QemuMonitor.swift in Sources */,
 				3BFB2B623078F067005A4B51 /* Shell.swift in Sources */,
+				3B26D5A830CFFBBE000AC020 /* HostSensorsPublisher+Virtualization.swift in Sources */,
 				3BFB2B633078F067005A4B51 /* VirtualDrive.swift in Sources */,
 				3B3FC249308CEA5E00BE0317 /* ProvisioningOptionsViewController.swift in Sources */,
 				3BFB2B643078F067005A4B51 /* MainWindowController.swift in Sources */,

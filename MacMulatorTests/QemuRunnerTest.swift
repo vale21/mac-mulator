@@ -240,9 +240,74 @@ class QemuRunnerTest: XCTestCase {
 
         XCTAssertEqual(["unix:" + QemuUtils.serialSocketPath(forVMAt: vm.path) + ",server=on,wait=off"], values(of: "-serial", in: arguments))
         XCTAssertEqual(["unix:" + QemuUtils.qmpSocketPath(forVMAt: vm.path) + ",server=on,wait=off"], values(of: "-qmp", in: arguments))
-        XCTAssertEqual(["socket,id=qga0,path=" + QemuUtils.guestAgentSocketPath(forVMAt: vm.path) + ",server=on,wait=off"], values(of: "-chardev", in: arguments))
-        XCTAssertTrue(values(of: "-device", in: arguments).contains("virtio-serial-pci"))
+        XCTAssertEqual([
+            "socket,id=qga0,path=" + QemuUtils.guestAgentSocketPath(forVMAt: vm.path) + ",server=on,wait=off",
+            "socket,id=sensors0,path=" + QemuUtils.hostSensorsSocketPath(forVMAt: vm.path) + ",server=on,wait=off",
+        ], values(of: "-chardev", in: arguments))
+        XCTAssertEqual(1, values(of: "-device", in: arguments).filter { $0 == "virtio-serial-pci" }.count)
         XCTAssertTrue(values(of: "-device", in: arguments).contains("virtserialport,chardev=qga0,name=org.qemu.guest_agent.0"))
+        XCTAssertTrue(values(of: "-device", in: arguments).contains("virtserialport,chardev=sensors0,name=macmulator.sensors"))
+    }
+
+    func testLinuxHasNoSensorsPortWhenTheSharingIsOff() throws {
+        UserDefaults.standard.set(false, forKey: MacMulatorConstants.PREFERENCE_KEY_SHARE_HOST_SENSORS)
+        defer { UserDefaults.standard.removeObject(forKey: MacMulatorConstants.PREFERENCE_KEY_SHARE_HOST_SENSORS) }
+        let vm = makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_X64)
+
+        let arguments = try arguments(for: vm)
+
+        XCTAssertEqual(["socket,id=qga0,path=" + QemuUtils.guestAgentSocketPath(forVMAt: vm.path) + ",server=on,wait=off"], values(of: "-chardev", in: arguments))
+        XCTAssertFalse(values(of: "-device", in: arguments).contains { $0.contains("macmulator.sensors") })
+    }
+
+    func testIntelMacGuestGetsTheSensorsPortOnAnyNetwork() throws {
+        for networkMode in [QemuConstants.NETWORK_MODE_USER, QemuConstants.NETWORK_MODE_VMNET, QemuConstants.NETWORK_MODE_BRIDGED] {
+            let vm = makeVirtualMachine(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_SEQUOIA, architecture: QemuConstants.ARCH_X64)
+            vm.networkMode = networkMode
+            vm.macAddress = "52:54:00:12:34:56"
+
+            let arguments = try arguments(for: vm)
+
+            XCTAssertTrue(values(of: "-chardev", in: arguments).contains("socket,id=sensors0,path=" + QemuUtils.hostSensorsSocketPath(forVMAt: vm.path) + ",server=on,wait=off"), networkMode)
+            XCTAssertTrue(values(of: "-device", in: arguments).contains("virtserialport,chardev=sensors0,name=macmulator.sensors"), networkMode)
+            XCTAssertEqual(1, values(of: "-device", in: arguments).filter { $0 == "virtio-serial-pci" }.count, networkMode)
+            XCTAssertTrue(Utils.isMacMulatorToolsSupported(vm), networkMode)
+        }
+    }
+
+    func testWindowsGetsTheSensorsPort() throws {
+        for architecture in [QemuConstants.ARCH_X64, QemuConstants.ARCH_ARM64] {
+            let vm = makeVirtualMachine(os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_11, architecture: architecture)
+
+            let arguments = try arguments(for: vm)
+
+            XCTAssertTrue(values(of: "-chardev", in: arguments).contains("socket,id=sensors0,path=" + QemuUtils.hostSensorsSocketPath(forVMAt: vm.path) + ",server=on,wait=off"), architecture)
+            XCTAssertTrue(values(of: "-device", in: arguments).contains("virtserialport,chardev=sensors0,name=macmulator.sensors"), architecture)
+            XCTAssertEqual(1, values(of: "-device", in: arguments).filter { $0 == "virtio-serial-pci" }.count, architecture)
+        }
+    }
+
+    func testSensorsPortNameFitsInTheDeviceNamesOfMacOS() {
+        // devfs refuses longer names, and the port has no device in the guest
+        XCTAssertLessThanOrEqual(("tty." + MacMulatorConstants.MACMULATOR_SENSORS_VIRTIO_PORT_NAME).utf8.count, 31)
+    }
+
+    func testIntelMacGuestsOlderThanBigSurHaveNoToolsNorSensors() throws {
+        let catalina = makeVirtualMachine(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_CATALINA, architecture: QemuConstants.ARCH_X64)
+        XCTAssertFalse(try arguments(for: catalina).contains { $0.contains("sensors0") })
+        XCTAssertFalse(Utils.isMacMulatorToolsSupported(catalina))
+        XCTAssertFalse(Utils.isHostSensorsSupported(catalina))
+
+        let bigSur = makeVirtualMachine(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_BIG_SUR, architecture: QemuConstants.ARCH_X64)
+        XCTAssertTrue(try values(of: "-device", in: arguments(for: bigSur)).contains("virtserialport,chardev=sensors0,name=macmulator.sensors"))
+        XCTAssertEqual(Utils.isUSBImageAttachSupported(bigSur), Utils.isMacMulatorToolsSupported(bigSur))
+    }
+
+    func testClassicMacGuestsHaveNoSensors() throws {
+        let vm = makeVirtualMachine(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_SYSTEM_7, architecture: QemuConstants.ARCH_68K)
+
+        XCTAssertFalse(try arguments(for: vm).contains { $0.contains("sensors0") })
+        XCTAssertFalse(Utils.isMacMulatorToolsSupported(vm))
     }
 
     func testWindows11UsesLocalTimeAndTpm() throws {
@@ -334,6 +399,16 @@ class QemuRunnerTest: XCTestCase {
         XCTAssertEqual(["tcg,thread=multi,tb-size=1024"], values(of: "-accel", in: arguments))
         XCTAssertTrue(values(of: "-device", in: arguments).contains("isa-applesmc,osk=ourhardworkbythesewordsguardedpleasedontsteal(c)AppleComputerInc"))
         XCTAssertTrue(values(of: "-fsdev", in: arguments).isEmpty)
+    }
+
+    func testIntelMacGuestWithVirtualSMCHasNoQemuSMC() throws {
+        for (subtype, hasQemuSMC) in [(QemuConstants.SUB_MAC_CATALINA, true), (QemuConstants.SUB_MAC_BIG_SUR, false), (QemuConstants.SUB_MAC_MONTEREY, false), (QemuConstants.SUB_MAC_SEQUOIA, false)] {
+            let vm = makeVirtualMachine(os: QemuConstants.OS_MAC, subtype: subtype, architecture: QemuConstants.ARCH_X64)
+
+            let arguments = try arguments(for: vm)
+
+            XCTAssertEqual(hasQemuSMC, values(of: "-device", in: arguments).contains { $0.hasPrefix("isa-applesmc") }, subtype)
+        }
     }
 
     func testHeadlessVMHasNoDisplay() throws {
@@ -638,8 +713,11 @@ class QemuRunnerTest: XCTestCase {
 
         let plain = makeVirtualMachine(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_CATALINA, architecture: QemuConstants.ARCH_X64)
         plain.enable3DAcceleration = false
+        // Also when the VM has virtio-gpu saved, as the older ones do
+        plain.videoDevice = QemuConstants.VGA_VIRTIO_GPU
         let plainArguments = try arguments(for: plain)
-        XCTAssertTrue(values(of: "-device", in: plainArguments).contains(QemuConstants.VGA_VIRTIO_GPU))
+        XCTAssertTrue(values(of: "-device", in: plainArguments).contains(QemuConstants.VGA_VIRTIO))
+        XCTAssertFalse(values(of: "-device", in: plainArguments).contains(QemuConstants.VGA_VIRTIO_GPU))
         XCTAssertEqual(["none"], values(of: "-vga", in: plainArguments))
     }
 

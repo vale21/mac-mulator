@@ -70,7 +70,10 @@ class RunningVMManagerViewController: NSViewController, NSWindowDelegate {
         let resolution = "\(Int(content.width))x\(Int(content.height))x32"
         let origin = isFullScreen ? "f;f" : "\(Int(window.origin.x));\(Int(window.origin.y))"
 
-        virtualMachine?.displayResolution = resolution
+        // An Intel macOS guest keeps the resolution that OpenCore gave it, whatever the size of the window
+        if let virtualMachine, Utils.isResolutionAllowed(resolution, by: virtualMachine) {
+            virtualMachine.displayResolution = resolution
+        }
         virtualMachine?.displayOrigin = origin
         virtualMachine?.writeToPlist()
     }

@@ -545,12 +545,44 @@ class Utils {
         return FileManager.default.fileExists(atPath: path, isDirectory: &isDir)
     }
 
+    /// Whether the macOS guests that run in Qemu (Intel, PowerPC and 68K) are supported: the Intel ones need OpenCore and
+    /// the key of the Apple SMC, which the App Store flavor does not have, and the others are left out for consistency.
+    #if ENTHUSIAST
+        static let QEMU_MAC_GUESTS_SUPPORTED = true
+    #else
+        static let QEMU_MAC_GUESTS_SUPPORTED = false
+    #endif
+
+    /// The guest systems that can be chosen for a VM, while `VmDefaults.guestOSProfiles` also describes the ones of existing VMs
+    static func getOfferedProfiles(qemuMacGuests: Bool = QEMU_MAC_GUESTS_SUPPORTED, hostArchitecture: String? = Utils.hostArchitecture()) -> [GuestOSProfile] {
+        VmDefaults.guestOSProfiles.filter { profile in
+            profile.os != QemuConstants.OS_MAC || qemuMacGuests ||
+                (hostArchitecture == QemuConstants.HOST_ARM64 && isMacVersionWithVirtualizationFramework(os: profile.os, subtype: profile.subtype))
+        }
+    }
+
+    /// The operating systems that can be chosen for a new VM or, when given, for an existing one
+    static func getOfferedVMTypes(for vm: VirtualMachine? = nil, qemuMacGuests: Bool = QEMU_MAC_GUESTS_SUPPORTED, hostArchitecture: String? = Utils.hostArchitecture()) -> [String] {
+        let offered = Set(getOfferedProfiles(qemuMacGuests: qemuMacGuests, hostArchitecture: hostArchitecture).map(\.os))
+        return [QemuConstants.OS_MAC, QemuConstants.OS_WIN, QemuConstants.OS_LINUX, QemuConstants.OS_OTHER].filter { os in
+            if os == QemuConstants.OS_MAC, !qemuMacGuests, let vm, isQemuVirtualMachine(vm) {
+                return false
+            }
+            return offered.contains(os)
+        }
+    }
+
+    /// Whether the VM is a macOS guest that needs Qemu, in a flavor that does not support it
+    static func isUnsupportedMacGuest(_ vm: VirtualMachine, qemuMacGuests: Bool = QEMU_MAC_GUESTS_SUPPORTED) -> Bool {
+        !qemuMacGuests && vm.os == QemuConstants.OS_MAC && isQemuVirtualMachine(vm)
+    }
+
     static func countSubTypes(_ os: String?) -> Int {
         if os == nil {
             return 1
         }
 
-        return VmDefaults.guestOSProfiles.filter { $0.os == os }.count
+        return getOfferedProfiles().filter { $0.os == os }.count
     }
 
     static func getSubType(_ os: String?, _ index: Int?) -> String {
@@ -558,7 +590,7 @@ class Utils {
             return QemuConstants.SUB_OTHER_GENERIC
         }
 
-        let profiles = VmDefaults.guestOSProfiles.filter { $0.os == os }
+        let profiles = getOfferedProfiles().filter { $0.os == os }
         return profiles.indices.contains(index) ? profiles[index].subtype : QemuConstants.SUB_OTHER_GENERIC
     }
 
@@ -587,10 +619,6 @@ class Utils {
         default:
             QemuConstants.SUB_MAC_GENERIC
         }
-    }
-
-    static func getIndexOfSubType(_ os: String, _ subtype: String) -> Int {
-        VmDefaults.guestOSProfiles.filter { $0.os == os }.firstIndex { $0.subtype == subtype } ?? 0
     }
 
     static func getIconForSubType(_ os: String, _ subtype: String?) -> String {
@@ -834,6 +862,55 @@ class Utils {
         resolutionWithDepth.replacingOccurrences(of: "x32", with: "")
     }
 
+    /// The resolutions that the UEFI firmware of Qemu VMs offers to OpenCore: with another one OpenCore, and so the guest,
+    /// gets 1280x800. Tried with virtio-vga and apple-gfx-pci
+    private static let FIRMWARE_RESOLUTIONS: Set<String> = [
+        "640x480", "800x600", "1024x600", "1024x768", "1280x720", "1280x768", "1280x800", "1280x1024", "1440x900",
+        "1600x1200", "1680x1050", "1920x1080", "1920x1200", "2560x1440",
+    ]
+
+    /// Whether an Intel macOS guest in Qemu, that only has the resolution that OpenCore gives it, can have this one. The
+    /// firmware only has some (FIRMWARE_RESOLUTIONS). Without paravirtualization the guest draws in an emulated VGA,
+    /// with a framebuffer of 8 MiB, and Qemu 11 with HVF on Intel aborts when it ends within a page of 4 KiB
+    /// ("do_hv_vm_protect: assertion failed: (!(size & ~page_mask))"): width x height x 4 bytes must fill whole pages.
+    /// Every resolution is supported by the other VMs.
+    static func isResolutionSupported(_ resolution: String, by vm: VirtualMachine) -> Bool {
+        guard QemuUtils.requiresOpenCore(vm), isQemuVirtualMachine(vm) else { return true }
+        guard let dims = parseDimensions(resolution), FIRMWARE_RESOLUTIONS.contains("\(dims.width)x\(dims.height)") else { return false }
+        if vm.enable3DAcceleration ?? true {
+            return true
+        }
+        let bytes = dims.width * dims.height * 4
+        return bytes <= 8 * 1024 * 1024 && bytes % 4096 == 0
+    }
+
+    /// Whether the resolution fits in the main screen of the Mac, which no VM may exceed
+    static func fitsMainScreen(_ resolution: String) -> Bool {
+        guard let dims = parseDimensions(resolution), let screen = parseDimensions(getMainScreenSize()) else { return false }
+        return dims.width <= screen.width && dims.height <= screen.height
+    }
+
+    /// Whether the VM may have the resolution: it fits in the main screen, and the VM supports it
+    static func isResolutionAllowed(_ resolution: String, by vm: VirtualMachine) -> Bool {
+        fitsMainScreen(resolution) && isResolutionSupported(resolution, by: vm)
+    }
+
+    /// The resolution of the VM if it is allowed, or else the largest allowed one that fits in it (the largest allowed
+    /// one at all if none fits)
+    static func allowedResolution(for vm: VirtualMachine) -> String {
+        if isResolutionAllowed(vm.displayResolution, by: vm) {
+            return vm.displayResolution
+        }
+        let current = parseDimensions(vm.displayResolution) ?? (width: Int.max, height: Int.max)
+        let allowed = QemuConstants.ALL_RESOLUTIONS.filter { isResolutionAllowed($0, by: vm) }.compactMap { resolution in
+            parseDimensions(resolution).map { (resolution: resolution, width: $0.width, height: $0.height) }
+        }
+        let largest: ([(resolution: String, width: Int, height: Int)]) -> String? = { candidates in
+            candidates.max { $0.width * $0.height < $1.width * $1.height }?.resolution
+        }
+        return largest(allowed.filter { $0.width <= current.width && $0.height <= current.height }) ?? largest(allowed) ?? vm.displayResolution
+    }
+
     static func getResolutionElements(_ resolutionWithDepth: String) -> [Int] {
         let stringElements: [Substring] = resolutionWithDepth.split(separator: "x")
         var ret: [Int] = []
@@ -888,10 +965,6 @@ class Utils {
 
     static func isMacKeyboardSupported(_ vm: VirtualMachine) -> Bool {
         vm.os == QemuConstants.OS_MAC && isMacVersionGreaterOrEqualThan(subtype: vm.subtype, target: QemuConstants.SUB_MAC_SONOMA)
-    }
-
-    static func isMacClipboardSharingSupported(_ vm: VirtualMachine) -> Bool {
-        vm.os == QemuConstants.OS_MAC && isMacVersionGreaterOrEqualThan(subtype: vm.subtype, target: QemuConstants.SUB_MAC_SEQUOIA)
     }
 
     static func isAsifSupported(_ vm: VirtualMachine) -> Bool {
@@ -1043,15 +1116,21 @@ class Utils {
         isQemuVirtualMachine(vm) && [QemuConstants.ARCH_X86, QemuConstants.ARCH_X64, QemuConstants.ARCH_ARM64, QemuConstants.ARCH_PPC, QemuConstants.ARCH_PPC64].contains(vm.architecture)
     }
 
+    /// Qemu VMs get the sensors of the Mac on a virtio serial port, which the MacMulator Tools of Linux, Windows and macOS read
+    static func isHostSensorsSupported(_ vm: VirtualMachine) -> Bool {
+        vm.qemuCommand == nil && ([QemuConstants.OS_LINUX, QemuConstants.OS_WIN].contains(vm.os) || isIntelMacGuestWithTools(vm)) && isGuestAgentSupported(vm) && HostSensorsPublisher.isEnabled
+    }
+
     static func isMacMulatorToolsSupported(_ vm: VirtualMachine) -> Bool {
         if vm.type == MacMulatorConstants.APPLE_VM {
-            // In macOS VMs the tools are the SPICE agent, for the clipboard sharing of macOS 15 and later
-            return (vm.os == QemuConstants.OS_LINUX || isMacClipboardSharingSupported(vm)) && isUSBImageAttachSupported(vm)
+            // Every macOS of Apple VMs (Monterey and later) gets the battery and the sensors; the clipboard needs macOS 15
+            return [QemuConstants.OS_LINUX, QemuConstants.OS_MAC].contains(vm.os) && isUSBImageAttachSupported(vm)
         }
         if vm.os == QemuConstants.OS_WIN, !isWindowsSupportedByMacMulatorTools(vm) {
             return false
         }
-        return [QemuConstants.OS_WIN, QemuConstants.OS_LINUX].contains(vm.os) && isQemuVirtualMachine(vm) && isUSBImageAttachSupported(vm)
+        // In Intel macOS guests of Qemu the tools only bring the sensors of the Mac
+        return ([QemuConstants.OS_WIN, QemuConstants.OS_LINUX].contains(vm.os) || isIntelMacGuestWithTools(vm)) && isQemuVirtualMachine(vm) && isUSBImageAttachSupported(vm)
     }
 
     /// Windows versions whose drivers are not in MacMulator Tools: its installer stops before Windows XP, and finds
@@ -1132,7 +1211,9 @@ class Utils {
     }
 
     static func getUnavailabilityMessage(_ vm: VirtualMachine) -> String {
-        if Utils.findMainDrive(vm.drives)?.format == QemuConstants.FORMAT_ASIF, !isAsifSupported(vm) {
+        if isUnsupportedMacGuest(vm) {
+            return NSLocalizedString("Utils.qemuMacGuestsNotSupported", comment: "")
+        } else if Utils.findMainDrive(vm.drives)?.format == QemuConstants.FORMAT_ASIF, !isAsifSupported(vm) {
             return NSLocalizedString("Utils.asifNotSupported", comment: "")
         } else if #available(macOS 13.0, *) {
             let hostArchitecture = Utils.hostArchitecture()
@@ -1468,7 +1549,7 @@ class Utils {
 
     static func isVMAvailable(_ vm: VirtualMachine) -> Bool {
         // iPod touch guests are no longer supported, but VMs created by older versions may still exist
-        if vm.os == QemuConstants.OS_IOS {
+        if vm.os == QemuConstants.OS_IOS || isUnsupportedMacGuest(vm) {
             return false
         }
         return if vm.type == nil || vm.type == MacMulatorConstants.QEMU_VM {
@@ -1591,6 +1672,11 @@ class Utils {
         return filtered
     }
 
+    /// The resolutions offered for the VM: the ones that fit in the main screen and that it supports
+    static func getAvailableResolutions(for vm: VirtualMachine) -> [String] {
+        getAvailableResolutions().filter { isResolutionAllowed($0, by: vm) }
+    }
+
     static func getAvailableResolutionsDesc() -> [String: String] {
         let mainScreen = Utils.getMainScreenSize()
 
@@ -1693,6 +1779,17 @@ class Utils {
 
     private static func getProfile(_ os: String, _ subtype: String?) -> GuestOSProfile? {
         VmDefaults.guestOSProfiles.first { $0.os == os && $0.subtype == subtype }
+    }
+
+    /// VirtualSMC, in the OpenCore image, gives the sensors of the Mac to the apps of the guest. It turns itself off when it finds the SMC of Qemu,
+    /// so these guests must not have that one. The sensors need macOS Big Sur, like the MacMulator Tools: older guests keep the SMC of Qemu.
+    static func isVirtualSMCUsed(os: String, subtype: String) -> Bool {
+        os == QemuConstants.OS_MAC && isMacVersionGreaterOrEqualThan(subtype: subtype, target: QemuConstants.SUB_MAC_BIG_SUR)
+    }
+
+    /// The tools of macOS are built for Big Sur, which SMCMacMulator needs too: older Intel guests cannot run them
+    private static func isIntelMacGuestWithTools(_ vm: VirtualMachine) -> Bool {
+        vm.architecture == QemuConstants.ARCH_X64 && isVirtualSMCUsed(os: vm.os, subtype: vm.subtype)
     }
 
     private static func isMacVersionWithVirtualizationFramework(os: String, subtype: String) -> Bool {

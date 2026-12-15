@@ -21,6 +21,9 @@ mkdir -p "$STAGE" "$OUT"
 # The disc keeps the permissions (Rock Ridge): the scripts are executable whatever the checkout gave them
 install -m 755 "$HERE/install.sh" "$HERE/uninstall.sh" "$STAGE/"
 install -m 644 "$HERE/README.md" "$STAGE/"
+# The kernel module of the virtual battery of the Mac, built in the guest by DKMS
+mkdir -p "$STAGE/dkms"
+install -m 644 "$HERE/dkms/macmulator_power.c" "$HERE/dkms/dkms.conf" "$STAGE/dkms/"
 printf '%s\n' "${1:-0.0.0} (${2:-0})" > "$STAGE/VERSION"
 cp "$STAGE/VERSION" "$OUT/VERSION"
 

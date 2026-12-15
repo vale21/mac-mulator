@@ -10,7 +10,8 @@ import Foundation
 // MacMulator ships in two flavors, selected by the build target through
 // SWIFT_ACTIVE_COMPILATION_CONDITIONS (and GCC_PREPROCESSOR_DEFINITIONS for ObjC):
 //  - ENTHUSIAST: universal binary, not sandboxed, runs Qemu from a user-provided directory.
-//  - APPSTORE:   Apple Silicon only, sandboxed, bundles Qemu inside the app.
+//  - APPSTORE:   universal binary, sandboxed, bundles Qemu inside the app. It has no OpenCore and no SMC key, so its only
+//                macOS guests are the Apple VMs (macOS Monterey and later, on Apple Silicon hosts).
 // Guard against a target that defines both or neither.
 #if APPSTORE && ENTHUSIAST
     #error("Only one of APPSTORE and ENTHUSIAST may be defined for a target")
@@ -68,6 +69,9 @@ class MacMulatorConstants {
     static let PREFERENCE_KEY_QEMU_PATH = "qemuPath"
     static let PREFERENCE_KEY_VMNET_NETWORKS = "vmnetNetworks"
     static let PREFERENCE_KEY_TRUSTED_QEMU_COMMANDS = "trustedQemuCommands"
+    // On by default: `defaults write <bundle id> shareHostSensors -bool NO` stops sharing the sensors of the Mac. The bundle id of
+    // the App Store flavor is it.valedev.MacMulator.appstore
+    static let PREFERENCE_KEY_SHARE_HOST_SENSORS = "shareHostSensors"
 
     static let APP_STATE_FILE = ".macmulator.plist"
     static let MACMULATOR_TOOLS = "MacMulator Tools"
@@ -82,6 +86,12 @@ class MacMulatorConstants {
     static let MACMULATOR_TOOLS_VERSION_FILES_LINUX = ["/usr/local/share/macmulator-tools/VERSION"]
     // Apple VMs have no guest agent: the tools answer with their version on this vsock port ("MM")
     static let MACMULATOR_TOOLS_VSOCK_PORT: UInt32 = 0x4D4D
+    // Apple VMs get the sensors of the Mac (battery and, in the Enthusiast flavor, temperatures and fans) on this vsock
+    // port ("MS"), when the tools of the guest listen on it
+    static let MACMULATOR_SENSORS_VSOCK_PORT: UInt32 = 0x4D53
+    // Qemu VMs get them on this virtio serial port: /dev/virtio-ports/<name> in Linux, /dev/cu.<name> in macOS.
+    // macOS drops the devices whose name, with "tty." before it, is longer than 31 characters
+    static let MACMULATOR_SENSORS_VIRTIO_PORT_NAME = "macmulator.sensors"
     static let MACMULATOR_TOOLS_VERSION_FILES_MACOS = ["/Library/Application Support/MacMulator Tools/VERSION"]
     static let MACMULATOR_TOOLS_VERSION_FILES_WINDOWS = ["C:\\Program Files (x86)\\MacMulator Tools\\VERSION", "C:\\Program Files\\MacMulator Tools\\VERSION"]
 

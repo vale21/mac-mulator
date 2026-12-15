@@ -100,14 +100,14 @@ class NewVMViewController: NSViewController, NSComboBoxDataSource, NSComboBoxDel
 
     func numberOfItems(in comboBox: NSComboBox) -> Int {
         if comboBox == vmType {
-            return QemuConstants.supportedVMTypes.count
+            return Utils.getOfferedVMTypes().count
         }
         return vmType == nil ? 1 : Utils.countSubTypes(vmType.stringValue)
     }
 
     func comboBox(_ comboBox: NSComboBox, objectValueForItemAt index: Int) -> Any? {
         if comboBox == vmType {
-            return QemuConstants.supportedVMTypes[index]
+            return Utils.getOfferedVMTypes()[index]
         }
         return vmType == nil ? 1 : Utils.getSubType(vmType.stringValue, index)
     }
