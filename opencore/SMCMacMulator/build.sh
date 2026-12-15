@@ -10,7 +10,7 @@ set -e
 
 VERSION="1.1.1"
 # The oldest macOS of MacMulator Tools, which send the values: opencore/config.plist loads the kext from there on too
-DEPLOYMENT_TARGET="12.0"
+DEPLOYMENT_TARGET="11.0"
 
 if [ $# -ne 4 ]; then
     echo "usage: $0 <MacKernelSDK> <Lilu.kext> <VirtualSMC sources> <output folder>" >&2

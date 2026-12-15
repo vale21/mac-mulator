@@ -51,8 +51,13 @@ final class HostSensorsPublisher {
         self.isRunning = isRunning
     }
 
+    /// It may run on any thread, so it must not hand self to another queue as stop() does
     deinit {
-        stop()
+        timer?.cancel()
+        if let powerSourceChanges {
+            CFRunLoopRemoveSource(CFRunLoopGetMain(), powerSourceChanges, .commonModes)
+        }
+        closeAfterWrites(connection)
     }
 
     /// Does nothing if the sharing is off, or already running
@@ -81,7 +86,7 @@ final class HostSensorsPublisher {
             CFRunLoopRemoveSource(CFRunLoopGetMain(), powerSourceChanges, .commonModes)
             self.powerSourceChanges = nil
         }
-        connection?.close()
+        closeAfterWrites(connection)
         connection = nil
         isConnecting = false
     }
@@ -107,17 +112,18 @@ final class HostSensorsPublisher {
             return
         }
         let descriptor = connection.fileDescriptor
+        // The reading may take a while on a Mac with many SMC keys, so it is off the main thread. It keeps no strong
+        // reference: the publisher must not be released there
         queue.async { [weak self] in
-            // The reading may take a while on a Mac with many SMC keys, so it is off the main thread
-            guard let self else { return }
             let snapshot = Self.readerQueue.sync { Self.reader.read(reusingWithin: 1) }
             // The empty line ends what is left of a snapshot dropped halfway: the header comes on a line of its own
             let result = Self.write(Array(("\n" + snapshot.serialized()).utf8), to: descriptor)
             if result == .failed {
                 // The guest closed the connection (it restarted, or its tools were removed): connect again
                 DispatchQueue.main.async {
+                    guard let self else { return }
                     if self.connection?.fileDescriptor == descriptor {
-                        self.connection?.close()
+                        self.closeAfterWrites(self.connection)
                         self.connection = nil
                     }
                 }
@@ -144,6 +150,12 @@ final class HostSensorsPublisher {
             self.connection = connection
             tick()
         }
+    }
+
+    /// On the queue of the writes, so that one still running never writes to a descriptor that was closed and reused
+    private func closeAfterWrites(_ connection: Connection?) {
+        guard let connection else { return }
+        queue.async { connection.close() }
     }
 
     /// Waits for the guest to make room for the whole snapshot, then gives up on the rest of it. A guest that does not

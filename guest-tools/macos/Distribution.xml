@@ -4,7 +4,7 @@
     <options customize="never" require-scripts="false" hostArchitectures="x86_64,arm64"/>
     <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>
     <allowed-os-versions>
-        <os-version min="12.0"/>
+        <os-version min="11.0"/>
     </allowed-os-versions>
     <choices-outline>
         <line choice="default">

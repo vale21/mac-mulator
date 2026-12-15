@@ -43,7 +43,7 @@ enum RenderBoxDefaults {
     /// The accelerator of apple-gfx-pci names its Metal driver, AppleParavirtGPUMetal
     private static var hasParavirtualizedGPU: Bool {
         var iterator: io_iterator_t = 0
-        guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("IOAccelerator"), &iterator) == KERN_SUCCESS else {
+        guard IOServiceGetMatchingServices(mach_port_t(MACH_PORT_NULL), IOServiceMatching("IOAccelerator"), &iterator) == KERN_SUCCESS else {
             return false
         }
         defer { IOObjectRelease(iterator) }

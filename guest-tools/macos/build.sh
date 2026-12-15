@@ -63,9 +63,9 @@ GLIB_SHA256="17d15cac2af80a33271127408e0abc2748eb297c595c2a26409e81e14e7d1b8f"
 GETTEXT_VERSION="1.0"
 GETTEXT_SHA256="71132a3fb71e68245b8f2ac4e9e97137d3e5c02f415636eb508ae607bc01add7"
 ARCHS=(arm64 x86_64)
-# The oldest macOS current Xcode builds for (vd_agent's project says 10.13): the tools are for macOS 12 and later
-# guests anyway. The libraries must not need a later macOS than the binaries
-export MACOSX_DEPLOYMENT_TARGET="12.0"
+# The oldest macOS of the guests that get the tools: Big Sur in Intel Qemu VMs (Apple VMs start with Monterey). The
+# libraries must not need a later macOS than the binaries
+export MACOSX_DEPLOYMENT_TARGET="11.0"
 
 HERE="${0:A:h}"
 BUILD="$HERE/build"

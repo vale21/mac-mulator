@@ -97,7 +97,7 @@ static void read_snapshot(struct records *records, const char *snapshot, size_t 
 
 // Sets a property of the plugin. It is not there in Apple VMs, nor in Qemu VMs started by a MacMulator without it
 static kern_return_t set_property(CFStringRef name, const void *bytes, size_t length) {
-    io_service_t service = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("SMCMacMulator"));
+    io_service_t service = IOServiceGetMatchingService(MACH_PORT_NULL, IOServiceMatching("SMCMacMulator"));
     if (service == IO_OBJECT_NULL) {
         return kIOReturnNoDevice;
     }

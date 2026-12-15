@@ -1,6 +1,6 @@
 # MacMulator Tools for macOS
 
-Sets up a macOS VM running in MacMulator (an Apple VM, or an Intel macOS Qemu VM, with macOS 12 Monterey or later):
+Sets up a macOS VM running in MacMulator (an Apple VM, or an Intel macOS Qemu VM, with macOS 11 Big Sur or later):
 
 - the SPICE agent of UTM (`spice-vdagent` and `spice-vdagentd`, from https://github.com/utmapp/vd_agent): copy and
   paste between the Mac and the VM, in Apple VMs with macOS 15 Sequoia or later (`Install.pkg` removes it from older ones)

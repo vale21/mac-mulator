@@ -1763,12 +1763,12 @@ class Utils {
     }
 
     /// VirtualSMC, in the OpenCore image, gives the sensors of the Mac to the apps of the guest. It turns itself off when it finds the SMC of Qemu,
-    /// so these guests must not have that one. The sensors need macOS Monterey, like the MacMulator Tools: older guests keep the SMC of Qemu.
+    /// so these guests must not have that one. The sensors need macOS Big Sur, like the MacMulator Tools: older guests keep the SMC of Qemu.
     static func isVirtualSMCUsed(os: String, subtype: String) -> Bool {
-        os == QemuConstants.OS_MAC && isMacVersionGreaterOrEqualThan(subtype: subtype, target: QemuConstants.SUB_MAC_MONTEREY)
+        os == QemuConstants.OS_MAC && isMacVersionGreaterOrEqualThan(subtype: subtype, target: QemuConstants.SUB_MAC_BIG_SUR)
     }
 
-    /// The tools of macOS are built for Monterey, which SMCMacMulator needs too: older Intel guests cannot run them
+    /// The tools of macOS are built for Big Sur, which SMCMacMulator needs too: older Intel guests cannot run them
     private static func isIntelMacGuestWithTools(_ vm: VirtualMachine) -> Bool {
         vm.architecture == QemuConstants.ARCH_X64 && isVirtualSMCUsed(os: vm.os, subtype: vm.subtype)
     }
