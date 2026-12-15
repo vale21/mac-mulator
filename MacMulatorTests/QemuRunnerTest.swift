@@ -170,6 +170,16 @@ class QemuRunnerTest: XCTestCase {
         XCTAssertTrue(values(of: "-device", in: arguments).contains(QemuConstants.NETWORK_VMXNET3 + ",netdev=network-0"))
     }
 
+    func testARM64VMHasOneNetworkCard() throws {
+        let vm = makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_ARM64)
+
+        let arguments = try arguments(for: vm)
+
+        XCTAssertEqual(1, values(of: "-netdev", in: arguments).count)
+        XCTAssertEqual(1, values(of: "-device", in: arguments).filter { $0.contains("netdev=") }.count)
+        XCTAssertTrue(values(of: "-nic", in: arguments).isEmpty)
+    }
+
     func testUserModeNetworkWithoutPortMappings() throws {
         let vm = makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_X64)
         vm.portMappings = []
