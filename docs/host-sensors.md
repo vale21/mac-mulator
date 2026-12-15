@@ -40,7 +40,9 @@ Restart the VM after changing it. Guests: Linux (Apple and Qemu VMs), macOS (App
   `HostSensorsSnapshot.serialized()`. The Linux guest and the SMC plugin of Intel guests only use `temp.*`.
 - **Linux guest** (`guest-tools/linux/install.sh`, `install_sensors_tools`): `/usr/local/libexec/macmulator-sensors`
   keeps the last snapshot in `/run/macmulator-host-sensors` and sets a virtual battery that desktops show as a real one.
-  `macmulator-sensors` shows the file with readable names. In Apple VMs a systemd socket on `vsock::19795` runs the
+  `macmulator-sensors` shows the file with readable names. When the connection ends, or no snapshot came for 30
+  seconds, the file goes away, the virtual supplies go back to AC power without battery, and the hwmon device is
+  removed. In Apple VMs a systemd socket on `vsock::19795` runs the
   script for the connection; in Qemu VMs `macmulator-sensors-port.service` gives it
   `/dev/virtio-ports/macmulator.sensors`, and tries again every 2 seconds, as a port that the host has not
   opened reads as an end of file. In Qemu VMs the tools are only set up if the port is there when `install.sh` runs.

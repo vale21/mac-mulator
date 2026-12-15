@@ -412,13 +412,30 @@ EOF
 # same module, for lm-sensors and psensor. Only known characters get past the checks of each line.
 POWER_PARAMS="/sys/module/$POWER_MODULE/parameters"
 TMP_FILE="$SENSORS_FILE.$$"
+# MacMulator sends a snapshot every 5 seconds: older values would be misleading
+STALE_SECONDS=30
 NL='
 '
-trap 'rm -f "$TMP_FILE"' EXIT
 
 set_power_param() {
     [ -w "$POWER_PARAMS/$1" ] && printf '%s' "$2" >"$POWER_PARAMS/$1" 2>/dev/null
     return 0
+}
+
+# No snapshot comes any more: on AC power, no battery, no hwmon device. A newline, as sysfs ignores empty writes
+clear_values() {
+    rm -f "$SENSORS_FILE"
+    set_power_param battery_present 0
+    set_power_param ac_online 1
+    set_power_param hwmon_sensors "$NL"
+}
+
+# The file is shared by every connection: a newer one that keeps it fresh is not cleared by an older one left hanging
+watch_staleness() {
+    while sleep 10; do
+        modified=$(stat -c %Y "$SENSORS_FILE" 2>/dev/null) || continue
+        [ $(($(date +%s) - modified)) -gt "$STALE_SECONDS" ] && clear_values
+    done
 }
 
 reset_values() {
@@ -539,6 +556,11 @@ apply_battery() {
     set_power_param battery_present "$battery_present"
 }
 
+watch_staleness &
+WATCHDOG=$!
+trap 'kill "$WATCHDOG" 2>/dev/null; rm -f "$TMP_FILE"; clear_values' EXIT
+# systemd stops it with SIGTERM, which would skip the EXIT trap
+trap 'exit 0' TERM INT HUP
 reset_values
 : >"$TMP_FILE"
 while IFS= read -r line; do
