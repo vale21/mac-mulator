@@ -41,7 +41,7 @@ static void add_fixed_point(struct records *records, const char *key, double val
     add_record(records, key, (uint8_t)(fixed >> 8), (uint8_t)fixed);
 }
 
-static void read_line(struct records *records, const char *line, int *fan_count) {
+static void read_line(struct records *records, const char *line, int temperatures, int *fan_count) {
     const char *equals = strchr(line, '=');
     if (!equals) {
         return;
@@ -53,9 +53,11 @@ static void read_line(struct records *records, const char *line, int *fan_count)
     }
     size_t name_length = (size_t)(equals - line);
     // temp.TC0P=52.3, with the key of the SMC of the Mac
-    if (name_length == 9 && strncmp(line, "temp.T", 6) == 0) {
-        // sp78, which has a sign
-        add_fixed_point(records, line + 5, value, 8, INT16_MAX);
+    if (temperatures) {
+        if (name_length == 9 && strncmp(line, "temp.T", 6) == 0) {
+            // sp78, which has a sign
+            add_fixed_point(records, line + 5, value, 8, INT16_MAX);
+        }
         return;
     }
     // fan.0.rpm=2160, with min and max
@@ -75,9 +77,7 @@ static void read_line(struct records *records, const char *line, int *fan_count)
     }
 }
 
-static void read_snapshot(struct records *records, const char *snapshot, size_t length) {
-    int fan_count = 0;
-    records->count = 0;
+static void read_lines(struct records *records, const char *snapshot, size_t length, int temperatures, int *fan_count) {
     const char *end = snapshot + length;
     while (snapshot < end) {
         const char *newline = memchr(snapshot, '\n', (size_t)(end - snapshot));
@@ -86,13 +86,21 @@ static void read_snapshot(struct records *records, const char *snapshot, size_t 
         if (line_length < sizeof(line)) {
             memcpy(line, snapshot, line_length);
             line[line_length] = '\0';
-            read_line(records, line, &fan_count);
+            read_line(records, line, temperatures, fan_count);
         }
         snapshot += line_length + 1;
     }
+}
+
+// The fans first: the Mac may have more temperatures than the records, which must not leave the fans out
+static void read_snapshot(struct records *records, const char *snapshot, size_t length) {
+    int fan_count = 0;
+    records->count = 0;
+    read_lines(records, snapshot, length, 0, &fan_count);
     if (fan_count > 0) {
         add_record(records, "FNum", (uint8_t)fan_count, 0);
     }
+    read_lines(records, snapshot, length, 1, &fan_count);
 }
 
 // Sets a property of the plugin. It is not there in Apple VMs, nor in Qemu VMs started by a MacMulator without it
