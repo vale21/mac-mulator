@@ -51,6 +51,7 @@ class QemuCommandBuilderTest: XCTestCase {
             "-boot", "c",
             "-accel", "hvf",
             "-device", "virtio-gpu",
+            "-vga", "none",
             "-display", "cocoa,show-cursor=on",
             "-cpu", "host",
             "-usb",
@@ -67,6 +68,37 @@ class QemuCommandBuilderTest: XCTestCase {
             "-qmp", "unix:/tmp/qmp.sock,server=on,wait=off",
             "-rtc", "base=utc,clock=host",
         ], try arguments(of: builder))
+    }
+
+    func testPCMachinesGetNoDefaultVGACardNextToTheVideoDevice() throws {
+        for architecture in [QemuConstants.ARCH_X86, QemuConstants.ARCH_X64] {
+            let builder = QemuCommandBuilder(qemuPath: qemuPath, architecture: architecture)
+                .withVga(QemuConstants.VGA_VIRTIO_GPU)
+
+            XCTAssertEqual(["none"], try values(of: "-vga", in: arguments(of: builder)), architecture)
+        }
+    }
+
+    func testVideoDeviceThatAlreadyDisablesTheDefaultVGACardIsLeftAlone() throws {
+        let builder = QemuCommandBuilder(qemuPath: qemuPath, architecture: QemuConstants.ARCH_X64)
+            .withVga(QemuConstants.VGA_APPLE)
+
+        XCTAssertEqual(["none"], try values(of: "-vga", in: arguments(of: builder)))
+    }
+
+    func testOtherMachinesKeepTheirVideoSetup() throws {
+        for architecture in [QemuConstants.ARCH_ARM64, QemuConstants.ARCH_PPC] {
+            let builder = QemuCommandBuilder(qemuPath: qemuPath, architecture: architecture)
+                .withVga(QemuConstants.VGA_VIRTIO_GPU)
+
+            XCTAssertTrue(try values(of: "-vga", in: arguments(of: builder)).isEmpty, architecture)
+        }
+    }
+
+    func testNoVGAOptionWithoutAVideoDevice() throws {
+        let builder = QemuCommandBuilder(qemuPath: qemuPath, architecture: QemuConstants.ARCH_X64)
+
+        XCTAssertTrue(try values(of: "-vga", in: arguments(of: builder)).isEmpty)
     }
 
     func testOptionsAreOnSeparateLines() throws {

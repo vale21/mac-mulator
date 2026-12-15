@@ -65,6 +65,33 @@ class QemuRunnerTest: XCTestCase {
         }
     }
 
+    func testLinuxX86_64HasASingleVideoCard() throws {
+        let vm = makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_X64)
+
+        // Without -vga none Qemu adds a standard VGA card next to virtio-gpu, and the guest draws on that one
+        XCTAssertEqual(["none"], try values(of: "-vga", in: arguments(for: vm)))
+    }
+
+    func testBIOSGuestsUseAVGACompatibleVideoCard() throws {
+        let configurations = [
+            (QemuConstants.OS_WIN, QemuConstants.SUB_WINDOWS_7),
+            (QemuConstants.OS_WIN, QemuConstants.SUB_WINDOWS_10),
+            (QemuConstants.OS_LINUX, QemuConstants.SUB_REACT_OS),
+        ]
+
+        for (os, subtype) in configurations {
+            let vm = makeVirtualMachine(os: os, subtype: subtype, architecture: QemuConstants.ARCH_X64)
+            // Like a VM whose configuration has no video device: the default of its subtype applies
+            vm.videoDevice = nil
+
+            let arguments = try arguments(for: vm)
+
+            XCTAssertTrue(values(of: "-device", in: arguments).contains(QemuConstants.VGA_VIRTIO), subtype)
+            XCTAssertFalse(values(of: "-device", in: arguments).contains(QemuConstants.VGA_VIRTIO_GPU), subtype)
+            XCTAssertEqual(["none"], values(of: "-vga", in: arguments), subtype)
+        }
+    }
+
     func testLinuxARM64Hardware() throws {
         let vm = makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_ARM64)
 
@@ -603,7 +630,7 @@ class QemuRunnerTest: XCTestCase {
         plain.enable3DAcceleration = false
         let plainArguments = try arguments(for: plain)
         XCTAssertTrue(values(of: "-device", in: plainArguments).contains(QemuConstants.VGA_VIRTIO_GPU))
-        XCTAssertTrue(values(of: "-vga", in: plainArguments).isEmpty)
+        XCTAssertEqual(["none"], values(of: "-vga", in: plainArguments))
     }
 
     func testSharedFolderTagsAreUnique() throws {
