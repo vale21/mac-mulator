@@ -105,7 +105,7 @@ Restart the VM after changing it. Guests: Linux (Apple and Qemu VMs), macOS (App
   for x86, x64 and ARM64 with `zig cc`): the `MacMulatorSensors` service reads the virtio serial port, which the
   virtio-win serial driver shows as `\\.\Global\macmulator.sensors`, opens it again every 2 seconds when the reads
   end, and keeps the last snapshot in `%ProgramData%\MacMulator Tools\host-sensors` (only SYSTEM and the administrators
-  can write in the folder). `macmulator-sensors` (copied to `C:\Windows`, so on the PATH) shows it as in the other
+  can write in the folder; if a user made it first, or it is a link, nothing is published). `macmulator-sensors` (copied to `C:\Windows`, so on the PATH) shows it as in the other
   guests. `macmulator-tray.exe`, started at logon by the `Run` key of HKLM, shows the battery and, when MacMulator sends
   them, the temperatures and the fans in the notification area, with their details in the menu of each icon. The battery
   icon hides when Windows has a battery of its own. "Hide" in a menu hides that icon, and MacMulator Tools

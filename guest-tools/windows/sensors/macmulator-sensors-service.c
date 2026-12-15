@@ -12,6 +12,7 @@
 
 #include "sensors.h"
 
+#include <aclapi.h>
 #include <sddl.h>
 #include <shellapi.h>
 #include <stdio.h>
@@ -58,19 +59,56 @@ static int is_valid_line(const char *line) {
     return 1;
 }
 
-// The users must not be able to put their own values in the folder, which they could in %ProgramData%
-static void prepare_directory(void) {
+// Only SYSTEM and the administrators may own it: an owner can always change the DACL again
+static BOOL is_trusted_owner(PSID owner) {
+    return owner && (IsWellKnownSid(owner, WinLocalSystemSid) || IsWellKnownSid(owner, WinBuiltinAdministratorsSid));
+}
+
+// A folder that a user made before the service, or a link to somewhere else, could redirect what SYSTEM writes
+static BOOL secure_existing_directory(const wchar_t *directory, PACL dacl) {
+    HANDLE handle = CreateFileW(directory, READ_CONTROL | WRITE_DAC, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                                NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT, NULL);
+    if (handle == INVALID_HANDLE_VALUE) {
+        return FALSE;
+    }
+    BY_HANDLE_FILE_INFORMATION information;
+    PSID owner = NULL;
+    PSECURITY_DESCRIPTOR current = NULL;
+    BOOL trusted = GetFileInformationByHandle(handle, &information) &&
+                   (information.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) &&
+                   !(information.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) &&
+                   GetSecurityInfo(handle, SE_FILE_OBJECT, OWNER_SECURITY_INFORMATION, &owner, NULL, NULL, NULL, &current) ==
+                       ERROR_SUCCESS &&
+                   is_trusted_owner(owner) &&
+                   SetSecurityInfo(handle, SE_FILE_OBJECT, DACL_SECURITY_INFORMATION | PROTECTED_DACL_SECURITY_INFORMATION,
+                                   NULL, NULL, dacl, NULL) == ERROR_SUCCESS;
+    LocalFree(current);
+    CloseHandle(handle);
+    return trusted;
+}
+
+// The users must not be able to put their own values in the folder, which they could in %ProgramData%. FALSE when the
+// folder cannot be trusted: nothing is published then
+static BOOL prepare_directory(void) {
+    if (GetEnvironmentVariableW(L"MACMULATOR_SENSORS_FILE", NULL, 0) > 0) {
+        return TRUE;
+    }
     wchar_t directory[MAX_PATH];
     PSECURITY_DESCRIPTOR descriptor = NULL;
-    if (GetEnvironmentVariableW(L"MACMULATOR_SENSORS_FILE", NULL, 0) > 0 || !sensors_directory_path(directory, MAX_PATH) ||
+    if (!sensors_directory_path(directory, MAX_PATH) ||
         !ConvertStringSecurityDescriptorToSecurityDescriptorW(DIRECTORY_SDDL, SDDL_REVISION_1, &descriptor, NULL)) {
-        return;
+        return FALSE;
     }
     SECURITY_ATTRIBUTES attributes = {.nLength = sizeof(attributes), .lpSecurityDescriptor = descriptor};
-    if (!CreateDirectoryW(directory, &attributes)) {
-        SetFileSecurityW(directory, DACL_SECURITY_INFORMATION | PROTECTED_DACL_SECURITY_INFORMATION, descriptor);
+    BOOL trusted = CreateDirectoryW(directory, &attributes);
+    if (!trusted && GetLastError() == ERROR_ALREADY_EXISTS) {
+        BOOL present = FALSE, defaulted = FALSE;
+        PACL dacl = NULL;
+        trusted = GetSecurityDescriptorDacl(descriptor, &present, &dacl, &defaulted) && present &&
+                  secure_existing_directory(directory, dacl);
     }
     LocalFree(descriptor);
+    return trusted;
 }
 
 // Written whole and moved in place, so that a reader never sees half of it
@@ -152,7 +190,10 @@ static void read_snapshots(HANDLE port) {
 }
 
 static void run(void) {
-    prepare_directory();
+    if (!prepare_directory()) {
+        WaitForSingleObject(stop_event, INFINITE);
+        return;
+    }
     do {
         HANDLE port = CreateFileW(port_path, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_EXISTING, FILE_FLAG_OVERLAPPED, NULL);
         if (port != INVALID_HANDLE_VALUE) {
