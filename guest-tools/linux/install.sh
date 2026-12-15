@@ -377,7 +377,11 @@ install_apple_vm_power_module() {
     cp "$(dirname "$0")/dkms/macmulator_power.c" "$(dirname "$0")/dkms/dkms.conf" "$POWER_SOURCES/"
     # Written here, not copied: the disc has lower case names (ISO 9660), and the kernel only reads "Kbuild" and "Makefile"
     printf 'obj-m := %s.o\n' "$POWER_MODULE" >"$POWER_SOURCES/Kbuild"
-    dkms add -m "$POWER_DKMS_NAME" -v "$POWER_DKMS_VERSION" && dkms install -m "$POWER_DKMS_NAME" -v "$POWER_DKMS_VERSION" || return 1
+    registration=$(dkms status -m "$POWER_DKMS_NAME" -v "$POWER_DKMS_VERSION") || return 1
+    if [ -z "$registration" ]; then
+        dkms add -m "$POWER_DKMS_NAME" -v "$POWER_DKMS_VERSION" || return 1
+    fi
+    dkms install -m "$POWER_DKMS_NAME" -v "$POWER_DKMS_VERSION" || return 1
     modprobe "$POWER_MODULE" || return 1
     # Loaded at boot, so that the battery is there before MacMulator sends the first sensors
     printf '%s\n' "$POWER_MODULE" >"$POWER_MODULES_LOAD"
