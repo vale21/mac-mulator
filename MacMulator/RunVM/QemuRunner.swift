@@ -98,10 +98,6 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
         }
     }
 
-    func getStandardError() -> String {
-        shell.readFromStandardError()
-    }
-
     func getStandardOutput() -> String {
         shell.readFromStandardOutput()
     }
@@ -146,11 +142,18 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
                     }
                     // A stop that came meanwhile keeps Qemu from starting: the completion still releases everything
                     self.shell.pidFilePath = QemuUtils.qemuPidFilePath(forVMAt: self.managedVm.path)
-                    self.shell.runCommand(command, self.managedVm.path, uponCompletion: { result, _ in
+                    self.shell.runCommand(command, self.managedVm.path, uponCompletion: { result, message in
                         self.stopTpm()
                         self.stopNetwork()
                         self.startup.leave()
-                        callback(VMExecutionResult(exitCode: result, error: self.getStandardError()), self.managedVm)
+                        // Stopping it is not a failure, even when it had to be killed
+                        if self.shell.isKillRequested {
+                            callback(VMExecutionResult(exitCode: 0), self.managedVm)
+                        } else if let message {
+                            callback(VMExecutionResult(exitCode: result, error: message), self.managedVm)
+                        } else {
+                            callback(VMExecutionResult(exitCode: result), self.managedVm)
+                        }
                     })
                 } else {
                     self.stopNetwork()

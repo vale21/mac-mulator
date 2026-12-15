@@ -230,7 +230,7 @@ class QemuCommandBuilderTest: XCTestCase {
 
         let arguments = try arguments(of: builder)
 
-        XCTAssertEqual(["if=pflash,format=raw,unit=0,file.filename=/VMs/efi.fd,file.locking=off", "if=pflash,unit=1,file=/VMs/efi-vars.fd"], values(of: "-drive", in: arguments))
+        XCTAssertEqual(["if=pflash,format=raw,unit=0,file.filename=/VMs/efi.fd,file.locking=off", "if=pflash,format=raw,unit=1,file=/VMs/efi-vars.fd"], values(of: "-drive", in: arguments))
         XCTAssertTrue(values(of: "-global", in: arguments).isEmpty)
     }
 
@@ -241,7 +241,7 @@ class QemuCommandBuilderTest: XCTestCase {
 
         let arguments = try arguments(of: builder)
 
-        XCTAssertEqual(["if=pflash,format=raw,unit=0,file.filename=/VMs/secure-efi.fd,file.locking=off", "if=pflash,unit=1,file=/VMs/secure-efi-vars.fd"], values(of: "-drive", in: arguments))
+        XCTAssertEqual(["if=pflash,format=raw,unit=0,file.filename=/VMs/secure-efi.fd,file.locking=off", "if=pflash,format=raw,unit=1,file=/VMs/secure-efi-vars.fd"], values(of: "-drive", in: arguments))
         XCTAssertEqual(["driver=cfi.pflash01,property=secure,value=on"], values(of: "-global", in: arguments))
     }
 
@@ -423,7 +423,7 @@ class QemuCommandBuilderTest: XCTestCase {
 
         XCTAssertEqual([
             "if=pflash,format=raw,unit=0,file.filename=" + unsafePath + "/efi.fd,file.locking=off",
-            "if=pflash,unit=1,file=" + unsafePath + "/efi-vars.fd",
+            "if=pflash,format=raw,unit=1,file=" + unsafePath + "/efi-vars.fd",
             "file=" + unsafePath + "/disk.qcow2,format=qcow2,index=0,media=disk",
             "file=" + unsafePath + "/nvme.qcow2,if=none,id=nvme_1,index=1,cache=writethrough",
             "if=none,media=disk,id=drive2,file=" + unsafePath + "/stick.img,cache=writethrough",

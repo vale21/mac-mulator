@@ -293,7 +293,18 @@ class Shell {
             }
         }
 
-        callback(task.terminationStatus, task.terminationStatus != 0 ? readFromStandardError() : nil)
+        guard task.terminationStatus != 0 else {
+            callback(0, nil)
+            return
+        }
+        let output = readFromStandardError()
+        guard task.terminationReason == .uncaughtSignal else {
+            callback(task.terminationStatus, output)
+            return
+        }
+        // What the command wrote before is not why it ended: often only warnings
+        let reason = String(format: NSLocalizedString("Shell.terminatedBySignal", comment: ""), task.terminationStatus)
+        callback(task.terminationStatus, output.isEmpty ? reason : reason + "\n\n" + output)
     }
 
     private func capture(_ pipe: Pipe, into captured: CapturedOutput) {

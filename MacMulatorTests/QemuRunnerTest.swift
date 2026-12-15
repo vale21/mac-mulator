@@ -148,7 +148,7 @@ class QemuRunnerTest: XCTestCase {
 
         let drives = try values(of: "-drive", in: arguments(for: vm))
 
-        XCTAssertEqual(["if=pflash,format=raw,unit=0,file.filename=" + efi.path + ",file.locking=off", "if=pflash,unit=1,file=" + efiVars.path], drives)
+        XCTAssertEqual(["if=pflash,format=raw,unit=0,file.filename=" + efi.path + ",file.locking=off", "if=pflash,format=raw,unit=1,file=" + efiVars.path], drives)
     }
 
     func testDrivePathsWithShellCharactersStayInOneArgument() throws {
@@ -483,7 +483,7 @@ class QemuRunnerTest: XCTestCase {
 
         XCTAssertEqual([
             "if=pflash,format=raw,unit=0,file.filename=" + efi.path + ",file.locking=off",
-            "if=pflash,unit=1,file=" + efiVars.path,
+            "if=pflash,format=raw,unit=1,file=" + efiVars.path,
             "file=" + disk.path + ",format=qcow2,index=0,media=disk",
         ], try values(of: "-drive", in: arguments(for: vm)))
     }

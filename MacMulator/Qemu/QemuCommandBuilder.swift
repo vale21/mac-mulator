@@ -364,7 +364,7 @@ class QemuCommandBuilder {
             cmd += FORMATTER + "-drive if=pflash,format=raw,unit=0,file.filename=" + efiSecure + ",file.locking=off"
         }
         if let efiVars {
-            cmd += FORMATTER + "-drive if=pflash,unit=1,file=" + efiVars + globalClause!
+            cmd += FORMATTER + "-drive if=pflash,format=raw,unit=1,file=" + efiVars + globalClause!
         }
         for drive in drives {
             cmd += " " + drive
