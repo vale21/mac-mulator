@@ -417,6 +417,7 @@
 "Utils.unsupportedCommandSyntax" = "Incorrect Qemu command provided: it must be a plain Qemu command line, with all quotes closed and without shell operators, substitutions or variables (such as ;, |, &, $ or `).\n\nProvided command was: %@";
 "Shell.unsupportedCommand" = "The command cannot be run, because it contains unsupported shell syntax: %@";
 "Shell.alreadyLaunched" = "The command cannot be run, because another command was already started in the same shell: %@";
+"Shell.terminatedBySignal" = "The process was terminated by signal %d.";
 "Utils.hostArchitectureNotGood" = "The VM cannot be started because it is an %@ VM and cannot run on an %@ Mac.";
 "Utils.hour" = "hour";
 "Utils.hours" = "hours";
