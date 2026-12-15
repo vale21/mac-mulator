@@ -558,7 +558,6 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
             .withDevice(QemuConstants.USB_KEYBOARD)
             .withDevice(QemuConstants.USB_TABLET)
             .withVga(videoDevice)
-            .withNic(QemuConstants.NIC_VIRTIO)
             .withPortMappings(managedVm.portMappings)
             .withNetwork(name: "network-0", device: networkDevice, macAddress: managedVm.macAddress, backend: networkBackend())
             .withTpm(Utils.getTPMForSubType(managedVm.os, managedVm.subtype) ? managedVm.path : nil, QemuConstants.TPM_TIS_DEVICE)

@@ -282,16 +282,8 @@ class QemuCommandBuilderTest: XCTestCase {
         XCTAssertEqual(["user,id=network-0"], try values(of: "-netdev", in: arguments(of: builder)))
     }
 
-    func testUserModeNic() throws {
-        let builder = QemuCommandBuilder(qemuPath: qemuPath, architecture: QemuConstants.ARCH_ARM64)
-            .withNic(QemuConstants.NIC_VIRTIO)
-
-        XCTAssertEqual(["user,model=virtio"], try values(of: "-nic", in: arguments(of: builder)))
-    }
-
     func testForwardedNetworkBackendReplacesUserMode() throws {
         let builder = QemuCommandBuilder(qemuPath: qemuPath, architecture: QemuConstants.ARCH_ARM64)
-            .withNic(QemuConstants.NIC_VIRTIO)
             .withPortMappings([PortMapping(name: "SSH", vmPort: 22, hostPort: 2222)])
             .withNetwork(name: "network-0", device: "virtio-net-pci", macAddress: "52:54:00:12:34:56", backend: "dgram,local.type=unix,local.path=/tmp/q.sock")
 
@@ -305,7 +297,6 @@ class QemuCommandBuilderTest: XCTestCase {
 
     func testDisabledNetwork() throws {
         let builder = QemuCommandBuilder(qemuPath: qemuPath, architecture: QemuConstants.ARCH_X64)
-            .withNic(QemuConstants.NIC_VIRTIO)
             .withNetwork(name: "network-0", device: "virtio-net-pci", macAddress: nil)
             .withNetworkDisabled(true)
 

@@ -632,7 +632,6 @@ class QemuConstants {
     static let SERIAL_STDIO = "stdio"
 
     static let PC_BIOS = "pc-bios"
-    static let NIC_VIRTIO = "virtio"
 
     static let NETWORK_E1000 = "e1000"
     static let NETWORK_E1000_82544GC = "e1000-82544gc"
