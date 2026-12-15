@@ -82,7 +82,8 @@ class VmDefaults {
         $0.bootMode = nil
     }
 
-    private static let WINDOWS_PROFILE = GuestOSProfile(os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WIN_GENERIC, architecture: QemuConstants.ARCH_X64, minCpus: 1, cpus: 2, minMemory: 2048, memory: 4096, minDiskSize: 20, diskSize: 64, icon: QemuConstants.OS_WIN.lowercased(), machineType: QemuConstants.MACHINE_TYPE_Q35, cpuType: nil, hvf: true, network: QemuConstants.NETWORK_E1000, sound: nil, downloadURL: QemuConstants.URL_MICROSOFT_COM, mediaType: QemuConstants.MEDIATYPE_DISK, tpm: false, videoDevice: QemuConstants.VGA_VIRTIO_GPU, bootMode: QemuConstants.BOOT_BIOS, display: nil)
+    // BIOS guests need a VGA compatible card: SeaBIOS has no video BIOS for virtio-gpu
+    private static let WINDOWS_PROFILE = GuestOSProfile(os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WIN_GENERIC, architecture: QemuConstants.ARCH_X64, minCpus: 1, cpus: 2, minMemory: 2048, memory: 4096, minDiskSize: 20, diskSize: 64, icon: QemuConstants.OS_WIN.lowercased(), machineType: QemuConstants.MACHINE_TYPE_Q35, cpuType: nil, hvf: true, network: QemuConstants.NETWORK_E1000, sound: nil, downloadURL: QemuConstants.URL_MICROSOFT_COM, mediaType: QemuConstants.MEDIATYPE_DISK, tpm: false, videoDevice: QemuConstants.VGA_VIRTIO, bootMode: QemuConstants.BOOT_BIOS, display: nil)
     private static let WINDOWS_32_PROFILE = WINDOWS_PROFILE.with(QemuConstants.SUB_WIN_GENERIC) {
         $0.architecture = QemuConstants.ARCH_X86
         $0.machineType = QemuConstants.MACHINE_TYPE_PC
@@ -307,7 +308,7 @@ class VmDefaults {
             $0.videoDevice = QemuConstants.VGA_RAMFB
             $0.bootMode = nil
         },
-        LINUX_PROFILE.with(QemuConstants.SUB_REACT_OS, icon: QemuConstants.ICON_REACT_OS, url: QemuConstants.URL_REACT_OS) { $0.cpus = 1; $0.minMemory = 64; $0.memory = 1024; $0.minDiskSize = 1; $0.diskSize = 8; $0.bootMode = QemuConstants.BOOT_BIOS },
+        LINUX_PROFILE.with(QemuConstants.SUB_REACT_OS, icon: QemuConstants.ICON_REACT_OS, url: QemuConstants.URL_REACT_OS) { $0.cpus = 1; $0.minMemory = 64; $0.memory = 1024; $0.minDiskSize = 1; $0.diskSize = 8; $0.bootMode = QemuConstants.BOOT_BIOS; $0.videoDevice = QemuConstants.VGA_VIRTIO },
         RHEL_PROFILE.with(QemuConstants.SUB_RED_HAT, icon: QemuConstants.ICON_REDHAT, url: QemuConstants.URL_RED_HAT),
         RHEL_PROFILE.with(QemuConstants.SUB_ROCKY_LINUX, icon: QemuConstants.ICON_ROCKY_LINUX, url: QemuConstants.URL_ROCKY_LINUX) { $0.architecture = Utils.getPreferredArchitecture(); $0.machineType = Utils.getPreferredMachineType() },
         LINUX_PROFILE.with(QemuConstants.SUB_SLACKEL, icon: QemuConstants.ICON_SLACKEL, url: QemuConstants.URL_SLACKEL),

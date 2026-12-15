@@ -454,6 +454,38 @@ class UtilsTest: XCTestCase {
         XCTAssertEqual(QemuConstants.MEDIATYPE_USB_CDROM, QemuUtils.macMulatorToolsMediaType(for: windows))
     }
 
+    func testMacMulatorToolsInWindowsVMs() throws {
+        let supported = [
+            (QemuConstants.SUB_WINDOWS_XP, QemuConstants.ARCH_X86),
+            (QemuConstants.SUB_WINDOWS_7, QemuConstants.ARCH_X64),
+            (QemuConstants.SUB_WINDOWS_8, QemuConstants.ARCH_X64),
+            (QemuConstants.SUB_WINDOWS_8_1, QemuConstants.ARCH_X64),
+            (QemuConstants.SUB_WINDOWS_10, QemuConstants.ARCH_X64),
+            (QemuConstants.SUB_WINDOWS_11, QemuConstants.ARCH_X64),
+            (QemuConstants.SUB_WINDOWS_11, QemuConstants.ARCH_ARM64),
+            (QemuConstants.SUB_WIN_GENERIC, QemuConstants.ARCH_X64),
+        ]
+        for (subtype, architecture) in supported {
+            let vm = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_WIN, subtype: subtype, architecture: architecture)
+            XCTAssertTrue(Utils.isMacMulatorToolsSupported(vm), subtype + " " + architecture)
+        }
+
+        let unsupported = [
+            (QemuConstants.SUB_WINDOWS_XP, QemuConstants.ARCH_X64),
+            (QemuConstants.SUB_WINDOWS_VISTA, QemuConstants.ARCH_X64),
+            (QemuConstants.SUB_WINDOWS_2000, QemuConstants.ARCH_X86),
+            (QemuConstants.SUB_WINDOWS_NT, QemuConstants.ARCH_X86),
+            (QemuConstants.SUB_WINDOWS_ME, QemuConstants.ARCH_X86),
+            (QemuConstants.SUB_WINDOWS_98, QemuConstants.ARCH_X86),
+            (QemuConstants.SUB_WINDOWS_95, QemuConstants.ARCH_X86),
+            (QemuConstants.SUB_WINDOWS_3, QemuConstants.ARCH_X86),
+        ]
+        for (subtype, architecture) in unsupported {
+            let vm = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_WIN, subtype: subtype, architecture: architecture)
+            XCTAssertFalse(Utils.isMacMulatorToolsSupported(vm), subtype + " " + architecture)
+        }
+    }
+
     func testMacMulatorToolsStatus() throws {
         let current = QemuUtils.macMulatorToolsVersion()
         let build = Int(current[current.index(after: current.lastIndex(of: "(")!) ..< current.lastIndex(of: ")")!])!

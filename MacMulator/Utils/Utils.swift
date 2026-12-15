@@ -1126,8 +1126,27 @@ class Utils {
             // Every macOS of Apple VMs (Monterey and later) gets the battery and the sensors; the clipboard needs macOS 15
             return [QemuConstants.OS_LINUX, QemuConstants.OS_MAC].contains(vm.os) && isUSBImageAttachSupported(vm)
         }
+        if vm.os == QemuConstants.OS_WIN, !isWindowsSupportedByMacMulatorTools(vm) {
+            return false
+        }
         // In Intel macOS guests of Qemu the tools only bring the sensors of the Mac
         return ([QemuConstants.OS_WIN, QemuConstants.OS_LINUX].contains(vm.os) || isIntelMacGuestWithTools(vm)) && isQemuVirtualMachine(vm) && isUSBImageAttachSupported(vm)
+    }
+
+    /// Windows versions whose drivers are not in MacMulator Tools: its installer stops before Windows XP, and finds
+    /// no drivers for Vista (see guest-tools/windows/macmulator-tools.nsis)
+    private static let WINDOWS_WITHOUT_MACMULATOR_TOOLS = [
+        QemuConstants.SUB_WINDOWS_1, QemuConstants.SUB_WINDOWS_2, QemuConstants.SUB_WINDOWS_3,
+        QemuConstants.SUB_WINDOWS_95, QemuConstants.SUB_WINDOWS_98, QemuConstants.SUB_WINDOWS_ME,
+        QemuConstants.SUB_WINDOWS_NT, QemuConstants.SUB_WINDOWS_2000, QemuConstants.SUB_WINDOWS_VISTA,
+    ]
+
+    private static func isWindowsSupportedByMacMulatorTools(_ vm: VirtualMachine) -> Bool {
+        if WINDOWS_WITHOUT_MACMULATOR_TOOLS.contains(vm.subtype) {
+            return false
+        }
+        // The installer refuses the 64 bit edition of Windows XP
+        return !(vm.subtype == QemuConstants.SUB_WINDOWS_XP && vm.architecture == QemuConstants.ARCH_X64)
     }
 
     static func isCloudInitSupported(_ vm: VirtualMachine) -> Bool {

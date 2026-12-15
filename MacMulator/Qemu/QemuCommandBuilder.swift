@@ -317,6 +317,11 @@ class QemuCommandBuilder {
         }
         if let vga {
             cmd += FORMATTER + "-device " + vga
+            if [QemuConstants.ARCH_X86, QemuConstants.ARCH_X64].contains(executable), !vga.contains("-vga none") {
+                // Unless told otherwise, the PC machines add a standard VGA card next to any device that is not VGA
+                // compatible (virtio-gpu): the guest draws on that card, and the viewer shows the other one
+                cmd += FORMATTER + "-vga none"
+            }
         }
         if let display {
             cmd += FORMATTER + "-display " + display + ",show-cursor="
