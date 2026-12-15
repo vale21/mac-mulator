@@ -32,28 +32,34 @@ static constexpr size_t RecordSize = 6;
 static constexpr size_t MaxKeys = 128;
 static constexpr size_t MaxPlugins = 4;
 static constexpr size_t MaxDevices = 4;
-// The agent sends every 5 seconds: after this the Mac has stopped, and an old temperature would be misleading
+// The agent sends every 5 seconds: a value not sent for this long (the Mac stopped, or could not read it any more) would
+// be misleading
 static constexpr uint64_t StaleNs = 30ULL * 1000 * 1000 * 1000;
-
-static _Atomic(uint64_t) lastUpdateNs;
 
 class EXPORT SensorValue : public VirtualSMCValue {
 	_Atomic(uint16_t) bytes;
+	_Atomic(uint64_t) updatedNs;
 	bool expires;
 
 protected:
 	SMC_RESULT readAccess() override {
 		uint16_t current = atomic_load_explicit(&bytes, memory_order_relaxed);
-		if (expires && getCurrentTimeNs() - atomic_load_explicit(&lastUpdateNs, memory_order_relaxed) > StaleNs)
+		if (expires && getCurrentTimeNs() - atomic_load_explicit(&updatedNs, memory_order_relaxed) > StaleNs)
 			current = 0;
 		lilu_os_memcpy(data, &current, size);
 		return SmcSuccess;
 	}
 
 public:
-	explicit SensorValue(bool expires) : expires(expires) { atomic_init(&bytes, 0); }
+	explicit SensorValue(bool expires) : expires(expires) {
+		atomic_init(&bytes, 0);
+		atomic_init(&updatedNs, 0);
+	}
 
-	void set(uint16_t value) { atomic_store_explicit(&bytes, value, memory_order_relaxed); }
+	void set(uint16_t value) {
+		atomic_store_explicit(&bytes, value, memory_order_relaxed);
+		atomic_store_explicit(&updatedNs, getCurrentTimeNs(), memory_order_relaxed);
+	}
 };
 
 class EXPORT SMCMacMulator : public IOService {
@@ -178,8 +184,6 @@ IOReturn SMCMacMulator::update(const uint8_t *records, size_t count) {
 		return kIOReturnUnsupported;
 	if (deviceCount == 0)
 		return kIOReturnNotReady;
-
-	atomic_store_explicit(&lastUpdateNs, getCurrentTimeNs(), memory_order_relaxed);
 
 	auto firstNewSensor = sensorCount;
 	auto plugin = pluginCount < MaxPlugins ? &plugins[pluginCount] : nullptr;
