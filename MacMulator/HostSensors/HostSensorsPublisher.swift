@@ -23,9 +23,14 @@ final class HostSensorsPublisher {
         UserDefaults.standard.object(forKey: MacMulatorConstants.PREFERENCE_KEY_SHARE_HOST_SENSORS) as? Bool ?? true
     }
 
-    struct Connection {
+    final class Connection {
         let fileDescriptor: Int32
         let close: () -> Void
+
+        init(fileDescriptor: Int32, close: @escaping () -> Void) {
+            self.fileDescriptor = fileDescriptor
+            self.close = close
+        }
     }
 
     /// Opens a connection and gives it back on the main queue, or nil if the guest does not accept it (yet)
@@ -111,19 +116,19 @@ final class HostSensorsPublisher {
             connect()
             return
         }
-        let descriptor = connection.fileDescriptor
         // The reading may take a while on a Mac with many SMC keys, so it is off the main thread. It keeps no strong
         // reference: the publisher must not be released there
         queue.async { [weak self] in
             let snapshot = Self.readerQueue.sync { Self.reader.read(reusingWithin: 1) }
             // The empty line ends what is left of a snapshot dropped halfway: the header comes on a line of its own
-            let result = Self.write(Array(("\n" + snapshot.serialized()).utf8), to: descriptor)
+            let result = Self.write(Array(("\n" + snapshot.serialized()).utf8), to: connection.fileDescriptor)
             if result == .failed {
                 // The guest closed the connection (it restarted, or its tools were removed): connect again
                 DispatchQueue.main.async {
                     guard let self else { return }
-                    if self.connection?.fileDescriptor == descriptor {
-                        self.closeAfterWrites(self.connection)
+                    // Not by descriptor: a new connection may have been given the same one
+                    if self.connection === connection {
+                        self.closeAfterWrites(connection)
                         self.connection = nil
                     }
                 }
