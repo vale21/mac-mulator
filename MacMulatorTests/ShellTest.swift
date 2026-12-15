@@ -243,6 +243,21 @@ class ShellTest: XCTestCase {
         XCTAssertEqual(SIGKILL, shell.task.terminationStatus)
     }
 
+    func testCommandKilledBySignalReportsTheSignalBeforeItsOutput() throws {
+        let shell = Shell()
+        let completed = expectation(description: "perl")
+        var result: (code: Int32, message: String?) = (0, nil)
+        shell.runCommand("/usr/bin/perl -e 'print STDERR \"warning: something\\n\"; kill 9, $$'", temporaryDirectory.path, uponCompletion: { code, message in
+            result = (code, message)
+            completed.fulfill()
+        })
+
+        wait(for: [completed], timeout: 10)
+        XCTAssertEqual(SIGKILL, result.code)
+        let reason = String(format: NSLocalizedString("Shell.terminatedBySignal", comment: ""), SIGKILL)
+        XCTAssertEqual(reason + "\n\nwarning: something\n", result.message)
+    }
+
     func testKillBeforeLaunchKeepsTheCommandFromStarting() throws {
         let marker = temporaryDirectory.appendingPathComponent("started")
         let shell = Shell()
