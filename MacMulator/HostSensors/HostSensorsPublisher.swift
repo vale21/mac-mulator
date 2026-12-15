@@ -51,8 +51,8 @@ final class HostSensorsPublisher {
         self.isRunning = isRunning
     }
 
-    /// It may run on any thread, so it must not hand self to another queue as stop() does
     deinit {
+        // It may run on any thread, so it must not hand self to another queue as stop() does
         timer?.cancel()
         if let powerSourceChanges {
             CFRunLoopRemoveSource(CFRunLoopGetMain(), powerSourceChanges, .commonModes)
@@ -152,9 +152,9 @@ final class HostSensorsPublisher {
         }
     }
 
-    /// On the queue of the writes, so that one still running never writes to a descriptor that was closed and reused
     private func closeAfterWrites(_ connection: Connection?) {
         guard let connection else { return }
+        // On the queue of the writes, so that one still running never writes to a descriptor that was closed and reused
         queue.async { connection.close() }
     }
 
