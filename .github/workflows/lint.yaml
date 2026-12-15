@@ -1,0 +1,44 @@
+name: Lint
+
+# Runs the same pre-commit hooks used locally (.pre-commit-config.yaml)
+# on the whole repository, on every push to any branch and on every PR.
+# Build, test and analyze stay on Xcode Cloud.
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pre-commit:
+    name: pre-commit run --all-files
+    # Ubuntu runners ship a Swift toolchain, needed by the SwiftFormat hook.
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install pre-commit
+        run: pip install pre-commit
+
+      # Hook environments (SwiftFormat is compiled from source) are cached
+      # and invalidated whenever the pre-commit config changes.
+      - name: Cache pre-commit environments
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
+
+      - name: Run pre-commit
+        run: pre-commit run --all-files --show-diff-on-failure --color always

@@ -1,0 +1,28 @@
+name: PR Title
+
+# Enforces "fix: ..." or "feat: ..." PR titles, so that the squash-merged
+# commits landing on develop and main follow the same convention.
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  check-title:
+    name: Check PR title
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Title must start with "fix:" or "feat:"
+        env:
+          # Passed through env, never interpolated in the script, to avoid injection.
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [[ "$PR_TITLE" =~ ^(fix|feat):\ [^[:space:]] ]]; then
+            echo "PR title OK: $PR_TITLE"
+          else
+            echo "::error title=Invalid PR title::'$PR_TITLE' must start with 'fix: ' or 'feat: ' followed by a description (e.g. 'fix: Avoid crash on VM start')."
+            exit 1
+          fi
