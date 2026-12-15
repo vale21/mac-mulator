@@ -48,9 +48,7 @@ class QemuCommandBuilder {
     var guestAgentSocketPath: String?
     var virtFSShares: [QemuVirtFSShare] = []
     var rtcLocalTime = true
-    var nic: String?
     var networkDisabled = false
-    var userModeNetwork = true
     var tpmPath: String?
     var tpmDevice: String?
 
@@ -243,7 +241,6 @@ class QemuCommandBuilder {
     func withNetwork(name: String, device: String, macAddress: String?, backend: String? = nil) -> QemuCommandBuilder {
         if let backend {
             network = FORMATTER + "-netdev " + backend + ",id=" + name
-            userModeNetwork = false
         } else {
             network = FORMATTER + "-netdev user,id=" + name
             for mapping in portMappings {
@@ -281,11 +278,6 @@ class QemuCommandBuilder {
 
     func withNetworkDisabled(_ networkDisabled: Bool) -> QemuCommandBuilder {
         self.networkDisabled = networkDisabled
-        return self
-    }
-
-    func withNic(_ nic: String) -> QemuCommandBuilder {
-        self.nic = nic
         return self
     }
 
@@ -343,9 +335,6 @@ class QemuCommandBuilder {
         if networkDisabled {
             // Without it Qemu adds a default network card
             cmd += FORMATTER + "-nic none"
-        } else if let nic, userModeNetwork {
-            // A second, user mode card would give the VM more access than its network mode allows
-            cmd += FORMATTER + "-nic user,model=" + nic
         }
         for device in device {
             cmd += FORMATTER + "-device " + device
