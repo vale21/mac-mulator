@@ -3,90 +3,6 @@
   "groups" : [
     {
       "blur-material" : null,
-      "hidden" : false,
-      "layers" : [
-        {
-          "hidden" : false,
-          "image-name" : "EE-dark.png",
-          "name" : "EE_dark",
-          "opacity-specializations" : [
-            {
-              "value" : 0
-            },
-            {
-              "appearance" : "dark",
-              "value" : 1
-            },
-            {
-              "appearance" : "tinted",
-              "value" : 1
-            }
-          ],
-          "position" : {
-            "scale" : 1,
-            "translation-in-points" : [
-              268.3203125,
-              272.4921875
-            ]
-          }
-        },
-        {
-          "fill" : "automatic",
-          "image-name" : "EE-light.png",
-          "name" : "EE_light",
-          "opacity-specializations" : [
-            {
-              "value" : 1
-            },
-            {
-              "appearance" : "dark",
-              "value" : 0
-            },
-            {
-              "appearance" : "tinted",
-              "value" : 0
-            }
-          ],
-          "position" : {
-            "scale" : 1,
-            "translation-in-points" : [
-              268.3203125,
-              272.4921875
-            ]
-          }
-        }
-      ],
-      "lighting" : "combined",
-      "position" : {
-        "scale" : 1.25,
-        "translation-in-points" : [
-          0,
-          0
-        ]
-      },
-      "shadow-specializations" : [
-        {
-          "value" : {
-            "kind" : "layer-color",
-            "opacity" : 1
-          }
-        },
-        {
-          "appearance" : "dark",
-          "value" : {
-            "kind" : "layer-color",
-            "opacity" : 1
-          }
-        }
-      ],
-      "specular" : false,
-      "translucency" : {
-        "enabled" : false,
-        "value" : 0.5
-      }
-    },
-    {
-      "blur-material" : null,
       "layers" : [
         {
           "image-name" : "curl_dark 2.png",
@@ -151,7 +67,7 @@
           "name" : "border"
         },
         {
-          "image-name" : "Wallpaper-dark.png",
+          "image-name" : "Wallpaper-dark-bw.png",
           "name" : "wallpaper_dark",
           "opacity-specializations" : [
             {
@@ -164,12 +80,9 @@
           ]
         },
         {
-          "image-name" : "Wallpaper-light.png",
+          "image-name" : "Wallpaper-light-bw.png",
           "name" : "wallpaper_light",
           "opacity-specializations" : [
-            {
-              "value" : 1
-            },
             {
               "appearance" : "dark",
               "value" : 0
