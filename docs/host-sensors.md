@@ -24,7 +24,7 @@ Restart the VM after changing it. Guests: Linux (Apple and Qemu VMs), macOS (App
   - Apple VMs: vsock port 19795 (`MACMULATOR_SENSORS_VSOCK_PORT`, "MS").
   - Qemu VMs: a virtio serial port named `macmulator.sensors` (`-chardev socket,id=sensors0` and
     `virtserialport`, next to the one of the guest agent), on a unix socket that MacMulator connects to. In Linux,
-    Windows and Intel macOS VMs (Big Sur and later, as the tools), on any network, without a custom Qemu command, and while the sharing is on when the VM starts.
+    Windows and Intel macOS VMs (Monterey and later, as the tools), on any network, without a custom Qemu command, and while the sharing is on when the VM starts.
 - **Battery**: IOPowerSources, plus `AppleSmartBattery` of the registry for cycles and temperature. Allowed in the
   sandbox, so it is in both flavors.
 - **Temperatures and fans**: AppleSMC, through its undocumented user client. The keys are listed at the start (`T*` of
@@ -70,7 +70,7 @@ Restart the VM after changing it. Guests: Linux (Apple and Qemu VMs), macOS (App
     temperatures and fans read the SMC, which is there too. `IOPSCreatePowerSource` of IOKit, which is private, makes a
     battery without the kernel, but macOS still thinks that the VM is on AC and recommends to service the battery: tried in a Qemu VM,
     and removed. The Enthusiast flavor can do better in Intel Qemu VMs, where OpenCore loads a plugin in the kernel:
-  - Temperatures and fans, in Intel Qemu VMs with macOS Big Sur or later (so only in the Enthusiast flavor, the only one
+  - Temperatures and fans, in Intel Qemu VMs with macOS Monterey or later (so only in the Enthusiast flavor, the only one
     with OpenCore): the agent (`agent/smc-sensors.c`) gives them to `SMCMacMulator.kext` (`opencore/SMCMacMulator`), a
     plugin of VirtualSMC in the OpenCore image, that shows them as read-only SMC keys (`TC0P`, `F0Ac`, ...) to the apps
     that read the SMC. The keys are the ones of the Mac, with the same names. Only root can give values to the plugin, it
