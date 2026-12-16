@@ -370,7 +370,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     func application(_ sender: NSApplication, openFile filename: String) -> Bool {
         // Opened from the Finder or an open panel: keep the access to it across launches.
         SandboxBookmarks.remember(URL(fileURLWithPath: filename))
-        if performSanityCheck(filename) {
+        if Utils.isVMBundle(filename) {
             if initialized {
                 rootController?.addVirtualMachineFromFile(filename)
             } else {
@@ -962,7 +962,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let filemanager = FileManager.default
         var toRemove: [Int] = []
         for savedVM in savedVMs! {
-            if filemanager.fileExists(atPath: savedVM), performSanityCheck(savedVM) {
+            if filemanager.fileExists(atPath: savedVM), Utils.isVMBundle(savedVM) {
                 rootController?.addVirtualMachineFromFile(savedVM)
             } else {
                 toRemove.append((savedVMs?.lastIndex(of: savedVM))!)
@@ -984,24 +984,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
             persistSavedVMs()
         }
-    }
-
-    private func performSanityCheck(_ filename: String) -> Bool {
-        if filename.hasSuffix("." + MacMulatorConstants.VM_EXTENSION) {
-            let fileManager = FileManager.default
-            do {
-                let fileNames: [String] = try fileManager.contentsOfDirectory(atPath: filename)
-                for file in fileNames {
-                    if file == MacMulatorConstants.INFO_PLIST {
-                        return true
-                    }
-                }
-            } catch {
-                print(String(format: NSLocalizedString("AppDelegate.errorReading", comment: ""), filename, error.localizedDescription))
-            }
-        }
-
-        return false
     }
 
     private func openWorkspace() -> Bool {

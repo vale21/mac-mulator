@@ -1574,6 +1574,18 @@ class Utils {
         }
     }
 
+    static func isVMBundle(_ path: String) -> Bool {
+        guard path.hasSuffix("." + MacMulatorConstants.VM_EXTENSION) else {
+            return false
+        }
+        do {
+            return try FileManager.default.contentsOfDirectory(atPath: path).contains(MacMulatorConstants.INFO_PLIST)
+        } catch {
+            print(String(format: NSLocalizedString("AppDelegate.errorReading", comment: ""), path, error.localizedDescription))
+            return false
+        }
+    }
+
     static func isVHDXImage(_ path: String) -> Bool {
         // Case insensitive check for vhdx extension
         path.uppercased().hasSuffix("." + QemuConstants.FORMAT_VHDX.uppercased())

@@ -113,6 +113,14 @@
 		3B82AFA030D2B9100023314F /* VmnetSocketsTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B82AF9F30D2B9100023314F /* VmnetSocketsTest.swift */; };
 		3B82AFA230D2B93B0023314F /* VMFilesTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B82AFA130D2B93B0023314F /* VMFilesTest.swift */; };
 		3B82AFA430D2B9800023314F /* FeatureSupportTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B82AFA330D2B9800023314F /* FeatureSupportTest.swift */; };
+		3B82AFA630D2CB3E0023314F /* SnapshotFilesTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B82AFA530D2CB3E0023314F /* SnapshotFilesTest.swift */; };
+		3B82AFA830D2CB4D0023314F /* FakeQemuImg.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B82AFA730D2CB4D0023314F /* FakeQemuImg.swift */; };
+		3B82AFAA30D2CB710023314F /* DiskImageConverterTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B82AFA930D2CB710023314F /* DiskImageConverterTest.swift */; };
+		3B82AFAC30D2CB9C0023314F /* DiskImageManagerTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B82AFAB30D2CB9C0023314F /* DiskImageManagerTest.swift */; };
+		3B82AFAE30D2CBB30023314F /* HostSensorsTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B82AFAD30D2CBB30023314F /* HostSensorsTest.swift */; };
+		3B82AFB030D2CBD30023314F /* QemuVMCreatorTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B82AFAF30D2CBD30023314F /* QemuVMCreatorTest.swift */; };
+		3B82AFB230D2CBF20023314F /* VirtualizationFrameworkDiskImageManagerTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B82AFB130D2CBF20023314F /* VirtualizationFrameworkDiskImageManagerTest.swift */; };
+		3B82AFB430D2CC660023314F /* VMImportExportTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B82AFB330D2CC660023314F /* VMImportExportTest.swift */; };
 		3B89B6EE2CDFD5A700B67EFA /* SECURE_EFI_ARM.fd in Resources */ = {isa = PBXBuildFile; fileRef = 3B89B6ED2CDFD5A700B67EFA /* SECURE_EFI_ARM.fd */; };
 		3B9B19E625C2C0B400AF3438 /* VirtualMachineTableCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B9B19E525C2C0B400AF3438 /* VirtualMachineTableCellView.swift */; };
 		3B9D7C5B2804638900C9510B /* MacOSRestoreImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B9D7C5A2804638900C9510B /* MacOSRestoreImage.swift */; };
@@ -385,7 +393,15 @@
 		3B82AF9D30D2B9000023314F /* SerialConsoleTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SerialConsoleTest.swift; sourceTree = "<group>"; };
 		3B82AF9F30D2B9100023314F /* VmnetSocketsTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VmnetSocketsTest.swift; sourceTree = "<group>"; };
 		3B82AFA130D2B93B0023314F /* VMFilesTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VMFilesTest.swift; sourceTree = "<group>"; };
-		3B82AFA330D2B9800023314F /* FeatureSupportTest.swift */ = {isa = PBXFileReference; path = FeatureSupportTest.swift; sourceTree = "<group>"; };
+		3B82AFA330D2B9800023314F /* FeatureSupportTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureSupportTest.swift; sourceTree = "<group>"; };
+		3B82AFA530D2CB3E0023314F /* SnapshotFilesTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotFilesTest.swift; sourceTree = "<group>"; };
+		3B82AFA730D2CB4D0023314F /* FakeQemuImg.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeQemuImg.swift; sourceTree = "<group>"; };
+		3B82AFA930D2CB710023314F /* DiskImageConverterTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiskImageConverterTest.swift; sourceTree = "<group>"; };
+		3B82AFAB30D2CB9C0023314F /* DiskImageManagerTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiskImageManagerTest.swift; sourceTree = "<group>"; };
+		3B82AFAD30D2CBB30023314F /* HostSensorsTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostSensorsTest.swift; sourceTree = "<group>"; };
+		3B82AFAF30D2CBD30023314F /* QemuVMCreatorTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QemuVMCreatorTest.swift; sourceTree = "<group>"; };
+		3B82AFB130D2CBF20023314F /* VirtualizationFrameworkDiskImageManagerTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VirtualizationFrameworkDiskImageManagerTest.swift; sourceTree = "<group>"; };
+		3B82AFB330D2CC660023314F /* VMImportExportTest.swift */ = {isa = PBXFileReference; path = VMImportExportTest.swift; sourceTree = "<group>"; };
 		3B89B6ED2CDFD5A700B67EFA /* SECURE_EFI_ARM.fd */ = {isa = PBXFileReference; lastKnownFileType = file; path = SECURE_EFI_ARM.fd; sourceTree = "<group>"; };
 		3B9796343078F85C00577824 /* QemuHelper.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = QemuHelper.entitlements; sourceTree = "<group>"; };
 		3B9B19E525C2C0B400AF3438 /* VirtualMachineTableCellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VirtualMachineTableCellView.swift; sourceTree = "<group>"; };
@@ -624,6 +640,14 @@
 				3B82AF9F30D2B9100023314F /* VmnetSocketsTest.swift */,
 				3B82AFA130D2B93B0023314F /* VMFilesTest.swift */,
 				3B82AFA330D2B9800023314F /* FeatureSupportTest.swift */,
+				3B82AFA530D2CB3E0023314F /* SnapshotFilesTest.swift */,
+				3B82AFA730D2CB4D0023314F /* FakeQemuImg.swift */,
+				3B82AFA930D2CB710023314F /* DiskImageConverterTest.swift */,
+				3B82AFAB30D2CB9C0023314F /* DiskImageManagerTest.swift */,
+				3B82AFAD30D2CBB30023314F /* HostSensorsTest.swift */,
+				3B82AFAF30D2CBD30023314F /* QemuVMCreatorTest.swift */,
+				3B82AFB130D2CBF20023314F /* VirtualizationFrameworkDiskImageManagerTest.swift */,
+				3B82AFB330D2CC660023314F /* VMImportExportTest.swift */,
 			);
 			path = MacMulatorTests;
 			sourceTree = "<group>";
@@ -1190,19 +1214,27 @@
 				3B82AF9C30D2B8D90023314F /* QemuCapabilitiesReporterTest.swift in Sources */,
 				3BBD5EB930C3E604008A88A5 /* ShellTest.swift in Sources */,
 				3B82AF9630D2B2870023314F /* UtilsHelpersTest.swift in Sources */,
+				3B82AFB230D2CBF20023314F /* VirtualizationFrameworkDiskImageManagerTest.swift in Sources */,
 				3BBD5EBD30C3F0B1008A88A5 /* QemuCommandBuilderTest.swift in Sources */,
 				3B82AF9A30D2B8B70023314F /* SpiceSharedFoldersTest.swift in Sources */,
 				3B82AF9E30D2B9000023314F /* SerialConsoleTest.swift in Sources */,
 				3BBD5EBB30C3EED8008A88A5 /* QemuRunnerTest.swift in Sources */,
 				3B82AF9230D2B0E00023314F /* FatImageTest.swift in Sources */,
+				3B82AFA630D2CB3E0023314F /* SnapshotFilesTest.swift in Sources */,
 				3B82AFA030D2B9100023314F /* VmnetSocketsTest.swift in Sources */,
 				3B82AF9030D2B07E0023314F /* QemuMonitorTest.swift in Sources */,
+				3B82AFAC30D2CB9C0023314F /* DiskImageManagerTest.swift in Sources */,
+				3B82AFA830D2CB4D0023314F /* FakeQemuImg.swift in Sources */,
+				3B82AFB430D2CC660023314F /* VMImportExportTest.swift in Sources */,
 				3B82AF9830D2B8A40023314F /* QemuGuestAgentTest.swift in Sources */,
 				3B59CBA730B601F600EF86EC /* VirtualMachineFactory.swift in Sources */,
 				3B82AF8C30D2B0100023314F /* CloudInitTest.swift in Sources */,
 				3B82AF8A30D2AFCC0023314F /* SHA512CryptTest.swift in Sources */,
 				3BFF48DF26C2D2AD0093408E /* UtilsTest.swift in Sources */,
+				3B82AFAE30D2CBB30023314F /* HostSensorsTest.swift in Sources */,
+				3B82AFB030D2CBD30023314F /* QemuVMCreatorTest.swift in Sources */,
 				3B82AF8E30D2B0420023314F /* NetworkingTest.swift in Sources */,
+				3B82AFAA30D2CB710023314F /* DiskImageConverterTest.swift in Sources */,
 				3B82AF9430D2B2390023314F /* VirtualMachineModelTest.swift in Sources */,
 				3B82AFA430D2B9800023314F /* FeatureSupportTest.swift in Sources */,
 			);

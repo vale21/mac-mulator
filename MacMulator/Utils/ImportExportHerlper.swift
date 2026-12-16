@@ -26,7 +26,7 @@ class ImportExportHerlper {
         try FileManager.default.copyItem(atPath: vm.path + "/" + VirtualizationFrameworkSupport.MACHINE_IDENTIFIER_NAME + "-0", toPath: parallelsVMPath + "/" + PARALLELS_MACHINE_IDENTIFIER_NAME)
     }
 
-    static func importVmFromParallels(sourcePath: String) throws -> VirtualMachine {
+    static func importVmFromParallels(sourcePath: String, into folderPath: String? = nil) throws -> VirtualMachine {
         let vmName = NSURL(fileURLWithPath: sourcePath)
             .lastPathComponent!
             .replacingOccurrences(of: "." + ImportExportHerlper.PARALLELS_EXTENSION, with: "")
@@ -35,7 +35,7 @@ class ImportExportHerlper {
         let subtype = QemuConstants.SUB_MAC_VENTURA
         let architecture = QemuConstants.ARCH_ARM64
         let vmType = VMCreatorFactory().getVMType(os: os, subtype: subtype, architecture: architecture)
-        let path = Utils.computeVMPath(vmName: vmName)
+        let path = folderPath.map { $0 + "/" + vmName + "." + MacMulatorConstants.VM_EXTENSION } ?? Utils.computeVMPath(vmName: vmName)
         let displayName = vmName
         let description = "Automatically imported from Parallels VM"
         let memory = Utils.getDefaultMemoryForSubType(os, subtype)
@@ -55,10 +55,15 @@ class ImportExportHerlper {
 
         try Utils.createDocumentPackage(vm.path)
 
-        try FileManager.default.copyItem(atPath: sourcePath + "/" + PARALLELS_AUXILIARY_STORAGE_NAME, toPath: vm.path + "/" + VirtualizationFrameworkSupport.AUXILIARY_STORAGE_NAME + "-0")
-        try FileManager.default.copyItem(atPath: sourcePath + "/" + PARALLELS_DISK_NAME, toPath: vm.path + "/" + QemuConstants.MEDIATYPE_DISK + "-0." + MacMulatorConstants.DISK_EXTENSION)
-        try FileManager.default.copyItem(atPath: sourcePath + "/" + PARALLELS_HARDWARE_MODEL_NAME, toPath: vm.path + "/" + VirtualizationFrameworkSupport.HARDWARE_MODEL_NAME + "-0")
-        try FileManager.default.copyItem(atPath: sourcePath + "/" + PARALLELS_MACHINE_IDENTIFIER_NAME, toPath: vm.path + "/" + VirtualizationFrameworkSupport.MACHINE_IDENTIFIER_NAME + "-0")
+        do {
+            try FileManager.default.copyItem(atPath: sourcePath + "/" + PARALLELS_AUXILIARY_STORAGE_NAME, toPath: vm.path + "/" + VirtualizationFrameworkSupport.AUXILIARY_STORAGE_NAME + "-0")
+            try FileManager.default.copyItem(atPath: sourcePath + "/" + PARALLELS_DISK_NAME, toPath: vm.path + "/" + QemuConstants.MEDIATYPE_DISK + "-0." + MacMulatorConstants.DISK_EXTENSION)
+            try FileManager.default.copyItem(atPath: sourcePath + "/" + PARALLELS_HARDWARE_MODEL_NAME, toPath: vm.path + "/" + VirtualizationFrameworkSupport.HARDWARE_MODEL_NAME + "-0")
+            try FileManager.default.copyItem(atPath: sourcePath + "/" + PARALLELS_MACHINE_IDENTIFIER_NAME, toPath: vm.path + "/" + VirtualizationFrameworkSupport.MACHINE_IDENTIFIER_NAME + "-0")
+        } catch {
+            try? Utils.removeDocumentPackage(vm.path)
+            throw error
+        }
 
         // Disk drive configured asynchronously
         Utils.computeSizeOfPhysicalDrive(vm.path + "/" + QemuConstants.MEDIATYPE_DISK + "-0." + MacMulatorConstants.DISK_EXTENSION, uponCompletion: { _, size in

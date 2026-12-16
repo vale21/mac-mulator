@@ -164,6 +164,12 @@ extension VirtualMachineRunner {
                     try fileManager.copyItem(at: URL(fileURLWithPath: drive.path), to: driveSnapshotURL)
                 } catch {
                     NSLog("Snapshot: failed to copy drive \(drive.name) from \(drive.path) to \(driveSnapshotURL.path): \(error.localizedDescription)")
+                    // The save file and the screenshot of a running VM were moved: they go back, or the VM would lose its state
+                    if running {
+                        try? fileManager.moveItem(at: currentSnapshotFolderPath.appendingPathComponent(MacMulatorConstants.SAVE_FILE_NAME), to: saveFileURL)
+                        try? fileManager.moveItem(at: currentSnapshotFolderPath.appendingPathComponent(MacMulatorConstants.SCREENSHOT_FILE_NAME), to: screenshotFileURL)
+                    }
+                    try? fileManager.removeItem(at: currentSnapshotFolderPath)
                     throw error
                 }
                 drivePaths.append(driveSnapshotURL.path)
@@ -206,7 +212,9 @@ extension VirtualMachineRunner {
         for drivePath in snapshot.driveSnapshotPaths {
             do {
                 let destDrivePath = URL(fileURLWithPath: managedVm.path).appendingPathComponent(URL(fileURLWithPath: drivePath).lastPathComponent)
-                try fileManager.removeItem(at: destDrivePath)
+                if fileManager.fileExists(atPath: destDrivePath.path) {
+                    try fileManager.removeItem(at: destDrivePath)
+                }
                 try fileManager.copyItem(at: URL(fileURLWithPath: drivePath), to: destDrivePath)
             } catch {
                 NSLog("Snapshot: failed to move disk file \(drivePath): \(error.localizedDescription)")
