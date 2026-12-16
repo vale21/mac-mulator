@@ -41,12 +41,7 @@ class EditVMViewControllerVideo: NSViewController, NSComboBoxDataSource, NSCombo
             return
         }
 
-        verifyOpenGLSupport()
-        verifySpiceSupport()
-
-        loadAdaptersList()
-        loadDisplaysList()
-
+        loadQemuCapabilities()
         updateView()
     }
 
@@ -105,6 +100,10 @@ class EditVMViewControllerVideo: NSViewController, NSComboBoxDataSource, NSCombo
         spiceDescriptionLabel.stringValue = NSLocalizedString("EditVMViewControllerVideo.spiceDescriptionLabel", comment: "")
         windowsArmDescriptionText.stringValue = NSLocalizedString("EditVMViewControllerVideo.windowsArmDescriptionText", comment: "")
 
+        // The Advanced tab may have changed the Qemu of the VM since: its capabilities decide what this tab offers
+        if let virtualMachine, virtualMachine.type != MacMulatorConstants.APPLE_VM {
+            loadQemuCapabilities()
+        }
         updateView()
     }
 
@@ -238,6 +237,13 @@ class EditVMViewControllerVideo: NSViewController, NSComboBoxDataSource, NSCombo
                 Utils.setControlsEnabled(false, in: view)
             }
         }
+    }
+
+    private func loadQemuCapabilities() {
+        verifyOpenGLSupport()
+        verifySpiceSupport()
+        loadAdaptersList()
+        loadDisplaysList()
     }
 
     private func loadAdaptersList() {
