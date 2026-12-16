@@ -1,0 +1,87 @@
+name: Build and Test
+
+# Builds both app flavors and runs MacMulatorTests on every push to any branch
+# except develop and main. Those two stay on Xcode Cloud (25 compute hours per
+# month), which also archives and distributes them.
+#
+# Runners have no Apple signing identity: everything is signed ad hoc, and the
+# restricted entitlements that need a provisioning profile are dropped, as
+# ci_scripts/ci_pre_xcodebuild.sh does on Xcode Cloud (here for both flavors).
+#
+# Repo policy: only allow-listed actions, pinned to a full commit SHA.
+
+on:
+  push:
+    branches-ignore:
+      - develop
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+  # Ad hoc signing, without hardened runtime so the host app can load the
+  # ad hoc signed test bundle.
+  SIGNING_SETTINGS: >-
+    CODE_SIGN_IDENTITY=-
+    CODE_SIGN_STYLE=Manual
+    DEVELOPMENT_TEAM=
+    PROVISIONING_PROFILE_SPECIFIER=
+    ENABLE_HARDENED_RUNTIME=NO
+
+jobs:
+  build-and-test:
+    name: ${{ matrix.scheme }}
+    runs-on: xcode-27
+    timeout-minutes: 120
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - scheme: MacMulator Enthusiast
+            action: test
+          - scheme: MacMulator App Store
+            action: build
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Same setup as on Xcode Cloud: Homebrew tools for the MacMulator Tools
+      # build phase, and the pinned sysroot (docs/sysroot.md).
+      - name: Install tools and fetch sysroot
+        env:
+          CI_PRIMARY_REPOSITORY_PATH: ${{ github.workspace }}
+          GH_TOKEN: ${{ github.token }}
+        run: ci_scripts/ci_post_clone.sh
+
+      - name: Drop restricted entitlements
+        run: |
+          for ENTITLEMENTS in MacMulator/Resources/MacMulator-Enthusiast.entitlements MacMulator/Resources/MacMulator-AppStore.entitlements; do
+            for KEY in com.apple.vm.networking com.apple.developer.accessory-access.usb; do
+              /usr/libexec/PlistBuddy -c "Delete :$KEY" "$ENTITLEMENTS" 2>/dev/null || true
+            done
+          done
+
+      - name: xcodebuild ${{ matrix.action }}
+        env:
+          SCHEME: ${{ matrix.scheme }}
+          ACTION: ${{ matrix.action }}
+        run: |
+          set -o pipefail
+          # SIGNING_SETTINGS is split on purpose into separate build settings.
+          # shellcheck disable=SC2086
+          xcodebuild "$ACTION" \
+            -workspace MacMulator.xcworkspace \
+            -scheme "$SCHEME" \
+            -configuration Debug \
+            -destination 'platform=macOS,arch=arm64' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            -skipPackagePluginValidation \
+            -skipMacroValidation \
+            $SIGNING_SETTINGS

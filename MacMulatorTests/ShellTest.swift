@@ -417,7 +417,13 @@ class ShellTest: XCTestCase {
         let completed = expectation(description: "sh")
         shell.runCommand("/bin/sh -c '/bin/sleep 30 > /dev/null 2>&1 & echo $!'", temporaryDirectory.path, uponCompletion: { _, _ in completed.fulfill() })
         wait(for: [completed], timeout: 10)
-        return try XCTUnwrap(pid_t(shell.readFromStandardOutput().trimmingCharacters(in: .whitespacesAndNewlines)))
+        let orphan = try XCTUnwrap(pid_t(shell.readFromStandardOutput().trimmingCharacters(in: .whitespacesAndNewlines)))
+        // sh prints the pid right after the fork: on a slow machine the child is not yet sleep, nor adopted by launchd
+        XCTAssertTrue(waitUntil {
+            guard let info = Shell.processInfo(orphan) else { return false }
+            return info.name == "sleep" && info.parent == 1
+        })
+        return orphan
     }
 
     private func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) -> Bool {

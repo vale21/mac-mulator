@@ -2,7 +2,7 @@ name: Lint
 
 # Runs the same pre-commit hooks used locally (.pre-commit-config.yaml)
 # on the whole repository, on every push to any branch and on every PR.
-# Build, test and analyze stay on Xcode Cloud.
+# Build and test run in build-and-test.yaml (Xcode Cloud for develop and main).
 #
 # Repo policy: only allow-listed actions, pinned to a full commit SHA.
 
