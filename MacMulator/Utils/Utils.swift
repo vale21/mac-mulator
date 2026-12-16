@@ -1506,7 +1506,7 @@ class Utils {
             return String(Int(secs)) + " " + NSLocalizedString("Utils.second", comment: "")
         } else if secs < 40 {
             return String(Int(secs)) + " " + NSLocalizedString("Utils.seconds", comment: "")
-        } else if secs > 40, secs < 60 {
+        } else if secs < 60 {
             return NSLocalizedString("Utils.lessThanAMinute", comment: "")
         } else if secs == 60 {
             let minutes = Int(secs / 60)
@@ -1531,19 +1531,13 @@ class Utils {
             return String(minutes) + " " + NSLocalizedString("Utils.minutes", comment: "")
         } else {
             let hours = Int(secs / 3600)
-            let minutes = Int(secs.truncatingRemainder(dividingBy: 3600))
+            let minutes = Int(secs.truncatingRemainder(dividingBy: 3600) / 60)
+            let hoursText = String(hours) + " " + (hours == 1 ? NSLocalizedString("Utils.hour", comment: "") : NSLocalizedString("Utils.hours", comment: ""))
 
-            if minutes > 0, hours > 1 {
-                return String(hours) + " " + NSLocalizedString("Utils.hours", comment: "") + ", " + String(minutes) + " " + NSLocalizedString("Utils.minutes", comment: "")
-            } else if minutes > 0, hours == 1 {
-                return String(hours) + " " + NSLocalizedString("Utils.hour", comment: "") + ", " + String(minutes) + " " + NSLocalizedString("Utils.minutes", comment: "")
-            } else if minutes == 1, hours == 1 {
-                return String(hours) + " " + NSLocalizedString("Utils.hour", comment: "") + ", " + String(minutes) + " " + NSLocalizedString("Utils.minute", comment: "")
-            } else if hours > 1 {
-                return String(hours) + " " + NSLocalizedString("Utils.hours", comment: "")
-            } else {
-                return String(hours) + " " + NSLocalizedString("Utils.hour", comment: "")
+            if minutes > 0 {
+                return hoursText + ", " + String(minutes) + " " + (minutes == 1 ? NSLocalizedString("Utils.minute", comment: "") : NSLocalizedString("Utils.minutes", comment: ""))
             }
+            return hoursText
         }
     }
 

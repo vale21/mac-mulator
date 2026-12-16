@@ -25,6 +25,7 @@ enum FatImageError: LocalizedError {
 final class FatImage {
     private struct DirectoryEntry {
         let name: String
+        let shortName: String
         let attributes: UInt8
         let firstCluster: UInt32
         let size: UInt32
@@ -194,7 +195,7 @@ final class FatImage {
         var directoryCluster: UInt32? = isFat32 ? rootCluster : nil
         for (index, component) in components.enumerated() {
             let entries = try directoryEntries(directoryCluster)
-            guard let entry = entries.first(where: { $0.name.caseInsensitiveCompare(component) == .orderedSame }) else {
+            guard let entry = entries.first(where: { $0.name.caseInsensitiveCompare(component) == .orderedSame || $0.shortName.caseInsensitiveCompare(component) == .orderedSame }) else {
                 throw FatImageError.fileNotFound(path)
             }
             if index == components.count - 1 {
@@ -241,9 +242,9 @@ final class FatImage {
                     continue
                 }
 
-                let shortName = Array(raw[0 ..< 11])
-                var name = FatImage.shortName(raw)
-                if !longNameParts.isEmpty, longNameChecksum == FatImage.checksum(shortName) {
+                let shortName = FatImage.shortName(raw)
+                var name = shortName
+                if !longNameParts.isEmpty, longNameChecksum == FatImage.checksum(Array(raw[0 ..< 11])) {
                     name = longNameParts.keys.sorted().compactMap { longNameParts[$0] }.joined()
                 }
                 longNameParts = [:]
@@ -251,7 +252,7 @@ final class FatImage {
                 guard attributes & 0x08 == 0 else { continue }
 
                 let firstCluster = UInt32(raw.uint16(at: 20)) << 16 | UInt32(raw.uint16(at: 26))
-                entries.append(DirectoryEntry(name: name, attributes: attributes, firstCluster: isFat32 ? firstCluster : firstCluster & 0xFFFF, size: raw.uint32(at: 28), offset: region.offset + UInt64(entryStart)))
+                entries.append(DirectoryEntry(name: name, shortName: shortName, attributes: attributes, firstCluster: isFat32 ? firstCluster : firstCluster & 0xFFFF, size: raw.uint32(at: 28), offset: region.offset + UInt64(entryStart)))
             }
         }
         return entries
