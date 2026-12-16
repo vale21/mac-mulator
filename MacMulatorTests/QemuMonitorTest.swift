@@ -182,7 +182,7 @@ class QemuMonitorTest: XCTestCase {
 }
 
 /// A unix socket server that runs a scripted conversation with the first client on a background thread
-private final class FakeSocketServer {
+final class FakeSocketServer {
     final class Client {
         private let descriptor: Int32
         private var pending = Data()
