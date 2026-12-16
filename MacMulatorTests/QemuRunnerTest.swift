@@ -523,6 +523,18 @@ class QemuRunnerTest: XCTestCase {
         XCTAssertFalse(QemuUtils.usesBundledQemu(vm))
     }
 
+    func testBundledQemuChoiceKeepsTheVMQemuPath() {
+        let vm = makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_X64)
+        vm.useBundledQemu = true
+
+        XCTAssertEqual(QemuUtils.bundledQemuPath, QemuUtils.getQemuPath(for: vm))
+        XCTAssertEqual(qemuDirectory.path, vm.qemuPath)
+
+        vm.useBundledQemu = nil
+
+        XCTAssertEqual(qemuDirectory.path, QemuUtils.getQemuPath(for: vm))
+    }
+
     func testVMCanUseTheGlobalCustomQemuWhilePreferencesUseTheBundledOne() {
         WorkspaceState.shared.useBundledQemu = true
         WorkspaceState.shared.qemuPath = qemuDirectory.path

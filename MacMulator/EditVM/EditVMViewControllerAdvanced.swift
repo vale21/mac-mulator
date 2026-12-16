@@ -47,9 +47,9 @@ class EditVMViewControllerAdvanced: NSViewController, NSTextFieldDelegate, NSTex
     @IBAction func useBundledQemuChanged(_: Any) {
         guard let virtualMachine else { return }
         let globalBundled = WorkspaceState.shared.useBundledQemu
+        // The VM's own Qemu path is kept: turning the switch off again brings it back
         if useBundledQemuSwitch.state == .on {
-            virtualMachine.qemuPath = nil
-            virtualMachine.useBundledQemu = globalBundled ? nil : true
+            virtualMachine.useBundledQemu = globalBundled && virtualMachine.qemuPath == nil ? nil : true
         } else {
             virtualMachine.useBundledQemu = globalBundled ? false : nil
         }

@@ -167,7 +167,7 @@ class QemuUtils {
         #if APPSTORE
             return true
         #else
-            return vm.qemuPath == nil && (vm.useBundledQemu ?? WorkspaceState.shared.useBundledQemu)
+            return vm.useBundledQemu ?? (vm.qemuPath == nil && WorkspaceState.shared.useBundledQemu)
         #endif
     }
 
