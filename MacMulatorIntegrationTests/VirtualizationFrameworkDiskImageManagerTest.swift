@@ -1,6 +1,6 @@
 //
 //  VirtualizationFrameworkDiskImageManagerTest.swift
-//  MacMulatorTests
+//  MacMulatorIntegrationTests
 //
 
 #if arch(arm64)

@@ -1,8 +1,11 @@
 name: Build and Test
 
-# Builds both app flavors and runs MacMulatorTests on every push to any branch
+# Builds both app flavors and runs their tests on every push to any branch
 # except develop and main. Those two stay on Xcode Cloud (25 compute hours per
 # month), which also archives and distributes them.
+#
+# MacMulator Enthusiast runs MacMulatorTests and MacMulatorIntegrationTests, with
+# code coverage; MacMulator App Store runs MacMulatorAppStoreTests.
 #
 # Runners have no Apple signing identity: everything is signed ad hoc, and the
 # restricted entitlements that need a provisioning profile are dropped, as
@@ -45,9 +48,10 @@ jobs:
       matrix:
         include:
           - scheme: MacMulator Enthusiast
-            action: test
+            coverage: true
+          # The sandboxed App Store host writes no usable coverage data
           - scheme: MacMulator App Store
-            action: build
+            coverage: false
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -68,20 +72,20 @@ jobs:
             done
           done
 
-      - name: xcodebuild ${{ matrix.action }}
+      - name: xcodebuild test
         env:
           SCHEME: ${{ matrix.scheme }}
-          ACTION: ${{ matrix.action }}
+          COVERAGE: ${{ matrix.coverage }}
         run: |
           set -o pipefail
           # Tests also measure code coverage, kept in a result bundle for the report
           COVERAGE_SETTINGS=""
-          if [ "$ACTION" = "test" ]; then
+          if [ "$COVERAGE" = "true" ]; then
             COVERAGE_SETTINGS="-enableCodeCoverage YES -resultBundlePath $RUNNER_TEMP/Tests.xcresult"
           fi
           # SIGNING_SETTINGS and COVERAGE_SETTINGS are split on purpose into separate arguments.
           # shellcheck disable=SC2086
-          xcodebuild "$ACTION" \
+          xcodebuild test \
             -workspace MacMulator.xcworkspace \
             -scheme "$SCHEME" \
             -configuration Debug \
@@ -94,7 +98,7 @@ jobs:
 
       # In the summary of the run, also when some tests failed
       - name: Code coverage report
-        if: ${{ !cancelled() && matrix.action == 'test' }}
+        if: ${{ !cancelled() && matrix.coverage }}
         run: |
           if [ -d "$RUNNER_TEMP/Tests.xcresult" ]; then
             ci_scripts/coverage_report.sh "$RUNNER_TEMP/Tests.xcresult" >> "$GITHUB_STEP_SUMMARY"

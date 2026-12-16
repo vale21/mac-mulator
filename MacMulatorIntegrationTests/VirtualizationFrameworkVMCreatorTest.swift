@@ -1,6 +1,6 @@
 //
 //  VirtualizationFrameworkVMCreatorTest.swift
-//  MacMulatorTests
+//  MacMulatorIntegrationTests
 //
 
 @testable import MacMulator

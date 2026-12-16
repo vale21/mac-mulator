@@ -38,6 +38,16 @@
                ReferencedContainer = "container:MacMulator.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "3B82B0C730D3075D0023314F"
+               BuildableName = "MacMulatorIntegrationTests.xctest"
+               BlueprintName = "MacMulatorIntegrationTests"
+               ReferencedContainer = "container:MacMulator.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction
