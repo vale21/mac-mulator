@@ -296,15 +296,17 @@ class QemuRunnerTest: XCTestCase {
         XCTAssertLessThanOrEqual(("tty." + MacMulatorConstants.MACMULATOR_SENSORS_VIRTIO_PORT_NAME).utf8.count, 31)
     }
 
-    func testIntelMacGuestsOlderThanBigSurHaveNoToolsNorSensors() throws {
-        let catalina = makeVirtualMachine(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_CATALINA, architecture: QemuConstants.ARCH_X64)
-        XCTAssertFalse(try arguments(for: catalina).contains { $0.contains("sensors0") })
-        XCTAssertFalse(Utils.isMacMulatorToolsSupported(catalina))
-        XCTAssertFalse(Utils.isHostSensorsSupported(catalina))
+    func testIntelMacGuestsOlderThanMontereyHaveNoToolsNorSensors() throws {
+        for subtype in [QemuConstants.SUB_MAC_CATALINA, QemuConstants.SUB_MAC_BIG_SUR] {
+            let vm = makeVirtualMachine(os: QemuConstants.OS_MAC, subtype: subtype, architecture: QemuConstants.ARCH_X64)
+            XCTAssertFalse(try arguments(for: vm).contains { $0.contains("sensors0") }, subtype)
+            XCTAssertFalse(Utils.isMacMulatorToolsSupported(vm), subtype)
+            XCTAssertFalse(Utils.isHostSensorsSupported(vm), subtype)
+        }
 
-        let bigSur = makeVirtualMachine(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_BIG_SUR, architecture: QemuConstants.ARCH_X64)
-        XCTAssertTrue(try values(of: "-device", in: arguments(for: bigSur)).contains("virtserialport,chardev=sensors0,name=macmulator.sensors"))
-        XCTAssertEqual(Utils.isUSBImageAttachSupported(bigSur), Utils.isMacMulatorToolsSupported(bigSur))
+        let monterey = makeVirtualMachine(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_MONTEREY, architecture: QemuConstants.ARCH_X64)
+        XCTAssertTrue(try values(of: "-device", in: arguments(for: monterey)).contains("virtserialport,chardev=sensors0,name=macmulator.sensors"))
+        XCTAssertEqual(Utils.isUSBImageAttachSupported(monterey), Utils.isMacMulatorToolsSupported(monterey))
     }
 
     func testClassicMacGuestsHaveNoSensors() throws {

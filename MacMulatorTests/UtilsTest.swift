@@ -504,6 +504,8 @@ class UtilsTest: XCTestCase {
         let vm = VirtualMachineFactory.makeVirtualMachine(architecture: QemuConstants.ARCH_X64, bootMode: QemuConstants.BOOT_BIOS)
         vm.path = root.path
         vm.displayResolution = "1280x800x32"
+        // Lower than 1280x800 when the main screen is smaller, as on CI runners
+        let expectedResolution = Utils.getResolutionOnly(Utils.allowedResolution(for: vm))
 
         let completed = expectation(description: "OpenCore image prepared")
         var failure: Error?
@@ -517,7 +519,7 @@ class UtilsTest: XCTestCase {
         XCTAssertTrue(vm.containsVirtualDrive(root.path + "/opencore-0.img"))
         let config = try String(decoding: FatImage(path: root.path + "/opencore-0.img").readFile("EFI/OC/config.plist"), as: UTF8.self)
         XCTAssertFalse(config.contains("{"))
-        XCTAssertTrue(config.contains("<string>1280x800</string>"))
+        XCTAssertTrue(config.contains("<string>" + expectedResolution + "</string>"), expectedResolution)
         XCTAssertNotNil(try PropertyListSerialization.propertyList(from: Data(config.utf8), format: nil))
         let details = HostMachineDetails()
         XCTAssertNotNil(details.model)
@@ -702,7 +704,10 @@ class UtilsTest: XCTestCase {
             XCTAssertFalse(Utils.isResolutionSupported(resolution, by: mac), resolution)
         }
         mac.displayResolution = QemuConstants.RES_1440_900
-        XCTAssertEqual(Utils.allowedResolution(for: mac), QemuConstants.RES_1280_800)
+        // CI runners have a 1024x768 main screen, where 1280x800 does not fit
+        if Utils.fitsMainScreen(QemuConstants.RES_1280_800) {
+            XCTAssertEqual(Utils.allowedResolution(for: mac), QemuConstants.RES_1280_800)
+        }
         for paravirtualized in [false, true] {
             mac.enable3DAcceleration = paravirtualized
             for resolution in QemuConstants.ALL_RESOLUTIONS + ["1440x896x32", "100000x100000x32"] {
