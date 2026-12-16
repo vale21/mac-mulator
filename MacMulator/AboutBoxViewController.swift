@@ -90,7 +90,12 @@ class AboutBoxViewController: NSViewController {
         let qemuPath = QemuUtils.getQemuPath()
         let capabilities = QemuCapabilitiesReporter.getInstance(forQemuPath: qemuPath)
         if let version = capabilities?.qemuVersion, !version.isEmpty {
-            qemuVersionLabel.stringValue = String(format: NSLocalizedString("AboutBoxViewController.qemuVersion", comment: ""), version)
+            #if ENTHUSIAST
+                let format = QemuUtils.isBundledQemu(qemuPath) ? "AboutBoxViewController.bundledQemuVersion" : "AboutBoxViewController.customQemuVersion"
+            #else
+                let format = "AboutBoxViewController.qemuVersion"
+            #endif
+            qemuVersionLabel.stringValue = String(format: NSLocalizedString(format, comment: ""), version)
         } else {
             qemuVersionLabel.stringValue = NSLocalizedString("AboutBoxViewController.qemuNotFound", comment: "")
         }

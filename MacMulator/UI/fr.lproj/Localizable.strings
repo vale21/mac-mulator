@@ -1,5 +1,7 @@
+"AboutBoxViewController.bundledQemuVersion" = "QEMU intégré, version %@";
 "AboutBoxViewController.copyright" = "Copyright © %@ the MacMulator Project. macmulator@gmail.com";
 "AboutBoxViewController.creditsLabel" = "Crédits";
+"AboutBoxViewController.customQemuVersion" = "QEMU personnalisé, version %@";
 "AboutBoxViewController.descriptionLabel" = "MacMulator est un logiciel gratuit et non commercial";
 "AboutBoxViewController.descriptionText" = "MacMulator est l'émulateur d'ordinateur pour votre Mac ! Il exploite la puissance de Qemu et du Framework de Virtualisation d'Apple, avec une interface conviviale et facile à utiliser, pour vous permettre de créer n'importe quelle machine virtuelle en quelques clics. Quel que soit le système d'exploitation dont vous avez besoin sur votre Mac, MacMulator est l'outil qu'il vous faut !";
 "AboutBoxViewController.licenseButton" = "Voir la licence Apache 2.0";
@@ -330,13 +332,14 @@
 "NewVMViewController.defaultMessage" = "Vous pouvez taper ici pour écrire une description de votre machine virtuelle";
 "PreferencesTabViewController.general" = "Général";
 "PreferencesTabViewController.networks" = "Réseaux";
+"PreferencesViewController.bundledQemuVersion" = "QEMU intégré, version %@";
+"PreferencesViewController.customQemuVersion" = "QEMU personnalisé, version %@";
 "PreferencesViewController.find" = "Parcourir";
 "PreferencesViewController.pathDoesNotExists" = "Attention. Le dossier %@ n’existe pas.";
 "PreferencesViewController.qemuFolderDisabledTooltip" = "MacMulator utilise le QEMU intégré à l’app. Désactivez « Utiliser le QEMU intégré » pour choisir un QEMU installé sur votre Mac.";
 "PreferencesViewController.qemuFolderLabel" = "Dossier des exécutables Qemu";
 "PreferencesViewController.qemuFolderTooltip" = "Dossier contenant les exécutables QEMU (qemu-system-*, qemu-img). Les VM sans chemin QEMU propre l’utilisent.";
 "PreferencesViewController.qemuNotFound" = "QEMU introuvable";
-"PreferencesViewController.qemuVersion" = "QEMU version %@";
 "PreferencesViewController.useBundledQemu" = "Utiliser le QEMU intégré";
 "PreferencesViewController.useBundledQemuTooltip" = "Si activé, MacMulator utilise le QEMU intégré à l’app. Désactivez-le pour utiliser un QEMU installé sur votre Mac. Chaque VM peut modifier ce choix dans ses réglages avancés.";
 "PreferencesViewController.viewQemuCapabilities" = "Voir les capacités de Qemu...";

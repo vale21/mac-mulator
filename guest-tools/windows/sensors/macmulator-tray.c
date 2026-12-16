@@ -177,16 +177,23 @@ static float battery_bolt(float x, float y, const void *context) {
     return shape->bolt && inside_polygon(x, y, bolt, 6);
 }
 
-static float thermometer(float x, float y, const void *context) {
+// The "gauge" symbol of the macOS tools: a dial with dots along its upper half and a tapered needle pointing up
+static const Point needle[] = {{7.35f, 9.7f}, {8.65f, 9.7f}, {8.2f, 5.3f}, {7.8f, 5.3f}};
+
+static float gauge(float x, float y, const void *context) {
     (void)context;
-    Point top = {8.0f, 3.0f}, bottom = {8.0f, 10.0f};
-    float stem = segment_distance(x, y, top, bottom);
-    BOOL tube = stem > 1.2f && stem < 2.4f && y < 10.5f;
-    Point bulb = {8.0f, 12.3f};
-    BOOL ball = segment_distance(x, y, bulb, bulb) < 2.7f;
-    Point mercury = {8.0f, 6.0f};
-    BOOL column = segment_distance(x, y, mercury, bulb) < 0.6f;
-    return tube || ball || column;
+    Point center = {8.0f, 8.0f};
+    float radius = segment_distance(x, y, center, center);
+    BOOL ring = radius > 6.3f && radius < 7.5f;
+    // Angles from the right, counterclockwise (y grows downwards)
+    static const float dots[] = {150.0f, 120.0f, 90.0f, 60.0f, 30.0f};
+    BOOL dot = FALSE;
+    for (int i = 0; i < 5 && !dot; i++) {
+        float angle = dots[i] * 3.14159265f / 180;
+        Point position = {8.0f + 4.4f * cosf(angle), 8.0f - 4.4f * sinf(angle)};
+        dot = segment_distance(x, y, position, position) < 0.7f;
+    }
+    return ring || dot || polygon_distance(x, y, needle, 4) < 0.3f;
 }
 
 // Layers drawn one over the other, each with its color: 0x00RRGGBB
@@ -265,7 +272,7 @@ static HICON battery_icon(void) {
 }
 
 static HICON sensors_icon(void) {
-    Shape shapes[] = {thermometer};
+    Shape shapes[] = {gauge};
     COLORREF colors[] = {foreground()};
     return draw_icon(shapes, colors, NULL, 1);
 }

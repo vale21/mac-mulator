@@ -53,6 +53,7 @@ class PreferencesViewController: NSViewController, NSTextFieldDelegate {
         WorkspaceState.shared.useBundledQemu = useBundledQemuSwitch.state == .on
         dirty = true
         updateQemuFolderControls()
+        updateView(with: QemuCapabilitiesReporter.getInstance(forQemuPath: QemuUtils.getQemuPath()))
     }
 
     override func viewWillAppear() {
@@ -207,7 +208,8 @@ class PreferencesViewController: NSViewController, NSTextFieldDelegate {
 
     private func refreshQemuVersion(with capabilities: QemuCapabilitiesReporter?) {
         if let version = capabilities?.qemuVersion, !version.isEmpty {
-            qemuVersionLabel.stringValue = String(format: NSLocalizedString("PreferencesViewController.qemuVersion", comment: ""), version)
+            let format = WorkspaceState.shared.useBundledQemu ? "PreferencesViewController.bundledQemuVersion" : "PreferencesViewController.customQemuVersion"
+            qemuVersionLabel.stringValue = String(format: NSLocalizedString(format, comment: ""), version)
         } else {
             qemuVersionLabel.stringValue = NSLocalizedString("PreferencesViewController.qemuNotFound", comment: "")
         }

@@ -1,5 +1,7 @@
+"AboutBoxViewController.bundledQemuVersion" = "Bundled QEMU, version %@";
 "AboutBoxViewController.copyright" = "Copyright © %@ the MacMulator Project. macmulator@gmail.com";
 "AboutBoxViewController.creditsLabel" = "Credits";
+"AboutBoxViewController.customQemuVersion" = "Custom QEMU, version %@";
 "AboutBoxViewController.descriptionLabel" = "MacMulator is a free, non-commercial software";
 "AboutBoxViewController.descriptionText" = "MacMulator is the computer emulator for your Mac! It engages the power of Qemu and Apple Virtualization Framework, together with a nice, easy to use UI, to let you create any kind of Virtual Machines in a few clicks. Whatever OS you need to run on your Mac, MacMulator is the tool for you!";
 "AboutBoxViewController.licenseButton" = "View Apache 2.0 License";
@@ -330,13 +332,14 @@
 "NewVMViewController.defaultMessage" = "You can type here to write a description of your VM";
 "PreferencesTabViewController.general" = "General";
 "PreferencesTabViewController.networks" = "Networks";
+"PreferencesViewController.bundledQemuVersion" = "Bundled QEMU, version %@";
+"PreferencesViewController.customQemuVersion" = "Custom QEMU, version %@";
 "PreferencesViewController.find" = "Find";
 "PreferencesViewController.pathDoesNotExists" = "Attention. Folder %@ does not exist.";
 "PreferencesViewController.qemuFolderDisabledTooltip" = "MacMulator runs the QEMU bundled with the app. Turn off “Use bundled QEMU” to choose a QEMU installed on your Mac.";
 "PreferencesViewController.qemuFolderLabel" = "Qemu binaries folder";
 "PreferencesViewController.qemuFolderTooltip" = "Folder with the QEMU executables (qemu-system-*, qemu-img). VMs without their own QEMU path use it.";
 "PreferencesViewController.qemuNotFound" = "QEMU not found";
-"PreferencesViewController.qemuVersion" = "QEMU version %@";
 "PreferencesViewController.useBundledQemu" = "Use bundled QEMU";
 "PreferencesViewController.useBundledQemuTooltip" = "When on, MacMulator runs the QEMU bundled with the app. Turn it off to use a QEMU installed on your Mac. Each VM can override this in its Advanced settings.";
 "PreferencesViewController.viewQemuCapabilities" = "View all QEMU capabilities...";

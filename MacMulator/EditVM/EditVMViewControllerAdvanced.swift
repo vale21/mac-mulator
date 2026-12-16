@@ -91,7 +91,7 @@ class EditVMViewControllerAdvanced: NSViewController, NSTextFieldDelegate, NSTex
     func controlTextDidChange(_ notification: Notification) {
         if (notification.object as! NSTextField) == qemuPathView {
             if let virtualMachine {
-                let originalPath = QemuUtils.getQemuPath()
+                let originalPath = WorkspaceState.shared.qemuPath
 
                 if qemuPathView.stringValue != originalPath {
                     if qemuPathView.stringValue != "" {
@@ -160,7 +160,8 @@ class EditVMViewControllerAdvanced: NSViewController, NSTextFieldDelegate, NSTex
     private func updateQemuCommand(_ virtualMachine: VirtualMachine) {
         let runner = QemuRunner(virtualMachine: virtualMachine)
         fullCommandView.string = runner.getQemuCommand()
-        qemuPathView.stringValue = QemuUtils.getQemuPath(for: virtualMachine)
+        // The bundled Qemu path is not editable: the field keeps the custom path, used once the switch is off
+        qemuPathView.stringValue = virtualMachine.qemuPath ?? WorkspaceState.shared.qemuPath
     }
 
     private func updateQemuPathControls(_ virtualMachine: VirtualMachine) {

@@ -4,12 +4,16 @@
 # depend on) from the prebuilt UTM sysroot into the application bundle and
 # code-signs them with the identity of the build.
 #
-# The App Store flavor (APPSTORE in SWIFT_ACTIVE_COMPILATION_CONDITIONS) also
-# gets the UTM build of Qemu from the same sysroot: the qemu-*-softmmu
-# frameworks, the qemu-system-* and qemu-img executables (Contents/MacOS), the
-# firmware Qemu loads at run time (Contents/Resources/qemu) and a swtpm
-# executable built around the swtpm library of the sysroot. The Enthusiast
-# flavor runs the Qemu installed by the user and bundles none of this.
+# Both flavors also get the UTM build of Qemu from the same sysroot: the
+# qemu-*-softmmu frameworks, the qemu-system-* and qemu-img executables
+# (Contents/MacOS), the firmware Qemu loads at run time (Contents/Resources/qemu)
+# and a swtpm executable built around the swtpm library of the sysroot. The
+# App Store flavor always runs it; the Enthusiast flavor runs it unless the user
+# picks another Qemu installation.
+#
+# The Qemu executables of the sandboxed flavor (ENABLE_APP_SANDBOX) inherit the
+# sandbox of the application (QemuHelper.entitlements). Those of the
+# unsandboxed one cannot, so they get QemuHelper-Enthusiast.entitlements.
 #
 # Binaries are thinned to the architecture being built when there is only one
 # (ARCHS), so an arm64-only target embeds arm64-only frameworks and executables.
@@ -29,21 +33,20 @@ SRC_DIR="${SYSROOT}/Frameworks"
 DST_DIR="${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}"
 EXEC_DIR="${TARGET_BUILD_DIR}/${EXECUTABLE_FOLDER_PATH}"
 DATA_DIR="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/qemu"
-QEMU_ENTITLEMENTS="${PROJECT_DIR}/MacMulator/Resources/QemuHelper.entitlements"
+if [ "${ENABLE_APP_SANDBOX}" = "YES" ]; then
+    QEMU_ENTITLEMENTS="${PROJECT_DIR}/MacMulator/Resources/QemuHelper.entitlements"
+else
+    QEMU_ENTITLEMENTS="${PROJECT_DIR}/MacMulator/Resources/QemuHelper-Enthusiast.entitlements"
+fi
 SWTPM_SRC="${PROJECT_DIR}/scripts/swtpm_launcher.c"
 
-# Qemu system emulators bundled in the App Store flavor. Keep in sync with
+# Qemu system emulators bundled in the application. Keep in sync with
 # QemuConstants.ARCH_* and with scripts/fetch_utm_sysroot.sh.
 QEMU_TARGETS="aarch64 x86_64 i386 arm ppc ppc64 m68k riscv32 riscv64"
 QEMU_EXECUTABLES="qemu-img"
 for t in ${QEMU_TARGETS}; do
     QEMU_EXECUTABLES="${QEMU_EXECUTABLES} qemu-system-${t}"
 done
-
-case " ${SWIFT_ACTIVE_COMPILATION_CONDITIONS} " in
-    *" APPSTORE "*) BUNDLE_QEMU=1 ;;
-    *) BUNDLE_QEMU= ;;
-esac
 
 if [ ! -d "${SRC_DIR}" ]; then
     echo "error: UTM sysroot not found at ${SYSROOT}. Run scripts/fetch_sysroot.sh first." >&2
@@ -79,8 +82,8 @@ is_current () {
     fi
 }
 
-# Signs the executable $1, launched by the application and inheriting its
-# sandbox, with the entitlements of QemuHelper.entitlements (HVF, JIT).
+# Signs the executable $1, launched by the application, with the entitlements
+# of QEMU_ENTITLEMENTS (sandbox inheritance in the App Store flavor, HVF, JIT).
 sign_helper () {
     if [ -n "${SIGN}" ]; then
         codesign --force --sign "${EXPANDED_CODE_SIGN_IDENTITY}" ${RUNTIME_FLAGS} ${OTHER_CODE_SIGN_FLAGS} \
@@ -93,14 +96,12 @@ SEEDS="spice-client-glib-2.0.8 glib-2.0.0 gobject-2.0.0 gio-2.0.0 gmodule-2.0.0 
 gstreamer-1.0.0 gstbase-1.0.0 gstaudio-1.0.0 gstvideo-1.0.0 gstapp-1.0.0 gstpbutils-1.0.0 gsttag-1.0.0 \
 gstriff-1.0.0 gstfft-1.0.0 gstcontroller-1.0.0 gstnet-1.0.0 gstallocators-1.0.0 jpeg.62"
 
-if [ -n "${BUNDLE_QEMU}" ]; then
-    for t in ${QEMU_TARGETS}; do
-        SEEDS="${SEEDS} qemu-${t}-softmmu"
-    done
-    # ANGLE (EGL / GLESv2) is loaded at run time by epoxy for 3D accelerated guests, not linked.
-    # swtpm.0 is the library behind the swtpm executable built below.
-    SEEDS="${SEEDS} EGL GLESv2 swtpm.0"
-fi
+for t in ${QEMU_TARGETS}; do
+    SEEDS="${SEEDS} qemu-${t}-softmmu"
+done
+# ANGLE (EGL / GLESv2) is loaded at run time by epoxy for 3D accelerated guests, not linked.
+# swtpm.0 is the library behind the swtpm executable built below.
+SEEDS="${SEEDS} EGL GLESv2 swtpm.0"
 
 # Follow @rpath/<name>.framework/... load commands to compute the dependency closure.
 QUEUE="$SEEDS"
@@ -169,16 +170,8 @@ for FW in "${DST_DIR}"/*.framework; do
     esac
 done
 
-if [ -z "${BUNDLE_QEMU}" ]; then
-    rm -rf "${DATA_DIR}"
-    for NAME in ${QEMU_EXECUTABLES} swtpm; do
-        rm -f "${EXEC_DIR}/${NAME}"
-    done
-    exit 0
-fi
-
 # ---------------------------------------------------------------------------
-# Qemu (App Store flavor only)
+# Qemu
 # ---------------------------------------------------------------------------
 
 if [ ! -d "${SYSROOT}/bin" ] || [ ! -d "${SYSROOT}/share/qemu" ]; then

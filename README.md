@@ -20,7 +20,7 @@ MacMulator is a Universal app that works on Intel and Apple Silicon macs. It is 
 ⚠️⚠️⚠️**WARNING! Beta software. Not all the features have been tested and there are still known bugs and limitations. Feel free to report bugs here if you find them**
 
 1) Download the latest release of MacMulator and install it in your mac. The app is signed with Developer ID and notarized with Apple, so your Mac will accept it with no complain
-2) Launch the application, open the Preferences panel and fill the path of your installation of Qemu. If you used [Homebrew](https://brew.sh) or [MacPorts](https://www.macports.org) to install Qemu you will probably find it already filled with the right path (Need help to install Qemu? Check [The official Qemu page](https://www.qemu.org/download/#macos) or [the E-macmulation forum](https://www.emaculation.com/forum/viewtopic.php?f=34&t=8848), that distributes good images of PowerPc Qemu)
+2) MacMulator comes with Qemu, so there is nothing else to install. If you prefer your own installation of Qemu, open the Preferences panel, turn off "Use bundled QEMU" and fill the path of your installation. If you used [Homebrew](https://brew.sh) or [MacPorts](https://www.macports.org) to install Qemu you will probably find it already filled with the right path (Need help to install Qemu? Check [The official Qemu page](https://www.qemu.org/download/#macos) or [the E-macmulation forum](https://www.emaculation.com/forum/viewtopic.php?f=34&t=8848), that distributes good images of PowerPc Qemu). Each VM can also use its own Qemu, from the Advanced tab of its settings
 4) Create your VM and launch it. You just need to specify a name and the OS you are going to install. MacMulator will do the rest
 5) Enjoy your VM
 
