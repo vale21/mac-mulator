@@ -400,7 +400,7 @@
         <scene sceneID="qbY-3y-yiY">
             <objects>
                 <viewController title="Hardware" id="fBa-tq-xkS" customClass="EditVMViewControllerHardware" customModule="MacMulator" customModuleProvider="target" sceneMemberID="viewController">
-                    <view key="view" misplaced="YES" id="L7T-qH-Elu">
+                    <view key="view" id="L7T-qH-Elu">
                         <rect key="frame" x="0.0" y="0.0" width="753" height="413"/>
                         <autoresizingMask key="autoresizingMask"/>
                         <subviews>
@@ -1330,8 +1330,22 @@ Gw
                         <rect key="frame" x="0.0" y="0.0" width="750" height="500"/>
                         <autoresizingMask key="autoresizingMask"/>
                         <subviews>
+                            <switch horizontalHuggingPriority="750" verticalHuggingPriority="750" baseWritingDirection="leftToRight" alignment="left" translatesAutoresizingMaskIntoConstraints="NO" id="aBq-Sw-001">
+                                <rect key="frame" x="22" y="456" width="54" height="24"/>
+                                <connections>
+                                    <action selector="useBundledQemuChanged:" target="oyc-lN-MJc" id="aBq-Ac-001"/>
+                                </connections>
+                            </switch>
+                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="aBq-Lb-001">
+                                <rect key="frame" x="82" y="460" width="123" height="16"/>
+                                <textFieldCell key="cell" lineBreakMode="clipping" title="Use bundled QEMU" id="aBq-Lc-001">
+                                    <font key="font" usesAppearanceFont="YES"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sY4-Cv-rAg">
-                                <rect key="frame" x="20" y="464" width="498" height="16"/>
+                                <rect key="frame" x="20" y="428" width="498" height="16"/>
                                 <textFieldCell key="cell" lineBreakMode="clipping" title="Qemu path (Just for this VM)" id="7lz-b3-us7">
                                     <font key="font" metaFont="system"/>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
@@ -1339,7 +1353,7 @@ Gw
                                 </textFieldCell>
                             </textField>
                             <textField focusRingType="none" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="FOk-0b-UQ4">
-                                <rect key="frame" x="22" y="432" width="625" height="24"/>
+                                <rect key="frame" x="22" y="396" width="625" height="24"/>
                                 <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" drawsBackground="YES" id="gPE-qF-jbh">
                                     <font key="font" metaFont="system"/>
                                     <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
@@ -1350,17 +1364,17 @@ Gw
                                 </connections>
                             </textField>
                             <scrollView borderType="none" horizontalLineScroll="10" horizontalPageScroll="10" verticalLineScroll="10" verticalPageScroll="10" hasHorizontalScroller="NO" translatesAutoresizingMaskIntoConstraints="NO" id="uCJ-jy-7mR">
-                                <rect key="frame" x="20" y="20" width="710" height="287"/>
+                                <rect key="frame" x="20" y="20" width="710" height="251"/>
                                 <clipView key="contentView" drawsBackground="NO" id="Cvf-YQ-SRh">
-                                    <rect key="frame" x="0.0" y="0.0" width="710" height="287"/>
+                                    <rect key="frame" x="0.0" y="0.0" width="710" height="251"/>
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                     <subviews>
                                         <textView importsGraphics="NO" richText="NO" verticallyResizable="YES" allowsUndo="YES" spellingCorrection="YES" smartInsertDelete="YES" id="De0-qt-r8X">
-                                            <rect key="frame" x="0.0" y="0.0" width="710" height="287"/>
+                                            <rect key="frame" x="0.0" y="36" width="710" height="251"/>
                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                             <color key="textColor" name="textColor" catalog="System" colorSpace="catalog"/>
                                             <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                            <size key="minSize" width="710" height="287"/>
+                                            <size key="minSize" width="710" height="251"/>
                                             <size key="maxSize" width="710" height="10000000"/>
                                             <attributedString key="textStorage">
                                                 <fragment content="Lorem ipsur">
@@ -1383,12 +1397,12 @@ Gw
                                     <autoresizingMask key="autoresizingMask"/>
                                 </scroller>
                                 <scroller key="verticalScroller" wantsLayer="YES" verticalHuggingPriority="750" horizontal="NO" id="BYb-BO-6ga">
-                                    <rect key="frame" x="693" y="0.0" width="17" height="287"/>
+                                    <rect key="frame" x="693" y="0.0" width="17" height="251"/>
                                     <autoresizingMask key="autoresizingMask"/>
                                 </scroller>
                             </scrollView>
                             <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="5zY-4N-sHl">
-                                <rect key="frame" x="22" y="408" width="280" height="16"/>
+                                <rect key="frame" x="22" y="372" width="280" height="16"/>
                                 <buttonCell key="cell" type="check" title="Accelerate the VM Using Apple Hypervisor" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="gP1-d1-FJp">
                                     <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                                     <font key="font" metaFont="system"/>
@@ -1398,7 +1412,7 @@ Gw
                                 </connections>
                             </button>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="2O7-0C-bGw">
-                                <rect key="frame" x="20" y="368" width="562" height="16"/>
+                                <rect key="frame" x="20" y="332" width="562" height="16"/>
                                 <textFieldCell key="cell" lineBreakMode="clipping" title="Full Qemu command" id="8h1-0K-9rT">
                                     <font key="font" usesAppearanceFont="YES"/>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
@@ -1406,7 +1420,7 @@ Gw
                                 </textFieldCell>
                             </textField>
                             <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="tro-ha-CHN">
-                                <rect key="frame" x="655" y="431" width="75" height="24"/>
+                                <rect key="frame" x="655" y="395" width="75" height="24"/>
                                 <buttonCell key="cell" type="smallSquare" title="Find" bezelStyle="smallSquare" image="NSAddTemplate" alignment="center" lineBreakMode="truncatingTail" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="1hi-Vo-aBn">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="system"/>
@@ -1420,7 +1434,7 @@ Gw
                                 </connections>
                             </button>
                             <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="j79-Dl-JMY">
-                                <rect key="frame" x="18" y="315" width="714" height="42"/>
+                                <rect key="frame" x="18" y="279" width="714" height="42"/>
                                 <textFieldCell key="cell" selectable="YES" id="jNu-lL-BoJ">
                                     <font key="font" metaFont="smallSystem"/>
                                     <string key="title">If you edit the command below, MacMulator will use it to run Qemu, regardless of the other configuration options in the other tabs. Use care when modifying it, or your VM will not start. If you are changing the executable, be sure that it is trusted. To reset it to default you can just wipe the text box.</string>
@@ -1430,7 +1444,7 @@ Gw
                             </textField>
                         </subviews>
                         <constraints>
-                            <constraint firstItem="sY4-Cv-rAg" firstAttribute="top" secondItem="x9R-jH-kS8" secondAttribute="top" constant="20" symbolic="YES" id="8k1-36-WgU"/>
+                            <constraint firstItem="sY4-Cv-rAg" firstAttribute="top" secondItem="aBq-Sw-001" secondAttribute="bottom" constant="12" id="8k1-36-WgU"/>
                             <constraint firstItem="tro-ha-CHN" firstAttribute="trailing" secondItem="uCJ-jy-7mR" secondAttribute="trailing" id="9Ap-Yh-3vM"/>
                             <constraint firstItem="FOk-0b-UQ4" firstAttribute="bottom" secondItem="tro-ha-CHN" secondAttribute="bottom" id="AEG-Sf-Stv"/>
                             <constraint firstItem="uCJ-jy-7mR" firstAttribute="top" secondItem="2O7-0C-bGw" secondAttribute="bottom" constant="61" id="DDp-Fd-jO5"/>
@@ -1442,6 +1456,11 @@ Gw
                             <constraint firstAttribute="bottom" secondItem="uCJ-jy-7mR" secondAttribute="bottom" constant="20" id="PYK-jX-PqZ"/>
                             <constraint firstItem="sY4-Cv-rAg" firstAttribute="leading" secondItem="FOk-0b-UQ4" secondAttribute="leading" id="V1Z-sd-zSX"/>
                             <constraint firstItem="FOk-0b-UQ4" firstAttribute="baseline" secondItem="tro-ha-CHN" secondAttribute="firstBaseline" id="Wgm-tE-bu8"/>
+                            <constraint firstItem="aBq-Sw-001" firstAttribute="top" secondItem="x9R-jH-kS8" secondAttribute="top" constant="20" symbolic="YES" id="aBq-Ct-001"/>
+                            <constraint firstItem="aBq-Sw-001" firstAttribute="leading" secondItem="FOk-0b-UQ4" secondAttribute="leading" id="aBq-Ct-002"/>
+                            <constraint firstItem="aBq-Lb-001" firstAttribute="leading" secondItem="aBq-Sw-001" secondAttribute="trailing" constant="8" symbolic="YES" id="aBq-Ct-003"/>
+                            <constraint firstItem="aBq-Lb-001" firstAttribute="centerY" secondItem="aBq-Sw-001" secondAttribute="centerY" id="aBq-Ct-004"/>
+                            <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="aBq-Lb-001" secondAttribute="trailing" constant="20" symbolic="YES" id="aBq-Ct-005"/>
                             <constraint firstItem="sY4-Cv-rAg" firstAttribute="leading" secondItem="x9R-jH-kS8" secondAttribute="leading" constant="22" id="cTy-9k-Dc6"/>
                             <constraint firstItem="FOk-0b-UQ4" firstAttribute="top" secondItem="sY4-Cv-rAg" secondAttribute="bottom" constant="8" symbolic="YES" id="eQ1-Ga-IGx"/>
                             <constraint firstAttribute="trailing" secondItem="tro-ha-CHN" secondAttribute="trailing" constant="20" symbolic="YES" id="jJZ-wc-GcN"/>
@@ -1461,6 +1480,8 @@ Gw
                         <outlet property="qemuPathButton" destination="tro-ha-CHN" id="o3M-zd-EYW"/>
                         <outlet property="qemuPathLabel" destination="sY4-Cv-rAg" id="OXs-lj-Jjn"/>
                         <outlet property="qemuPathView" destination="FOk-0b-UQ4" id="1FF-NT-JTq"/>
+                        <outlet property="useBundledQemuLabel" destination="aBq-Lb-001" id="aBq-Ol-001"/>
+                        <outlet property="useBundledQemuSwitch" destination="aBq-Sw-001" id="aBq-Ol-002"/>
                     </connections>
                 </viewController>
                 <customObject id="Z8l-Yt-bRq" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>

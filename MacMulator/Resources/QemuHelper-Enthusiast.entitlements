@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	Entitlements of the Qemu executables bundled in the Enthusiast flavor.
+	The application is not sandboxed there, and an executable with
+	com.apple.security.inherit is killed when its parent has no sandbox to
+	inherit: only the hardened runtime exceptions Qemu needs are kept, for
+	Hypervisor.framework (HVF) and the TCG JIT.
+	-->
+	<key>com.apple.security.hypervisor</key>
+	<true/>
+	<key>com.apple.security.cs.allow-jit</key>
+	<true/>
+</dict>
+</plist>

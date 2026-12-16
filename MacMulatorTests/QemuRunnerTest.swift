@@ -13,6 +13,7 @@ class QemuRunnerTest: XCTestCase {
     var vmDirectory: URL!
     var qemuDirectory: URL!
     var globalQemuPath = ""
+    var globalUseBundledQemu = true
 
     override func setUpWithError() throws {
         rootDirectory = FileManager.default.temporaryDirectory.appendingPathComponent("QemuRunnerTest-" + UUID().uuidString)
@@ -22,10 +23,13 @@ class QemuRunnerTest: XCTestCase {
         try FileManager.default.createDirectory(at: vmDirectory, withIntermediateDirectories: true)
 
         globalQemuPath = WorkspaceState.shared.qemuPath
+        globalUseBundledQemu = WorkspaceState.shared.useBundledQemu
+        WorkspaceState.shared.useBundledQemu = false
     }
 
     override func tearDownWithError() throws {
         WorkspaceState.shared.qemuPath = globalQemuPath
+        WorkspaceState.shared.useBundledQemu = globalUseBundledQemu
         try? FileManager.default.removeItem(at: rootDirectory)
     }
 
@@ -499,6 +503,75 @@ class QemuRunnerTest: XCTestCase {
         let arguments = try arguments(for: vm)
 
         XCTAssertEqual(rootDirectory.appendingPathComponent("Global Qemu (arm)").path + "/" + QemuConstants.ARCH_X64, arguments.first)
+    }
+
+    func testBundledQemuIsUsedWhenEnabledInPreferences() {
+        WorkspaceState.shared.useBundledQemu = true
+        let vm = makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_X64)
+        vm.qemuPath = nil
+
+        XCTAssertEqual(QemuUtils.bundledQemuPath, QemuUtils.getQemuPath())
+        XCTAssertEqual(QemuUtils.bundledQemuPath, QemuUtils.getQemuPath(for: vm))
+        XCTAssertTrue(QemuUtils.usesBundledQemu(vm))
+    }
+
+    func testVMQemuPathOverridesTheBundledQemu() {
+        WorkspaceState.shared.useBundledQemu = true
+        let vm = makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_X64)
+
+        XCTAssertEqual(qemuDirectory.path, QemuUtils.getQemuPath(for: vm))
+        XCTAssertFalse(QemuUtils.usesBundledQemu(vm))
+    }
+
+    func testBundledQemuChoiceKeepsTheVMQemuPath() {
+        let vm = makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_X64)
+        vm.useBundledQemu = true
+
+        XCTAssertEqual(QemuUtils.bundledQemuPath, QemuUtils.getQemuPath(for: vm))
+        XCTAssertEqual(qemuDirectory.path, vm.qemuPath)
+
+        vm.useBundledQemu = nil
+
+        XCTAssertEqual(qemuDirectory.path, QemuUtils.getQemuPath(for: vm))
+    }
+
+    func testVMCanUseTheGlobalCustomQemuWhilePreferencesUseTheBundledOne() {
+        WorkspaceState.shared.useBundledQemu = true
+        WorkspaceState.shared.qemuPath = qemuDirectory.path
+        let vm = makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_X64)
+        vm.qemuPath = nil
+        vm.useBundledQemu = false
+
+        XCTAssertEqual(qemuDirectory.path, QemuUtils.getQemuPath(for: vm))
+    }
+
+    func testVMCanUseTheBundledQemuWhilePreferencesUseACustomOne() {
+        let vm = makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_X64)
+        vm.qemuPath = nil
+        vm.useBundledQemu = true
+
+        XCTAssertEqual(QemuUtils.bundledQemuPath, QemuUtils.getQemuPath(for: vm))
+    }
+
+    func testBundledQemuGetsItsFirmwareAndAudioOptions() throws {
+        let vm = makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_X64)
+        vm.qemuPath = nil
+        vm.useBundledQemu = true
+
+        let arguments = try arguments(for: vm)
+
+        XCTAssertEqual(QemuUtils.bundledQemuPath + "/" + QemuConstants.ARCH_X64, arguments.first)
+        XCTAssertTrue(values(of: "-L", in: arguments).contains(QemuUtils.bundledQemuDataPath))
+        XCTAssertTrue(values(of: "-audio", in: arguments).contains("coreaudio"))
+    }
+
+    func testCustomQemuGetsNoBundledOptions() throws {
+        let vm = makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_X64)
+
+        let arguments = try arguments(for: vm)
+
+        XCTAssertFalse(values(of: "-L", in: arguments).contains(QemuUtils.bundledQemuDataPath))
+        XCTAssertFalse(values(of: "-audio", in: arguments).contains("coreaudio"))
     }
 
     func testVideoDeviceDefaultsToTheSubtypeOne() throws {

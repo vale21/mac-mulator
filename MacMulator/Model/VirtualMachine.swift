@@ -10,7 +10,7 @@ import Foundation
 class VirtualMachine: Codable, Hashable {
     private enum CodingKeys: String, CodingKey {
         case storedId = "id"
-        case os, subtype, architecture, displayName, description, cpus, memory, displayResolution, displayOrigin, networkDevice, physicalBridgeNetworkDevice, videoDevice, qemuDisplay, enable3DAcceleration, enableSpiceDisplay, headless, drives, qemuPath, qemuCommand, hvf, portMappings, macAddress, type, bootMode, snapshots, usbPassthroughDevices, usbPassthroughDeviceNames, provisioningInformation, guestUserName, vmnetNetworkId, networkEnabled, networkMode, sharedFolders, sharedFoldersReadOnly, rosettaEnabled
+        case os, subtype, architecture, displayName, description, cpus, memory, displayResolution, displayOrigin, networkDevice, physicalBridgeNetworkDevice, videoDevice, qemuDisplay, enable3DAcceleration, enableSpiceDisplay, headless, drives, qemuPath, useBundledQemu, qemuCommand, hvf, portMappings, macAddress, type, bootMode, snapshots, usbPassthroughDevices, usbPassthroughDeviceNames, provisioningInformation, guestUserName, vmnetNetworkId, networkEnabled, networkMode, sharedFolders, sharedFoldersReadOnly, rosettaEnabled
     }
 
     /// Persisted as "id". Optional only so that plists written before IDs existed can be decoded.
@@ -34,6 +34,7 @@ class VirtualMachine: Codable, Hashable {
     var headless: Bool? = false
     var drives: [VirtualDrive]
     var qemuPath: String?
+    var useBundledQemu: Bool?
     var qemuCommand: String?
     var hvf: Bool?
     var portMappings: [PortMapping]?

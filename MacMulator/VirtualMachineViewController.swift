@@ -363,7 +363,7 @@ class VirtualMachineViewController: NSViewController {
                 if Utils.isVMTemplate(currentVm) {
                     startVMButton.isEnabled = false
                     pauseVMButton.isEnabled = false
-                } else if !QemuUtils.isBinaryAvailable(currentVm.architecture, currentVm.qemuPath) {
+                } else if !QemuUtils.isBinaryAvailable(currentVm.architecture, QemuUtils.getQemuPath(for: currentVm)) {
                     startVMButton.isEnabled = false
                 } else if Utils.isPauseSupported(currentVm) {
                     pauseVMButton.isEnabled = true

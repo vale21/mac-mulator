@@ -103,9 +103,9 @@ class QemuCommandBuilder {
     func withEnableSpice(_ enableSpice: Bool?, basePath: String?) -> QemuCommandBuilder {
         if let enableSpice, enableSpice, let basePath {
             var glOption = ""
-            #if APPSTORE
+            if QemuUtils.isBundledQemu(qemuPath) {
                 glOption = ",gl=off"
-            #endif
+            }
             if enable3d ?? false {
                 glOption = ",gl=on"
             }
@@ -295,11 +295,11 @@ class QemuCommandBuilder {
 
     func build() -> String {
         var cmd = Utils.shellQuote(Utils.unescape(qemuPath) + "/" + executable)
-        #if APPSTORE
+        if QemuUtils.isBundledQemu(qemuPath) {
             // The bundled Qemu cannot locate its firmware relative to the executable: point it to the app's copy.
             cmd += FORMATTER + "-L " + Utils.shellQuote(QemuUtils.bundledQemuDataPath)
             cmd += FORMATTER + "-audio coreaudio"
-        #endif
+        }
         if let serial {
             cmd += FORMATTER + "-serial " + serial
         }
@@ -330,12 +330,10 @@ class QemuCommandBuilder {
             } else {
                 cmd += "off"
             }
-            #if !APPSTORE
-                // The "none" display of the bundled (UTM) Qemu refuses gl=on.
-                if enable3d ?? false {
-                    cmd += ",gl=on"
-                }
-            #endif
+            // The "none" display of the bundled (UTM) Qemu refuses gl=on.
+            if enable3d ?? false, !QemuUtils.isBundledQemu(qemuPath) {
+                cmd += ",gl=on"
+            }
         }
         if let cpu {
             cmd += FORMATTER + "-cpu " + cpu

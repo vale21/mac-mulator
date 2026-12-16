@@ -24,6 +24,7 @@ final class WorkspaceState {
 
     var savedVMs: [String] = []
     var qemuPath: String = Utils.getDefaultQemuFolderPath()
+    var useBundledQemu = true
 
     private init() {}
 
@@ -59,6 +60,7 @@ final class WorkspaceState {
         let state: [String: Any] = [
             MacMulatorConstants.PREFERENCE_KEY_SAVED_VMS: savedVMs,
             MacMulatorConstants.PREFERENCE_KEY_QEMU_PATH: qemuPath,
+            MacMulatorConstants.PREFERENCE_KEY_USE_BUNDLED_QEMU: useBundledQemu,
         ]
         do {
             let data = try PropertyListSerialization.data(fromPropertyList: state, format: .xml, options: 0)
@@ -96,6 +98,8 @@ final class WorkspaceState {
 
         savedVMs = state[MacMulatorConstants.PREFERENCE_KEY_SAVED_VMS] as? [String] ?? []
         qemuPath = state[MacMulatorConstants.PREFERENCE_KEY_QEMU_PATH] as? String ?? Utils.getDefaultQemuFolderPath()
+        // Workspaces that already had a Qemu path keep using it: only new ones start on the bundled Qemu
+        useBundledQemu = state[MacMulatorConstants.PREFERENCE_KEY_USE_BUNDLED_QEMU] as? Bool ?? (state[MacMulatorConstants.PREFERENCE_KEY_QEMU_PATH] == nil)
 
         if migrated, save() {
             for key in WorkspaceState.legacyKeys {

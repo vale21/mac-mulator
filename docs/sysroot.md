@@ -33,10 +33,14 @@ downloaded.
 | `Frameworks/spice-client-glib-*`, `glib-*`, `gstreamer-*`, `jpeg.62`, ... | both flavors | linked through `OTHER_LDFLAGS` and `FRAMEWORK_SEARCH_PATHS`, embedded into `Contents/Frameworks` |
 | `lib/gstreamer-1.0/*.a` | both flavors | static GStreamer plugins listed in `OTHER_LDFLAGS` (`-lgst...`) |
 | `include/` | both flavors | headers for CocoaSpice |
-| `Frameworks/qemu-*-softmmu.framework` | App Store flavor | embedded into `Contents/Frameworks` |
-| `bin/qemu-system-*`, `bin/qemu-img` | App Store flavor | copied to `Contents/MacOS`, load commands rewritten, signed with `MacMulator/Resources/QemuHelper.entitlements` |
-| `share/qemu/` | App Store flavor | firmware subset copied to `Contents/Resources/qemu`, passed to Qemu with `-L` |
-| `Frameworks/swtpm.0.framework` | App Store flavor | embedded; `scripts/swtpm_launcher.c` is compiled around it into `Contents/MacOS/swtpm`, since the sysroot has no swtpm executable |
+| `Frameworks/qemu-*-softmmu.framework` | both flavors | embedded into `Contents/Frameworks` |
+| `bin/qemu-system-*`, `bin/qemu-img` | both flavors | copied to `Contents/MacOS`, load commands rewritten, signed with `MacMulator/Resources/QemuHelper.entitlements` (App Store: sandbox inheritance, HVF, JIT) or `QemuHelper-Enthusiast.entitlements` (Enthusiast: HVF and JIT only, since a sandbox-inheriting executable is killed when its parent is not sandboxed) |
+| `share/qemu/` | both flavors | firmware subset copied to `Contents/Resources/qemu`, passed to Qemu with `-L` |
+| `Frameworks/swtpm.0.framework` | both flavors | embedded; `scripts/swtpm_launcher.c` is compiled around it into `Contents/MacOS/swtpm`, since the sysroot has no swtpm executable |
+
+The App Store flavor always runs the bundled Qemu. The Enthusiast flavor runs it by default too
+("Use bundled QEMU" in Preferences and in the Advanced settings of each VM), and runs a Qemu
+installed by the user when the switch is off.
 
 Three scripts do all the work:
 
@@ -47,9 +51,8 @@ Three scripts do all the work:
   needed when updating the sysroot.
 - `scripts/embed_sysroot_frameworks.sh` is the "Embed Sysroot" Run Script phase of both app targets.
   It follows the `@rpath` load commands of the frameworks the app links to compute what to embed,
-  thins binaries to the architecture being built, signs everything, and adds the Qemu pieces when the
-  target defines `APPSTORE`. It also removes Qemu leftovers from an Enthusiast build, since both
-  targets produce the same `MacMulator.app`.
+  thins binaries to the architecture being built, signs everything, and adds the Qemu pieces. It
+  picks the Qemu entitlements from `ENABLE_APP_SANDBOX`.
 
 The SPICE client code itself comes from the `CocoaSpice` Swift package (product `CocoaSpiceNoUsb`),
 which is compiled against the headers and frameworks of the sysroot. See
@@ -212,17 +215,17 @@ Qemu therefore affects both flavors, not only the App Store one.
    `swtpm_main(argc, argv, prgname, iface)` function of UTM's swtpm library, whose signature may
    change.
 
-   The App Store command line relies on a few properties of UTM's Qemu build that may change with a
+   The command line of the bundled Qemu relies on a few properties of UTM's Qemu build that may change with a
    new version: there is no `cocoa` display (the Spice display is forced on), `-spice` needs an
    explicit `gl=` option, the `none` display refuses `gl=on`, and there is no default audio driver
    (`-audio coreaudio` is always added). The code for these is in `QemuCommandBuilder`,
-   `QemuRunner` and `EditVMViewControllerVideo`, under `#if APPSTORE`. Re-check them if any of the
+   `QemuCapabilitiesReporter` and `EditVMViewControllerVideo`, behind `QemuUtils.isBundledQemu`. Re-check them if any of the
    outputs above changed.
 5. If MacMulator gains or loses a Qemu architecture, update `QEMU_TARGETS` in both scripts together
    with `QemuConstants.ARCH_*`.
-6. Smoke test: in the Enthusiast flavor open a VM with the Spice display; in the App Store flavor
-   open Preferences (it runs the bundled `qemu-img`), then start an ARM64 VM with HVF and an x86_64
-   VM with TCG. Check that an Enthusiast build contains no `qemu-*` in `Contents/MacOS`.
+6. Smoke test, in both flavors: start an ARM64 VM with HVF and an x86_64 VM with TCG on the bundled
+   Qemu. In the Enthusiast flavor (`MacMulator EE.app`) also start a VM with "Use bundled QEMU" off
+   and a Qemu installed by the user.
 7. Update the [Current pin](#current-pin) table and the `SYSROOT_ARTIFACT_ID` of the Xcode Cloud
    workflow if one is set, and commit. Xcode Cloud takes the new pin from UTM's CI until
    `MacMulator-UTM-SysRoot-<id>.zip` is uploaded to a release; upload it before the artifact

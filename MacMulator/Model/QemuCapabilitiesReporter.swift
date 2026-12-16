@@ -73,83 +73,41 @@ class QemuCapabilitiesReporter {
         let fileManager = FileManager.default
         if fileManager.fileExists(atPath: qemuPath) {
             let startTimestamp = Date()
+            // The bundled Qemu is the known UTM build: probing it would only slow down the launch
+            let bundled = QemuUtils.isBundledQemu(qemuPath)
 
-            #if ENTHUSIAST
-                let hasX86Binary = isBinaryAvailable(QemuConstants.ARCH_X86, qemuPath: qemuPath)
-                print("x86 binary found: \(hasX86Binary)")
-            #else
-                let hasX86Binary = true
-            #endif
+            let hasX86Binary = bundled || isBinaryAvailable(QemuConstants.ARCH_X86, qemuPath: qemuPath)
+            print("x86 binary found: \(hasX86Binary)")
 
-            #if ENTHUSIAST
-                let hasx86_64Binary = isBinaryAvailable(QemuConstants.ARCH_X64, qemuPath: qemuPath)
-                print("x86 64 binary found: \(hasx86_64Binary)")
-            #else
-                let hasx86_64Binary = true
-            #endif
+            let hasx86_64Binary = bundled || isBinaryAvailable(QemuConstants.ARCH_X64, qemuPath: qemuPath)
+            print("x86 64 binary found: \(hasx86_64Binary)")
 
-            #if ENTHUSIAST
-                let hasArmBinary = isBinaryAvailable(QemuConstants.ARCH_ARM, qemuPath: qemuPath)
-                print("ARM binary found: \(hasArmBinary)")
-            #else
-                let hasArmBinary = true
-            #endif
+            let hasArmBinary = bundled || isBinaryAvailable(QemuConstants.ARCH_ARM, qemuPath: qemuPath)
+            print("ARM binary found: \(hasArmBinary)")
 
-            #if ENTHUSIAST
-                let hasAarch64Binary = isBinaryAvailable(QemuConstants.ARCH_ARM64, qemuPath: qemuPath)
-                print("ARM 64 binary found: \(hasAarch64Binary)")
-            #else
-                let hasAarch64Binary = true
-            #endif
+            let hasAarch64Binary = bundled || isBinaryAvailable(QemuConstants.ARCH_ARM64, qemuPath: qemuPath)
+            print("ARM 64 binary found: \(hasAarch64Binary)")
 
-            #if ENTHUSIAST
-                let hasPowerPCBinary = isBinaryAvailable(QemuConstants.ARCH_PPC, qemuPath: qemuPath)
-                print("PowerPC binary found: \(hasPowerPCBinary)")
-            #else
-                let hasPowerPCBinary = true
-            #endif
+            let hasPowerPCBinary = bundled || isBinaryAvailable(QemuConstants.ARCH_PPC, qemuPath: qemuPath)
+            print("PowerPC binary found: \(hasPowerPCBinary)")
 
-            #if ENTHUSIAST
-                let hasPowerPC64Binary = isBinaryAvailable(QemuConstants.ARCH_PPC64, qemuPath: qemuPath)
-                print("PowerPC 64 binary found: \(hasPowerPC64Binary)")
-            #else
-                let hasPowerPC64Binary = true
-            #endif
+            let hasPowerPC64Binary = bundled || isBinaryAvailable(QemuConstants.ARCH_PPC64, qemuPath: qemuPath)
+            print("PowerPC 64 binary found: \(hasPowerPC64Binary)")
 
-            #if ENTHUSIAST
-                let hasRiscvBinary = isBinaryAvailable(QemuConstants.ARCH_RISCV32, qemuPath: qemuPath)
-                print("RISCV binary found: \(hasRiscvBinary)")
-            #else
-                let hasRiscvBinary = true
-            #endif
+            let hasRiscvBinary = bundled || isBinaryAvailable(QemuConstants.ARCH_RISCV32, qemuPath: qemuPath)
+            print("RISCV binary found: \(hasRiscvBinary)")
 
-            #if ENTHUSIAST
-                let hasRiscv64Binary = isBinaryAvailable(QemuConstants.ARCH_RISCV64, qemuPath: qemuPath)
-                print("RISCV 64 binary found: \(hasRiscv64Binary)")
-            #else
-                let hasRiscv64Binary = true
-            #endif
+            let hasRiscv64Binary = bundled || isBinaryAvailable(QemuConstants.ARCH_RISCV64, qemuPath: qemuPath)
+            print("RISCV 64 binary found: \(hasRiscv64Binary)")
 
-            #if ENTHUSIAST
-                let hasM68kBinary = isBinaryAvailable(QemuConstants.ARCH_68K, qemuPath: qemuPath)
-                print("m68k 64 binary found: \(hasM68kBinary)")
-            #else
-                let hasM68kBinary = true
-            #endif
+            let hasM68kBinary = bundled || isBinaryAvailable(QemuConstants.ARCH_68K, qemuPath: qemuPath)
+            print("m68k 64 binary found: \(hasM68kBinary)")
 
-            #if ENTHUSIAST
-                let hasQemuImgBinary = isBinaryAvailable(QemuConstants.QEMU_IMG, qemuPath: qemuPath)
-                print("qemu-img binary found: \(hasQemuImgBinary)")
-            #else
-                let hasQemuImgBinary = true
-            #endif
+            let hasQemuImgBinary = bundled || isBinaryAvailable(QemuConstants.QEMU_IMG, qemuPath: qemuPath)
+            print("qemu-img binary found: \(hasQemuImgBinary)")
 
-            #if ENTHUSIAST
-                let hasSwtpmBinary = isBinaryAvailable(QemuConstants.SWTPM, qemuPath: qemuPath)
-                print("swtpm binary found: \(hasSwtpmBinary)")
-            #else
-                let hasSwtpmBinary = true
-            #endif
+            let hasSwtpmBinary = bundled || isBinaryAvailable(QemuConstants.SWTPM, qemuPath: qemuPath)
+            print("swtpm binary found: \(hasSwtpmBinary)")
 
             availableBinaries[qemuPath] = [
                 QemuConstants.ARCH_X86: hasX86Binary,
@@ -166,33 +124,17 @@ class QemuCapabilitiesReporter {
             let qemuVersion = verifyQemuVersion(forQemuPath: qemuPath)
             print("Found QEMU version: \(qemuVersion)")
 
-            #if ENTHUSIAST
-                let virGLSupported = verifyOpenGLSupport(forQemuPath: qemuPath)
-                print("OPENGL Supported: \(virGLSupported)")
-            #else
-                let virGLSupported = true
-            #endif
+            let virGLSupported = bundled || verifyOpenGLSupport(forQemuPath: qemuPath)
+            print("OPENGL Supported: \(virGLSupported)")
 
-            #if ENTHUSIAST
-                let appleParavirtualizedGraphicsSupported = verifyParavirtualizedGraphicsSupport(forQemuPath: qemuPath)
-                print("Apple Paravirtualized Graphics Supported: \(appleParavirtualizedGraphicsSupported)")
-            #else
-                let appleParavirtualizedGraphicsSupported = true
-            #endif
+            let appleParavirtualizedGraphicsSupported = bundled || verifyParavirtualizedGraphicsSupport(forQemuPath: qemuPath)
+            print("Apple Paravirtualized Graphics Supported: \(appleParavirtualizedGraphicsSupported)")
 
-            #if ENTHUSIAST
-                let spiceSupported = verifySpiceSupport(forQemuPath: qemuPath)
-                print("SPICE Supported: \(spiceSupported)")
-            #else
-                let spiceSupported = true
-            #endif
+            let spiceSupported = bundled || verifySpiceSupport(forQemuPath: qemuPath)
+            print("SPICE Supported: \(spiceSupported)")
 
-            #if ENTHUSIAST
-                let vmnetSupported = verifyVmnetSupport(forQemuPath: qemuPath)
-                print("vmnet Supported: \(vmnetSupported)")
-            #else
-                let vmnetSupported = true
-            #endif
+            let vmnetSupported = bundled || verifyVmnetSupport(forQemuPath: qemuPath)
+            print("vmnet Supported: \(vmnetSupported)")
 
             let availableDisplays = getDisplays(forQemuPath: qemuPath)
             print("Found displays: \(availableDisplays)")

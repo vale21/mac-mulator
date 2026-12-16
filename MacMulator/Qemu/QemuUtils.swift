@@ -9,10 +9,8 @@ import Cocoa
 import CryptoKit
 
 class QemuUtils {
-    #if APPSTORE
-        static let bundledQemuPath = Bundle.main.executableURL!.deletingLastPathComponent().path
-        static let bundledQemuDataPath = Bundle.main.resourcePath! + "/qemu"
-    #endif
+    static let bundledQemuPath = Bundle.main.executableURL!.deletingLastPathComponent().path
+    static let bundledQemuDataPath = Bundle.main.resourcePath! + "/qemu"
 
     static let macMulatorToolsQueue = DispatchQueue(label: "MacMulator.tools")
     // Qemu creates the -drive disks after the -device ones: without a fixed, high PCI slot, adding or removing a
@@ -153,7 +151,7 @@ class QemuUtils {
         #if APPSTORE
             return bundledQemuPath
         #else
-            return WorkspaceState.shared.qemuPath
+            return WorkspaceState.shared.useBundledQemu ? bundledQemuPath : WorkspaceState.shared.qemuPath
         #endif
     }
 
@@ -161,22 +159,41 @@ class QemuUtils {
         #if APPSTORE
             return bundledQemuPath
         #else
-            return vm.qemuPath ?? getQemuPath()
+            return usesBundledQemu(vm) ? bundledQemuPath : vm.qemuPath ?? WorkspaceState.shared.qemuPath
+        #endif
+    }
+
+    static func usesBundledQemu(_ vm: VirtualMachine) -> Bool {
+        #if APPSTORE
+            return true
+        #else
+            return vm.useBundledQemu ?? (vm.qemuPath == nil && WorkspaceState.shared.useBundledQemu)
+        #endif
+    }
+
+    /// The bundled (UTM) Qemu differs from a regular installation: no cocoa display, no default audio driver,
+    /// firmware outside the executable folder. A custom path pointing to the bundle counts as bundled too.
+    static func isBundledQemu(_ qemuPath: String) -> Bool {
+        #if APPSTORE
+            return true
+        #else
+            let path = (Utils.cleanFolderPath(Utils.unescape(qemuPath)) as NSString).standardizingPath
+            return path == (bundledQemuPath as NSString).standardizingPath
         #endif
     }
 
     static func isSpiceDisplayEnabled(_ vm: VirtualMachine) -> Bool {
-        #if APPSTORE
+        let qemuPath = QemuUtils.getQemuPath(for: vm)
+        if isBundledQemu(qemuPath) {
             return true
-        #else
-            let capabilities = QemuCapabilitiesReporter.getInstance(forQemuPath: QemuUtils.getQemuPath(for: vm))
-            if capabilities?.spiceSupported == true {
-                return vm.enableSpiceDisplay == true
-            } else {
-                vm.enableSpiceDisplay = false
-                return false
-            }
-        #endif
+        }
+        let capabilities = QemuCapabilitiesReporter.getInstance(forQemuPath: qemuPath)
+        if capabilities?.spiceSupported == true {
+            return vm.enableSpiceDisplay == true
+        } else {
+            vm.enableSpiceDisplay = false
+            return false
+        }
     }
 
     static func isSpiceSupported(_ vm: VirtualMachine) -> Bool {
