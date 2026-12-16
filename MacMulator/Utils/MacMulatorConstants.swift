@@ -67,6 +67,7 @@ class MacMulatorConstants {
     static let PREFERENCE_KEY_SAVED_VMS = "savedVMs"
     static let PREFERENCE_KEY_VMS_FOLDER_PATH = "vmsFolderPath"
     static let PREFERENCE_KEY_QEMU_PATH = "qemuPath"
+    static let PREFERENCE_KEY_USE_BUNDLED_QEMU = "useBundledQemu"
     static let PREFERENCE_KEY_VMNET_NETWORKS = "vmnetNetworks"
     static let PREFERENCE_KEY_TRUSTED_QEMU_COMMANDS = "trustedQemuCommands"
     // On by default: `defaults write <bundle id> shareHostSensors -bool NO` stops sharing the sensors of the Mac. The bundle id of

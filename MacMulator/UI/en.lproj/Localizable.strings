@@ -118,8 +118,12 @@
 "EditVMViewControllerAdvanced.qemuCommandDescription" = "If you edit the command below, MacMulator will use it to run Qemu, regardless of the other configuration options in the other tabs. Use care when modifying it, or your VM will not start. If you are changing the executable, be sure that it is trusted. To reset it to default you can just wipe the text box.";
 "EditVMViewControllerAdvanced.qemuCommandLabel" = "Full Qemu command";
 "EditVMViewControllerAdvanced.qemuPathButton" = "Find";
+"EditVMViewControllerAdvanced.qemuPathDisabledTooltip" = "This VM runs the QEMU bundled with MacMulator. Turn off “Use bundled QEMU” to choose a different QEMU installation for this VM.";
 "EditVMViewControllerAdvanced.qemuPathLabel" = "Qemu path (Just for this VM)";
+"EditVMViewControllerAdvanced.qemuPathTooltip" = "Folder with the QEMU executables used by this VM. If it matches the folder set in Preferences, the VM follows the Preferences.";
 "EditVMViewControllerAdvanced.rosettaNotAvailable" = "This feature is not available because MacMulator is running under Rosetta";
+"EditVMViewControllerAdvanced.useBundledQemu" = "Use bundled QEMU";
+"EditVMViewControllerAdvanced.useBundledQemuTooltip" = "When on, this VM runs the QEMU bundled with MacMulator. Turn it off to run this VM with a QEMU installed on your Mac.";
 "EditVMViewControllerGeneral.bootOrderLabel" = "Boot drive";
 "EditVMViewControllerGeneral.resolutionlabelSide" = "Resolution";
 "EditVMViewControllerGeneral.resolutionLabelTop" = "Screen resolution";
@@ -328,9 +332,13 @@
 "PreferencesTabViewController.networks" = "Networks";
 "PreferencesViewController.find" = "Find";
 "PreferencesViewController.pathDoesNotExists" = "Attention. Folder %@ does not exist.";
+"PreferencesViewController.qemuFolderDisabledTooltip" = "MacMulator runs the QEMU bundled with the app. Turn off “Use bundled QEMU” to choose a QEMU installed on your Mac.";
 "PreferencesViewController.qemuFolderLabel" = "Qemu binaries folder";
+"PreferencesViewController.qemuFolderTooltip" = "Folder with the QEMU executables (qemu-system-*, qemu-img). VMs without their own QEMU path use it.";
 "PreferencesViewController.qemuNotFound" = "QEMU not found";
 "PreferencesViewController.qemuVersion" = "QEMU version %@";
+"PreferencesViewController.useBundledQemu" = "Use bundled QEMU";
+"PreferencesViewController.useBundledQemuTooltip" = "When on, MacMulator runs the QEMU bundled with the app. Turn it off to use a QEMU installed on your Mac. Each VM can override this in its Advanced settings.";
 "PreferencesViewController.viewQemuCapabilities" = "View all QEMU capabilities...";
 "PreferencesViewController.vmFolderLabel" = "MacMulator workspace folder";
 "PreferencesViewController.vmFolderChangedWithRunningVMs" = "You have running VMs.\nChanging the MacMulator workspace folder will forcibly kill any running VM.\nIt is strongly suggested to shut them down gracefully using the guest OS shut down procedure, or you might lose your unsaved work.\n\nDo you want to continue?";

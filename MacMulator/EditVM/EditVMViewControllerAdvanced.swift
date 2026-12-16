@@ -8,6 +8,8 @@
 import Cocoa
 
 class EditVMViewControllerAdvanced: NSViewController, NSTextFieldDelegate, NSTextViewDelegate, VMSettingsLockable {
+    @IBOutlet var useBundledQemuSwitch: NSSwitch!
+    @IBOutlet var useBundledQemuLabel: NSTextField!
     @IBOutlet var qemuPathLabel: NSTextField!
     @IBOutlet var qemuPathView: NSTextField!
     @IBOutlet var accelerateVM: NSButton!
@@ -42,6 +44,18 @@ class EditVMViewControllerAdvanced: NSViewController, NSTextFieldDelegate, NSTex
         })
     }
 
+    @IBAction func useBundledQemuChanged(_: Any) {
+        guard let virtualMachine else { return }
+        let globalBundled = WorkspaceState.shared.useBundledQemu
+        if useBundledQemuSwitch.state == .on {
+            virtualMachine.qemuPath = nil
+            virtualMachine.useBundledQemu = globalBundled ? nil : true
+        } else {
+            virtualMachine.useBundledQemu = globalBundled ? false : nil
+        }
+        updateView()
+    }
+
     @IBAction func accelerateToggleChanged(_: Any) {
         if let virtualMachine {
             virtualMachine.hvf = accelerateVM.state == NSButton.StateValue.on
@@ -50,6 +64,8 @@ class EditVMViewControllerAdvanced: NSViewController, NSTextFieldDelegate, NSTex
     }
 
     override func viewWillAppear() {
+        useBundledQemuLabel.stringValue = NSLocalizedString("EditVMViewControllerAdvanced.useBundledQemu", comment: "")
+        useBundledQemuSwitch.toolTip = NSLocalizedString("EditVMViewControllerAdvanced.useBundledQemuTooltip", comment: "")
         qemuPathLabel.stringValue = NSLocalizedString("EditVMViewControllerAdvanced.qemuPathLabel", comment: "")
         accelerateVM.title = NSLocalizedString("EditVMViewControllerAdvanced.accelerateVM", comment: "")
         qemuPathButton.title = NSLocalizedString("EditVMViewControllerAdvanced.qemuPathButton", comment: "")
@@ -63,6 +79,8 @@ class EditVMViewControllerAdvanced: NSViewController, NSTextFieldDelegate, NSTex
         super.viewDidLoad()
         #if APPSTORE
             // The App Store flavor always runs the bundled Qemu: a per-VM Qemu path makes no sense.
+            useBundledQemuSwitch.isHidden = true
+            useBundledQemuLabel.isHidden = true
             qemuPathLabel.isHidden = true
             qemuPathView.isHidden = true
             qemuPathButton.isHidden = true
@@ -145,6 +163,20 @@ class EditVMViewControllerAdvanced: NSViewController, NSTextFieldDelegate, NSTex
         qemuPathView.stringValue = QemuUtils.getQemuPath(for: virtualMachine)
     }
 
+    private func updateQemuPathControls(_ virtualMachine: VirtualMachine) {
+        let customQemu = !QemuUtils.usesBundledQemu(virtualMachine)
+        useBundledQemuSwitch.state = customQemu ? .off : .on
+        useBundledQemuSwitch.isEnabled = !vmLocked
+        qemuPathLabel.textColor = customQemu ? .labelColor : .disabledControlTextColor
+        qemuPathView.isEnabled = customQemu && !vmLocked
+        qemuPathButton.isEnabled = customQemu && !vmLocked
+
+        let toolTip = NSLocalizedString(customQemu ? "EditVMViewControllerAdvanced.qemuPathTooltip" : "EditVMViewControllerAdvanced.qemuPathDisabledTooltip", comment: "")
+        qemuPathLabel.toolTip = toolTip
+        qemuPathView.toolTip = toolTip
+        qemuPathButton.toolTip = toolTip
+    }
+
     private func updateView() {
         if let virtualMachine {
             updateQemuCommand(virtualMachine)
@@ -169,8 +201,7 @@ class EditVMViewControllerAdvanced: NSViewController, NSTextFieldDelegate, NSTex
             }
 
             accelerateVM.isEnabled = accelerateVM.isEnabled && !vmLocked
-            qemuPathView.isEnabled = !vmLocked
-            qemuPathButton.isEnabled = !vmLocked
+            updateQemuPathControls(virtualMachine)
             fullCommandView.isEditable = !vmLocked
             fullCommandView.textColor = vmLocked ? .disabledControlTextColor : .textColor
         }

@@ -8,6 +8,8 @@
 import Cocoa
 
 class PreferencesViewController: NSViewController, NSTextFieldDelegate {
+    @IBOutlet var useBundledQemuSwitch: NSSwitch!
+    @IBOutlet var useBundledQemuLabel: NSTextField!
     @IBOutlet var vmFolderLabel: NSTextField!
     @IBOutlet var vmFolderField: NSTextField!
     @IBOutlet var qemuFolderLabel: NSTextField!
@@ -47,6 +49,12 @@ class PreferencesViewController: NSViewController, NSTextFieldDelegate {
         })
     }
 
+    @IBAction func useBundledQemuChanged(_: Any) {
+        WorkspaceState.shared.useBundledQemu = useBundledQemuSwitch.state == .on
+        dirty = true
+        updateQemuFolderControls()
+    }
+
     override func viewWillAppear() {
         // Loaded once per opening: switching tabs must not discard a workspace folder not applied yet
         guard !loaded else { return }
@@ -56,10 +64,14 @@ class PreferencesViewController: NSViewController, NSTextFieldDelegate {
         vmFolderField.stringValue = Utils.getParentDir(WorkspaceState.shared.filePath)
         initialStateFilePath = WorkspaceState.shared.filePath
         vmFolderButton.title = NSLocalizedString("PreferencesViewController.find", comment: "")
+        useBundledQemuLabel.stringValue = NSLocalizedString("PreferencesViewController.useBundledQemu", comment: "")
+        useBundledQemuSwitch.toolTip = NSLocalizedString("PreferencesViewController.useBundledQemuTooltip", comment: "")
+        useBundledQemuSwitch.state = WorkspaceState.shared.useBundledQemu ? .on : .off
         qemuFolderLabel.stringValue = NSLocalizedString("PreferencesViewController.qemuFolderLabel", comment: "")
         qemuFolderField.stringValue = Utils.unescape(WorkspaceState.shared.qemuPath)
         qemuFolderButton.title = NSLocalizedString("PreferencesViewController.find", comment: "")
         viewQemuCapabilitiesButton.title = NSLocalizedString("PreferencesViewController.viewQemuCapabilities", comment: "")
+        updateQemuFolderControls()
 
         let capabilities = QemuCapabilitiesReporter.getInstance(forQemuPath: QemuUtils.getQemuPath())
         updateView(with: capabilities)
@@ -170,6 +182,18 @@ class PreferencesViewController: NSViewController, NSTextFieldDelegate {
 
     private func rememberWorkspaceSelection(atPath stateFilePath: String) {
         userDefaults.set(Utils.escape(Utils.getParentDir(stateFilePath)), forKey: MacMulatorConstants.PREFERENCE_KEY_VMS_FOLDER_PATH)
+    }
+
+    private func updateQemuFolderControls() {
+        let customQemu = !WorkspaceState.shared.useBundledQemu
+        qemuFolderLabel.textColor = customQemu ? .labelColor : .disabledControlTextColor
+        qemuFolderField.isEnabled = customQemu
+        qemuFolderButton.isEnabled = customQemu
+
+        let toolTip = NSLocalizedString(customQemu ? "PreferencesViewController.qemuFolderTooltip" : "PreferencesViewController.qemuFolderDisabledTooltip", comment: "")
+        qemuFolderLabel.toolTip = toolTip
+        qemuFolderField.toolTip = toolTip
+        qemuFolderButton.toolTip = toolTip
     }
 
     private func updateView(with capabilities: QemuCapabilitiesReporter?) {

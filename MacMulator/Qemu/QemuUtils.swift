@@ -165,6 +165,10 @@ class QemuUtils {
         #endif
     }
 
+    static func usesBundledQemu(_ vm: VirtualMachine) -> Bool {
+        vm.qemuPath == nil && (vm.useBundledQemu ?? WorkspaceState.shared.useBundledQemu)
+    }
+
     static func isSpiceDisplayEnabled(_ vm: VirtualMachine) -> Bool {
         #if APPSTORE
             return true

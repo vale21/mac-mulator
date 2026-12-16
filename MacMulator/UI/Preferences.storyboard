@@ -73,11 +73,25 @@
                 <customObject id="fsQ-ZF-CS3" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
                 <viewController id="cF1-rS-o50" customClass="PreferencesViewController" customModule="MacMulator" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" id="SYm-hx-Lfj">
-                        <rect key="frame" x="0.0" y="0.0" width="680" height="380"/>
+                        <rect key="frame" x="0.0" y="0.0" width="680" height="412"/>
                         <autoresizingMask key="autoresizingMask"/>
                         <subviews>
+                            <switch horizontalHuggingPriority="750" verticalHuggingPriority="750" baseWritingDirection="leftToRight" alignment="left" translatesAutoresizingMaskIntoConstraints="NO" id="uBq-Sw-001">
+                                <rect key="frame" x="20" y="368" width="54" height="24"/>
+                                <connections>
+                                    <action selector="useBundledQemuChanged:" target="cF1-rS-o50" id="uBq-Ac-001"/>
+                                </connections>
+                            </switch>
+                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="uBq-Lb-001">
+                                <rect key="frame" x="80" y="372" width="123" height="16"/>
+                                <textFieldCell key="cell" lineBreakMode="clipping" title="Use bundled QEMU" id="uBq-Lc-001">
+                                    <font key="font" usesAppearanceFont="YES"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="SXs-MC-95b">
-                                <rect key="frame" x="18" y="344" width="131" height="16"/>
+                                <rect key="frame" x="18" y="340" width="131" height="16"/>
                                 <textFieldCell key="cell" lineBreakMode="clipping" title="Qemu binaries folder" id="ciT-ZP-2c9">
                                     <font key="font" usesAppearanceFont="YES"/>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
@@ -85,7 +99,7 @@
                                 </textFieldCell>
                             </textField>
                             <textField focusRingType="none" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="u1x-Fr-N6k">
-                                <rect key="frame" x="20" y="312" width="558" height="24"/>
+                                <rect key="frame" x="20" y="308" width="558" height="24"/>
                                 <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" drawsBackground="YES" id="Ag2-Lx-SfX">
                                     <font key="font" metaFont="system"/>
                                     <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
@@ -96,7 +110,7 @@
                                 </connections>
                             </textField>
                             <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="ZSk-8V-9fP">
-                                <rect key="frame" x="586" y="311" width="74" height="24"/>
+                                <rect key="frame" x="586" y="307" width="74" height="24"/>
                                 <buttonCell key="cell" type="smallSquare" title="Find" bezelStyle="smallSquare" image="NSAddTemplate" alignment="center" lineBreakMode="truncatingTail" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="eGS-Xf-CRr">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="system"/>
@@ -144,7 +158,7 @@
                                 </connections>
                             </button>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="rM6-Gc-oyU">
-                                <rect key="frame" x="18" y="290" width="644" height="14"/>
+                                <rect key="frame" x="18" y="286" width="644" height="14"/>
                                 <textFieldCell key="cell" lineBreakMode="clipping" alignment="left" title="Detecting Qemu version..." id="agm-Pw-Q2s">
                                     <font key="font" metaFont="smallSystem"/>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
@@ -160,7 +174,7 @@
                                 <color key="contentTintColor" name="systemRedColor" catalog="System" colorSpace="catalog"/>
                             </imageView>
                             <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="Mno-7U-prL">
-                                <rect key="frame" x="159" y="243" width="20" height="26"/>
+                                <rect key="frame" x="159" y="239" width="20" height="26"/>
                                 <constraints>
                                     <constraint firstAttribute="width" constant="20" id="obM-a0-jc9"/>
                                 </constraints>
@@ -168,12 +182,12 @@
                                 <color key="contentTintColor" name="systemGreenColor" catalog="System" colorSpace="catalog"/>
                             </imageView>
                             <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="sEJ-fi-wqq">
-                                <rect key="frame" x="159" y="215" width="20" height="26"/>
+                                <rect key="frame" x="159" y="211" width="20" height="26"/>
                                 <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" image="xmark.circle.fill" catalog="system" id="Mw1-DH-oJy"/>
                                 <color key="contentTintColor" name="systemRedColor" catalog="System" colorSpace="catalog"/>
                             </imageView>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="TbL-Ch-oZB">
-                                <rect key="frame" x="185" y="248" width="72" height="16"/>
+                                <rect key="frame" x="185" y="244" width="72" height="16"/>
                                 <textFieldCell key="cell" lineBreakMode="clipping" title="QEMU intel" id="WBW-0n-q8n">
                                     <font key="font" metaFont="system"/>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
@@ -181,7 +195,7 @@
                                 </textFieldCell>
                             </textField>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="lNI-RH-lWM">
-                                <rect key="frame" x="185" y="220" width="97" height="16"/>
+                                <rect key="frame" x="185" y="216" width="97" height="16"/>
                                 <textFieldCell key="cell" lineBreakMode="clipping" title="VirGL Renderer" id="baj-26-Tvx">
                                     <font key="font" metaFont="system"/>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
@@ -189,7 +203,7 @@
                                 </textFieldCell>
                             </textField>
                             <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="8O0-SH-CV8">
-                                <rect key="frame" x="369" y="243" width="20" height="26"/>
+                                <rect key="frame" x="369" y="239" width="20" height="26"/>
                                 <constraints>
                                     <constraint firstAttribute="width" constant="20" id="rCN-cO-jPu"/>
                                 </constraints>
@@ -197,12 +211,12 @@
                                 <color key="contentTintColor" name="systemGreenColor" catalog="System" colorSpace="catalog"/>
                             </imageView>
                             <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="h3K-6a-f4h">
-                                <rect key="frame" x="369" y="215" width="20" height="26"/>
+                                <rect key="frame" x="369" y="211" width="20" height="26"/>
                                 <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" image="checkmark.circle.fill" catalog="system" id="3mT-6C-VO4"/>
                                 <color key="contentTintColor" name="systemGreenColor" catalog="System" colorSpace="catalog"/>
                             </imageView>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="Q6s-7c-wCb">
-                                <rect key="frame" x="395" y="248" width="131" height="16"/>
+                                <rect key="frame" x="395" y="244" width="131" height="16"/>
                                 <constraints>
                                     <constraint firstAttribute="width" constant="127" id="sKW-Nd-OPS"/>
                                 </constraints>
@@ -213,7 +227,7 @@
                                 </textFieldCell>
                             </textField>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="Cad-QZ-tB8">
-                                <rect key="frame" x="395" y="220" width="41" height="16"/>
+                                <rect key="frame" x="395" y="216" width="41" height="16"/>
                                 <textFieldCell key="cell" lineBreakMode="clipping" title="SPICE" id="AFI-bd-FCH">
                                     <font key="font" metaFont="system"/>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
@@ -266,7 +280,7 @@
                             <constraint firstItem="sEJ-fi-wqq" firstAttribute="top" secondItem="Mno-7U-prL" secondAttribute="bottom" constant="8" id="cC2-2f-kas"/>
                             <constraint firstItem="sEJ-fi-wqq" firstAttribute="baseline" secondItem="h3K-6a-f4h" secondAttribute="baseline" id="ck9-cd-8D5"/>
                             <constraint firstItem="TbL-Ch-oZB" firstAttribute="leading" secondItem="Mno-7U-prL" secondAttribute="trailing" constant="8" symbolic="YES" id="dOR-cS-Ynr"/>
-                            <constraint firstItem="SXs-MC-95b" firstAttribute="top" secondItem="SYm-hx-Lfj" secondAttribute="top" constant="20" symbolic="YES" id="dw8-kS-58O"/>
+                            <constraint firstItem="SXs-MC-95b" firstAttribute="top" secondItem="uBq-Sw-001" secondAttribute="bottom" constant="12" id="dw8-kS-58O"/>
                             <constraint firstItem="7Ih-Ef-1Mh" firstAttribute="leading" secondItem="FWM-lN-Jy4" secondAttribute="trailing" constant="8" symbolic="YES" id="epj-VT-HV9"/>
                             <constraint firstItem="FWM-lN-Jy4" firstAttribute="baseline" secondItem="7Ih-Ef-1Mh" secondAttribute="firstBaseline" id="fwo-ky-rAL"/>
                             <constraint firstItem="Mno-7U-prL" firstAttribute="top" secondItem="8O0-SH-CV8" secondAttribute="top" id="gQO-wy-ibd"/>
@@ -279,6 +293,11 @@
                             <constraint firstItem="sEJ-fi-wqq" firstAttribute="centerY" secondItem="lNI-RH-lWM" secondAttribute="centerY" id="qS2-28-kGe"/>
                             <constraint firstItem="Cad-QZ-tB8" firstAttribute="leading" secondItem="h3K-6a-f4h" secondAttribute="trailing" constant="8" symbolic="YES" id="rHT-tL-Wbb"/>
                             <constraint firstAttribute="trailing" secondItem="ZSk-8V-9fP" secondAttribute="trailing" constant="20" symbolic="YES" id="tnZ-PS-dK3"/>
+                            <constraint firstItem="uBq-Sw-001" firstAttribute="top" secondItem="SYm-hx-Lfj" secondAttribute="top" constant="20" symbolic="YES" id="uBq-Ct-001"/>
+                            <constraint firstItem="uBq-Sw-001" firstAttribute="leading" secondItem="SXs-MC-95b" secondAttribute="leading" id="uBq-Ct-002"/>
+                            <constraint firstItem="uBq-Lb-001" firstAttribute="leading" secondItem="uBq-Sw-001" secondAttribute="trailing" constant="8" symbolic="YES" id="uBq-Ct-003"/>
+                            <constraint firstItem="uBq-Lb-001" firstAttribute="centerY" secondItem="uBq-Sw-001" secondAttribute="centerY" id="uBq-Ct-004"/>
+                            <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="uBq-Lb-001" secondAttribute="trailing" constant="20" symbolic="YES" id="uBq-Ct-005"/>
                             <constraint firstItem="wzh-YA-iXF" firstAttribute="leading" secondItem="SYm-hx-Lfj" secondAttribute="leading" constant="21" id="x5t-wp-Tef"/>
                             <constraint firstItem="rM6-Gc-oyU" firstAttribute="trailing" secondItem="ZSk-8V-9fP" secondAttribute="trailing" id="xSH-LL-0XY"/>
                             <constraint firstAttribute="trailing" secondItem="7Ih-Ef-1Mh" secondAttribute="trailing" constant="19" id="z1V-ZT-IZ2"/>
@@ -292,6 +311,8 @@
                         <outlet property="qemuIntelIndicator" destination="Mno-7U-prL" id="dFc-fb-f9J"/>
                         <outlet property="qemuVersionLabel" destination="rM6-Gc-oyU" id="ARu-yV-7m5"/>
                         <outlet property="spiceIndicator" destination="h3K-6a-f4h" id="pU4-Zc-fnK"/>
+                        <outlet property="useBundledQemuLabel" destination="uBq-Lb-001" id="uBq-Ol-001"/>
+                        <outlet property="useBundledQemuSwitch" destination="uBq-Sw-001" id="uBq-Ol-002"/>
                         <outlet property="viewQemuCapabilitiesButton" destination="BOU-nj-ujh" id="M5K-JZ-Ocb"/>
                         <outlet property="virGLRendererIndicator" destination="sEJ-fi-wqq" id="aRd-R3-zZp"/>
                         <outlet property="vmFolderButton" destination="7Ih-Ef-1Mh" id="0Dq-hQ-2W8"/>
