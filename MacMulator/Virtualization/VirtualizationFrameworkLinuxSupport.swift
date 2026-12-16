@@ -44,15 +44,15 @@ class VirtualizationFrameworkLinuxSupport: VirtualizationFrameworkSupport {
 
         let resolution = Utils.getResolutionElements(vm.displayResolution)
 
-        virtualMachineConfiguration.graphicsDevices = [LinuxVirtualMachineConfigurationHelper.createGraphicsDeviceConfiguration(
-            witdh: resolution[0],
+        virtualMachineConfiguration.graphicsDevices = [LinuxVirtualMachineDeviceFactory.createGraphicsDeviceConfiguration(
+            width: resolution[0],
             height: resolution[1]
         )]
 
-        var storageDevices: [VZStorageDeviceConfiguration] = try [LinuxVirtualMachineConfigurationHelper.createBlockDeviceConfiguration(drive: mainDrive)]
+        var storageDevices: [VZStorageDeviceConfiguration] = try [LinuxVirtualMachineDeviceFactory.createBlockDeviceConfiguration(drive: mainDrive)]
         // The cloud-init volume (written by the runner at start) comes after the main drive, so the main drive stays the first disk (vda)
         if Utils.isCloudInitSupported(vm), vm.provisioningInformation != nil,
-           let cloudInitDevice = try? LinuxVirtualMachineConfigurationHelper.createCloudInitDeviceConfiguration(CloudInitVolume.path(for: vm))
+           let cloudInitDevice = try? LinuxVirtualMachineDeviceFactory.createCloudInitDeviceConfiguration(CloudInitVolume.path(for: vm))
         {
             storageDevices.append(cloudInitDevice)
         }
@@ -74,27 +74,27 @@ class VirtualizationFrameworkLinuxSupport: VirtualizationFrameworkSupport {
 
         if vm.isNetworkEnabled {
             virtualMachineConfiguration.networkDevices = [
-                LinuxVirtualMachineConfigurationHelper.createNetworkDeviceConfiguration(
+                LinuxVirtualMachineDeviceFactory.createNetworkDeviceConfiguration(
                     vm: vm,
                     macAddress: vm.macAddress,
                     device: vm.networkDevice ?? QemuConstants.ATTACHMENT_NAT,
-                    phisicalDevice: selectedBridgedInterfaceIdentifier
+                    physicalDevice: selectedBridgedInterfaceIdentifier
                 ),
             ]
         } else {
             virtualMachineConfiguration.networkDevices = []
         }
 
-        virtualMachineConfiguration.pointingDevices = [LinuxVirtualMachineConfigurationHelper.createPointingDeviceConfiguration()]
-        virtualMachineConfiguration.keyboards = [LinuxVirtualMachineConfigurationHelper.createKeyboardConfiguration()]
-        virtualMachineConfiguration.audioDevices = [LinuxVirtualMachineConfigurationHelper.createInputAudioDeviceConfiguration(), LinuxVirtualMachineConfigurationHelper.createOutputAudioDeviceConfiguration()]
-        virtualMachineConfiguration.consoleDevices = [LinuxVirtualMachineConfigurationHelper.createSpiceAgentConsoleDeviceConfiguration()]
+        virtualMachineConfiguration.pointingDevices = [LinuxVirtualMachineDeviceFactory.createPointingDeviceConfiguration()]
+        virtualMachineConfiguration.keyboards = [LinuxVirtualMachineDeviceFactory.createKeyboardConfiguration()]
+        virtualMachineConfiguration.audioDevices = [LinuxVirtualMachineDeviceFactory.createInputAudioDeviceConfiguration(), LinuxVirtualMachineDeviceFactory.createOutputAudioDeviceConfiguration()]
+        virtualMachineConfiguration.consoleDevices = [LinuxVirtualMachineDeviceFactory.createSpiceAgentConsoleDeviceConfiguration()]
         if let serialPort {
             virtualMachineConfiguration.serialPorts = [serialPort]
         }
 
         if #available(macOS 15.0, *) {
-            let usbController = LinuxVirtualMachineConfigurationHelper.createUSBControllerConfiguration()
+            let usbController = LinuxVirtualMachineDeviceFactory.createUSBControllerConfiguration()
             virtualMachineConfiguration.usbControllers = [usbController]
         }
 
@@ -146,7 +146,7 @@ class VirtualizationFrameworkLinuxSupport: VirtualizationFrameworkSupport {
         let efiVariableStorePath = vm.path + "/" + VirtualizationFrameworkLinuxSupport.EFI_VARIABLE_STORE_NAME + "-0"
 
         if isInstalling {
-            bootloader.variableStore = try LinuxVirtualMachineConfigurationHelper.createEFIVariableStore(path: efiVariableStorePath)
+            bootloader.variableStore = try LinuxVirtualMachineDeviceFactory.createEFIVariableStore(path: efiVariableStorePath)
         } else {
             if !FileManager.default.fileExists(atPath: efiVariableStorePath) {
                 throw VirtualizationFrameworkError.vmFileUnreadable(fileName: (efiVariableStorePath as NSString).lastPathComponent)

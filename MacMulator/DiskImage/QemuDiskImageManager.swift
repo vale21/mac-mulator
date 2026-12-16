@@ -43,7 +43,7 @@ class QemuDiskImageManager: DiskImageManager {
     }
 
     func flattenLinkedDiskImage(_ virtualDrive: VirtualDrive, _: String, uponCompletion callback: @escaping (Int32, String?) -> Void) {
-        DiskImageConverter().convert(virtualDrive, from: virtualDrive.format, uponCompletion: callback)
+        DiskImageConversionHelper().convert(virtualDrive, from: virtualDrive.format, uponCompletion: callback)
     }
 
     func resizeDiskImage(_ virtualDrive: VirtualDrive, _ path: String, shrink: Bool, progress _: ((Double) -> Void)?, uponCompletion callback: @escaping (Int32, String?) -> Void) {

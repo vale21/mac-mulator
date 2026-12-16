@@ -38,7 +38,7 @@ class ImportDriveViewController: NSViewController {
 
         var complete = false
         var error: String? = nil
-        DiskImageConverter(qemuPath: QemuUtils.getQemuPath(for: virtualMachine)).convert(sourcePath, from: details.format, to: virtualDrive.path, format: virtualDrive.format, hasBackingFile: details.hasBackingFile, progress: { percentage in
+        DiskImageConversionHelper(qemuPath: QemuUtils.getQemuPath(for: virtualMachine)).convert(sourcePath, from: details.format, to: virtualDrive.path, format: virtualDrive.format, hasBackingFile: details.hasBackingFile, progress: { percentage in
             DispatchQueue.main.async {
                 self.updateProgress(percentage)
             }

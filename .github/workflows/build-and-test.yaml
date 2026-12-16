@@ -74,7 +74,12 @@ jobs:
           ACTION: ${{ matrix.action }}
         run: |
           set -o pipefail
-          # SIGNING_SETTINGS is split on purpose into separate build settings.
+          # Tests also measure code coverage, kept in a result bundle for the report
+          COVERAGE_SETTINGS=""
+          if [ "$ACTION" = "test" ]; then
+            COVERAGE_SETTINGS="-enableCodeCoverage YES -resultBundlePath $RUNNER_TEMP/Tests.xcresult"
+          fi
+          # SIGNING_SETTINGS and COVERAGE_SETTINGS are split on purpose into separate arguments.
           # shellcheck disable=SC2086
           xcodebuild "$ACTION" \
             -workspace MacMulator.xcworkspace \
@@ -84,4 +89,15 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             -skipPackagePluginValidation \
             -skipMacroValidation \
+            $COVERAGE_SETTINGS \
             $SIGNING_SETTINGS
+
+      # In the summary of the run, also when some tests failed
+      - name: Code coverage report
+        if: ${{ !cancelled() && matrix.action == 'test' }}
+        run: |
+          if [ -d "$RUNNER_TEMP/Tests.xcresult" ]; then
+            ci_scripts/coverage_report.sh "$RUNNER_TEMP/Tests.xcresult" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No test results: the tests did not run." >> "$GITHUB_STEP_SUMMARY"
+          fi

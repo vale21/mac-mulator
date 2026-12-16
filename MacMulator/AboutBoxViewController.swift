@@ -88,7 +88,7 @@ class AboutBoxViewController: NSViewController {
 
     private func refreshQemuVersion() {
         let qemuPath = QemuUtils.getQemuPath()
-        let capabilities = QemuCapabilitiesReporter.getInstance(forQemuPath: qemuPath)
+        let capabilities = QemuCapabilities.getInstance(forQemuPath: qemuPath)
         if let version = capabilities?.qemuVersion, !version.isEmpty {
             #if ENTHUSIAST
                 let format = QemuUtils.isBundledQemu(qemuPath) ? "AboutBoxViewController.bundledQemuVersion" : "AboutBoxViewController.customQemuVersion"

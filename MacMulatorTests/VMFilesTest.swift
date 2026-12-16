@@ -148,10 +148,10 @@ class VMFilesTest: XCTestCase {
         let vm = makeVM(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_VENTURA, architecture: QemuConstants.ARCH_ARM64)
         vm.displayName = "My Ventura"
         let files = [
-            VirtualizationFrameworkSupport.AUXILIARY_STORAGE_NAME + "-0": ImportExportHerlper.PARALLELS_AUXILIARY_STORAGE_NAME,
-            "disk-0.qvd": ImportExportHerlper.PARALLELS_DISK_NAME,
-            VirtualizationFrameworkSupport.HARDWARE_MODEL_NAME + "-0": ImportExportHerlper.PARALLELS_HARDWARE_MODEL_NAME,
-            VirtualizationFrameworkSupport.MACHINE_IDENTIFIER_NAME + "-0": ImportExportHerlper.PARALLELS_MACHINE_IDENTIFIER_NAME,
+            VirtualizationFrameworkSupport.AUXILIARY_STORAGE_NAME + "-0": VMImportExportHelper.PARALLELS_AUXILIARY_STORAGE_NAME,
+            "disk-0.qvd": VMImportExportHelper.PARALLELS_DISK_NAME,
+            VirtualizationFrameworkSupport.HARDWARE_MODEL_NAME + "-0": VMImportExportHelper.PARALLELS_HARDWARE_MODEL_NAME,
+            VirtualizationFrameworkSupport.MACHINE_IDENTIFIER_NAME + "-0": VMImportExportHelper.PARALLELS_MACHINE_IDENTIFIER_NAME,
         ]
         for name in files.keys {
             try Data(name.utf8).write(to: URL(fileURLWithPath: vm.path + "/" + name))
@@ -159,20 +159,20 @@ class VMFilesTest: XCTestCase {
         let destination = root.appendingPathComponent("Export")
         try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true)
 
-        try ImportExportHerlper.exportVmToParallels(vm: vm, destinationPath: destination.path)
+        try VMImportExportHelper.exportVmToParallels(vm: vm, destinationPath: destination.path)
 
-        let package = destination.path + "/My Ventura." + ImportExportHerlper.PARALLELS_EXTENSION
+        let package = destination.path + "/My Ventura." + VMImportExportHelper.PARALLELS_EXTENSION
         for (source, target) in files {
             XCTAssertEqual(Data(source.utf8), FileManager.default.contents(atPath: package + "/" + target), target)
         }
         XCTAssertTrue(FileManager.default.fileExists(atPath: package + "/id.txt"))
-        XCTAssertThrowsError(try ImportExportHerlper.exportVmToParallels(vm: vm, destinationPath: destination.path))
+        XCTAssertThrowsError(try VMImportExportHelper.exportVmToParallels(vm: vm, destinationPath: destination.path))
     }
 
     func testExportToParallelsFailsWithoutTheVMFiles() throws {
         let vm = makeVM(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_VENTURA, architecture: QemuConstants.ARCH_ARM64)
 
-        XCTAssertThrowsError(try ImportExportHerlper.exportVmToParallels(vm: vm, destinationPath: root.path))
+        XCTAssertThrowsError(try VMImportExportHelper.exportVmToParallels(vm: vm, destinationPath: root.path))
     }
 
     private func makeVM(os: String = QemuConstants.OS_LINUX, subtype: String = QemuConstants.SUB_DEBIAN, architecture: String) -> VirtualMachine {

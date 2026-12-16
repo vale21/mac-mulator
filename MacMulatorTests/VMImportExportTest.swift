@@ -84,7 +84,7 @@ final class VMImportExportTest: XCTestCase {
 
     func testIncompleteParallelsVMIsNotImported() throws {
         let source = try makeParallelsVM("Broken")
-        try FileManager.default.removeItem(atPath: source + "/" + ImportExportHerlper.PARALLELS_HARDWARE_MODEL_NAME)
+        try FileManager.default.removeItem(atPath: source + "/" + VMImportExportHelper.PARALLELS_HARDWARE_MODEL_NAME)
 
         XCTAssertThrowsError(try importVM(source))
 
@@ -97,8 +97,8 @@ final class VMImportExportTest: XCTestCase {
         try FileManager.default.createDirectory(at: exportFolder, withIntermediateDirectories: true)
         imported.displayName = "Round Trip 2"
 
-        try ImportExportHerlper.exportVmToParallels(vm: imported, destinationPath: exportFolder.path)
-        let reimported = try ImportExportHerlper.importVmFromParallels(sourcePath: exportFolder.path + "/Round Trip 2.macvm", into: root.appendingPathComponent("Again").path)
+        try VMImportExportHelper.exportVmToParallels(vm: imported, destinationPath: exportFolder.path)
+        let reimported = try VMImportExportHelper.importVmFromParallels(sourcePath: exportFolder.path + "/Round Trip 2.macvm", into: root.appendingPathComponent("Again").path)
 
         XCTAssertEqual("Round Trip 2", reimported.displayName)
         for (parallelsName, macMulatorName) in fileNames {
@@ -108,20 +108,20 @@ final class VMImportExportTest: XCTestCase {
 
     private var fileNames: [(String, String)] {
         [
-            (ImportExportHerlper.PARALLELS_AUXILIARY_STORAGE_NAME, VirtualizationFrameworkSupport.AUXILIARY_STORAGE_NAME + "-0"),
-            (ImportExportHerlper.PARALLELS_DISK_NAME, QemuConstants.MEDIATYPE_DISK + "-0." + MacMulatorConstants.DISK_EXTENSION),
-            (ImportExportHerlper.PARALLELS_HARDWARE_MODEL_NAME, VirtualizationFrameworkSupport.HARDWARE_MODEL_NAME + "-0"),
-            (ImportExportHerlper.PARALLELS_MACHINE_IDENTIFIER_NAME, VirtualizationFrameworkSupport.MACHINE_IDENTIFIER_NAME + "-0"),
+            (VMImportExportHelper.PARALLELS_AUXILIARY_STORAGE_NAME, VirtualizationFrameworkSupport.AUXILIARY_STORAGE_NAME + "-0"),
+            (VMImportExportHelper.PARALLELS_DISK_NAME, QemuConstants.MEDIATYPE_DISK + "-0." + MacMulatorConstants.DISK_EXTENSION),
+            (VMImportExportHelper.PARALLELS_HARDWARE_MODEL_NAME, VirtualizationFrameworkSupport.HARDWARE_MODEL_NAME + "-0"),
+            (VMImportExportHelper.PARALLELS_MACHINE_IDENTIFIER_NAME, VirtualizationFrameworkSupport.MACHINE_IDENTIFIER_NAME + "-0"),
         ]
     }
 
     private func importVM(_ source: String) throws -> VirtualMachine {
-        try ImportExportHerlper.importVmFromParallels(sourcePath: source, into: root.appendingPathComponent("Imported").path)
+        try VMImportExportHelper.importVmFromParallels(sourcePath: source, into: root.appendingPathComponent("Imported").path)
     }
 
     /// The files of a Parallels VM, each with its own name as content
     private func makeParallelsVM(_ name: String) throws -> String {
-        let path = root.appendingPathComponent("Parallels/" + name + "." + ImportExportHerlper.PARALLELS_EXTENSION).path
+        let path = root.appendingPathComponent("Parallels/" + name + "." + VMImportExportHelper.PARALLELS_EXTENSION).path
         try FileManager.default.createDirectory(atPath: path, withIntermediateDirectories: true)
         for (parallelsName, _) in fileNames {
             try Data(parallelsName.utf8).write(to: URL(fileURLWithPath: path + "/" + parallelsName))

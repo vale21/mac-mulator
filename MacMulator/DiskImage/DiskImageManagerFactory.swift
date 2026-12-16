@@ -16,7 +16,7 @@ class DiskImageManagerFactory {
     }
 
     func create(forVM: VirtualMachine) -> DiskImageManager {
-        if forVM.type == MacMulatorConstants.APPLE_VM {
+        if forVM.type == MacMulatorConstants.APPLE_VM || forVM.type == MacMulatorConstants.APPLE_TEMPLATE_VM {
             return VirtualizationFrameworkDiskImageManager()
         }
         return QemuDiskImageManager()

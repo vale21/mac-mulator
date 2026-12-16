@@ -53,7 +53,7 @@ class PreferencesViewController: NSViewController, NSTextFieldDelegate {
         WorkspaceState.shared.useBundledQemu = useBundledQemuSwitch.state == .on
         dirty = true
         updateQemuFolderControls()
-        updateView(with: QemuCapabilitiesReporter.getInstance(forQemuPath: QemuUtils.getQemuPath()))
+        updateView(with: QemuCapabilities.getInstance(forQemuPath: QemuUtils.getQemuPath()))
     }
 
     override func viewWillAppear() {
@@ -74,7 +74,7 @@ class PreferencesViewController: NSViewController, NSTextFieldDelegate {
         viewQemuCapabilitiesButton.title = NSLocalizedString("PreferencesViewController.viewQemuCapabilities", comment: "")
         updateQemuFolderControls()
 
-        let capabilities = QemuCapabilitiesReporter.getInstance(forQemuPath: QemuUtils.getQemuPath())
+        let capabilities = QemuCapabilities.getInstance(forQemuPath: QemuUtils.getQemuPath())
         updateView(with: capabilities)
     }
 
@@ -105,7 +105,7 @@ class PreferencesViewController: NSViewController, NSTextFieldDelegate {
 
     func controlTextDidEndEditing(_ obj: Notification) {
         if obj.object as? NSObject == qemuFolderField {
-            let capabilities = QemuCapabilitiesReporter.getInstance(forQemuPath: qemuFolderField.stringValue.trimmingCharacters(in: .whitespacesAndNewlines))
+            let capabilities = QemuCapabilities.getInstance(forQemuPath: qemuFolderField.stringValue.trimmingCharacters(in: .whitespacesAndNewlines))
             updateView(with: capabilities)
         }
     }
@@ -197,7 +197,7 @@ class PreferencesViewController: NSViewController, NSTextFieldDelegate {
         qemuFolderButton.toolTip = toolTip
     }
 
-    private func updateView(with capabilities: QemuCapabilitiesReporter?) {
+    private func updateView(with capabilities: QemuCapabilities?) {
         refreshQemuVersion(with: capabilities)
 
         setIndicator(qemuIntelIndicator, capabilities?.hasx86_64Binary ?? false)
@@ -206,7 +206,7 @@ class PreferencesViewController: NSViewController, NSTextFieldDelegate {
         setIndicator(spiceIndicator, capabilities?.spiceSupported ?? false)
     }
 
-    private func refreshQemuVersion(with capabilities: QemuCapabilitiesReporter?) {
+    private func refreshQemuVersion(with capabilities: QemuCapabilities?) {
         if let version = capabilities?.qemuVersion, !version.isEmpty {
             let format = WorkspaceState.shared.useBundledQemu ? "PreferencesViewController.bundledQemuVersion" : "PreferencesViewController.customQemuVersion"
             qemuVersionLabel.stringValue = String(format: NSLocalizedString(format, comment: ""), version)

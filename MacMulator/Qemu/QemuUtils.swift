@@ -121,27 +121,27 @@ class QemuUtils {
 
         switch binary {
         case QemuConstants.ARCH_X64:
-            return QemuCapabilitiesReporter.getInstance(forQemuPath: path)?.hasx86_64Binary ?? false
+            return QemuCapabilities.getInstance(forQemuPath: path)?.hasx86_64Binary ?? false
         case QemuConstants.ARCH_X86:
-            return QemuCapabilitiesReporter.getInstance(forQemuPath: path)?.hasX86Binary ?? false
+            return QemuCapabilities.getInstance(forQemuPath: path)?.hasX86Binary ?? false
         case QemuConstants.ARCH_ARM64:
-            return QemuCapabilitiesReporter.getInstance(forQemuPath: path)?.hasAarch64Binary ?? false
+            return QemuCapabilities.getInstance(forQemuPath: path)?.hasAarch64Binary ?? false
         case QemuConstants.ARCH_ARM:
-            return QemuCapabilitiesReporter.getInstance(forQemuPath: path)?.hasArmBinary ?? false
+            return QemuCapabilities.getInstance(forQemuPath: path)?.hasArmBinary ?? false
         case QemuConstants.ARCH_PPC64:
-            return QemuCapabilitiesReporter.getInstance(forQemuPath: path)?.hasPowerPC64Binary ?? false
+            return QemuCapabilities.getInstance(forQemuPath: path)?.hasPowerPC64Binary ?? false
         case QemuConstants.ARCH_PPC:
-            return QemuCapabilitiesReporter.getInstance(forQemuPath: path)?.hasPowerPCBinary ?? false
+            return QemuCapabilities.getInstance(forQemuPath: path)?.hasPowerPCBinary ?? false
         case QemuConstants.ARCH_RISCV64:
-            return QemuCapabilitiesReporter.getInstance(forQemuPath: path)?.hasRiscv64Binary ?? false
+            return QemuCapabilities.getInstance(forQemuPath: path)?.hasRiscv64Binary ?? false
         case QemuConstants.ARCH_RISCV32:
-            return QemuCapabilitiesReporter.getInstance(forQemuPath: path)?.hasRiscvBinary ?? false
+            return QemuCapabilities.getInstance(forQemuPath: path)?.hasRiscvBinary ?? false
         case QemuConstants.ARCH_68K:
-            return QemuCapabilitiesReporter.getInstance(forQemuPath: path)?.hasM68kBinary ?? false
+            return QemuCapabilities.getInstance(forQemuPath: path)?.hasM68kBinary ?? false
         case QemuConstants.QEMU_IMG:
-            return QemuCapabilitiesReporter.getInstance(forQemuPath: path)?.hasQemuImgBinary ?? false
+            return QemuCapabilities.getInstance(forQemuPath: path)?.hasQemuImgBinary ?? false
         case QemuConstants.SWTPM:
-            return QemuCapabilitiesReporter.getInstance(forQemuPath: path)?.hasSwtpmBinary ?? false
+            return QemuCapabilities.getInstance(forQemuPath: path)?.hasSwtpmBinary ?? false
         default:
             return false
         }
@@ -187,7 +187,7 @@ class QemuUtils {
         if isBundledQemu(qemuPath) {
             return true
         }
-        let capabilities = QemuCapabilitiesReporter.getInstance(forQemuPath: qemuPath)
+        let capabilities = QemuCapabilities.getInstance(forQemuPath: qemuPath)
         if capabilities?.spiceSupported == true {
             return vm.enableSpiceDisplay == true
         } else {

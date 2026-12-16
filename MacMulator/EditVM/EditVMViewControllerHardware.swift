@@ -105,77 +105,14 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
         Utils.showFileSelector(fileTypes: Utils.IMAGE_TYPES, uponSelection: { panel in
             if let path = panel.url?.path {
                 if let virtualMachine = self.virtualMachine {
-                    for virtualDrive in virtualMachine.drives {
-                        if virtualDrive.path == path {
-                            Utils.showAlert(window: self.view.window!, style: NSAlert.Style.informational, message: String(format: NSLocalizedString("EditVMViewControllerHardware.imageAlreadyLoaded", comment: ""), path), virtualMachine: virtualMachine)
-                            return
-                        }
+                    guard let newDrive = DriveEditHelper.drive(forImageAt: path, in: virtualMachine) else {
+                        Utils.showAlert(window: self.view.window!, style: NSAlert.Style.informational, message: String(format: NSLocalizedString("EditVMViewControllerHardware.imageAlreadyLoaded", comment: ""), path), virtualMachine: virtualMachine)
+                        return
                     }
-
-                    // no existing drive found
-                    var newDrive: VirtualDrive
-                    if path.hasSuffix(QemuConstants.FORMAT_QCOW2) || path.hasSuffix(MacMulatorConstants.DISK_EXTENSION) {
-                        newDrive = VirtualDrive(
-                            path: path,
-                            name: QemuConstants.MEDIATYPE_DISK + "-" + String(Utils.computeNextDriveIndex(virtualMachine, QemuConstants.MEDIATYPE_DISK)),
-                            format: QemuConstants.FORMAT_UNKNOWN,
-                            mediaType: QemuConstants.MEDIATYPE_DISK,
-                            size: 0
-                        )
-                    } else if path.hasSuffix(MacMulatorConstants.EFI_EXTENSION) {
-                        newDrive = VirtualDrive(
-                            path: path,
-                            name: QemuConstants.MEDIATYPE_EFI + "-" + String(Utils.computeNextDriveIndex(virtualMachine, QemuConstants.MEDIATYPE_EFI)),
-                            format: QemuConstants.FORMAT_RAW,
-                            mediaType: QemuConstants.MEDIATYPE_EFI,
-                            size: 0
-                        )
-                    } else if path.hasSuffix(MacMulatorConstants.IPSW_EXTENSION) {
-                        newDrive = VirtualDrive(
-                            path: path,
-                            name: QemuConstants.MEDIATYPE_IPSW + "-" + String(Utils.computeNextDriveIndex(virtualMachine, QemuConstants.MEDIATYPE_IPSW)),
-                            format: QemuConstants.FORMAT_RAW,
-                            mediaType: QemuConstants.MEDIATYPE_IPSW,
-                            size: 0
-                        )
-                    } else if virtualMachine.type == MacMulatorConstants.APPLE_VM {
-                        newDrive = VirtualDrive(
-                            path: path,
-                            name: QemuConstants.MEDIATYPE_USB + "-" + String(Utils.computeNextDriveIndex(virtualMachine, QemuConstants.MEDIATYPE_USB)),
-                            format: QemuConstants.FORMAT_RAW,
-                            mediaType: QemuConstants.MEDIATYPE_USB,
-                            size: 0
-                        )
-
-                        if #available(macOS 15.0, *), vmRunner?.isVMRunning() == true,
-                           let vfRunner = vmRunner as? VirtualizationFrameworkVirtualMachineRunner
-                        {
-                            vfRunner.attachUSBImageToVM(virtualDrive: newDrive)
-                        }
-                    } else if virtualMachine.architecture == QemuConstants.ARCH_ARM64 {
-                        newDrive = VirtualDrive(
-                            path: path,
-                            name: QemuConstants.MEDIATYPE_USB_CDROM + "-" + String(Utils.computeNextDriveIndex(virtualMachine, QemuConstants.MEDIATYPE_USB_CDROM)),
-                            format: QemuConstants.FORMAT_RAW,
-                            mediaType: QemuConstants.MEDIATYPE_USB_CDROM,
-                            size: 0
-                        )
-                    } else if virtualMachine.architecture == QemuConstants.ARCH_X64, virtualMachine.os == QemuConstants.OS_MAC {
-                        newDrive = VirtualDrive(
-                            path: path,
-                            name: QemuConstants.MEDIATYPE_USB + "-" + String(Utils.computeNextDriveIndex(virtualMachine, QemuConstants.MEDIATYPE_USB)),
-                            format: QemuConstants.FORMAT_RAW,
-                            mediaType: QemuConstants.MEDIATYPE_USB,
-                            size: 0
-                        )
-                    } else {
-                        newDrive = VirtualDrive(
-                            path: path,
-                            name: QemuConstants.MEDIATYPE_CDROM + "-" + String(Utils.computeNextDriveIndex(virtualMachine, QemuConstants.MEDIATYPE_CDROM)),
-                            format: QemuConstants.FORMAT_RAW,
-                            mediaType: QemuConstants.MEDIATYPE_CDROM,
-                            size: 0
-                        )
+                    if newDrive.mediaType == QemuConstants.MEDIATYPE_USB, virtualMachine.type == MacMulatorConstants.APPLE_VM, #available(macOS 15.0, *), vmRunner?.isVMRunning() == true,
+                       let vfRunner = vmRunner as? VirtualizationFrameworkVirtualMachineRunner
+                    {
+                        vfRunner.attachUSBImageToVM(virtualDrive: newDrive)
                     }
                     if vmLocked, newDrive.mediaType != QemuConstants.MEDIATYPE_USB || !isUSBHotPlugAvailable(virtualMachine) {
                         Utils.showAlert(window: self.view.window!, style: NSAlert.Style.informational, message: NSLocalizedString("EditVMViewControllerHardware.imageNeedsStoppedVM", comment: ""), virtualMachine: virtualMachine)
@@ -201,24 +138,12 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
                         return
                     }
                     let fileName = (path as NSString).lastPathComponent
-                    guard Utils.isDiskImageImportSupported(details, virtualMachine) else {
-                        self.showImportNotSupported(fileName, details, virtualMachine)
-                        return
-                    }
-                    // A drive saved by MacMulator, in a format this VM uses, is imported as it is
-                    if details.metadata != nil, Utils.getDirectlyImportableDiskFormats(virtualMachine).contains(details.format) {
-                        self.startDriveImport(path, details, targetFormat: details.format)
-                        return
-                    }
-                    if virtualMachine.type == MacMulatorConstants.APPLE_VM {
-                        if details.format == QemuConstants.FORMAT_ASIF {
-                            self.startDriveImport(path, details, targetFormat: QemuConstants.FORMAT_ASIF)
-                            return
-                        }
-                        guard Utils.isAsifSupported(virtualMachine) else {
-                            self.startDriveImport(path, details, targetFormat: QemuConstants.FORMAT_RAW)
-                            return
-                        }
+                    switch DriveEditHelper.importPlan(for: details, into: virtualMachine) {
+                    case .unsupported:
+                        Utils.showAlert(window: self.view.window!, style: .warning, message: DriveEditHelper.importNotSupportedMessage(fileName, details, virtualMachine), virtualMachine: virtualMachine)
+                    case let .importAs(format):
+                        self.startDriveImport(path, details, targetFormat: format)
+                    case .askToConvertToAsif:
                         self.askToConvert(message: String(format: NSLocalizedString("EditVMViewControllerHardware.importAsifImage", comment: ""), fileName),
                                           detail: NSLocalizedString("EditVMViewControllerHardware.importAsifImageDetail", comment: ""),
                                           convertTitle: NSLocalizedString("EditVMViewControllerHardware.importConvertToAsif", comment: ""),
@@ -226,9 +151,7 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
                                           completion: { convert in
                                               self.startDriveImport(path, details, targetFormat: convert ? QemuConstants.FORMAT_ASIF : QemuConstants.FORMAT_RAW)
                                           })
-                    } else if details.format == QemuConstants.FORMAT_RAW, !Utils.isQemuImgSupported(virtualMachine) {
-                        self.startDriveImport(path, details, targetFormat: QemuConstants.FORMAT_RAW)
-                    } else if details.format == QemuConstants.FORMAT_RAW {
+                    case .askToConvertToQcow2:
                         self.askToConvert(message: String(format: NSLocalizedString("EditVMViewControllerHardware.importRawImage", comment: ""), fileName),
                                           detail: NSLocalizedString("EditVMViewControllerHardware.importRawImageDetail", comment: ""),
                                           convertTitle: NSLocalizedString("EditVMViewControllerHardware.importConvertToQcow2", comment: ""),
@@ -236,8 +159,6 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
                                           completion: { convert in
                                               self.startDriveImport(path, details, targetFormat: convert ? QemuConstants.FORMAT_QCOW2 : QemuConstants.FORMAT_RAW)
                                           })
-                    } else {
-                        self.startDriveImport(path, details, targetFormat: QemuConstants.FORMAT_QCOW2)
                     }
                 }
             })
@@ -249,7 +170,7 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
             let row = drivesTableView.row(for: sender as! NSView)
             let index = Utils.computeDrivesTableIndex(virtualMachine, row)
             let drive = virtualMachine.drives[index]
-            if drive.mediaType == QemuConstants.MEDIATYPE_CDROM || drive.mediaType == QemuConstants.MEDIATYPE_USB || drive.mediaType == QemuConstants.MEDIATYPE_USB_CDROM || drive.mediaType == QemuConstants.MEDIATYPE_IPSW {
+            if !DriveEditHelper.deletesImageFile(drive) {
                 removeVirtualDrive(row, index)
             } else {
                 Utils.showPrompt(window: view.window!, style: NSAlert.Style.informational, message: String(format: NSLocalizedString("EditVMViewControllerHardware.confirmDeleteDrive", comment: ""), drive.name), completionHandler: { response in
@@ -525,50 +446,9 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
         }
     }
 
-    /// Enables the drive buttons, each with a tooltip saying what it does or why it is disabled.
-    /// The rules are checked in order: the first matching one decides.
     private func updateDriveButtons(_ virtualMachine: VirtualMachine) {
-        let isTemplate = Utils.isVMTemplate(virtualMachine)
-        let isAppleVM = virtualMachine.type == MacMulatorConstants.APPLE_VM
-        // Apple VMs have a single drive
-        let hasAppleMainDrive = isAppleVM && Utils.findMainDrive(virtualMachine.drives) != nil
-
-        let openImage: (enabled: Bool, tooltip: String) = if isTemplate {
-            (false, "drivesTemplateTooltip")
-        } else if vmLocked, !isUSBHotPlugAvailable(virtualMachine) {
-            (false, "drivesVMRunningTooltip")
-        } else if vmLocked {
-            (true, "openImageVMRunningTooltip")
-        } else if isAppleVM, Utils.findIPSWInstallDrive(virtualMachine.drives) != nil {
-            (false, "openImageIPSWTooltip")
-        } else {
-            (true, "openImageTooltip")
-        }
-
-        let createNewDisk: (enabled: Bool, tooltip: String) = if isTemplate {
-            (false, "drivesTemplateTooltip")
-        } else if vmLocked {
-            (false, "drivesVMRunningTooltip")
-        } else if hasAppleMainDrive {
-            (false, "drivesOneDriveTooltip")
-        } else {
-            (true, "createNewDiskTooltip")
-        }
-
-        let importDrive: (enabled: Bool, tooltip: String) = if isTemplate {
-            (false, "drivesTemplateTooltip")
-        } else if vmLocked {
-            (false, "drivesVMRunningTooltip")
-        } else if isAppleVM, virtualMachine.os != QemuConstants.OS_LINUX {
-            // A macOS drive cannot be imported: it needs the files created by the macOS installation
-            (false, "importDriveMacOSTooltip")
-        } else if hasAppleMainDrive {
-            (false, "drivesOneDriveTooltip")
-        } else {
-            (true, "importDriveTooltip")
-        }
-
-        for (button, state) in [(openImageButton!, openImage), (createNewDiskButton!, createNewDisk), (importDriveButton!, importDrive)] {
+        let states = DriveEditHelper.driveButtonStates(virtualMachine, vmLocked: vmLocked, usbHotPlugAvailable: isUSBHotPlugAvailable(virtualMachine))
+        for (button, state) in [(openImageButton!, states.openImage), (createNewDiskButton!, states.createNewDisk), (importDriveButton!, states.importDrive)] {
             button.isEnabled = state.enabled
             button.toolTip = NSLocalizedString("EditVMViewControllerHardware." + state.tooltip, comment: "")
         }
@@ -654,21 +534,6 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
         return false
     }
 
-    private func showImportNotSupported(_ fileName: String, _ details: DiskImageDetails, _ virtualMachine: VirtualMachine) {
-        let message = if details.format == QemuConstants.FORMAT_ASIF, details.hasBackingFile {
-            // An ASIF linked clone is a layer over its template drive, which no tool can merge outside its VM
-            String(format: NSLocalizedString("EditVMViewControllerHardware.importDriveLinkedClone", comment: ""), fileName)
-        } else if details.format == QemuConstants.FORMAT_ASIF {
-            String(format: NSLocalizedString("EditVMViewControllerHardware.importDriveAsifNotSupported", comment: ""), fileName)
-        } else if details.hasBackingFile {
-            String(format: NSLocalizedString("EditVMViewControllerHardware.importDriveBackingRequiresQemuImg", comment: ""), fileName)
-        } else {
-            String(format: NSLocalizedString("EditVMViewControllerHardware.importDriveRequiresQemuImg", comment: ""), fileName, details.format.uppercased(),
-                   Utils.getDirectlyImportableDiskFormats(virtualMachine).map { $0.uppercased() }.joined(separator: ", "))
-        }
-        Utils.showAlert(window: view.window!, style: .warning, message: message, virtualMachine: virtualMachine)
-    }
-
     private func askToConvert(message: String, detail: String, convertTitle: String, keepTitle: String, completion: @escaping (Bool) -> Void) {
         let alert = NSAlert()
         if let virtualMachine {
@@ -689,17 +554,7 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
               let importController = storyboard?.instantiateController(withIdentifier: MacMulatorConstants.IMPORT_DRIVE_CONTROLLER) as? ImportDriveViewController
         else { return }
 
-        // A drive saved by MacMulator keeps its media type
-        let savedMediaType = details.metadata?.mediaType
-        let mediaType = savedMediaType == QemuConstants.MEDIATYPE_DISK || savedMediaType == QemuConstants.MEDIATYPE_NVME ? savedMediaType! : Utils.getMediaTypeForSubType(virtualMachine.os, virtualMachine.subtype)
-        let name = mediaType + "-" + String(Utils.computeNextDriveIndex(virtualMachine, mediaType))
-        let gigabyte = 1024.0 * 1024.0 * 1024.0
-        let virtualDrive = VirtualDrive(path: virtualMachine.path + "/" + name + "." + MacMulatorConstants.DISK_EXTENSION, name: name, format: targetFormat, mediaType: mediaType, size: Int32((Double(details.virtualSize) / gigabyte).rounded(.up)))
-        virtualDrive.setBlank(blank: false)
-        // A VM without a boot drive (e.g. one made to run a cloud image) boots from the imported one
-        if !virtualMachine.drives.contains(where: \.isBootDrive) {
-            virtualDrive.isBootDrive = true
-        }
+        let virtualDrive = DriveEditHelper.importedDrive(details, targetFormat: targetFormat, into: virtualMachine)
 
         importController.setImport(from: path, details: details, into: virtualDrive, of: virtualMachine)
         importController.setParentController(self)

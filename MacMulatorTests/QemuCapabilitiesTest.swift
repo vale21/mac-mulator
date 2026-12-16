@@ -1,12 +1,12 @@
 //
-//  QemuCapabilitiesReporterTest.swift
+//  QemuCapabilitiesTest.swift
 //  MacMulatorTests
 //
 
 @testable import MacMulator
 import XCTest
 
-class QemuCapabilitiesReporterTest: XCTestCase {
+class QemuCapabilitiesTest: XCTestCase {
     private static let deviceHelp = """
     Controller/Bridge/Hub devices:
     name "pcie-root-port", bus PCI
@@ -36,7 +36,7 @@ class QemuCapabilitiesReporterTest: XCTestCase {
     private var root: URL!
 
     override func setUpWithError() throws {
-        root = FileManager.default.temporaryDirectory.appendingPathComponent("QemuCapabilitiesReporterTest-" + UUID().uuidString)
+        root = FileManager.default.temporaryDirectory.appendingPathComponent("QemuCapabilitiesTest-" + UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
     }
 
@@ -50,7 +50,7 @@ class QemuCapabilitiesReporterTest: XCTestCase {
                      help: "-spice [port=0][,addr=addr]\n-netdev vmnet-host,id=str\n-netdev vmnet-shared,id=str\n-netdev vmnet-bridged,id=str,ifname=name",
                      version: "qemu-img version 10.1.2 (v10.1.2)\nCopyright (c) 2003-2025 Fabrice Bellard")
 
-        let capabilities = try XCTUnwrap(QemuCapabilitiesReporter.getInstance(forQemuPath: root.path))
+        let capabilities = try XCTUnwrap(QemuCapabilities.getInstance(forQemuPath: root.path))
 
         XCTAssertEqual("10.1.2", capabilities.qemuVersion)
         XCTAssertTrue(capabilities.hasx86_64Binary)
@@ -77,7 +77,7 @@ class QemuCapabilitiesReporterTest: XCTestCase {
         // vmnet needs all of its three backends
         try makeQemu(binaries: [QemuConstants.ARCH_X64, QemuConstants.ARCH_ARM64], deviceHelp: deviceHelp, displayHelp: "", help: "-netdev vmnet-host\n-netdev vmnet-shared", version: nil)
 
-        let capabilities = try XCTUnwrap(QemuCapabilitiesReporter.getInstance(forQemuPath: root.path))
+        let capabilities = try XCTUnwrap(QemuCapabilities.getInstance(forQemuPath: root.path))
 
         XCTAssertEqual("", capabilities.qemuVersion)
         XCTAssertFalse(capabilities.hasQemuImgBinary)
@@ -95,7 +95,7 @@ class QemuCapabilitiesReporterTest: XCTestCase {
         // A Qemu with only the PowerPC emulator: its help is the only one available
         try makeQemu(binaries: [QemuConstants.ARCH_PPC], deviceHelp: Self.deviceHelp, displayHelp: Self.displayHelp, help: "-spice", version: nil)
 
-        let capabilities = try XCTUnwrap(QemuCapabilitiesReporter.getInstance(forQemuPath: root.path))
+        let capabilities = try XCTUnwrap(QemuCapabilities.getInstance(forQemuPath: root.path))
 
         XCTAssertTrue(capabilities.hasPowerPCBinary)
         XCTAssertFalse(capabilities.hasx86_64Binary)
@@ -107,16 +107,16 @@ class QemuCapabilitiesReporterTest: XCTestCase {
     func testCapabilitiesAreProbedOncePerPath() throws {
         try makeQemu(binaries: [QemuConstants.ARCH_X64, QemuConstants.ARCH_ARM64], deviceHelp: Self.deviceHelp, displayHelp: Self.displayHelp, help: "", version: nil)
 
-        let first = try XCTUnwrap(QemuCapabilitiesReporter.getInstance(forQemuPath: root.path))
+        let first = try XCTUnwrap(QemuCapabilities.getInstance(forQemuPath: root.path))
         // Later changes to the folder are not probed again
         try FileManager.default.removeItem(at: root.appendingPathComponent(QemuConstants.ARCH_X64))
 
-        XCTAssertTrue(first === QemuCapabilitiesReporter.getInstance(forQemuPath: root.path))
+        XCTAssertTrue(first === QemuCapabilities.getInstance(forQemuPath: root.path))
         XCTAssertTrue(first.hasx86_64Binary)
     }
 
     func testMissingQemuFolderHasNoCapabilities() {
-        XCTAssertNil(QemuCapabilitiesReporter.getInstance(forQemuPath: root.path + "/missing"))
+        XCTAssertNil(QemuCapabilities.getInstance(forQemuPath: root.path + "/missing"))
     }
 
     func testTheBundledQemuIsTrustedWithoutProbing() throws {
@@ -124,7 +124,7 @@ class QemuCapabilitiesReporterTest: XCTestCase {
             throw XCTSkip("No bundled Qemu in this build")
         }
 
-        let capabilities = try XCTUnwrap(QemuCapabilitiesReporter.getInstance(forQemuPath: QemuUtils.bundledQemuPath))
+        let capabilities = try XCTUnwrap(QemuCapabilities.getInstance(forQemuPath: QemuUtils.bundledQemuPath))
 
         XCTAssertTrue(QemuUtils.isBundledQemu(QemuUtils.bundledQemuPath))
         XCTAssertTrue(QemuUtils.isBundledQemu(QemuUtils.bundledQemuPath + "/"))

@@ -57,8 +57,8 @@ class CreateVMFileViewController: NSViewController {
             let networkDevice = Utils.getNetworkForSubType(os, subtype, vmType)
             let videoDevice = Utils.getVideoForSubType(os, subtype)
             let qemuDisplay = Utils.getDisplayForSubType(os, subtype)
-            let enable3DAcceleration = QemuCapabilitiesReporter.getInstance(forQemuPath: QemuUtils.getQemuPath())?.virGLSupported ?? false
-            let enableSpiceDisplay = QemuCapabilitiesReporter.getInstance(forQemuPath: QemuUtils.getQemuPath())?.spiceSupported ?? false
+            let enable3DAcceleration = QemuCapabilities.getInstance(forQemuPath: QemuUtils.getQemuPath())?.virGLSupported ?? false
+            let enableSpiceDisplay = QemuCapabilities.getInstance(forQemuPath: QemuUtils.getQemuPath())?.spiceSupported ?? false
             let hvf = Utils.getAccelForSubType(os, subtype)
 
             let bootMode = Utils.getBootModeForSubType(os, subtype)

@@ -58,7 +58,7 @@ class QemuCapabilitiesViewController: NSViewController, NSTableViewDataSource, N
     override func viewWillAppear() {
         super.viewWillAppear()
 
-        let capabilities = QemuCapabilitiesReporter.getInstance(forQemuPath: QemuUtils.getQemuPath())
+        let capabilities = QemuCapabilities.getInstance(forQemuPath: QemuUtils.getQemuPath())
         updateView(with: capabilities)
     }
 
@@ -77,7 +77,7 @@ class QemuCapabilitiesViewController: NSViewController, NSTableViewDataSource, N
         return cell
     }
 
-    private func updateView(with capabilities: QemuCapabilitiesReporter?) {
+    private func updateView(with capabilities: QemuCapabilities?) {
         refreshQemuVersion(with: capabilities)
 
         setIndicator(qemuSystemX86_64Indicator, capabilities?.hasx86_64Binary ?? false)
@@ -123,7 +123,7 @@ class QemuCapabilitiesViewController: NSViewController, NSTableViewDataSource, N
         return []
     }
 
-    private func refreshQemuVersion(with capabilities: QemuCapabilitiesReporter?) {
+    private func refreshQemuVersion(with capabilities: QemuCapabilities?) {
         if let version = capabilities?.qemuVersion, !version.isEmpty {
             qemuVersionLabel.stringValue = String(format: NSLocalizedString("QemuCapabilitiesViewController.qemuVersion", comment: ""), version)
         } else {

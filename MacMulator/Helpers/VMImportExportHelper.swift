@@ -1,5 +1,5 @@
 //
-//  ImportExportHerlper.swift
+//  VMImportExportHelper.swift
 //  MacMulator
 //
 //  Created by Vale on 27/11/22.
@@ -9,7 +9,7 @@ import Foundation
 import Virtualization
 
 @available(macOS 11.0, *)
-class ImportExportHerlper {
+class VMImportExportHelper {
     static let PARALLELS_EXTENSION = "macvm"
     static let PARALLELS_TEMPLATE = "parallels_template"
     static let PARALLELS_AUXILIARY_STORAGE_NAME = "aux.bin"
@@ -29,7 +29,7 @@ class ImportExportHerlper {
     static func importVmFromParallels(sourcePath: String, into folderPath: String? = nil) throws -> VirtualMachine {
         let vmName = NSURL(fileURLWithPath: sourcePath)
             .lastPathComponent!
-            .replacingOccurrences(of: "." + ImportExportHerlper.PARALLELS_EXTENSION, with: "")
+            .replacingOccurrences(of: "." + VMImportExportHelper.PARALLELS_EXTENSION, with: "")
 
         let os = QemuConstants.OS_MAC
         let subtype = QemuConstants.SUB_MAC_VENTURA
@@ -45,8 +45,8 @@ class ImportExportHerlper {
         let networkDevice = Utils.getNetworkForSubType(os, subtype, vmType)
         let videoDevice = Utils.getVideoForSubType(os, subtype)
         let qemuDisplay = Utils.getDisplayForSubType(os, subtype)
-        let enable3DAcceleration = QemuCapabilitiesReporter.getInstance(forQemuPath: QemuUtils.getQemuPath())?.virGLSupported ?? false
-        let enableSpiceDisplay = QemuCapabilitiesReporter.getInstance(forQemuPath: QemuUtils.getQemuPath())?.spiceSupported ?? false
+        let enable3DAcceleration = QemuCapabilities.getInstance(forQemuPath: QemuUtils.getQemuPath())?.virGLSupported ?? false
+        let enableSpiceDisplay = QemuCapabilities.getInstance(forQemuPath: QemuUtils.getQemuPath())?.spiceSupported ?? false
         let hvf = Utils.getAccelForSubType(os, subtype)
         let bootMode = Utils.getBootModeForSubType(os, subtype)
 

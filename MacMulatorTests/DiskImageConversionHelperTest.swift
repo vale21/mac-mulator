@@ -1,17 +1,17 @@
 //
-//  DiskImageConverterTest.swift
+//  DiskImageConversionHelperTest.swift
 //  MacMulatorTests
 //
 
 @testable import MacMulator
 import XCTest
 
-final class DiskImageConverterTest: XCTestCase {
+final class DiskImageConversionHelperTest: XCTestCase {
     private var root: URL!
     private var qemu: FakeQemuImg!
 
     override func setUpWithError() throws {
-        root = FileManager.default.temporaryDirectory.appendingPathComponent("DiskImageConverterTest " + UUID().uuidString)
+        root = FileManager.default.temporaryDirectory.appendingPathComponent("DiskImageConversionHelperTest " + UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         qemu = try FakeQemuImg(in: root)
     }
@@ -85,7 +85,7 @@ final class DiskImageConverterTest: XCTestCase {
 
     func testConversionWithoutQemuImgIsRefused() throws {
         let source = try makeImage("source.qvd", Data("disk".utf8))
-        let converter = DiskImageConverter(qemuPath: root.appendingPathComponent("No Qemu").path)
+        let converter = DiskImageConversionHelper(qemuPath: root.appendingPathComponent("No Qemu").path)
 
         let result = wait { converter.convert(source, from: QemuConstants.FORMAT_VHDX, to: self.path("out.qvd"), format: QemuConstants.FORMAT_QCOW2, uponCompletion: $0) }
 
@@ -107,7 +107,7 @@ final class DiskImageConverterTest: XCTestCase {
     func testDriveIsConvertedInPlace() throws {
         let drivePath = try makeImage("disk-0.qvd", Data("raw disk".utf8))
         let drive = VirtualDrive(path: drivePath, name: "disk-0", format: QemuConstants.FORMAT_QCOW2, mediaType: QemuConstants.MEDIATYPE_DISK, size: 1)
-        let converter = DiskImageConverter(qemuPath: qemu.path)
+        let converter = DiskImageConversionHelper(qemuPath: qemu.path)
 
         let result = wait { converter.convert(drive, from: QemuConstants.FORMAT_RAW, uponCompletion: $0) }
 
@@ -122,7 +122,7 @@ final class DiskImageConverterTest: XCTestCase {
         let drivePath = try makeImage("disk-0.qvd", Data("raw disk".utf8))
         let drive = VirtualDrive(path: drivePath, name: "disk-0", format: QemuConstants.FORMAT_QCOW2, mediaType: QemuConstants.MEDIATYPE_DISK, size: 1)
         try qemu.fail(exitCode: 1, message: "no space left")
-        let converter = DiskImageConverter(qemuPath: qemu.path)
+        let converter = DiskImageConversionHelper(qemuPath: qemu.path)
 
         let result = wait { converter.convert(drive, from: QemuConstants.FORMAT_RAW, uponCompletion: $0) }
 
@@ -135,7 +135,7 @@ final class DiskImageConverterTest: XCTestCase {
         let drivePath = try makeImage("disk-0.qvd", Data("old".utf8))
         let temporaryPath = try makeImage("new.qvd", Data("new".utf8))
 
-        let result = wait { DiskImageConverter.replaceDiskImage(drivePath, with: temporaryPath, format: QemuConstants.FORMAT_QCOW2, uponCompletion: $0) }
+        let result = wait { DiskImageConversionHelper.replaceDiskImage(drivePath, with: temporaryPath, format: QemuConstants.FORMAT_QCOW2, uponCompletion: $0) }
 
         XCTAssertEqual(0, result.code)
         XCTAssertEqual("new", try String(contentsOfFile: drivePath, encoding: .utf8))
@@ -145,7 +145,7 @@ final class DiskImageConverterTest: XCTestCase {
     func testFailedReplaceKeepsTheDrive() throws {
         let drivePath = try makeImage("disk-0.qvd", Data("old".utf8))
 
-        let result = wait { DiskImageConverter.replaceDiskImage(drivePath, with: self.path("missing.qvd"), format: QemuConstants.FORMAT_QCOW2, uponCompletion: $0) }
+        let result = wait { DiskImageConversionHelper.replaceDiskImage(drivePath, with: self.path("missing.qvd"), format: QemuConstants.FORMAT_QCOW2, uponCompletion: $0) }
 
         XCTAssertEqual(-1, result.code)
         XCTAssertNotNil(result.message)
@@ -153,7 +153,7 @@ final class DiskImageConverterTest: XCTestCase {
     }
 
     private func convert(_ source: String, from sourceFormat: String, to destination: String, format: String, hasBackingFile: Bool = false, progress: ((Double) -> Void)? = nil) -> (code: Int32, message: String?) {
-        let converter = DiskImageConverter(qemuPath: qemu.path)
+        let converter = DiskImageConversionHelper(qemuPath: qemu.path)
         let lock = NSLock()
         return wait { completion in
             converter.convert(source, from: sourceFormat, to: destination, format: format, hasBackingFile: hasBackingFile, progress: progress.map { report in { value in lock.withLock { report(value) } } }, uponCompletion: completion)
