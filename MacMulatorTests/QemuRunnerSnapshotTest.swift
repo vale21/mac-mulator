@@ -61,6 +61,20 @@ final class QemuRunnerSnapshotTest: XCTestCase {
         XCTAssertEqual("original", try read(vm.drives[0].path))
     }
 
+    func testFailedRestoreIsReported() throws {
+        var created: VirtualMachineSnapshot?
+        try runner.createVMSnapshot { created = $0 }
+        let snapshot = try XCTUnwrap(created)
+        try Data("changed".utf8).write(to: URL(fileURLWithPath: vm.drives[0].path))
+        try FileManager.default.removeItem(atPath: XCTUnwrap(snapshot.driveSnapshotPaths.first))
+        var called = false
+
+        XCTAssertThrowsError(try runner.restoreVMSnapshot(snapshot: snapshot) { _ in called = true })
+
+        XCTAssertFalse(called)
+        XCTAssertEqual("changed", try read(vm.drives[0].path))
+    }
+
     func testDeleteSnapshotRemovesItAndItsFiles() throws {
         var created: VirtualMachineSnapshot?
         try runner.createVMSnapshot { created = $0 }

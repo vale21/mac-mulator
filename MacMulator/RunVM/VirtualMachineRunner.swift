@@ -188,36 +188,41 @@ extension VirtualMachineRunner {
     }
 
     func restoreVMSnapshotFiles(snapshot: VirtualMachineSnapshot, managedVm: VirtualMachine) throws {
-        let saveFileURL = URL(fileURLWithPath: managedVm.path).appendingPathComponent(MacMulatorConstants.SAVE_FILE_NAME)
-        let screenshotFileURL = URL(fileURLWithPath: managedVm.path).appendingPathComponent(MacMulatorConstants.SCREENSHOT_FILE_NAME)
+        let vmURL = URL(fileURLWithPath: managedVm.path)
         let fileManager = FileManager.default
 
-        try? fileManager.removeItem(at: URL(fileURLWithPath: saveFileURL.path))
-        try? fileManager.removeItem(at: URL(fileURLWithPath: screenshotFileURL.path))
+        var restores: [(source: String?, destination: URL)] = [
+            (snapshot.memorySnapshotPath, vmURL.appendingPathComponent(MacMulatorConstants.SAVE_FILE_NAME)),
+            (snapshot.screenshotPath, vmURL.appendingPathComponent(MacMulatorConstants.SCREENSHOT_FILE_NAME)),
+        ]
+        restores += snapshot.driveSnapshotPaths.map { ($0, vmURL.appendingPathComponent(URL(fileURLWithPath: $0).lastPathComponent)) }
 
-        if let memorySnapshotPath = snapshot.memorySnapshotPath {
-            do {
-                try fileManager.copyItem(at: URL(fileURLWithPath: memorySnapshotPath), to: URL(fileURLWithPath: saveFileURL.path))
-            } catch {
-                NSLog("Snapshot: failed to move save file \(memorySnapshotPath): \(error.localizedDescription)")
+        // Every snapshot file is copied next to its destination before any file of the VM is touched,
+        // so a missing or unreadable snapshot file leaves the VM as it was
+        var staged: [(copy: URL, destination: URL)] = []
+        do {
+            for case let (source?, destination) in restores {
+                let copy = destination.appendingPathExtension("restoring")
+                try? fileManager.removeItem(at: copy)
+                staged.append((copy, destination))
+                try fileManager.copyItem(at: URL(fileURLWithPath: source), to: copy)
             }
-        }
-        if let screenshotPath = snapshot.screenshotPath {
-            do {
-                try fileManager.copyItem(at: URL(fileURLWithPath: screenshotPath), to: URL(fileURLWithPath: screenshotFileURL.path))
-            } catch {
-                NSLog("Snapshot: failed to move save file \(screenshotPath): \(error.localizedDescription)")
+        } catch {
+            NSLog("Snapshot: failed to copy the files of snapshot \(snapshot.timestamp): \(error.localizedDescription)")
+            for (copy, _) in staged {
+                try? fileManager.removeItem(at: copy)
             }
+            throw error
         }
-        for drivePath in snapshot.driveSnapshotPaths {
-            do {
-                let destDrivePath = URL(fileURLWithPath: managedVm.path).appendingPathComponent(URL(fileURLWithPath: drivePath).lastPathComponent)
-                if fileManager.fileExists(atPath: destDrivePath.path) {
-                    try fileManager.removeItem(at: destDrivePath)
-                }
-                try fileManager.copyItem(at: URL(fileURLWithPath: drivePath), to: destDrivePath)
-            } catch {
-                NSLog("Snapshot: failed to move disk file \(drivePath): \(error.localizedDescription)")
+
+        for (source, destination) in restores where source == nil {
+            try? fileManager.removeItem(at: destination)
+        }
+        for (copy, destination) in staged {
+            if fileManager.fileExists(atPath: destination.path) {
+                _ = try fileManager.replaceItemAt(destination, withItemAt: copy, options: .usingNewMetadataOnly)
+            } else {
+                try fileManager.moveItem(at: copy, to: destination)
             }
         }
         notifyPauseStatusChanged(virtualMachine: managedVm)

@@ -155,6 +155,25 @@ final class SnapshotFilesTest: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: screenshotPath))
     }
 
+    func testFailedRestoreLeavesTheVMUntouched() throws {
+        try write("memory", to: saveFilePath)
+        let snapshot = try runner.copyVMSnapshotFiles(running: false, managedVm: vm)
+        try write("changed disk", to: vm.drives[0].path)
+        try write("changed nvme", to: vm.drives[1].path)
+        try write("new memory", to: saveFilePath)
+        try write("new screen", to: screenshotPath)
+        try FileManager.default.removeItem(atPath: snapshot.driveSnapshotPaths[1])
+
+        XCTAssertThrowsError(try runner.restoreVMSnapshotFiles(snapshot: snapshot, managedVm: vm))
+
+        XCTAssertEqual("changed disk", try read(vm.drives[0].path))
+        XCTAssertEqual("changed nvme", try read(vm.drives[1].path))
+        XCTAssertEqual("new memory", try read(saveFilePath))
+        XCTAssertEqual("new screen", try read(screenshotPath))
+        let leftovers = try FileManager.default.contentsOfDirectory(atPath: vm.path).filter { $0.hasSuffix(".restoring") }
+        XCTAssertEqual([], leftovers)
+    }
+
     func testRestoreRecreatesMissingDrives() throws {
         let snapshot = try runner.copyVMSnapshotFiles(running: false, managedVm: vm)
         try FileManager.default.removeItem(atPath: vm.drives[0].path)
