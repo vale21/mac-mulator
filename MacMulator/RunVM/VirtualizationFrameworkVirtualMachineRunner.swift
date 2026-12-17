@@ -201,7 +201,15 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
             #if arch(arm64)
                 vmViewController?.showRestoringView()
                 stopVM(guestStopped: false, keepingVirtualMachine: true, uponCompletion: { _ in
-                    try? self.restoreVMSnapshotFiles(snapshot: snapshot, managedVm: self.managedVm)
+                    do {
+                        try self.restoreVMSnapshotFiles(snapshot: snapshot, managedVm: self.managedVm)
+                    } catch {
+                        // The files of the VM are untouched, but its running state is gone: it boots again from its disks
+                        Utils.showAlert(window: self.alertWindow, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("EditVMViewControllerSnapshots.couldNotRestoreSnapshot", comment: ""), error.localizedDescription), virtualMachine: self.managedVm)
+                        self.startVM()
+                        underlyingHandler?(nil)
+                        return
+                    }
                     self.vzVirtualMachine?.restoreMachineStateFrom(url: self.saveFileURL, completionHandler: { error in
                         let fileManager = FileManager.default
                         try? fileManager.removeItem(at: self.saveFileURL)
@@ -222,7 +230,7 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
                 throw ValidationError.snapshotError(vmType: "Intel")
             }
 
-            try? restoreVMSnapshotFiles(snapshot: snapshot, managedVm: managedVm)
+            try restoreVMSnapshotFiles(snapshot: snapshot, managedVm: managedVm)
             if let underlyingHandler {
                 underlyingHandler(snapshot)
             }

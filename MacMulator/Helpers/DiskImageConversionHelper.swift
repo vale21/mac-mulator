@@ -1,5 +1,5 @@
 //
-//  DiskImageConverter.swift
+//  DiskImageConversionHelper.swift
 //  MacMulator
 //
 //  Created by Vale on 17/11/2026.
@@ -7,7 +7,7 @@
 
 import Foundation
 
-class DiskImageConverter {
+class DiskImageConversionHelper {
     let qemuPath: String
 
     init(qemuPath: String = QemuUtils.getQemuPath()) {
@@ -37,7 +37,7 @@ class DiskImageConverter {
                 callback(terminationCode, errorMessage)
                 return
             }
-            DiskImageConverter.replaceDiskImage(drivePath, with: tempPath, format: format, uponCompletion: callback)
+            DiskImageConversionHelper.replaceDiskImage(drivePath, with: tempPath, format: format, uponCompletion: callback)
         })
     }
 

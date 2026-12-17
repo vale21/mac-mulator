@@ -184,7 +184,7 @@ class VirtualMachineViewController: NSViewController {
                     startVMButton.isEnabled = false
                     qemuUnavailableLabel.stringValue = Utils.getUnavailabilityMessage(vm)
                     qemuUnavailableLabel.isHidden = false
-                } else if vm.subtype == QemuConstants.SUB_WINDOWS_11, QemuCapabilitiesReporter.getInstance(forQemuPath: QemuUtils.getQemuPath(for: vm))?.hasSwtpmBinary == false {
+                } else if vm.subtype == QemuConstants.SUB_WINDOWS_11, QemuCapabilities.getInstance(forQemuPath: QemuUtils.getQemuPath(for: vm))?.hasSwtpmBinary == false {
                     startVMButton.isEnabled = false
                     qemuUnavailableLabel.stringValue = String(format: NSLocalizedString("VirtualMachineViewController.swTpmNotAvailable", comment: ""), vmArchitecture.stringValue)
                     qemuUnavailableLabel.isHidden = false
@@ -327,7 +327,7 @@ class VirtualMachineViewController: NSViewController {
                 let source = segue.sourceController as! VirtualMachineViewController
                 let dest = segue.destinationController as! ConvertVMViewController
 
-                dest.setOperation(sender as! ConversionOperations)
+                dest.setOperation(sender as! VMConversionOperation)
                 dest.setVirtualMachine(currentVM)
                 dest.setParentController(source)
             }
@@ -387,19 +387,19 @@ class VirtualMachineViewController: NSViewController {
     @available(macOS 13.0, *)
     func convertToQemuMenuBarClicked(_: Any, _: Bool = true) {
         guard let rootController, !rootController.isCurrentVMRunning(), rootController.currentVm?.hasLinkedDrives != true else { return }
-        performSegue(withIdentifier: MacMulatorConstants.CONVERT_VM_SEGUE, sender: ConversionOperations.convertToQemu)
+        performSegue(withIdentifier: MacMulatorConstants.CONVERT_VM_SEGUE, sender: VMConversionOperation.convertToQemu)
     }
 
     @available(macOS 13.0, *)
     func convertToAppleMenuBarClicked(_: Any) {
         guard let rootController, !rootController.isCurrentVMRunning(), rootController.currentVm?.hasLinkedDrives != true else { return }
-        performSegue(withIdentifier: MacMulatorConstants.CONVERT_VM_SEGUE, sender: ConversionOperations.convertToApple)
+        performSegue(withIdentifier: MacMulatorConstants.CONVERT_VM_SEGUE, sender: VMConversionOperation.convertToApple)
     }
 
     @available(macOS 13.0, *)
     func convertToTemplateMenuBarClicked(_: Any) {
         guard let rootController, !rootController.isCurrentVMRunning() else { return }
-        performSegue(withIdentifier: MacMulatorConstants.CONVERT_VM_SEGUE, sender: ConversionOperations.convertToTemplate)
+        performSegue(withIdentifier: MacMulatorConstants.CONVERT_VM_SEGUE, sender: VMConversionOperation.convertToTemplate)
     }
 
     @available(macOS 13.0, *)
@@ -409,7 +409,7 @@ class VirtualMachineViewController: NSViewController {
         if rootController.currentVm !== vm {
             rootController.setCurrentVirtualMachine(vm)
         }
-        performSegue(withIdentifier: MacMulatorConstants.CONVERT_VM_SEGUE, sender: ConversionOperations.convertToFullClone)
+        performSegue(withIdentifier: MacMulatorConstants.CONVERT_VM_SEGUE, sender: VMConversionOperation.convertToFullClone)
     }
 
     func vmConvertedToFullClone(_ vm: VirtualMachine, _ error: String?) {

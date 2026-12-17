@@ -1,5 +1,5 @@
 //
-//  LinuxVirtualMachineConfigurationHelper.swift
+//  LinuxVirtualMachineDeviceFactory.swift
 //  MacMulator
 //
 //  Created by Vale on 06/11/22.
@@ -9,11 +9,11 @@ import Foundation
 import Virtualization
 
 @available(macOS 13.0, *)
-class LinuxVirtualMachineConfigurationHelper {
-    static func createGraphicsDeviceConfiguration(witdh: Int, height: Int) -> VZVirtioGraphicsDeviceConfiguration {
+class LinuxVirtualMachineDeviceFactory {
+    static func createGraphicsDeviceConfiguration(width: Int, height: Int) -> VZVirtioGraphicsDeviceConfiguration {
         let graphicsConfiguration = VZVirtioGraphicsDeviceConfiguration()
         graphicsConfiguration.scanouts = [
-            VZVirtioGraphicsScanoutConfiguration(widthInPixels: witdh, heightInPixels: height),
+            VZVirtioGraphicsScanoutConfiguration(widthInPixels: width, heightInPixels: height),
         ]
 
         return graphicsConfiguration
@@ -34,13 +34,13 @@ class LinuxVirtualMachineConfigurationHelper {
         return VZVirtioBlockDeviceConfiguration(attachment: attachment)
     }
 
-    static func createNetworkDeviceConfiguration(vm: VirtualMachine, macAddress: String?, device: String, phisicalDevice: String?) -> VZVirtioNetworkDeviceConfiguration {
+    static func createNetworkDeviceConfiguration(vm: VirtualMachine, macAddress: String?, device: String, physicalDevice: String?) -> VZVirtioNetworkDeviceConfiguration {
         let networkDevice = VZVirtioNetworkDeviceConfiguration()
 
         var networkAttachment: VZNetworkDeviceAttachment?
         if device == QemuConstants.ATTACHMENT_BRIDGED {
             let interfaces = VZBridgedNetworkInterface.networkInterfaces
-            if let interface = interfaces.first(where: { $0.identifier == phisicalDevice }) ?? interfaces.first {
+            if let interface = interfaces.first(where: { $0.identifier == physicalDevice }) ?? interfaces.first {
                 networkAttachment = VZBridgedNetworkDeviceAttachment(interface: interface)
             }
         } else if device == QemuConstants.ATTACHMENT_VMNET {

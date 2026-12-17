@@ -37,18 +37,18 @@ class VirtualizationFrameworkMacOSSupport: VirtualizationFrameworkSupport {
             virtualMachineConfiguration.platform = try createMacPlatformConfiguration(vm: vm, macOSConfiguration: nil)
             virtualMachineConfiguration.cpuCount = vm.cpus
             virtualMachineConfiguration.memorySize = UInt64(vm.memory) * (1024 * 1024)
-            virtualMachineConfiguration.bootLoader = MacOSVirtualMachineConfigurationHelper.createBootLoader()
+            virtualMachineConfiguration.bootLoader = MacOSVirtualMachineDeviceFactory.createBootLoader()
 
             let resolution = Utils.getResolutionElements(vm.displayResolution)
             if let mainScreen = NSScreen.main {
-                virtualMachineConfiguration.graphicsDevices = [MacOSVirtualMachineConfigurationHelper.createGraphicsDeviceConfiguration(
-                    witdh: Int(mainScreen.backingScaleFactor * CGFloat(resolution[0])),
+                virtualMachineConfiguration.graphicsDevices = [MacOSVirtualMachineDeviceFactory.createGraphicsDeviceConfiguration(
+                    width: Int(mainScreen.backingScaleFactor * CGFloat(resolution[0])),
                     height: Int(mainScreen.backingScaleFactor * CGFloat(resolution[1])),
                     ppi: Int(mainScreen.backingScaleFactor * 110)
                 )]
             } else {
-                virtualMachineConfiguration.graphicsDevices = [MacOSVirtualMachineConfigurationHelper.createGraphicsDeviceConfiguration(
-                    witdh: resolution[0],
+                virtualMachineConfiguration.graphicsDevices = [MacOSVirtualMachineDeviceFactory.createGraphicsDeviceConfiguration(
+                    width: resolution[0],
                     height: resolution[1],
                     ppi: 110
                 )]
@@ -58,11 +58,11 @@ class VirtualizationFrameworkMacOSSupport: VirtualizationFrameworkSupport {
             if #available(macOS 13.0, *) {
                 for drive in vm.drives {
                     if drive.mediaType == QemuConstants.MEDIATYPE_USB {
-                        try disks.append(LinuxVirtualMachineConfigurationHelper.createUSBMassStorageDeviceConfiguration(drive.path))
+                        try disks.append(LinuxVirtualMachineDeviceFactory.createUSBMassStorageDeviceConfiguration(drive.path))
                     }
                 }
             }
-            try disks.append(MacOSVirtualMachineConfigurationHelper.createBlockDeviceConfiguration(drive: mainDrive))
+            try disks.append(MacOSVirtualMachineDeviceFactory.createBlockDeviceConfiguration(drive: mainDrive))
 
             virtualMachineConfiguration.storageDevices = disks
             if #available(macOS 13.0, *) {
@@ -87,32 +87,32 @@ class VirtualizationFrameworkMacOSSupport: VirtualizationFrameworkSupport {
                 virtualMachineConfiguration.networkDevices = []
             } else if let macAddress = vm.macAddress {
                 virtualMachineConfiguration.networkDevices = [
-                    MacOSVirtualMachineConfigurationHelper.createNetworkDeviceConfiguration(
+                    MacOSVirtualMachineDeviceFactory.createNetworkDeviceConfiguration(
                         vm: vm,
                         macAddress: macAddress,
                         device: vm.networkDevice ?? QemuConstants.ATTACHMENT_NAT,
-                        phisicalDevice: selectedBridgedInterfaceIdentifier
+                        physicalDevice: selectedBridgedInterfaceIdentifier
                     ),
                 ]
             } else {
                 virtualMachineConfiguration.networkDevices = [
-                    MacOSVirtualMachineConfigurationHelper.createNetworkDeviceConfiguration(
+                    MacOSVirtualMachineDeviceFactory.createNetworkDeviceConfiguration(
                         vm: vm,
                         macAddress: VZMACAddress.randomLocallyAdministered().string,
                         device: vm.networkDevice ?? QemuConstants.ATTACHMENT_NAT,
-                        phisicalDevice: selectedBridgedInterfaceIdentifier
+                        physicalDevice: selectedBridgedInterfaceIdentifier
                     ),
                 ]
             }
 
-            virtualMachineConfiguration.pointingDevices = MacOSVirtualMachineConfigurationHelper.createPointingDeviceConfigurations(vm: vm)
-            virtualMachineConfiguration.keyboards = [MacOSVirtualMachineConfigurationHelper.createKeyboardConfiguration(vm: vm)]
-            virtualMachineConfiguration.audioDevices = [MacOSVirtualMachineConfigurationHelper.createAudioDeviceConfiguration()]
+            virtualMachineConfiguration.pointingDevices = MacOSVirtualMachineDeviceFactory.createPointingDeviceConfigurations(vm: vm)
+            virtualMachineConfiguration.keyboards = [MacOSVirtualMachineDeviceFactory.createKeyboardConfiguration(vm: vm)]
+            virtualMachineConfiguration.audioDevices = [MacOSVirtualMachineDeviceFactory.createAudioDeviceConfiguration()]
             if #available(macOS 13.0, *) {
-                virtualMachineConfiguration.consoleDevices = [MacOSVirtualMachineConfigurationHelper.createSpiceAgentConsoleDeviceConfiguration()]
+                virtualMachineConfiguration.consoleDevices = [MacOSVirtualMachineDeviceFactory.createSpiceAgentConsoleDeviceConfiguration()]
             }
             if #available(macOS 15.0, *) {
-                virtualMachineConfiguration.usbControllers = [MacOSVirtualMachineConfigurationHelper.createUSBControllerConfiguration()]
+                virtualMachineConfiguration.usbControllers = [MacOSVirtualMachineDeviceFactory.createUSBControllerConfiguration()]
             }
 
             try virtualMachineConfiguration.validate()

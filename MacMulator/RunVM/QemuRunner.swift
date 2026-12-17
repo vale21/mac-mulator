@@ -181,7 +181,7 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
             throw ValidationError.snapshotError(vmType: "QEMU")
         }
 
-        let snapshot = try? copyVMSnapshotFiles(running: false, managedVm: managedVm)
+        let snapshot = try copyVMSnapshotFiles(running: false, managedVm: managedVm)
         if let underlyingHandler {
             underlyingHandler(snapshot)
         }
@@ -197,7 +197,7 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
             throw ValidationError.snapshotError(vmType: "QEMU")
         }
 
-        try? restoreVMSnapshotFiles(snapshot: snapshot, managedVm: managedVm)
+        try restoreVMSnapshotFiles(snapshot: snapshot, managedVm: managedVm)
         if let underlyingHandler {
             underlyingHandler(snapshot)
         }

@@ -101,7 +101,7 @@ class VirtualizationFrameworkDiskImageManager: DiskImageManager {
                             Shell().runCommand("/usr/sbin/diskutil eject " + targetDevice, path, uponCompletion: { _, _ in
                                 Shell().runCommand("/usr/sbin/diskutil eject " + stackDevice, path, uponCompletion: { _, _ in
                                     guard copyCode == 0 else { return fail(copyCode, copyMessage) }
-                                    DiskImageConverter.replaceDiskImage(drivePath, with: tempPath, format: QemuConstants.FORMAT_ASIF, uponCompletion: callback)
+                                    DiskImageConversionHelper.replaceDiskImage(drivePath, with: tempPath, format: QemuConstants.FORMAT_ASIF, uponCompletion: callback)
                                 })
                             })
                         })
@@ -136,7 +136,7 @@ class VirtualizationFrameworkDiskImageManager: DiskImageManager {
                 } else {
                     // Convert to RAW, resize, and convert back to ASIF, since diskutil does not support resizing ASIF images on macOS < 27.0 inside the App Store sandbox.
                     virtualDrive.format = QemuConstants.FORMAT_RAW
-                    DiskImageConverter().convert(virtualDrive, from: QemuConstants.FORMAT_ASIF, progress: progress.map { report in { report($0 / 2) } }, uponCompletion: { errorCode, errorMessage in
+                    DiskImageConversionHelper().convert(virtualDrive, from: QemuConstants.FORMAT_ASIF, progress: progress.map { report in { report($0 / 2) } }, uponCompletion: { errorCode, errorMessage in
                         guard errorCode == 0 else {
                             callback(errorCode, errorMessage)
                             return
@@ -147,7 +147,7 @@ class VirtualizationFrameworkDiskImageManager: DiskImageManager {
                                 return
                             }
                             virtualDrive.format = QemuConstants.FORMAT_ASIF
-                            DiskImageConverter().convert(virtualDrive, from: QemuConstants.FORMAT_RAW, progress: progress.map { report in { report(50 + $0 / 2) } }, uponCompletion: callback)
+                            DiskImageConversionHelper().convert(virtualDrive, from: QemuConstants.FORMAT_RAW, progress: progress.map { report in { report(50 + $0 / 2) } }, uponCompletion: callback)
                         })
                     })
                 }

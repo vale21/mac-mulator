@@ -1,5 +1,5 @@
 //
-//  QemuCapabilitiesReporter.swift
+//  QemuCapabilities.swift
 //  MacMulator
 //
 //  Created by Vale on 14/10/2026.
@@ -7,7 +7,7 @@
 
 import Foundation
 
-class QemuCapabilitiesReporter {
+class QemuCapabilities {
     let qemuVersion: String
 
     let spiceSupported: Bool
@@ -32,8 +32,8 @@ class QemuCapabilitiesReporter {
     let availableVideoDevices: [String]
     let availableNetworkDevices: [String]
 
-    private static let cacheQueue = DispatchQueue(label: "QemuCapabilitiesReporter.cache")
-    private static var INSTANCES: [String: QemuCapabilitiesReporter] = [:]
+    private static let cacheQueue = DispatchQueue(label: "QemuCapabilities.cache")
+    private static var INSTANCES: [String: QemuCapabilities] = [:]
     private static var cachedCommands: [String: [String]] = [:]
     private static var availableBinaries: [String: [String: Bool]] = [:]
 
@@ -59,13 +59,13 @@ class QemuCapabilitiesReporter {
         self.availableNetworkDevices = availableNetworkDevices
     }
 
-    static func getInstance(forQemuPath qemuPath: String) -> QemuCapabilitiesReporter? {
+    static func getInstance(forQemuPath qemuPath: String) -> QemuCapabilities? {
         cacheQueue.sync {
             loadInstance(forQemuPath: qemuPath)
         }
     }
 
-    private static func loadInstance(forQemuPath qemuPath: String) -> QemuCapabilitiesReporter? {
+    private static func loadInstance(forQemuPath qemuPath: String) -> QemuCapabilities? {
         if INSTANCES.contains(where: { $0.key == qemuPath }) {
             return INSTANCES[qemuPath]
         }
@@ -145,7 +145,7 @@ class QemuCapabilitiesReporter {
             let availableNetworkDevices = getNetworkDevices(forQemuPath: qemuPath)
             print("Found network devices: \(availableNetworkDevices)")
 
-            INSTANCES[qemuPath] = QemuCapabilitiesReporter(qemuVersion: qemuVersion, spiceSupported: spiceSupported, virGLSupported: virGLSupported, appleParavirtualizedGraphicsSupported: appleParavirtualizedGraphicsSupported, vmnetSupported: vmnetSupported, hasX86Binary: hasX86Binary, hasx86_64Binary: hasx86_64Binary, hasArmBinary: hasArmBinary, hasAarch64Binary: hasAarch64Binary, hasRiscvBinary: hasRiscvBinary, hasRiscv64Binary: hasRiscv64Binary, hasPowerPCBinary: hasPowerPCBinary, hasPowerPC64Binary: hasPowerPC64Binary, hasM68kBinary: hasM68kBinary, hasQemuImgBinary: hasQemuImgBinary, hasSwtpmBinary: hasSwtpmBinary, availableDisplays: availableDisplays, availableVideoDevices: availableVideoDevices, availableNetworkDevices: availableNetworkDevices)
+            INSTANCES[qemuPath] = QemuCapabilities(qemuVersion: qemuVersion, spiceSupported: spiceSupported, virGLSupported: virGLSupported, appleParavirtualizedGraphicsSupported: appleParavirtualizedGraphicsSupported, vmnetSupported: vmnetSupported, hasX86Binary: hasX86Binary, hasx86_64Binary: hasx86_64Binary, hasArmBinary: hasArmBinary, hasAarch64Binary: hasAarch64Binary, hasRiscvBinary: hasRiscvBinary, hasRiscv64Binary: hasRiscv64Binary, hasPowerPCBinary: hasPowerPCBinary, hasPowerPC64Binary: hasPowerPC64Binary, hasM68kBinary: hasM68kBinary, hasQemuImgBinary: hasQemuImgBinary, hasSwtpmBinary: hasSwtpmBinary, availableDisplays: availableDisplays, availableVideoDevices: availableVideoDevices, availableNetworkDevices: availableNetworkDevices)
 
             let endTimestamp = Date()
             print("Time elapsed: \(endTimestamp.timeIntervalSince(startTimestamp) * 1000) milliseconds")

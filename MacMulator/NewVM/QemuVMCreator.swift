@@ -112,7 +112,7 @@ class QemuVMCreator: VMCreator {
                         self.complete = true
                     })
                 } else {
-                    DiskImageConverter().convert(installMedia, from: QemuConstants.FORMAT_VHDX, to: virtualHDD.path, format: virtualHDD.format, uponCompletion: { _, _ in
+                    DiskImageConversionHelper().convert(installMedia, from: QemuConstants.FORMAT_VHDX, to: virtualHDD.path, format: virtualHDD.format, uponCompletion: { _, _ in
                         QemuDiskImageManager().getDiskImageInfo(virtualHDD, vm.path, uponCompletion: { _, info in
                             virtualHDD.size = Utils.extractDriveSize(info) ?? -1
                             QemuUtils.createAuxiliaryDriveFilesOnDisk(vm)

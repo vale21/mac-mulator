@@ -11,15 +11,15 @@ import Virtualization
 #if arch(arm64)
 
     @available(macOS 12.0, *)
-    class MacOSVirtualMachineConfigurationHelper {
+    class MacOSVirtualMachineDeviceFactory {
         static func createBootLoader() -> VZMacOSBootLoader {
             VZMacOSBootLoader()
         }
 
-        static func createGraphicsDeviceConfiguration(witdh: Int, height: Int, ppi: Int) -> VZMacGraphicsDeviceConfiguration {
+        static func createGraphicsDeviceConfiguration(width: Int, height: Int, ppi: Int) -> VZMacGraphicsDeviceConfiguration {
             let graphicsConfiguration = VZMacGraphicsDeviceConfiguration()
             graphicsConfiguration.displays = [
-                VZMacGraphicsDisplayConfiguration(widthInPixels: witdh, heightInPixels: height, pixelsPerInch: ppi),
+                VZMacGraphicsDisplayConfiguration(widthInPixels: width, heightInPixels: height, pixelsPerInch: ppi),
             ]
 
             return graphicsConfiguration
@@ -34,13 +34,13 @@ import Virtualization
             }
         }
 
-        static func createNetworkDeviceConfiguration(vm: VirtualMachine, macAddress: String, device: String, phisicalDevice: String?) -> VZVirtioNetworkDeviceConfiguration {
+        static func createNetworkDeviceConfiguration(vm: VirtualMachine, macAddress: String, device: String, physicalDevice: String?) -> VZVirtioNetworkDeviceConfiguration {
             let networkDevice = VZVirtioNetworkDeviceConfiguration()
 
             var networkAttachment: VZNetworkDeviceAttachment?
             if device == QemuConstants.ATTACHMENT_BRIDGED {
                 let interfaces = VZBridgedNetworkInterface.networkInterfaces
-                if let interface = interfaces.first(where: { $0.identifier == phisicalDevice }) ?? interfaces.first {
+                if let interface = interfaces.first(where: { $0.identifier == physicalDevice }) ?? interfaces.first {
                     networkAttachment = VZBridgedNetworkDeviceAttachment(interface: interface)
                 }
             } else if device == QemuConstants.ATTACHMENT_VMNET {

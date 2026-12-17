@@ -1,6 +1,6 @@
 //
 //  VirtualMachineFactory.swift
-//  MacMulatorTests
+//  MacMulatorTestSupport
 //
 
 import Foundation

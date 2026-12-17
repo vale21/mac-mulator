@@ -249,7 +249,7 @@ class EditVMViewControllerVideo: NSViewController, NSComboBoxDataSource, NSCombo
     private func loadAdaptersList() {
         guard let virtualMachine else { return }
 
-        let adapters = QemuCapabilitiesReporter.getInstance(forQemuPath: QemuUtils.getQemuPath(for: virtualMachine))?.availableVideoDevices ?? QemuConstants.ALL_VIDEO_ADAPTERS
+        let adapters = QemuCapabilities.getInstance(forQemuPath: QemuUtils.getQemuPath(for: virtualMachine))?.availableVideoDevices ?? QemuConstants.ALL_VIDEO_ADAPTERS
         adaptersList = QemuUtils.removeDuplicateVideoAdapters(adapters)
         updateView()
     }
@@ -257,7 +257,7 @@ class EditVMViewControllerVideo: NSViewController, NSComboBoxDataSource, NSCombo
     private func loadDisplaysList() {
         guard let virtualMachine else { return }
 
-        var displays = QemuCapabilitiesReporter.getInstance(forQemuPath: QemuUtils.getQemuPath(for: virtualMachine))?.availableDisplays ?? QemuConstants.ALL_DISPLAYS
+        var displays = QemuCapabilities.getInstance(forQemuPath: QemuUtils.getQemuPath(for: virtualMachine))?.availableDisplays ?? QemuConstants.ALL_DISPLAYS
 
         displays.insert(QemuConstants.DISPLAY_DEFAULT, at: 0)
         displaysList = displays
@@ -266,7 +266,7 @@ class EditVMViewControllerVideo: NSViewController, NSComboBoxDataSource, NSCombo
 
     private func verifyOpenGLSupport() {
         if let virtualMachine {
-            let capabilities = QemuCapabilitiesReporter.getInstance(forQemuPath: QemuUtils.getQemuPath(for: virtualMachine))
+            let capabilities = QemuCapabilities.getInstance(forQemuPath: QemuUtils.getQemuPath(for: virtualMachine))
             let virGLSupported = capabilities?.virGLSupported ?? false
             let appleParavirtualizedGraphicsSupported = capabilities?.appleParavirtualizedGraphicsSupported ?? false
 
@@ -288,7 +288,7 @@ class EditVMViewControllerVideo: NSViewController, NSComboBoxDataSource, NSCombo
 
     private func verifySpiceSupport() {
         if let virtualMachine {
-            let spiceSupported = QemuCapabilitiesReporter.getInstance(forQemuPath: QemuUtils.getQemuPath(for: virtualMachine))?.spiceSupported ?? false
+            let spiceSupported = QemuCapabilities.getInstance(forQemuPath: QemuUtils.getQemuPath(for: virtualMachine))?.spiceSupported ?? false
 
             if spiceSupported {
                 print("Spice SUPPORTED")

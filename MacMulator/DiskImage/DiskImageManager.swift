@@ -45,7 +45,7 @@ extension DiskImageManager {
                 callback(-1, NSLocalizedString("DiskImageManager.convertLinkedFailed", comment: ""))
                 return
             }
-            DiskImageConverter().convert(newVirtualDrive, from: oldVirtualDrive.format, progress: progress, uponCompletion: { terminationCode, errorMessage in
+            DiskImageConversionHelper().convert(newVirtualDrive, from: oldVirtualDrive.format, progress: progress, uponCompletion: { terminationCode, errorMessage in
                 guard terminationCode == 0 else {
                     callback(terminationCode, errorMessage)
                     return

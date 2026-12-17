@@ -261,7 +261,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             Utils.showDirectorySelector(uponSelection: { panel in
                 if let vm = rootController?.currentVm {
                     do {
-                        try ImportExportHerlper.exportVmToParallels(vm: vm, destinationPath: panel.url!.path)
+                        try VMImportExportHelper.exportVmToParallels(vm: vm, destinationPath: panel.url!.path)
                         Utils.showAlert(window: NSApp.mainWindow, style: NSAlert.Style.informational, message: NSLocalizedString("AppDelegate.exportToParallelsComplete", comment: ""), virtualMachine: vm)
                     } catch {
                         Utils.showAlert(window: NSApp.mainWindow, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.exportFailed", comment: ""), error.localizedDescription), virtualMachine: vm)
@@ -273,9 +273,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     @IBAction func importVMFromParallelsMenuBarClicked(_: Any) {
         if #available(macOS 11.0, *) {
-            Utils.showFileSelector(fileTypes: [ImportExportHerlper.PARALLELS_EXTENSION], uponSelection: { panel in
+            Utils.showFileSelector(fileTypes: [VMImportExportHelper.PARALLELS_EXTENSION], uponSelection: { panel in
                 do {
-                    let vm = try ImportExportHerlper.importVmFromParallels(sourcePath: panel.url!.path)
+                    let vm = try VMImportExportHelper.importVmFromParallels(sourcePath: panel.url!.path)
                     rootController?.addVirtualMachine(vm)
                 } catch {
                     Utils.showAlert(window: NSApp.mainWindow, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.importFailed", comment: ""), error.localizedDescription), virtualMachine: nil)
@@ -370,7 +370,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     func application(_ sender: NSApplication, openFile filename: String) -> Bool {
         // Opened from the Finder or an open panel: keep the access to it across launches.
         SandboxBookmarks.remember(URL(fileURLWithPath: filename))
-        if performSanityCheck(filename) {
+        if Utils.isVMBundle(filename) {
             if initialized {
                 rootController?.addVirtualMachineFromFile(filename)
             } else {
@@ -433,10 +433,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             for path in vmPaths {
                 QemuRunner.terminateOrphanedProcesses(forVMAt: path)
             }
-            _ = QemuCapabilitiesReporter.getInstance(forQemuPath: qemuPath)
+            _ = QemuCapabilities.getInstance(forQemuPath: qemuPath)
             for path in vmPaths {
                 if FileManager.default.fileExists(atPath: path + "/" + MacMulatorConstants.INFO_PLIST), let vm = VirtualMachine.readFromPlist(path, MacMulatorConstants.INFO_PLIST) {
-                    _ = QemuCapabilitiesReporter.getInstance(forQemuPath: QemuUtils.getQemuPath(for: vm))
+                    _ = QemuCapabilities.getInstance(forQemuPath: QemuUtils.getQemuPath(for: vm))
                 }
             }
             DispatchQueue.main.async {
@@ -962,7 +962,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let filemanager = FileManager.default
         var toRemove: [Int] = []
         for savedVM in savedVMs! {
-            if filemanager.fileExists(atPath: savedVM), performSanityCheck(savedVM) {
+            if filemanager.fileExists(atPath: savedVM), Utils.isVMBundle(savedVM) {
                 rootController?.addVirtualMachineFromFile(savedVM)
             } else {
                 toRemove.append((savedVMs?.lastIndex(of: savedVM))!)
@@ -984,24 +984,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
             persistSavedVMs()
         }
-    }
-
-    private func performSanityCheck(_ filename: String) -> Bool {
-        if filename.hasSuffix("." + MacMulatorConstants.VM_EXTENSION) {
-            let fileManager = FileManager.default
-            do {
-                let fileNames: [String] = try fileManager.contentsOfDirectory(atPath: filename)
-                for file in fileNames {
-                    if file == MacMulatorConstants.INFO_PLIST {
-                        return true
-                    }
-                }
-            } catch {
-                print(String(format: NSLocalizedString("AppDelegate.errorReading", comment: ""), filename, error.localizedDescription))
-            }
-        }
-
-        return false
     }
 
     private func openWorkspace() -> Bool {

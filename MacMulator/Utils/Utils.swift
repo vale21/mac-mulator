@@ -72,7 +72,9 @@ class Utils {
 
     static func createDocumentPackage(_ path: String) throws {
         let fileManager = FileManager.default
-        try fileManager.createDirectory(atPath: path, withIntermediateDirectories: true, attributes: nil)
+        try fileManager.createDirectory(atPath: (path as NSString).deletingLastPathComponent, withIntermediateDirectories: true, attributes: nil)
+        // Fails if the package already exists, so a failed creation never cleans up an existing VM
+        try fileManager.createDirectory(atPath: path, withIntermediateDirectories: false, attributes: nil)
     }
 
     static func removeDocumentPackage(_ path: String) throws {
@@ -1506,7 +1508,7 @@ class Utils {
             return String(Int(secs)) + " " + NSLocalizedString("Utils.second", comment: "")
         } else if secs < 40 {
             return String(Int(secs)) + " " + NSLocalizedString("Utils.seconds", comment: "")
-        } else if secs > 40, secs < 60 {
+        } else if secs < 60 {
             return NSLocalizedString("Utils.lessThanAMinute", comment: "")
         } else if secs == 60 {
             let minutes = Int(secs / 60)
@@ -1531,19 +1533,13 @@ class Utils {
             return String(minutes) + " " + NSLocalizedString("Utils.minutes", comment: "")
         } else {
             let hours = Int(secs / 3600)
-            let minutes = Int(secs.truncatingRemainder(dividingBy: 3600))
+            let minutes = Int(secs.truncatingRemainder(dividingBy: 3600) / 60)
+            let hoursText = String(hours) + " " + (hours == 1 ? NSLocalizedString("Utils.hour", comment: "") : NSLocalizedString("Utils.hours", comment: ""))
 
-            if minutes > 0, hours > 1 {
-                return String(hours) + " " + NSLocalizedString("Utils.hours", comment: "") + ", " + String(minutes) + " " + NSLocalizedString("Utils.minutes", comment: "")
-            } else if minutes > 0, hours == 1 {
-                return String(hours) + " " + NSLocalizedString("Utils.hour", comment: "") + ", " + String(minutes) + " " + NSLocalizedString("Utils.minutes", comment: "")
-            } else if minutes == 1, hours == 1 {
-                return String(hours) + " " + NSLocalizedString("Utils.hour", comment: "") + ", " + String(minutes) + " " + NSLocalizedString("Utils.minute", comment: "")
-            } else if hours > 1 {
-                return String(hours) + " " + NSLocalizedString("Utils.hours", comment: "")
-            } else {
-                return String(hours) + " " + NSLocalizedString("Utils.hour", comment: "")
+            if minutes > 0 {
+                return hoursText + ", " + String(minutes) + " " + (minutes == 1 ? NSLocalizedString("Utils.minute", comment: "") : NSLocalizedString("Utils.minutes", comment: ""))
             }
+            return hoursText
         }
     }
 
@@ -1554,7 +1550,7 @@ class Utils {
         }
         return if vm.type == nil || vm.type == MacMulatorConstants.QEMU_VM {
             if vm.subtype == QemuConstants.SUB_WINDOWS_11 {
-                QemuUtils.isBinaryAvailable(vm.architecture, QemuUtils.getQemuPath(for: vm)) && QemuCapabilitiesReporter.getInstance(forQemuPath: QemuUtils.getQemuPath(for: vm))?.hasSwtpmBinary == true
+                QemuUtils.isBinaryAvailable(vm.architecture, QemuUtils.getQemuPath(for: vm)) && QemuCapabilities.getInstance(forQemuPath: QemuUtils.getQemuPath(for: vm))?.hasSwtpmBinary == true
             } else {
                 QemuUtils.isBinaryAvailable(vm.architecture, QemuUtils.getQemuPath(for: vm))
             }
@@ -1577,6 +1573,18 @@ class Utils {
             string
         } else {
             string.prefix(length) + "..."
+        }
+    }
+
+    static func isVMBundle(_ path: String) -> Bool {
+        guard path.hasSuffix("." + MacMulatorConstants.VM_EXTENSION) else {
+            return false
+        }
+        do {
+            return try FileManager.default.contentsOfDirectory(atPath: path).contains(MacMulatorConstants.INFO_PLIST)
+        } catch {
+            print(String(format: NSLocalizedString("AppDelegate.errorReading", comment: ""), path, error.localizedDescription))
+            return false
         }
     }
 
