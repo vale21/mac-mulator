@@ -53,6 +53,7 @@
 "CloudInitVolume.creationFailed" = "Impossible de créer le volume cloud-init de la VM : %@";
 "ConsoleViewController.loading" = "Chargement...";
 "ConsoleViewController.vmNotRunning" = "La machine virtuelle actuelle n’est pas en cours d’exécution";
+"ConsoleViewController.windowTitle" = "Sortie de la console";
 "ConvertVMViewController.convertingVM" = "Conversion de la machine virtuelle en cours. Veuillez patienter...";
 "ConvertVMViewController.linkedSnapshotsPreventFullClone" = "Impossible de convertir la machine virtuelle en clone complet tant que des instantanés contiennent des disques liés ou peuvent en dépendre. Supprimez d’abord les instantanés.";
 "CreateDiskFileViewController.creatingDisk" = "Création d’un nouveau disque...";
@@ -82,6 +83,7 @@
 "DriveInfoViewController.infoViewDefault" = "Exécution de la commande...";
 "DriveInfoViewController.infoViewLabelApple" = "Détails de l'image disque:";
 "DriveInfoViewController.infoViewLabelQemu" = "Sortie de la commande Qemu img info:";
+"DriveInfoViewController.windowTitle" = "Informations sur le disque virtuel";
 "EditVMViewController.advanced" = "Avancé";
 "EditVMViewController.cloudInit" = "Cloud-init";
 "EditVMViewController.general" = "Général";
@@ -150,7 +152,7 @@
 "EditVMViewControllerGeneral.vmTypeLabel" = "Type de VM";
 "EditVMViewControllerHardware.architectureLabel" = "Architecture";
 "EditVMViewControllerHardware.confirmDeleteDrive" = "Voulez-vous vraiment supprimer le disque virtuel \"%@\" ? Cette opération est irréversible.";
-"EditVMViewControllerHardware.cpusLabel" = "Processeurs (CPU)";
+"EditVMViewControllerHardware.cpusLabel" = "Cœurs CPU";
 "EditVMViewControllerHardware.createNewDiskButton" = "Créer un disque...";
 "EditVMViewControllerHardware.createNewDiskTooltip" = "Créer un nouveau disque vide pour cette VM.";
 "EditVMViewControllerHardware.drivesOneDriveTooltip" = "Cette VM est basée sur Apple Virtualization Framework, et ne peut utiliser qu'un seul disque. Supprimez le disque actuel pour en ajouter un autre.";

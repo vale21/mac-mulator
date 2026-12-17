@@ -23,6 +23,7 @@ class NewDiskViewController: NSViewController, NSTextFieldDelegate {
     @IBOutlet var useCow: NSButton!
     @IBOutlet var cowDescriptionLabel: NSTextField!
     @IBOutlet var okButton: NSButton!
+    @IBOutlet var cancelButton: NSButton!
 
     var originalVirtualDrive: VirtualDrive?
     var oldVirtualDrive: VirtualDrive?
@@ -88,7 +89,9 @@ class NewDiskViewController: NSViewController, NSTextFieldDelegate {
     }
 
     override func viewWillAppear() {
-        diskSizeTextField.stringValue = NSLocalizedString("NewDiskViewController.diskSizeTextField", comment: "")
+        diskSizeLabel.stringValue = NSLocalizedString("NewDiskViewController.diskSizeTextField", comment: "")
+        okButton.title = NSLocalizedString("Utils.ok", comment: "")
+        cancelButton.title = NSLocalizedString("Utils.calcel", comment: "")
         useCow.title = NSLocalizedString("NewDiskViewController.useCow", comment: "")
         cowDescriptionLabel.stringValue = NSLocalizedString("NewDiskViewController.cowDescriptionLabel", comment: "")
 

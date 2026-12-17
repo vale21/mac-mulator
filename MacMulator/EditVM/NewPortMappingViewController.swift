@@ -28,6 +28,8 @@ class NewPortMappingViewController: NSViewController, NSTextFieldDelegate {
     @IBOutlet var hostMacPortLabel: NSTextField!
     @IBOutlet var hostMacPortField: NSTextField!
     @IBOutlet var hostMacPortStepper: NSStepper!
+    @IBOutlet var okButton: NSButton!
+    @IBOutlet var cancelButton: NSButton!
 
     var parentController: PortMappingsEditor?
     var portMapping: PortMapping = .init(name: "", vmPort: Utils.random(digits: 4), hostPort: Utils.random(digits: 4))
@@ -90,6 +92,8 @@ class NewPortMappingViewController: NSViewController, NSTextFieldDelegate {
         nameLabel.stringValue = NSLocalizedString("NewPortMappingViewController.nameLabel", comment: "")
         virtualMachinePortLabel.stringValue = NSLocalizedString("NewPortMappingViewController.virtualMachinePortLabel", comment: "")
         hostMacPortLabel.stringValue = NSLocalizedString("NewPortMappingViewController.hostMacPortLabel", comment: "")
+        okButton.title = NSLocalizedString("Utils.ok", comment: "")
+        cancelButton.title = NSLocalizedString("Utils.calcel", comment: "")
 
         let portNumberFormatter = NumberFormatter()
         portNumberFormatter.hasThousandSeparators = false

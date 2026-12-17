@@ -53,6 +53,7 @@
 "CloudInitVolume.creationFailed" = "Das cloud-init-Volume der VM konnte nicht erstellt werden: %@";
 "ConsoleViewController.loading" = "Wird geladen...";
 "ConsoleViewController.vmNotRunning" = "Die aktuelle VM wird nicht ausgeführt";
+"ConsoleViewController.windowTitle" = "Konsolenausgabe";
 "ConvertVMViewController.convertingVM" = "VM wird konvertiert. Bitte warten...";
 "ConvertVMViewController.linkedSnapshotsPreventFullClone" = "Die VM kann nicht in einen vollständigen Klon umgewandelt werden, solange Snapshots verknüpfte Laufwerke enthalten oder davon abhängen könnten. Lösche zuerst die Snapshots.";
 "CreateDiskFileViewController.creatingDisk" = "Neue Festplatte wird erstellt...";
@@ -61,7 +62,7 @@
 "CreateVMFileViewController.creatingVM" = "Virtuelle Maschine wird erstellt...";
 "CreateVMFileViewController.downloading" = "macOS-Installer wird heruntergeladen (%d%%)...";
 "CreateVMFileViewController.estimateTimeRemaining" = "Geschätzte verbleibende Zeit: %@";
-"CreateVMFileViewController.preparingDownload" = "Vorbereitung zum Herunterladen des macOS-Installers...";
+"CreateVMFileViewController.preparingDownload" = "Download des macOS-Installers wird vorbereitet...";
 "CreateVMFileViewController.timeRemainingCalculating" = "Verbleibende Zeit: wird berechnet...";
 "CreateVMFileViewController.unableToCreate" = "Virtuelle Maschine %@ konnte nicht erstellt werden: %@";
 "DiskImageManager.conversionRequiresQemuImg" = "Zum Umwandeln eines %@-Images in %@ wird qemu-img benötigt, das nicht gefunden wurde.";
@@ -82,6 +83,7 @@
 "DriveInfoViewController.infoViewDefault" = "Befehl wird ausgeführt...";
 "DriveInfoViewController.infoViewLabelApple" = "Details des Disk-Images:";
 "DriveInfoViewController.infoViewLabelQemu" = "Ausgabe des Qemu-img-info-Befehls:";
+"DriveInfoViewController.windowTitle" = "Informationen zur virtuellen Festplatte";
 "EditVMViewController.advanced" = "Erweitert";
 "EditVMViewController.cloudInit" = "Cloud-init";
 "EditVMViewController.general" = "Allgemein";
@@ -133,7 +135,7 @@
 "EditVMViewControllerCloudInit.passwordLabel" = "Passwort";
 "EditVMViewControllerCloudInit.passwordMismatch" = "Die beiden Passwörter stimmen nicht überein.";
 "EditVMViewControllerCloudInit.passwordMissing" = "Bitte gib das Passwort ein und wiederhole es.";
-"EditVMViewControllerCloudInit.retypePasswordLabel" = "Passwort erneut eingeben";
+"EditVMViewControllerCloudInit.retypePasswordLabel" = "Passwort wiederholen";
 "EditVMViewControllerCloudInit.sshKeyInvalid" = "Der öffentliche SSH-Schlüssel in Zeile %d ist ungültig. Verwende einen Schlüssel pro Zeile im Format „Typ Base64-Schlüssel [Kommentar]“.";
 "EditVMViewControllerCloudInit.sshKeysLabel" = "SSH-Schlüssel";
 "EditVMViewControllerCloudInit.staticRadio" = "Statisch";
@@ -150,7 +152,7 @@
 "EditVMViewControllerGeneral.vmTypeLabel" = "VM-Typ";
 "EditVMViewControllerHardware.architectureLabel" = "Architektur";
 "EditVMViewControllerHardware.confirmDeleteDrive" = "Möchtest du das virtuelle Laufwerk „%@“ wirklich entfernen? Dieser Vorgang kann nicht rückgängig gemacht werden.";
-"EditVMViewControllerHardware.cpusLabel" = "CPUs";
+"EditVMViewControllerHardware.cpusLabel" = "CPU-Kerne";
 "EditVMViewControllerHardware.createNewDiskButton" = "Neues Laufwerk erstellen...";
 "EditVMViewControllerHardware.createNewDiskTooltip" = "Ein neues leeres Laufwerk für diese VM erstellen.";
 "EditVMViewControllerHardware.drivesOneDriveTooltip" = "Diese VM basiert auf dem Apple Virtualization Framework und kann nur ein Laufwerk verwenden. Lösche das aktuelle Laufwerk, um ein anderes hinzuzufügen.";
@@ -181,7 +183,7 @@
 "EditVMViewControllerHardware.importRawImageDetail" = "Ein qcow2-Laufwerk belegt nur den Platz, den die VM tatsächlich nutzt, und unterstützt Snapshots. Ein RAW-Laufwerk wird unverändert kopiert.";
 "EditVMViewControllerHardware.importUseRaw" = "RAW verwenden";
 "EditVMViewControllerHardware.memoryAboveSafeLimit" = "Dieser Mac hat %@ Arbeitsspeicher. Wenn die VM so viel erhält, bleibt macOS und den anderen Apps möglicherweise zu wenig, und alles wird langsamer.";
-"EditVMViewControllerHardware.memoryLabel" = "Arbeitsspeicher (MB)";
+"EditVMViewControllerHardware.memoryLabel" = "Speicher (MB)";
 "EditVMViewControllerHardware.openImageButton" = "Abbild öffnen...";
 "EditVMViewControllerHardware.openImageIPSWTooltip" = "Mit dieser VM ist bereits ein Installations-Image verbunden. Entferne es, um ein anderes Image zu verbinden.";
 "EditVMViewControllerHardware.openImageTooltip" = "Ein vorhandenes Image mit dieser VM verbinden, z. B. eine Installations-ISO. Das Image wird an seinem Ort verwendet, ohne es zu kopieren.";
@@ -324,7 +326,7 @@
 "NewDiskViewController.useCow" = "Copy On Write verwenden";
 "NewPortMappingViewController.createMapping" = "Neue Port-Zuordnung erstellen";
 "NewPortMappingViewController.editMapping" = "Port-Zuordnung %@ bearbeiten";
-"NewPortMappingViewController.hostMacPortLabel" = "Entsprechender Port auf dem Host-Mac:";
+"NewPortMappingViewController.hostMacPortLabel" = "Port auf dem Host-Mac:";
 "NewPortMappingViewController.hostPortInUse" = "Der Host-Port %d wird bereits von einer anderen App auf diesem Mac verwendet, daher funktioniert die Zuordnung nicht, solange er belegt ist. Trotzdem verwenden?";
 "NewPortMappingViewController.hostPortUsedBySameVM" = "Der Host-Port %1$d wird bereits von der Zuordnung „%2$@“ dieser VM verwendet. Trotzdem verwenden?";
 "NewPortMappingViewController.hostPortUsedByVM" = "Der Host-Port %1$d wird bereits von der Zuordnung „%2$@“ der VM %3$@ verwendet. VMs mit demselben Host-Port können nicht gleichzeitig laufen. Trotzdem verwenden?";
@@ -374,7 +376,7 @@
 "ProvisioningOptionsViewController.passwordLabel" = "Passwort";
 "ProvisioningOptionsViewController.passwordMismatch" = "Die beiden Passwörter stimmen nicht überein.";
 "ProvisioningOptionsViewController.passwordMissing" = "Bitte gib das Passwort ein und wiederhole es.";
-"ProvisioningOptionsViewController.retypePasswordLabel" = "Passwort erneut eingeben";
+"ProvisioningOptionsViewController.retypePasswordLabel" = "Passwort wiederholen";
 "ProvisioningOptionsViewController.settingsBox" = "Einstellungen";
 "ProvisioningOptionsViewController.skipButton" = "Vorerst überspringen";
 "ProvisioningOptionsViewController.userConfigurationBox" = "Benutzerkonfiguration";
@@ -554,7 +556,7 @@
 "VirtualizationFrameworkInstallVMViewController.installProgress" = "Installationsfortschritt: %f%%";
 "VirtualizationFrameworkInstallVMViewController.installProgressLong" = "macOS wird auf der virtuellen Maschine installiert (%d%%)...";
 "VirtualizationFrameworkInstallVMViewController.installSucceeded" = "Installation erfolgreich abgeschlossen.";
-"VirtualizationFrameworkInstallVMViewController.installing" = "macOS wird auf der virtuellen Maschine installiert. Der Vorgang startet in wenigen Sekunden...";
+"VirtualizationFrameworkInstallVMViewController.installing" = "macOS wird auf der virtuellen Maschine installiert. Der Vorgang beginnt in Kürze...";
 "VirtualizationFrameworkInstallVMViewController.starting" = "Installation wird gestartet.";
 "VirtualizationFrameworkInstallVMViewController.timeRemainingCalculating" = "Verbleibende Zeit: wird berechnet...";
 "VirtualizationFrameworkPauseResumeVMViewController.creatingSnapshot" = "VM-Snapshot wird erstellt...";

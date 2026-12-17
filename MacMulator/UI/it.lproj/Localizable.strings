@@ -53,6 +53,7 @@
 "CloudInitVolume.creationFailed" = "Non è stato possibile creare il volume cloud-init della VM: %@";
 "ConsoleViewController.loading" = "Caricamento...";
 "ConsoleViewController.vmNotRunning" = "la VM corrente non è in esecuzione";
+"ConsoleViewController.windowTitle" = "Output della console";
 "ConvertVMViewController.convertingVM" = "Conversione della VM in corso. Attendere...";
 "ConvertVMViewController.linkedSnapshotsPreventFullClone" = "Impossibile convertire la macchina virtuale in un clone completo finché gli snapshot contengono dischi collegati o potrebbero dipenderne. Elimina prima gli snapshot.";
 "CreateDiskFileViewController.creatingDisk" = "Creo il nuovo disco...";
@@ -82,6 +83,7 @@
 "DriveInfoViewController.infoViewDefault" = "Eseguo il comando...";
 "DriveInfoViewController.infoViewLabelApple" = "Dettagli dell'immagine disco:";
 "DriveInfoViewController.infoViewLabelQemu" = "Output del comando Qemu img info:";
+"DriveInfoViewController.windowTitle" = "Informazioni sul disco virtuale";
 "EditVMViewController.advanced" = "Avanzate";
 "EditVMViewController.cloudInit" = "Cloud-init";
 "EditVMViewController.general" = "Generali";
@@ -150,7 +152,7 @@
 "EditVMViewControllerGeneral.vmTypeLabel" = "Tipo VM";
 "EditVMViewControllerHardware.architectureLabel" = "Architettura";
 "EditVMViewControllerHardware.confirmDeleteDrive" = "Sei sicuro di voler rimuovere il drive virtuale \"%@\"? Questa operazione è irreversibile.";
-"EditVMViewControllerHardware.cpusLabel" = "CPUs:";
+"EditVMViewControllerHardware.cpusLabel" = "Core CPU";
 "EditVMViewControllerHardware.createNewDiskButton" = "Crea un nuovo disco...";
 "EditVMViewControllerHardware.createNewDiskTooltip" = "Crea un nuovo disco vuoto per questa VM.";
 "EditVMViewControllerHardware.drivesOneDriveTooltip" = "Questa VM è basata su Apple Virtualization Framework, e può usare un solo disco. Elimina il disco attuale per aggiungerne un altro.";
@@ -330,7 +332,7 @@
 "NewPortMappingViewController.hostPortUsedByVM" = "La porta host %1$d è già usata dalla mappatura \"%2$@\" della VM %3$@. VM con la stessa porta host non possono essere eseguite contemporaneamente. Vuoi usarla comunque?";
 "NewPortMappingViewController.invalidPort" = "%d non è un numero di porta valido. Usa un numero tra 1 e 65535.";
 "NewPortMappingViewController.nameLabel" = "Nome mappatura:";
-"NewPortMappingViewController.virtualMachinePortLabel" = "Porta sulla macchine virtuale:";
+"NewPortMappingViewController.virtualMachinePortLabel" = "Porta sulla macchina virtuale:";
 "NewVMController.createButton" = "Crea";
 "NewVMController.errorFeldsMissing" = "Non hai fornito un valore per Nome VM o Tipo VM. Questi campi sono nesessari per creare una Macchina Virtuale. Per favore fornisci un valore per entrambi e riprova.";
 "NewVMController.errorFileExisting" = "Un file chiamato %@ esiste già. Per favore, scegli un nome diverso per la macchina virtuale.";

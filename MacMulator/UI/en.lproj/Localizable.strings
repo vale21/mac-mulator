@@ -53,6 +53,7 @@
 "CloudInitVolume.creationFailed" = "The cloud-init volume of the VM could not be created: %@";
 "ConsoleViewController.loading" = "Loading...";
 "ConsoleViewController.vmNotRunning" = "Current VM is not running";
+"ConsoleViewController.windowTitle" = "Console output";
 "ConvertVMViewController.convertingVM" = "Converting VM. Please wait...";
 "ConvertVMViewController.linkedSnapshotsPreventFullClone" = "Cannot convert to a full clone while snapshots contain or may depend on linked disks. Delete the snapshots first.";
 "CreateDiskFileViewController.creatingDisk" = "Creating new disk...";
@@ -82,6 +83,7 @@
 "DriveInfoViewController.infoViewDefault" = "Executing command...";
 "DriveInfoViewController.infoViewLabelApple" = "Disk image details:";
 "DriveInfoViewController.infoViewLabelQemu" = "Output of Qemu img info command:";
+"DriveInfoViewController.windowTitle" = "Virtual Disk Info";
 "EditVMViewController.advanced" = "Advanced";
 "EditVMViewController.cloudInit" = "Cloud-init";
 "EditVMViewController.general" = "General";
@@ -150,7 +152,7 @@
 "EditVMViewControllerGeneral.vmTypeLabel" = "VM type";
 "EditVMViewControllerHardware.architectureLabel" = "Architecture";
 "EditVMViewControllerHardware.confirmDeleteDrive" = "Are you sure you want to remove Virtual Drive \"%@\"? This operation is not reversible.";
-"EditVMViewControllerHardware.cpusLabel" = "CPUs";
+"EditVMViewControllerHardware.cpusLabel" = "CPU Cores";
 "EditVMViewControllerHardware.createNewDiskButton" = "Create new drive...";
 "EditVMViewControllerHardware.createNewDiskTooltip" = "Create a new empty disk for this VM.";
 "EditVMViewControllerHardware.drivesOneDriveTooltip" = "This VM is based on Apple Virtualization Framework, and can use only one disk. Delete the current disk to add another one.";

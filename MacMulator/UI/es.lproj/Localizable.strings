@@ -53,6 +53,7 @@
 "CloudInitVolume.creationFailed" = "No se ha podido crear el volumen cloud-init de la VM: %@";
 "ConsoleViewController.loading" = "Cargando...";
 "ConsoleViewController.vmNotRunning" = "La VM actual no está en ejecución";
+"ConsoleViewController.windowTitle" = "Salida de la consola";
 "ConvertVMViewController.convertingVM" = "Convirtiendo la VM. Espera...";
 "ConvertVMViewController.linkedSnapshotsPreventFullClone" = "No se puede convertir en un clon completo mientras haya instantáneas que contengan discos enlazados o puedan depender de ellos. Elimina primero las instantáneas.";
 "CreateDiskFileViewController.creatingDisk" = "Creando el nuevo disco...";
@@ -82,6 +83,7 @@
 "DriveInfoViewController.infoViewDefault" = "Ejecutando el comando...";
 "DriveInfoViewController.infoViewLabelApple" = "Detalles de la imagen de disco:";
 "DriveInfoViewController.infoViewLabelQemu" = "Salida del comando qemu-img info:";
+"DriveInfoViewController.windowTitle" = "Información del disco virtual";
 "EditVMViewController.advanced" = "Avanzado";
 "EditVMViewController.cloudInit" = "Cloud-init";
 "EditVMViewController.general" = "General";
@@ -150,7 +152,7 @@
 "EditVMViewControllerGeneral.vmTypeLabel" = "Tipo de VM";
 "EditVMViewControllerHardware.architectureLabel" = "Arquitectura";
 "EditVMViewControllerHardware.confirmDeleteDrive" = "¿Seguro que quieres quitar la unidad virtual \"%@\"? Esta operación no se puede deshacer.";
-"EditVMViewControllerHardware.cpusLabel" = "CPUs";
+"EditVMViewControllerHardware.cpusLabel" = "Núcleos de CPU";
 "EditVMViewControllerHardware.createNewDiskButton" = "Crear nueva unidad...";
 "EditVMViewControllerHardware.createNewDiskTooltip" = "Crea un nuevo disco vacío para esta VM.";
 "EditVMViewControllerHardware.drivesOneDriveTooltip" = "Esta VM se basa en Apple Virtualization Framework y solo puede usar un disco. Elimina el disco actual para añadir otro.";
@@ -267,7 +269,7 @@
 "EditVMViewControllerVideo.spiceAvailabilityTooltipEnabled" = "Usar la pantalla Spice para mostrar la VM.";
 "EditVMViewControllerVideo.spiceDescriptionLabel" = "Usar la pantalla Spice";
 "EditVMViewControllerVideo.spiceDescriptionText" = "Con la pantalla Spice, la ventana de la VM la gestiona MacMulator en lugar de Qemu. Ofrece una mejor integración, resolución dinámica en la VM y portapapeles compartido (si la VM los admite). Se activa por omisión si el Qemu subyacente admite Spice. Puede que no sea compatible con la aceleración 3D.";
-"EditVMViewControllerVideo.videoAdapterLabel" = "Adaptador de vídeo que se conectará a la VM:";
+"EditVMViewControllerVideo.videoAdapterLabel" = "Adaptador de vídeo de la VM:";
 "EditVMViewControllerVideo.videoDescriptionText" = "La VM se crea con un adaptador de vídeo predeterminado, pero varios adaptadores pueden funcionar en tu VM, según el hardware emulado y el sistema operativo invitado. Aquí puedes cambiar el adaptador de vídeo que se usará:";
 "EditVMViewControllerVideo.windowsArmDescriptionText" = "Nota para los usuarios de Windows 11 ARM:\n\nLa máquina virtual se crea con \"Ram framebuffer standalone device\". Es necesario para instalar Windows 11 correctamente en la VM. Una vez instalado Windows, se puede seleccionar el adaptador \"VirtIO GPU PCI\". Este adaptador funciona mejor y permite seleccionar la resolución de pantalla si instalas el controlador adecuado. El controlador se encuentra en el DVD conectado a la VM al crearla.";
 "EditVmnetNetworkViewController.createNetwork" = "Crear nueva red";
@@ -324,7 +326,7 @@
 "NewDiskViewController.useCow" = "Usar Copy On Write";
 "NewPortMappingViewController.createMapping" = "Crear nueva asignación de puerto";
 "NewPortMappingViewController.editMapping" = "Editar la asignación de puerto %@";
-"NewPortMappingViewController.hostMacPortLabel" = "Puerto correspondiente en el Mac anfitrión:";
+"NewPortMappingViewController.hostMacPortLabel" = "Puerto en el Mac anfitrión:";
 "NewPortMappingViewController.hostPortInUse" = "El puerto %d del anfitrión ya lo está usando otra aplicación en este Mac, así que la asignación no funcionará mientras lo use. ¿Quieres usarlo igualmente?";
 "NewPortMappingViewController.hostPortUsedBySameVM" = "El puerto %1$d del anfitrión ya lo usa la asignación \"%2$@\" de esta VM. ¿Quieres usarlo igualmente?";
 "NewPortMappingViewController.hostPortUsedByVM" = "El puerto %1$d del anfitrión ya lo usa la asignación \"%2$@\" de la VM %3$@. Las VMs con el mismo puerto del anfitrión no pueden ejecutarse a la vez. ¿Quieres usarlo igualmente?";
