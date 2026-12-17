@@ -117,27 +117,28 @@ class FeatureSupportTest: XCTestCase {
         XCTAssertFalse(Utils.isPauseSupported(qemu))
         XCTAssertFalse(Utils.isPauseSupported(apple))
         apple.pauseSupported = true
-        XCTAssertTrue(Utils.isPauseSupported(apple))
+        XCTAssertEqual(hostSupportsPause, Utils.isPauseSupported(apple))
         XCTAssertEqual(Utils.isPauseSupported(apple), Utils.areLiveSnapshotsSupported(apple))
 
-        XCTAssertTrue(Utils.isAsifSupported(apple))
+        XCTAssertEqual(hostSupportsAsif, Utils.isAsifSupported(apple))
         XCTAssertFalse(Utils.isAsifSupported(qemu))
         XCTAssertTrue(Utils.isTemplateConversionSupported(qemu))
-        XCTAssertTrue(Utils.isTemplateConversionSupported(apple))
+        XCTAssertEqual(hostSupportsAppleVMTemplates, Utils.isTemplateConversionSupported(apple))
         XCTAssertTrue(Utils.isFullCloneConversionSupported(qemu))
         XCTAssertFalse(Utils.isRosettaSupported(qemu))
         XCTAssertFalse(Utils.isRosettaSupported(apple))
     }
 
     func testProvisioningNeedsAGoldenGateAppleVM() {
-        XCTAssertTrue(Utils.isVMProvisioningSupported(appleVM(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_GOLDEN_GATE)))
+        XCTAssertEqual(hostSupportsProvisioning, Utils.isVMProvisioningSupported(appleVM(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_GOLDEN_GATE)))
         XCTAssertFalse(Utils.isVMProvisioningSupported(appleVM(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_TAHOE)))
         XCTAssertFalse(Utils.isVMProvisioningSupported(qemuVM(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_GOLDEN_GATE, architecture: QemuConstants.ARCH_ARM64)))
     }
 
     func testDirectlyImportableDiskFormats() {
         XCTAssertEqual([QemuConstants.FORMAT_RAW, QemuConstants.FORMAT_QCOW2], Utils.getDirectlyImportableDiskFormats(qemuVM(architecture: QemuConstants.ARCH_X64)))
-        XCTAssertEqual([QemuConstants.FORMAT_RAW, QemuConstants.FORMAT_ASIF], Utils.getDirectlyImportableDiskFormats(appleVM(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN)))
+        let appleFormats = hostSupportsAsif ? [QemuConstants.FORMAT_RAW, QemuConstants.FORMAT_ASIF] : [QemuConstants.FORMAT_RAW]
+        XCTAssertEqual(appleFormats, Utils.getDirectlyImportableDiskFormats(appleVM(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN)))
     }
 
     func testDiskImageImport() throws {
@@ -149,7 +150,7 @@ class FeatureSupportTest: XCTestCase {
         vm.qemuPath = root.path
 
         XCTAssertTrue(Utils.isDiskImageImportSupported(details(QemuConstants.FORMAT_RAW), vm))
-        XCTAssertTrue(Utils.isDiskImageImportSupported(details(QemuConstants.FORMAT_ASIF), vm))
+        XCTAssertEqual(hostSupportsAsif, Utils.isDiskImageImportSupported(details(QemuConstants.FORMAT_ASIF), vm))
         // Without qemu-img, nothing else can be converted
         XCTAssertFalse(Utils.isDiskImageImportSupported(details(QemuConstants.FORMAT_VHDX), vm))
         XCTAssertFalse(Utils.isDiskImageImportSupported(details(QemuConstants.FORMAT_RAW, backingFile: true), vm))
@@ -258,6 +259,26 @@ class FeatureSupportTest: XCTestCase {
             XCTAssertEqual(QemuConstants.MACHINE_TYPE_Q35, Utils.getPreferredMachineType())
             XCTAssertEqual(QemuConstants.NETWORK_E1000, Utils.getPreferredNetworkCard())
         #endif
+    }
+
+    private var hostSupportsPause: Bool {
+        guard #available(macOS 14.0, *) else { return false }
+        return true
+    }
+
+    private var hostSupportsAsif: Bool {
+        guard #available(macOS 26.0, *) else { return false }
+        return true
+    }
+
+    private var hostSupportsAppleVMTemplates: Bool {
+        guard #available(macOS 27.0, *) else { return false }
+        return true
+    }
+
+    private var hostSupportsProvisioning: Bool {
+        guard #available(macOS 27.0, *) else { return false }
+        return true
     }
 
     private func details(_ format: String, backingFile: Bool = false) -> DiskImageDetails {
