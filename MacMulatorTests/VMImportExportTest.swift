@@ -91,6 +91,21 @@ final class VMImportExportTest: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("Imported/Broken." + MacMulatorConstants.VM_EXTENSION).path))
     }
 
+    func testDuplicateParallelsImportKeepsTheExistingVM() throws {
+        let source = try makeParallelsVM("Work Mac")
+        let existing = try importVM(source)
+        let disk = existing.path + "/" + QemuConstants.MEDIATYPE_DISK + "-0." + MacMulatorConstants.DISK_EXTENSION
+        try Data("guest data".utf8).write(to: URL(fileURLWithPath: disk))
+
+        XCTAssertThrowsError(try importVM(source))
+
+        XCTAssertEqual(Data("guest data".utf8), FileManager.default.contents(atPath: disk))
+        for (_, macMulatorName) in fileNames {
+            XCTAssertTrue(FileManager.default.fileExists(atPath: existing.path + "/" + macMulatorName), macMulatorName)
+        }
+        XCTAssertTrue(Utils.isVMBundle(existing.path))
+    }
+
     func testExportThenImportKeepsTheVM() throws {
         let imported = try importVM(makeParallelsVM("Round Trip"))
         let exportFolder = root.appendingPathComponent("Exported")

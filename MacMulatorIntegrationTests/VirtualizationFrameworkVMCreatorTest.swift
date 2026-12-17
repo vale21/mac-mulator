@@ -92,6 +92,25 @@ final class VirtualizationFrameworkVMCreatorTest: XCTestCase {
         #endif
     }
 
+    func testExistingVMIsKeptWhenCreationFails() throws {
+        #if arch(arm64)
+            let ipsw = root.appendingPathComponent("UniversalMac_Restore.ipsw")
+            try Data("not a restore image".utf8).write(to: ipsw)
+            let vm = makeVM(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_SONOMA)
+            try FileManager.default.createDirectory(atPath: vm.path, withIntermediateDirectories: true)
+            let plist = vm.path + "/" + MacMulatorConstants.INFO_PLIST
+            try Data("existing VM".utf8).write(to: URL(fileURLWithPath: plist))
+
+            let creator = try create(vm, installMedia: ipsw.path)
+
+            XCTAssertNotNil(creator.getError())
+            XCTAssertEqual(Data("existing VM".utf8), FileManager.default.contents(atPath: plist))
+            XCTAssertEqual([MacMulatorConstants.INFO_PLIST], try FileManager.default.contentsOfDirectory(atPath: vm.path))
+        #else
+            throw XCTSkip("macOS guests need Apple silicon")
+        #endif
+    }
+
     func testProgress() {
         let creator = VirtualizationFrameworkVMCreator()
 

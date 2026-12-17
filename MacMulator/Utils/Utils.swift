@@ -72,7 +72,9 @@ class Utils {
 
     static func createDocumentPackage(_ path: String) throws {
         let fileManager = FileManager.default
-        try fileManager.createDirectory(atPath: path, withIntermediateDirectories: true, attributes: nil)
+        try fileManager.createDirectory(atPath: (path as NSString).deletingLastPathComponent, withIntermediateDirectories: true, attributes: nil)
+        // Fails if the package already exists, so a failed creation never cleans up an existing VM
+        try fileManager.createDirectory(atPath: path, withIntermediateDirectories: false, attributes: nil)
     }
 
     static func removeDocumentPackage(_ path: String) throws {

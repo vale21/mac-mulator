@@ -105,6 +105,21 @@ final class QemuVMCreatorTest: XCTestCase {
         XCTAssertEqual("vhdxfile", try String(contentsOfFile: disk.path, encoding: .utf8))
     }
 
+    func testCreatorDoesNotWriteIntoAnExistingVM() throws {
+        let vm = makeVM(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_X64)
+        try FileManager.default.createDirectory(atPath: vm.path, withIntermediateDirectories: true)
+        let plist = vm.path + "/" + MacMulatorConstants.INFO_PLIST
+        try Data("existing VM".utf8).write(to: URL(fileURLWithPath: plist))
+        let creator = QemuVMCreator()
+
+        XCTAssertThrowsError(try creator.createVM(vm: vm, installMedia: "/ISOs/debian.iso"))
+
+        XCTAssertTrue(creator.isComplete())
+        XCTAssertEqual(Data("existing VM".utf8), FileManager.default.contents(atPath: plist))
+        XCTAssertEqual([MacMulatorConstants.INFO_PLIST], try FileManager.default.contentsOfDirectory(atPath: vm.path))
+        XCTAssertTrue(qemu.invocations.isEmpty)
+    }
+
     func testCreatorReportsProgress() {
         let creator = QemuVMCreator()
 
