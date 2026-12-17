@@ -24,7 +24,7 @@
                                             </connections>
                                         </menuItem>
                                         <menuItem isSeparatorItem="YES" id="VOq-y0-SEH"/>
-                                        <menuItem title="Preferenze..." keyEquivalent="," id="BOF-NM-1cW">
+                                        <menuItem title="Preferenze…" keyEquivalent="," id="BOF-NM-1cW">
                                             <connections>
                                                 <action selector="preferencesMenuBarClicked:" target="Voe-Tx-rLC" id="qPp-UL-ZcE"/>
                                             </connections>
@@ -107,7 +107,7 @@
                                                 <action selector="undo:" target="Ady-hI-5gd" id="Efp-Ib-Jo8"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Ripristina" keyEquivalent="Z" id="cqK-H6-x5S">
+                                        <menuItem title="Ripeti" keyEquivalent="Z" id="cqK-H6-x5S">
                                             <connections>
                                                 <action selector="redo:" target="Ady-hI-5gd" id="ljp-lk-McW"/>
                                             </connections>
@@ -128,7 +128,7 @@
                                                 <action selector="paste:" target="Ady-hI-5gd" id="YrN-HV-Pzh"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Incolla e agedua lo stile" keyEquivalent="V" id="LIg-Z1-EYg">
+                                        <menuItem title="Incolla e adegua lo stile" keyEquivalent="V" id="LIg-Z1-EYg">
                                             <modifierMask key="keyEquivalentModifierMask" option="YES" command="YES"/>
                                             <connections>
                                                 <action selector="pasteAsPlainText:" target="Ady-hI-5gd" id="tHb-1d-vKi"/>
@@ -357,7 +357,7 @@
                                 <modifierMask key="keyEquivalentModifierMask"/>
                                 <menu key="submenu" title="Vista" id="HyV-fh-RgO">
                                     <items>
-                                        <menuItem title="Mostra la barra laterale" keyEquivalent="s" id="kIP-vf-haE">
+                                        <menuItem title="Mostra barra laterale" keyEquivalent="s" id="kIP-vf-haE">
                                             <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
                                             <connections>
                                                 <action selector="toggleSidebar:" target="Ady-hI-5gd" id="iwa-gc-5KM"/>

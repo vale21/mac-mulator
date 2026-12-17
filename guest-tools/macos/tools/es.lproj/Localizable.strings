@@ -1,0 +1,12 @@
+"version" = "Versión %@";
+"menuBar" = "Barra de menús";
+"battery.title" = "Batería";
+"battery.detail" = "La batería del Mac que ejecuta esta VM.";
+"sensors.title" = "Sensores";
+"sensors.detail" = "Las temperaturas y los ventiladores del Mac que ejecuta esta VM.";
+"shownByMacOS" = "No es necesario en esta VM: macOS muestra la batería y los sensores del propio Mac.";
+"notInThisEdition" = "No disponible con esta edición de MacMulator.";
+"systemSettings" = "Un elemento ocultado en Ajustes del Sistema > Barra de menús se puede volver a mostrar desde allí.";
+"quit" = "Salir de MacMulator Tools";
+"window" = "Ventana";
+"close" = "Cerrar";

@@ -809,6 +809,7 @@ class VirtualMachineViewController: NSViewController {
         vmProcessorsDesc.stringValue = NSLocalizedString("VirtualMachineViewController.vmProcessors", comment: "")
         vmHardDriveDesc.stringValue = NSLocalizedString("VirtualMachineViewController.vmEngine", comment: "")
         editVMButton.title = NSLocalizedString("VirtualMachineViewController.editVMButton", comment: "")
+        bottomConfigureVMButton.title = NSLocalizedString("VirtualMachineViewController.editVMButton", comment: "")
     }
 
     private func startVM_internal(_ runner: any VirtualMachineRunner, _ inRecovery: Bool, _ vm: VirtualMachine) {

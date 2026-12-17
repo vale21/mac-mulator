@@ -376,6 +376,8 @@
 		3B82AFCC30D2D3AF0023314F /* DriveEditHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriveEditHelper.swift; sourceTree = "<group>"; };
 		3B82AFD330D2FF820023314F /* MacMulatorAppStoreTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MacMulatorAppStoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B82B0C830D3075D0023314F /* MacMulatorIntegrationTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MacMulatorIntegrationTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		3B82B18330D42B710023314F /* es */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = es; path = es.lproj/Main.storyboard; sourceTree = "<group>"; };
+		3B82B18430D42B710023314F /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/Localizable.strings; sourceTree = "<group>"; };
 		3B89B6ED2CDFD5A700B67EFA /* SECURE_EFI_ARM.fd */ = {isa = PBXFileReference; lastKnownFileType = file; path = SECURE_EFI_ARM.fd; sourceTree = "<group>"; };
 		3B9796343078F85C00577824 /* QemuHelper.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = QemuHelper.entitlements; sourceTree = "<group>"; };
 		3B9B19E525C2C0B400AF3438 /* VirtualMachineTableCellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VirtualMachineTableCellView.swift; sourceTree = "<group>"; };
@@ -973,6 +975,7 @@
 				Base,
 				fr,
 				de,
+				es,
 			);
 			mainGroup = 3B391EE025C075F50030E914;
 			packageReferences = (
@@ -1430,6 +1433,7 @@
 				3BBA2BBD2DA329FE00EBE373 /* it */,
 				3BE706162DFD6B7F00AC2203 /* fr */,
 				3B6A6E442E7C15B000548768 /* de */,
+				3B82B18430D42B710023314F /* es */,
 			);
 			name = Localizable.strings;
 			sourceTree = "<group>";
@@ -1449,6 +1453,7 @@
 				3B39124E2DA9C64500BF8794 /* it */,
 				3BE706152DFD6B7F00AC2203 /* fr */,
 				3B6A6E432E7C15B000548768 /* de */,
+				3B82B18330D42B710023314F /* es */,
 			);
 			name = Main.storyboard;
 			sourceTree = "<group>";
