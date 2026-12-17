@@ -19,6 +19,7 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
     private var liveAttachedImagePaths = Set<String>()
     private var vmnetNetworkAcquired = false
     private var hostSensorsPublisher: HostSensorsPublisher?
+    private weak var usbForwarder: AnyObject?
 
     private var spiceServerEnabled: Bool {
         QemuUtils.isSpiceSupported(managedVm)
@@ -26,6 +27,10 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
 
     private var nativeDisplayDisabled: Bool {
         spiceServerEnabled || Utils.isHeadless(managedVm)
+    }
+
+    func setUsbForwarder(_ forwarder: AnyObject?) {
+        usbForwarder = forwarder
     }
 
     func getManagedVM() -> VirtualMachine {
@@ -97,6 +102,9 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
             }
             if Utils.sharedFoldersBackend(managedVm) == .virtFS {
                 builder = builder.withVirtFSShares(QemuUtils.virtFSShares(for: managedVm))
+            }
+            if Utils.isUsbPassthroughSupported(managedVm) {
+                builder = builder.withUsbRedirection(channels: QemuConstants.USB_REDIR_CHANNELS)
             }
             return builder.build()
         }
@@ -767,5 +775,32 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
             installDMGFile = "/Contents/SharedSupport/SharedSupport.dmg"
         }
         return path + installDMGFile
+    }
+}
+
+@available(macOS 27.0, *)
+extension QemuRunner: UsbPassthroughAttaching {
+    private var forwarder: UsbPassthroughAttaching? {
+        usbForwarder as? UsbPassthroughAttaching
+    }
+
+    func isPassthroughAttached(registryID: UInt64) -> Bool {
+        forwarder?.isPassthroughAttached(registryID: registryID) ?? false
+    }
+
+    func attachPassthroughDevice(registryID: UInt64, silent: Bool) {
+        forwarder?.attachPassthroughDevice(registryID: registryID, silent: silent)
+    }
+
+    func detachPassthroughDevice(registryID: UInt64) {
+        forwarder?.detachPassthroughDevice(registryID: registryID)
+    }
+
+    func restoreSavedPassthroughDevices() {
+        forwarder?.restoreSavedPassthroughDevices()
+    }
+
+    func passthroughAccessoryRemoved(registryID: UInt64) {
+        forwarder?.passthroughAccessoryRemoved(registryID: registryID)
     }
 }

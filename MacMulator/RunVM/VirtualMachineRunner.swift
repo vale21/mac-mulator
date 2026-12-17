@@ -64,6 +64,19 @@ protocol LiveUSBImageAttaching: AnyObject {
     func detachUSBImageFromVM(virtualDrive: VirtualDrive, uponCompletion: @escaping (Error?) -> Void)
 }
 
+@available(macOS 27.0, *)
+protocol UsbPassthroughAttaching: AnyObject {
+    func isPassthroughAttached(registryID: UInt64) -> Bool
+
+    func attachPassthroughDevice(registryID: UInt64, silent: Bool)
+
+    func detachPassthroughDevice(registryID: UInt64)
+
+    func restoreSavedPassthroughDevices()
+
+    func passthroughAccessoryRemoved(registryID: UInt64)
+}
+
 extension VirtualMachineRunner {
     func createVMSnapshot() throws {
         try createVMSnapshot(nil)

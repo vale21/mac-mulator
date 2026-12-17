@@ -27,6 +27,26 @@ class FeatureSupportTest: XCTestCase {
         XCTAssertFalse(Utils.isVirtFSSupported(custom))
     }
 
+    func testUsbPassthroughNeedsAPCIBusAndNoCustomCommand() {
+        XCTAssertFalse(Utils.isUsbPassthroughSupported(qemuVM(architecture: QemuConstants.ARCH_ARM)))
+        XCTAssertFalse(Utils.isUsbPassthroughSupported(qemuVM(architecture: QemuConstants.ARCH_68K)))
+        XCTAssertFalse(Utils.isUsbPassthroughSupported(qemuVM(architecture: QemuConstants.ARCH_PPC)))
+
+        let custom = qemuVM(architecture: QemuConstants.ARCH_ARM64)
+        custom.qemuCommand = "qemu-system-aarch64 -M virt"
+        XCTAssertFalse(Utils.isUsbPassthroughSupported(custom))
+    }
+
+    func testUsbPassthroughOfAppleVMsNeedsMacOS27() {
+        var expected = false
+        #if arch(arm64)
+            if #available(macOS 27.0, *) {
+                expected = true
+            }
+        #endif
+        XCTAssertEqual(expected, Utils.isUsbPassthroughSupported(appleVM(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN)))
+    }
+
     func testVirtioFSOfAppleVMs() {
         XCTAssertTrue(Utils.isVirtioFSSupported(appleVM(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN)))
         XCTAssertTrue(Utils.isVirtioFSSupported(appleVM(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_VENTURA)))

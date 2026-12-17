@@ -456,6 +456,36 @@ class QemuCommandBuilderTest: XCTestCase {
         XCTAssertEqual([QemuConstants.TPM_TIS + ",tpmdev=tpm0"], try values(of: "-device", in: arguments(of: builder)))
     }
 
+    func testUsbRedirectionAddsControllerAndChannelsLast() throws {
+        let builder = QemuCommandBuilder(qemuPath: qemuPath, architecture: QemuConstants.ARCH_X64)
+            .withEnableSpice(true, basePath: "/VMs/Linux.qvm")
+            .withUsbRedirection(channels: 2)
+            .withVirtFSShares([QemuVirtFSShare(path: "/Users/me/Docs", tag: "mm.Docs", readOnly: false, pciSlot: 0x10)])
+            .withTpm("/VMs/Linux.qvm", nil)
+
+        let arguments = try arguments(of: builder)
+
+        XCTAssertEqual([
+            "qemu-xhci,id=usbredir-bus",
+            "usb-redir,chardev=usbredirchardev0,id=usbredirdev0,bus=usbredir-bus.0",
+            "usb-redir,chardev=usbredirchardev1,id=usbredirdev1,bus=usbredir-bus.0",
+        ], Array(values(of: "-device", in: arguments).suffix(3)))
+        XCTAssertEqual([
+            "spicevmc,name=usbredir,id=usbredirchardev0",
+            "spicevmc,name=usbredir,id=usbredirchardev1",
+        ], Array(values(of: "-chardev", in: arguments).suffix(2)))
+    }
+
+    func testUsbRedirectionNeedsSpice() throws {
+        let builder = QemuCommandBuilder(qemuPath: qemuPath, architecture: QemuConstants.ARCH_X64)
+            .withEnableSpice(false, basePath: "/VMs/Linux.qvm")
+            .withUsbRedirection(channels: QemuConstants.USB_REDIR_CHANNELS)
+
+        let arguments = try arguments(of: builder)
+
+        XCTAssertFalse(arguments.contains { $0.contains(QemuConstants.USB_REDIR) })
+    }
+
     func testPathsWithShellCharactersStayInOneArgument() throws {
         let builder = QemuCommandBuilder(qemuPath: qemuPath, architecture: QemuConstants.ARCH_X64)
             .withEfi(file: unsafePath + "/efi.fd")

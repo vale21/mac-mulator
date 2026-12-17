@@ -15,6 +15,7 @@ class QemuCapabilities {
     let appleParavirtualizedGraphicsSupported: Bool
 
     let vmnetSupported: Bool
+    let usbRedirectionSupported: Bool
 
     let hasX86Binary: Bool
     let hasx86_64Binary: Bool
@@ -37,12 +38,13 @@ class QemuCapabilities {
     private static var cachedCommands: [String: [String]] = [:]
     private static var availableBinaries: [String: [String: Bool]] = [:]
 
-    init(qemuVersion: String, spiceSupported: Bool, virGLSupported: Bool, appleParavirtualizedGraphicsSupported: Bool, vmnetSupported: Bool, hasX86Binary: Bool, hasx86_64Binary: Bool, hasArmBinary: Bool, hasAarch64Binary: Bool, hasRiscvBinary: Bool, hasRiscv64Binary: Bool, hasPowerPCBinary: Bool, hasPowerPC64Binary: Bool, hasM68kBinary: Bool, hasQemuImgBinary: Bool, hasSwtpmBinary: Bool, availableDisplays: [String], availableVideoDevices: [String], availableNetworkDevices: [String]) {
+    init(qemuVersion: String, spiceSupported: Bool, virGLSupported: Bool, appleParavirtualizedGraphicsSupported: Bool, vmnetSupported: Bool, usbRedirectionSupported: Bool, hasX86Binary: Bool, hasx86_64Binary: Bool, hasArmBinary: Bool, hasAarch64Binary: Bool, hasRiscvBinary: Bool, hasRiscv64Binary: Bool, hasPowerPCBinary: Bool, hasPowerPC64Binary: Bool, hasM68kBinary: Bool, hasQemuImgBinary: Bool, hasSwtpmBinary: Bool, availableDisplays: [String], availableVideoDevices: [String], availableNetworkDevices: [String]) {
         self.qemuVersion = qemuVersion
         self.spiceSupported = spiceSupported
         self.virGLSupported = virGLSupported
         self.appleParavirtualizedGraphicsSupported = appleParavirtualizedGraphicsSupported
         self.vmnetSupported = vmnetSupported
+        self.usbRedirectionSupported = usbRedirectionSupported
         self.hasX86Binary = hasX86Binary
         self.hasx86_64Binary = hasx86_64Binary
         self.hasArmBinary = hasArmBinary
@@ -136,6 +138,9 @@ class QemuCapabilities {
             let vmnetSupported = bundled || verifyVmnetSupport(forQemuPath: qemuPath)
             print("vmnet Supported: \(vmnetSupported)")
 
+            let usbRedirectionSupported = bundled || verifyUsbRedirectionSupport(forQemuPath: qemuPath)
+            print("USB redirection Supported: \(usbRedirectionSupported)")
+
             let availableDisplays = getDisplays(forQemuPath: qemuPath)
             print("Found displays: \(availableDisplays)")
 
@@ -145,7 +150,7 @@ class QemuCapabilities {
             let availableNetworkDevices = getNetworkDevices(forQemuPath: qemuPath)
             print("Found network devices: \(availableNetworkDevices)")
 
-            INSTANCES[qemuPath] = QemuCapabilities(qemuVersion: qemuVersion, spiceSupported: spiceSupported, virGLSupported: virGLSupported, appleParavirtualizedGraphicsSupported: appleParavirtualizedGraphicsSupported, vmnetSupported: vmnetSupported, hasX86Binary: hasX86Binary, hasx86_64Binary: hasx86_64Binary, hasArmBinary: hasArmBinary, hasAarch64Binary: hasAarch64Binary, hasRiscvBinary: hasRiscvBinary, hasRiscv64Binary: hasRiscv64Binary, hasPowerPCBinary: hasPowerPCBinary, hasPowerPC64Binary: hasPowerPC64Binary, hasM68kBinary: hasM68kBinary, hasQemuImgBinary: hasQemuImgBinary, hasSwtpmBinary: hasSwtpmBinary, availableDisplays: availableDisplays, availableVideoDevices: availableVideoDevices, availableNetworkDevices: availableNetworkDevices)
+            INSTANCES[qemuPath] = QemuCapabilities(qemuVersion: qemuVersion, spiceSupported: spiceSupported, virGLSupported: virGLSupported, appleParavirtualizedGraphicsSupported: appleParavirtualizedGraphicsSupported, vmnetSupported: vmnetSupported, usbRedirectionSupported: usbRedirectionSupported, hasX86Binary: hasX86Binary, hasx86_64Binary: hasx86_64Binary, hasArmBinary: hasArmBinary, hasAarch64Binary: hasAarch64Binary, hasRiscvBinary: hasRiscvBinary, hasRiscv64Binary: hasRiscv64Binary, hasPowerPCBinary: hasPowerPCBinary, hasPowerPC64Binary: hasPowerPC64Binary, hasM68kBinary: hasM68kBinary, hasQemuImgBinary: hasQemuImgBinary, hasSwtpmBinary: hasSwtpmBinary, availableDisplays: availableDisplays, availableVideoDevices: availableVideoDevices, availableNetworkDevices: availableNetworkDevices)
 
             let endTimestamp = Date()
             print("Time elapsed: \(endTimestamp.timeIntervalSince(startTimestamp) * 1000) milliseconds")
@@ -213,6 +218,17 @@ class QemuCapabilities {
 
         let qemuExecutable = getQemuExecutable(forQemuPath: qemuPath)
         let command = qemuExecutable + " -help"
+
+        return verifyFeatureSupport(forQemuPath: qemuPath, condition: condition, command: command)
+    }
+
+    private static func verifyUsbRedirectionSupport(forQemuPath qemuPath: String) -> Bool {
+        let condition: (String) -> Bool = { devices in
+            devices.contains("\"" + QemuConstants.USB_REDIR + "\"")
+        }
+
+        let qemuExecutable = getQemuExecutable(forQemuPath: qemuPath)
+        let command = qemuExecutable + " -device help"
 
         return verifyFeatureSupport(forQemuPath: qemuPath, condition: condition, command: command)
     }

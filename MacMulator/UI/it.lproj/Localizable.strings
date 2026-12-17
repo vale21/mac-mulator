@@ -404,6 +404,8 @@
 "QemuSpiceViewerViewController.mouseCaptured" = "%@ (premi ⌃⌥ per rilasciare il mouse)";
 "QemuSpiceViewerViewController.noMetal" = "Metal non è disponibile su questo Mac";
 "QemuSpiceViewerViewController.spiceStartFailed" = "Impossibile avviare il client SPICE";
+"SpiceUsbForwarder.deviceNotFound" = "%@ è assegnato a MacMulator, ma non si trova sul bus USB. Scollegalo e ricollegalo.";
+"SpiceUsbForwarder.cannotRedirect" = "Impossibile collegare %@ alla macchina virtuale: %@";
 "RootViewController.fullCloneOf" = "Clone completo di %@";
 "RootViewController.linkedCloneOf" = "Clone collegato di %@";
 "RootViewController.convertToTemplate" = "Stai convertendo questa VM in un template.\nUn template è una VM di base in sola lettura, che puoi usare per creare rapidamente nuove VM.\n\nL'operazione è irreversibile: il template non potrà più essere avviato. Per usarlo, creane un clone:\n- Clone completo: una copia completa e indipendente della VM.\n- Clone collegato: una VM leggera che salva solo le proprie modifiche sopra il disco del template.";

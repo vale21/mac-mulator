@@ -860,6 +860,9 @@ extension VirtualizationFrameworkVirtualMachineRunner: LiveUSBImageAttaching {}
 
 extension VirtualizationFrameworkVirtualMachineRunner: MacMulatorToolsVersionReporting {}
 
+@available(macOS 27.0, *)
+extension VirtualizationFrameworkVirtualMachineRunner: UsbPassthroughAttaching {}
+
 #if arch(arm64)
     @available(macOS 27.0, *)
     extension VirtualizationFrameworkVirtualMachineRunner: VZUSBController.Delegate {

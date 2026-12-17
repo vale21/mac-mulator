@@ -1089,6 +1089,25 @@ class Utils {
         return vm.type == MacMulatorConstants.QEMU_VM && vm.qemuCommand == nil && architectures.contains(vm.architecture)
     }
 
+    static func isUsbPassthroughSupported(_ vm: VirtualMachine) -> Bool {
+        #if arch(arm64)
+            if #unavailable(macOS 27.0) {
+                return false
+            }
+            if vm.type == MacMulatorConstants.APPLE_VM {
+                return true
+            }
+            // Devices go through SPICE (usbredir) to a dedicated xHCI controller, which needs a PCI bus
+            let architectures = [QemuConstants.ARCH_X86, QemuConstants.ARCH_X64, QemuConstants.ARCH_ARM64]
+            guard isQemuVirtualMachine(vm), vm.qemuCommand == nil, architectures.contains(vm.architecture), QemuUtils.isSpiceSupported(vm) else {
+                return false
+            }
+            return QemuCapabilities.getInstance(forQemuPath: QemuUtils.getQemuPath(for: vm))?.usbRedirectionSupported == true
+        #else
+            return false
+        #endif
+    }
+
     static func isVirtFSSupported(_ vm: VirtualMachine) -> Bool {
         // Windows and macOS have no 9p driver, and the 9p device needs a PCI bus, which the ARM (versatilepb) and m68k (q800) VMs lack
         vm.qemuCommand == nil && vm.os != QemuConstants.OS_WIN && vm.os != QemuConstants.OS_MAC && isGuestAgentSupported(vm)

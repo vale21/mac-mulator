@@ -13,8 +13,14 @@
         let vendorID: UInt16
         let productID: UInt16
         let name: String
+        var busNumber: Int?
+        var portNumber: Int?
 
         var key: String { String(format: "%04X:%04X", vendorID, productID) }
+
+        func isSameDevice(vendorID: Int, productID: Int, busNumber: Int, portNumber: Int) -> Bool {
+            Int(self.vendorID) == vendorID && Int(self.productID) == productID && self.busNumber == busNumber && self.portNumber == portNumber
+        }
     }
 
     @available(macOS 27.0, *)
@@ -112,11 +118,14 @@
 
             return current.map { accessory in
                 let (vendorID, productID) = Self.ids(of: accessory)
+                let (busNumber, portNumber) = Self.location(of: accessory)
                 return UsbPassthroughCandidate(
                     registryID: accessory.registryID,
                     vendorID: vendorID,
                     productID: productID,
-                    name: Self.displayName(of: accessory, vendorID: vendorID, productID: productID)
+                    name: Self.displayName(of: accessory, vendorID: vendorID, productID: productID),
+                    busNumber: busNumber,
+                    portNumber: portNumber
                 )
             }.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
         }
@@ -133,6 +142,17 @@
             guard data.count >= 12 else { return (0, 0) }
             let bytes = [UInt8](data)
             return (UInt16(bytes[8]) | UInt16(bytes[9]) << 8, UInt16(bytes[10]) | UInt16(bytes[11]) << 8)
+        }
+
+        private static func location(of accessory: AAUSBAccessory) -> (Int?, Int?) {
+            let entry = IOServiceGetMatchingService(kIOMainPortDefault, IORegistryEntryIDMatching(accessory.registryID))
+            guard entry != 0 else { return (nil, nil) }
+            defer { IOObjectRelease(entry) }
+
+            let locationID = IORegistryEntryCreateCFProperty(entry, "locationID" as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue() as? NSNumber
+            let portNumber = IORegistryEntryCreateCFProperty(entry, "PortNum" as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue() as? NSNumber
+            // The numbers libusb reports on macOS: the bus is the top byte of locationID, the port is PortNum
+            return (locationID.map { Int($0.uint32Value >> 24) }, portNumber?.intValue)
         }
 
         private static func displayName(of accessory: AAUSBAccessory, vendorID: UInt16, productID: UInt16) -> String {

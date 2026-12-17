@@ -134,7 +134,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         var saved = virtualMachine.usbPassthroughDevices ?? []
         var names = virtualMachine.usbPassthroughDeviceNames ?? [:]
-        let runner = rootController?.isVMRunning(virtualMachine) == true ? rootController?.getRunnerForRunningVM(virtualMachine) as? VirtualizationFrameworkVirtualMachineRunner : nil
+        let runner = rootController?.isVMRunning(virtualMachine) == true ? rootController?.getRunnerForRunningVM(virtualMachine) as? UsbPassthroughAttaching : nil
         if sender.state == .on {
             if let index = saved.firstIndex(of: key) {
                 saved.remove(at: index)
@@ -148,7 +148,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 names[key] = name
             }
             if let registryID, let runner, otherVMUsingPassthroughDevice(registryID, excluding: virtualMachine) == nil {
-                runner.attachPassthroughDevice(registryID: registryID)
+                runner.attachPassthroughDevice(registryID: registryID, silent: false)
             }
         }
         names = names.filter { saved.contains($0.key) }
@@ -391,13 +391,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             #if arch(arm64)
                 NotificationCenter.default.addObserver(forName: UsbPassthroughManager.didConnectNotification, object: nil, queue: .main) { [weak self] _ in
                     for runner in self?.rootController?.runningVMs.values ?? [:].values {
-                        (runner as? VirtualizationFrameworkVirtualMachineRunner)?.restoreSavedPassthroughDevices()
+                        (runner as? UsbPassthroughAttaching)?.restoreSavedPassthroughDevices()
                     }
                 }
                 NotificationCenter.default.addObserver(forName: UsbPassthroughManager.didRemoveNotification, object: nil, queue: .main) { [weak self] notification in
                     if let registryID = (notification.userInfo?["registryID"] as? NSNumber)?.uint64Value {
                         for runner in self?.rootController?.runningVMs.values ?? [:].values {
-                            (runner as? VirtualizationFrameworkVirtualMachineRunner)?.passthroughAccessoryRemoved(registryID: registryID)
+                            (runner as? UsbPassthroughAttaching)?.passthroughAccessoryRemoved(registryID: registryID)
                         }
                     }
                 }
@@ -488,12 +488,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 submenu.removeItem(item)
             }
 
-            guard let virtualMachine = rootController?.currentVm, virtualMachine.type == MacMulatorConstants.APPLE_VM else { return }
+            guard let virtualMachine = rootController?.currentVm, Utils.isUsbPassthroughSupported(virtualMachine) else { return }
 
             var newItems: [NSMenuItem] = []
             if #available(macOS 27.0, *) {
                 UsbPassthroughManager.shared.start()
-                let runner = rootController?.isVMRunning(virtualMachine) == true ? rootController?.getRunnerForRunningVM(virtualMachine) as? VirtualizationFrameworkVirtualMachineRunner : nil
+                let runner = rootController?.isVMRunning(virtualMachine) == true ? rootController?.getRunnerForRunningVM(virtualMachine) as? UsbPassthroughAttaching : nil
 
                 let candidates = UsbPassthroughManager.shared.candidates()
                 var autoAttachCounts: [String: Int] = [:]
@@ -690,7 +690,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private func otherVMUsingPassthroughDevice(_ registryID: UInt64, excluding current: VirtualMachine) -> VirtualMachine? {
         guard let running = rootController?.runningVMs else { return nil }
         for (vm, runner) in running where vm != current {
-            if let vfRunner = runner as? VirtualizationFrameworkVirtualMachineRunner, vfRunner.isPassthroughAttached(registryID: registryID) {
+            if let passthroughRunner = runner as? UsbPassthroughAttaching, passthroughRunner.isPassthroughAttached(registryID: registryID) {
                 return vm
             }
         }

@@ -104,6 +104,10 @@
 		3B82AFCB30D2D17E0023314F /* VMCloneHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B82AFC930D2D17E0023314F /* VMCloneHelper.swift */; };
 		3B82AFCD30D2D3AF0023314F /* DriveEditHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B82AFCC30D2D3AF0023314F /* DriveEditHelper.swift */; };
 		3B82AFCE30D2D3AF0023314F /* DriveEditHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B82AFCC30D2D3AF0023314F /* DriveEditHelper.swift */; };
+		3B82B13030D421FC0023314F /* SpiceUsbForwarder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B82B12F30D421FC0023314F /* SpiceUsbForwarder.swift */; };
+		3B82B13130D421FC0023314F /* SpiceUsbForwarder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B82B12F30D421FC0023314F /* SpiceUsbForwarder.swift */; };
+		3B82B13330D422A00023314F /* CocoaSpice in Frameworks */ = {isa = PBXBuildFile; productRef = 3B82B13230D422A00023314F /* CocoaSpice */; };
+		3B82B13530D422A90023314F /* CocoaSpice in Frameworks */ = {isa = PBXBuildFile; productRef = 3B82B13430D422A90023314F /* CocoaSpice */; };
 		3B89B6EE2CDFD5A700B67EFA /* SECURE_EFI_ARM.fd in Resources */ = {isa = PBXBuildFile; fileRef = 3B89B6ED2CDFD5A700B67EFA /* SECURE_EFI_ARM.fd */; };
 		3B9B19E625C2C0B400AF3438 /* VirtualMachineTableCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B9B19E525C2C0B400AF3438 /* VirtualMachineTableCellView.swift */; };
 		3B9D7C5B2804638900C9510B /* MacOSRestoreImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B9D7C5A2804638900C9510B /* MacOSRestoreImage.swift */; };
@@ -132,7 +136,6 @@
 		3BBD5EB630C06B16008A88A5 /* CreateImageFromFolderViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBD5EB530C06B16008A88A5 /* CreateImageFromFolderViewController.swift */; };
 		3BBD5EB730C06B16008A88A5 /* CreateImageFromFolderViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBD5EB530C06B16008A88A5 /* CreateImageFromFolderViewController.swift */; };
 		3BBFB8A42808495C00DBCAAB /* VirtualizationFrameworkVirtualMachineRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBFB8A32808495C00DBCAAB /* VirtualizationFrameworkVirtualMachineRunner.swift */; };
-		3BC0C5A3307400000000A003 /* CocoaSpiceNoUsb in Frameworks */ = {isa = PBXBuildFile; productRef = 3BC0C5A2307400000000A002 /* CocoaSpiceNoUsb */; };
 		3BC4761D2CE4A71D00AEC13A /* EFI_ARM.fd in Resources */ = {isa = PBXBuildFile; fileRef = 3BC4761C2CE4A71D00AEC13A /* EFI_ARM.fd */; };
 		3BC4761F2CE4A77A00AEC13A /* EFI_VARS_ARM.fd in Resources */ = {isa = PBXBuildFile; fileRef = 3BC4761E2CE4A77A00AEC13A /* EFI_VARS_ARM.fd */; };
 		3BC5262D25E4F0F700A70699 /* NewDiskViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BC5262C25E4F0F700A70699 /* NewDiskViewController.swift */; };
@@ -244,7 +247,6 @@
 		3BFB2B6D3078F067005A4B51 /* Virtualization.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3B9E42A72806178500981297 /* Virtualization.framework */; };
 		3BFB2B6E3078F067005A4B51 /* SocketSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 3BFB2B263078F067005A4B51 /* SocketSwift */; };
 		3BFB2B6F3078F067005A4B51 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = 3BFB2B283078F067005A4B51 /* ZIPFoundation */; };
-		3BFB2B703078F067005A4B51 /* CocoaSpiceNoUsb in Frameworks */ = {isa = PBXBuildFile; productRef = 3BFB2B2A3078F067005A4B51 /* CocoaSpiceNoUsb */; };
 		3BFB2B723078F067005A4B51 /* SECURE_EFI_ARM.fd in Resources */ = {isa = PBXBuildFile; fileRef = 3B89B6ED2CDFD5A700B67EFA /* SECURE_EFI_ARM.fd */; };
 		3BFB2B733078F067005A4B51 /* windows-11-drivers.iso.zip in Resources */ = {isa = PBXBuildFile; fileRef = 3BFB1F852CD3F1B400EBF67D /* windows-11-drivers.iso.zip */; };
 		3BFB2B743078F067005A4B51 /* SECURE_EFI_VARS_ARM.fd in Resources */ = {isa = PBXBuildFile; fileRef = 3B3DF81B2CE5FA94000F2396 /* SECURE_EFI_VARS_ARM.fd */; };
@@ -376,6 +378,7 @@
 		3B82AFCC30D2D3AF0023314F /* DriveEditHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriveEditHelper.swift; sourceTree = "<group>"; };
 		3B82AFD330D2FF820023314F /* MacMulatorAppStoreTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MacMulatorAppStoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B82B0C830D3075D0023314F /* MacMulatorIntegrationTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MacMulatorIntegrationTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		3B82B12F30D421FC0023314F /* SpiceUsbForwarder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpiceUsbForwarder.swift; sourceTree = "<group>"; };
 		3B89B6ED2CDFD5A700B67EFA /* SECURE_EFI_ARM.fd */ = {isa = PBXFileReference; lastKnownFileType = file; path = SECURE_EFI_ARM.fd; sourceTree = "<group>"; };
 		3B9796343078F85C00577824 /* QemuHelper.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = QemuHelper.entitlements; sourceTree = "<group>"; };
 		3B9B19E525C2C0B400AF3438 /* VirtualMachineTableCellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VirtualMachineTableCellView.swift; sourceTree = "<group>"; };
@@ -471,7 +474,7 @@
 				3BC8176D3095057D0025C20B /* SwiftTerm in Frameworks */,
 				3B6FF876266F791700368BAB /* SocketSwift in Frameworks */,
 				3B559E6626EB54730071E5B5 /* ZIPFoundation in Frameworks */,
-				3BC0C5A3307400000000A003 /* CocoaSpiceNoUsb in Frameworks */,
+				3B82B13530D422A90023314F /* CocoaSpice in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -504,7 +507,7 @@
 				3BC817653095054F0025C20B /* SwiftTerm in Frameworks */,
 				3BFB2B6E3078F067005A4B51 /* SocketSwift in Frameworks */,
 				3BFB2B6F3078F067005A4B51 /* ZIPFoundation in Frameworks */,
-				3BFB2B703078F067005A4B51 /* CocoaSpiceNoUsb in Frameworks */,
+				3B82B13330D422A00023314F /* CocoaSpice in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -701,6 +704,7 @@
 				3BE52D9D30BDB4840085175B /* SpiceSharedFolders.swift */,
 				3BBD5EB230C01A01008A88A5 /* QemuGuestAgent.swift */,
 				3B26D5A930CFFBC3000AC020 /* HostSensorsPublisher+Qemu.swift */,
+				3B82B12F30D421FC0023314F /* SpiceUsbForwarder.swift */,
 			);
 			path = Qemu;
 			sourceTree = "<group>";
@@ -834,8 +838,8 @@
 			packageProductDependencies = (
 				3B6FF875266F791700368BAB /* SocketSwift */,
 				3B559E6526EB54730071E5B5 /* ZIPFoundation */,
-				3BC0C5A2307400000000A002 /* CocoaSpiceNoUsb */,
 				3BC8176C3095057D0025C20B /* SwiftTerm */,
+				3B82B13430D422A90023314F /* CocoaSpice */,
 			);
 			productName = MacMulator;
 			productReference = 3B391EE925C075F50030E914 /* MacMulator EE.app */;
@@ -929,8 +933,8 @@
 			packageProductDependencies = (
 				3BFB2B263078F067005A4B51 /* SocketSwift */,
 				3BFB2B283078F067005A4B51 /* ZIPFoundation */,
-				3BFB2B2A3078F067005A4B51 /* CocoaSpiceNoUsb */,
 				3BC817643095054F0025C20B /* SwiftTerm */,
+				3B82B13230D422A00023314F /* CocoaSpice */,
 			);
 			productName = MacMulator;
 			productReference = 3BFB2B8F3078F067005A4B51 /* MacMulator.app */;
@@ -1235,6 +1239,7 @@
 				3B3A588A308B6C3700A2A782 /* ConvertVMViewController.swift in Sources */,
 				3B200DAC2802F2B400F7159E /* VirtualMachineRunner.swift in Sources */,
 				3B200DA52802E58200F7159E /* QemuVMCreator.swift in Sources */,
+				3B82B13030D421FC0023314F /* SpiceUsbForwarder.swift in Sources */,
 				3B1FC5E526315DC4004E64DC /* PreferencesViewController.swift in Sources */,
 				3B0D023825D6975800E015EF /* EditVMViewControllerGeneral.swift in Sources */,
 				3B2E0F7730AEE2A80032F2CF /* VmnetNetworkManager.swift in Sources */,
@@ -1372,6 +1377,7 @@
 				3B3A588B308B6C3700A2A782 /* ConvertVMViewController.swift in Sources */,
 				3BFB2B593078F067005A4B51 /* VirtualMachineRunner.swift in Sources */,
 				3BFB2B5A3078F067005A4B51 /* QemuVMCreator.swift in Sources */,
+				3B82B13130D421FC0023314F /* SpiceUsbForwarder.swift in Sources */,
 				3BFB2B5B3078F067005A4B51 /* PreferencesViewController.swift in Sources */,
 				3BFB2B5C3078F067005A4B51 /* EditVMViewControllerGeneral.swift in Sources */,
 				3B2E0F7630AEE2A80032F2CF /* VmnetNetworkManager.swift in Sources */,
@@ -1668,6 +1674,8 @@
 					"-framework",
 					jpeg.62,
 					"-framework",
+					"usb-1.0.0",
+					"-framework",
 					CoreAudio,
 					"-framework",
 					AudioUnit,
@@ -1782,6 +1790,8 @@
 					"gstallocators-1.0.0",
 					"-framework",
 					jpeg.62,
+					"-framework",
+					"usb-1.0.0",
 					"-framework",
 					CoreAudio,
 					"-framework",
@@ -2061,6 +2071,8 @@
 					"-framework",
 					jpeg.62,
 					"-framework",
+					"usb-1.0.0",
+					"-framework",
 					CoreAudio,
 					"-framework",
 					AudioUnit,
@@ -2179,6 +2191,8 @@
 					"gstallocators-1.0.0",
 					"-framework",
 					jpeg.62,
+					"-framework",
+					"usb-1.0.0",
 					"-framework",
 					CoreAudio,
 					"-framework",
@@ -2336,9 +2350,15 @@
 			package = 3B6FF874266F791700368BAB /* XCRemoteSwiftPackageReference "Socket.swift" */;
 			productName = SocketSwift;
 		};
-		3BC0C5A2307400000000A002 /* CocoaSpiceNoUsb */ = {
+		3B82B13230D422A00023314F /* CocoaSpice */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = CocoaSpiceNoUsb;
+			package = 3B6BD7163073ACF0004DB26B /* XCRemoteSwiftPackageReference "CocoaSpice" */;
+			productName = CocoaSpice;
+		};
+		3B82B13430D422A90023314F /* CocoaSpice */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3B6BD7163073ACF0004DB26B /* XCRemoteSwiftPackageReference "CocoaSpice" */;
+			productName = CocoaSpice;
 		};
 		3BC817643095054F0025C20B /* SwiftTerm */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -2359,10 +2379,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 3BFB2B293078F067005A4B51 /* XCRemoteSwiftPackageReference "ZIPFoundation" */;
 			productName = ZIPFoundation;
-		};
-		3BFB2B2A3078F067005A4B51 /* CocoaSpiceNoUsb */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = CocoaSpiceNoUsb;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

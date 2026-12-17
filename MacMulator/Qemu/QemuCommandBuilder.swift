@@ -52,6 +52,7 @@ class QemuCommandBuilder {
     var networkDisabled = false
     var tpmPath: String?
     var tpmDevice: String?
+    var usbRedirectionChannels = 0
 
     let FORMATTER = " \\\n    "
 
@@ -257,6 +258,11 @@ class QemuCommandBuilder {
         return self
     }
 
+    func withUsbRedirection(channels: Int) -> QemuCommandBuilder {
+        usbRedirectionChannels = channels
+        return self
+    }
+
     func withQmpSocket(_ qmpSocketPath: String) -> QemuCommandBuilder {
         self.qmpSocketPath = qmpSocketPath
         return self
@@ -414,6 +420,14 @@ class QemuCommandBuilder {
         if let tpmPath {
             let device = tpmDevice != nil ? tpmDevice! : QemuConstants.TPM_TIS_DEVICE
             cmd += FORMATTER + "-chardev socket,id=chrtpm,path=" + Utils.shellQuote(QemuUtils.tpmSocketPath(forVMAt: tpmPath)) + " -tpmdev emulator,id=tpm0,chardev=chrtpm -device " + device + ",tpmdev=tpm0"
+        }
+        if spice != nil, usbRedirectionChannels > 0 {
+            // Last, so that its PCI slot is picked after every other device: the slots of disks and pinned 9p devices stay the same
+            cmd += FORMATTER + "-device " + QemuConstants.QEMU_XHCI + ",id=" + QemuConstants.USB_REDIR_BUS
+            for index in 0 ..< usbRedirectionChannels {
+                cmd += FORMATTER + "-chardev spicevmc,name=usbredir,id=usbredirchardev" + String(index)
+                cmd += FORMATTER + "-device " + QemuConstants.USB_REDIR + ",chardev=usbredirchardev" + String(index) + ",id=usbredirdev" + String(index) + ",bus=" + QemuConstants.USB_REDIR_BUS + ".0"
+            }
         }
 
         return cmd

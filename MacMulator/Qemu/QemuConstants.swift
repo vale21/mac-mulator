@@ -750,6 +750,9 @@ class QemuConstants {
     static let USB_TABLET = "usb-tablet"
     static let QEMU_XHCI = "qemu-xhci"
     static let NEC_USB_XHCI = "nec-usb-xhci,id=usb-bus"
+    static let USB_REDIR = "usb-redir"
+    static let USB_REDIR_BUS = "usbredir-bus"
+    static let USB_REDIR_CHANNELS = 3
     static let RAMFB = "ramfb"
     #if ENTHUSIAST
         // Must not end up in the App Store binary, like the OpenCore image

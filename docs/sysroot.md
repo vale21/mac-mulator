@@ -33,6 +33,7 @@ downloaded.
 | `Frameworks/spice-client-glib-*`, `glib-*`, `gstreamer-*`, `jpeg.62`, ... | both flavors | linked through `OTHER_LDFLAGS` and `FRAMEWORK_SEARCH_PATHS`, embedded into `Contents/Frameworks` |
 | `lib/gstreamer-1.0/*.a` | both flavors | static GStreamer plugins listed in `OTHER_LDFLAGS` (`-lgst...`) |
 | `include/` | both flavors | headers for CocoaSpice |
+| `Frameworks/usb-1.0.0`, `usbredirhost.1`, `usbredirparser.1` | both flavors | libusb and usbredir for USB passthrough to Qemu VMs (SPICE usbredir); `usb-1.0.0` is also in `OTHER_LDFLAGS`, because CocoaSpice calls libusb directly |
 | `Frameworks/qemu-*-softmmu.framework` | both flavors | embedded into `Contents/Frameworks` |
 | `bin/qemu-system-*`, `bin/qemu-img` | both flavors | copied to `Contents/MacOS`, load commands rewritten, signed with `MacMulator/Resources/QemuHelper.entitlements` (App Store: sandbox inheritance, HVF, JIT) or `QemuHelper-Enthusiast.entitlements` (Enthusiast: HVF and JIT only, since a sandbox-inheriting executable is killed when its parent is not sandboxed) |
 | `share/qemu/` | both flavors | firmware subset copied to `Contents/Resources/qemu`, passed to Qemu with `-L` |
@@ -54,8 +55,8 @@ Three scripts do all the work:
   thins binaries to the architecture being built, signs everything, and adds the Qemu pieces. It
   picks the Qemu entitlements from `ENABLE_APP_SANDBOX`.
 
-The SPICE client code itself comes from the `CocoaSpice` Swift package (product `CocoaSpiceNoUsb`),
-which is compiled against the headers and frameworks of the sysroot. See
+The SPICE client code itself comes from the `CocoaSpice` Swift package (product `CocoaSpice`, the one
+built with `WITH_USB_SUPPORT`), which is compiled against the headers and frameworks of the sysroot. See
 [Updating CocoaSpice](#updating-cocoaspice-when-utm-releases-a-new-version).
 
 ## Setting up a new development machine
@@ -296,8 +297,13 @@ Then, in Xcode:
 
 Things to check after an update:
 
-- The product name is `CocoaSpiceNoUsb`. If upstream renames or splits products, fix the package
-  product in both targets' *Frameworks, Libraries, and Embedded Content*.
+- The product name is `CocoaSpice` (with USB support; `CocoaSpiceNoUsb` must not be linked too). If
+  upstream renames or splits products, fix the package product in both targets' *Frameworks,
+  Libraries, and Embedded Content*.
+- USB passthrough to Qemu VMs uses `CSUSBManager` / `CSUSBDevice` (`SpiceUsbForwarder`). It matches
+  CocoaSpice devices with the ones granted through AccessoryAccess by vendor and product ID, bus
+  (top byte of `locationID`) and port (`PortNum`), the numbers libusb reports on macOS: check them
+  again if libusb is updated.
 - `QemuSpiceViewerViewController` works around CocoaSpice's `gst_ios_init()`, which rewrites
   `HOME`, `TMPDIR` and `XDG_*` for the whole process: it snapshots and restores those variables right
   after `spiceStart`. Verify that this is still needed and still works.

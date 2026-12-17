@@ -6,7 +6,7 @@
 //
 
 import Cocoa
-import CocoaSpiceNoUsb
+import CocoaSpice
 import CocoaSpiceRenderer
 import MetalKit
 
@@ -23,6 +23,7 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
     private var displaySizeObservation: NSKeyValueObservation?
     private var windowResignKeyObserver: NSObjectProtocol?
     private var sharedFoldersObserver: NSObjectProtocol?
+    private var usbForwarder: AnyObject?
     private var commandKeyUpMonitor: Any?
     private var agentSupportsMonitorsConfig = false
     private var lastErrorMessage: String?
@@ -418,6 +419,7 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
         newConnection.delegate = self
         connection = newConnection
         updateSharedFolders()
+        setUpUsbForwarder(for: newConnection)
 
         if !newConnection.connect() {
             connection = nil
@@ -450,6 +452,7 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
         releaseMouseCapture()
         releaseAllKeys()
         detachDisplay()
+        tearDownUsbForwarder()
         // The connection is released in spiceDisconnected(_:), once SPICE confirms the disconnection
         connection?.disconnect()
     }
@@ -468,6 +471,37 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
         CSMain.shared.sync {
             session.setSharedDirectory(root, readOnly: readOnly)
         }
+    }
+
+    private func setUpUsbForwarder(for connection: CSConnection) {
+        tearDownUsbForwarder()
+        #if arch(arm64)
+            guard #available(macOS 27.0, *), let virtualMachine, Utils.isUsbPassthroughSupported(virtualMachine) else { return }
+            let forwarder = SpiceUsbForwarder(usbManager: connection.usbManager, virtualMachine: virtualMachine, window: view.window)
+            usbForwarder = forwarder
+            (vmRunner as? QemuRunner)?.setUsbForwarder(forwarder)
+        #endif
+    }
+
+    private func restoreSavedUsbDevices() {
+        #if arch(arm64)
+            guard #available(macOS 27.0, *), let forwarder = usbForwarder as? SpiceUsbForwarder else { return }
+            UsbPassthroughManager.shared.start(retryAfterFailure: true) {
+                DispatchQueue.main.async {
+                    forwarder.restoreSavedPassthroughDevices()
+                }
+            }
+        #endif
+    }
+
+    private func tearDownUsbForwarder() {
+        #if arch(arm64)
+            if #available(macOS 27.0, *), let forwarder = usbForwarder as? SpiceUsbForwarder {
+                forwarder.invalidate()
+            }
+        #endif
+        usbForwarder = nil
+        (vmRunner as? QemuRunner)?.setUsbForwarder(nil)
     }
 
     private func showStatus(_ text: String?) {
@@ -808,6 +842,7 @@ extension QemuSpiceViewerViewController: CSConnectionDelegate {
             self.lastErrorMessage = nil
             self.hasConnected = true
             self.connectionDeadline = nil
+            self.restoreSavedUsbDevices()
         }
     }
 
@@ -820,6 +855,7 @@ extension QemuSpiceViewerViewController: CSConnectionDelegate {
             self.detachDisplay()
             self.input = nil
             self.displayView.capturesKeyEquivalents = false
+            self.tearDownUsbForwarder()
             self.connection = nil
             if self.isConnecting {
                 // A failed attempt has been torn down (see spiceError): try again rather than closing the viewer
