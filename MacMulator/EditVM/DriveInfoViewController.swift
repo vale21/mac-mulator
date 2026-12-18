@@ -27,6 +27,7 @@ class DriveInfoViewController: NSViewController {
     }
 
     override func viewWillAppear() {
+        view.window?.title = NSLocalizedString("DriveInfoViewController.windowTitle", comment: "")
         driveNameLabel.stringValue = NSLocalizedString("DriveInfoViewController.driveNameLabel", comment: "")
         driveSizeLabel.stringValue = NSLocalizedString("DriveInfoViewController.driveSizeLabel", comment: "")
         driveFormatLabel.stringValue = NSLocalizedString("DriveInfoViewController.driveFormatLabel", comment: "")

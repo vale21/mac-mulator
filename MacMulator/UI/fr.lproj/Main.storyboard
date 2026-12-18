@@ -24,7 +24,7 @@
                                             </connections>
                                         </menuItem>
                                         <menuItem isSeparatorItem="YES" id="VOq-y0-SEH"/>
-                                        <menuItem title="Réglages..." keyEquivalent="," id="BOF-NM-1cW">
+                                        <menuItem title="Préférences…" keyEquivalent="," id="BOF-NM-1cW">
                                             <connections>
                                                 <action selector="preferencesMenuBarClicked:" target="Voe-Tx-rLC" id="qPp-UL-ZcE"/>
                                             </connections>
@@ -35,7 +35,7 @@
                                             <menu key="submenu" title="Services" systemMenu="services" id="hz9-B4-Xy5"/>
                                         </menuItem>
                                         <menuItem isSeparatorItem="YES" id="4je-JR-u6R"/>
-                                        <menuItem title="Masquer le MacMulator" keyEquivalent="h" id="Olw-nP-bQN">
+                                        <menuItem title="Masquer MacMulator" keyEquivalent="h" id="Olw-nP-bQN">
                                             <connections>
                                                 <action selector="hide:" target="Ady-hI-5gd" id="PnN-Uc-m68"/>
                                             </connections>
@@ -65,7 +65,7 @@
                                 <modifierMask key="keyEquivalentModifierMask"/>
                                 <menu key="submenu" title="Fichier" id="bib-Uj-vzu">
                                     <items>
-                                        <menuItem title="Nouveau" keyEquivalent="n" id="Was-JA-tGl">
+                                        <menuItem title="Nouvelle" keyEquivalent="n" id="Was-JA-tGl">
                                             <connections>
                                                 <action selector="newVMMenuBarClicked:" target="Voe-Tx-rLC" id="naq-Tn-pRu"/>
                                             </connections>
@@ -208,7 +208,7 @@
                                                 <action selector="cloneVMMenuBarClicked:" target="Voe-Tx-rLC" id="6cZ-Az-kca"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Afficher dans Finder" id="kcm-AV-ZBa">
+                                        <menuItem title="Afficher dans le Finder" id="kcm-AV-ZBa">
                                             <modifierMask key="keyEquivalentModifierMask"/>
                                             <connections>
                                                 <action selector="showVMInFinderMenuBarClicked:" target="Voe-Tx-rLC" id="Ln8-pD-taY"/>
@@ -276,7 +276,7 @@
                                             <modifierMask key="keyEquivalentModifierMask"/>
                                             <menu key="submenu" title="Instantanés" id="4wd-8R-oId">
                                                 <items>
-                                                    <menuItem title="Créer un nouvel" keyEquivalent="S" id="DEv-eU-wiK">
+                                                    <menuItem title="Créer un nouveau" keyEquivalent="S" id="DEv-eU-wiK">
                                                         <connections>
                                                             <action selector="createNewSnapshotMenuBarClicked:" target="Voe-Tx-rLC" id="FcP-ym-dMk"/>
                                                         </connections>
@@ -376,7 +376,7 @@
                                 <modifierMask key="keyEquivalentModifierMask"/>
                                 <menu key="submenu" title="Fenêtre" systemMenu="window" id="Td7-aD-5lo">
                                     <items>
-                                        <menuItem title="Minimizer" keyEquivalent="m" id="OY7-WF-poV">
+                                        <menuItem title="Minimiser" keyEquivalent="m" id="OY7-WF-poV">
                                             <connections>
                                                 <action selector="performMiniaturize:" target="Ady-hI-5gd" id="VwT-WD-YPe"/>
                                             </connections>

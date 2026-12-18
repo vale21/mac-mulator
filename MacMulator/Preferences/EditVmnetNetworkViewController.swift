@@ -25,6 +25,8 @@ class EditVmnetNetworkViewController: NSViewController, NSComboBoxDelegate {
     @IBOutlet var isolationCheckbox: NSButton!
     @IBOutlet var isolationDescription: NSTextField!
     @IBOutlet var modeDescription: NSTextField!
+    @IBOutlet var okButton: NSButton!
+    @IBOutlet var cancelButton: NSButton!
 
     static let MODES: [VmnetNetwork.Mode] = [.shared, .hostOnly]
 
@@ -91,6 +93,8 @@ class EditVmnetNetworkViewController: NSViewController, NSComboBoxDelegate {
         natCheckbox.title = NSLocalizedString("EditVmnetNetworkViewController.nat", comment: "")
         isolationCheckbox.title = NSLocalizedString("EditVmnetNetworkViewController.isolation", comment: "")
         isolationDescription.stringValue = NSLocalizedString("EditVmnetNetworkViewController.isolationDescription", comment: "")
+        okButton.title = NSLocalizedString("Utils.ok", comment: "")
+        cancelButton.title = NSLocalizedString("Utils.calcel", comment: "")
 
         modeComboBox.removeAllItems()
         for networkMode in EditVmnetNetworkViewController.MODES {

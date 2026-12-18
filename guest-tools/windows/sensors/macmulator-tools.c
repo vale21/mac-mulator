@@ -68,6 +68,15 @@ static const wchar_t *german[S_COUNT] = {
     L"MacMulator sendet die Batterie oder die Sensoren des Macs nicht an diese VM.", L"Schließen",
 };
 
+static const wchar_t *spanish[S_COUNT] = {
+    L"Versión %ls", L"Área de notificación", L"Batería", L"La batería del Mac que ejecuta esta VM.", L"Sensores",
+    L"Las temperaturas y los ventiladores del Mac que ejecuta esta VM.",
+    L"No es necesario en esta VM: Windows ya muestra una batería.", L"No disponible con esta edición de MacMulator.",
+    (L"Windows puede dejar los nuevos iconos entre los iconos ocultos de la barra de tareas: arrástralos a la barra, o "
+    L"actívalos en Configuración > Personalización > Barra de tareas."),
+    L"MacMulator no está enviando la batería ni los sensores del Mac a esta VM.", L"Cerrar",
+};
+
 typedef enum {
     AVAILABLE,
     SHOWN_BY_WINDOWS,
@@ -382,7 +391,7 @@ int WINAPI WinMain(HINSTANCE current, HINSTANCE previous, LPSTR command_line, in
         SetForegroundWindow(running);
         return 0;
     }
-    strings = localized_strings(english, italian, french, german);
+    strings = localized_strings(english, italian, french, german, spanish);
     read_version();
 
     WNDCLASSEXW window_class = {

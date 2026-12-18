@@ -102,7 +102,7 @@
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="sDH-bT-UFA">
                                 <rect key="frame" x="18" y="417" width="88" height="16"/>
                                 <constraints>
-                                    <constraint firstAttribute="width" constant="84" id="aoT-fS-Tty"/>
+                                    <constraint firstAttribute="width" relation="greaterThanOrEqual" constant="84" id="aoT-fS-Tty"/>
                                 </constraints>
                                 <textFieldCell key="cell" lineBreakMode="clipping" alignment="left" title="VM name" id="XJb-JQ-e2y">
                                     <font key="font" usesAppearanceFont="YES"/>
@@ -112,9 +112,6 @@
                             </textField>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="Ncg-hL-CsH">
                                 <rect key="frame" x="18" y="456" width="88" height="16"/>
-                                <constraints>
-                                    <constraint firstAttribute="width" constant="84" id="XdL-I4-fZk"/>
-                                </constraints>
                                 <textFieldCell key="cell" lineBreakMode="clipping" title="VM type" id="uGA-Zq-Szq">
                                     <font key="font" metaFont="system"/>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
@@ -123,9 +120,6 @@
                             </textField>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="q4Z-4h-oHK">
                                 <rect key="frame" x="18" y="383" width="88" height="16"/>
-                                <constraints>
-                                    <constraint firstAttribute="width" constant="84" id="fk2-9w-z8B"/>
-                                </constraints>
                                 <textFieldCell key="cell" lineBreakMode="clipping" title="Description" id="RlF-NZ-Syg">
                                     <font key="font" metaFont="system"/>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
@@ -187,7 +181,7 @@
                                     <autoresizingMask key="autoresizingMask"/>
                                 </scroller>
                             </scrollView>
-                            <scrollView fixedFrame="YES" autohidesScrollers="YES" horizontalLineScroll="24" horizontalPageScroll="10" verticalLineScroll="24" verticalPageScroll="10" usesPredominantAxisScrolling="NO" translatesAutoresizingMaskIntoConstraints="NO" id="zrj-nO-9QX">
+                            <scrollView autohidesScrollers="YES" horizontalLineScroll="24" horizontalPageScroll="10" verticalLineScroll="24" verticalPageScroll="10" usesPredominantAxisScrolling="NO" translatesAutoresizingMaskIntoConstraints="NO" id="zrj-nO-9QX">
                                 <rect key="frame" x="113" y="20" width="290" height="250"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <clipView key="contentView" id="Rmy-n9-XD9">
@@ -262,9 +256,6 @@
                             </comboBox>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="2Wm-dj-ARv">
                                 <rect key="frame" x="18" y="279" width="91" height="16"/>
-                                <constraints>
-                                    <constraint firstAttribute="width" constant="87" id="FNC-Xs-MXG"/>
-                                </constraints>
                                 <textFieldCell key="cell" lineBreakMode="clipping" title="Resolution" id="Kdo-3l-NvV">
                                     <font key="font" metaFont="system"/>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
@@ -328,7 +319,7 @@
                                     </subviews>
                                 </clipView>
                                 <constraints>
-                                    <constraint firstAttribute="width" constant="290" id="9Ae-Ui-zG5"/>
+                                    <constraint firstAttribute="width" constant="290" priority="100" id="9Ae-Ui-zG5"/>
                                     <constraint firstAttribute="height" constant="250" id="n3F-VW-HC5"/>
                                 </constraints>
                                 <scroller key="horizontalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" horizontal="YES" id="N8S-CK-IxP">
@@ -343,7 +334,6 @@
                         </subviews>
                         <constraints>
                             <constraint firstItem="2Wm-dj-ARv" firstAttribute="leading" secondItem="q4Z-4h-oHK" secondAttribute="leading" id="45B-IN-7cV"/>
-                            <constraint firstItem="W6i-Xp-m1z" firstAttribute="leading" secondItem="tWh-eh-KDr" secondAttribute="leading" constant="-327" id="46m-r6-1yv"/>
                             <constraint firstItem="bsO-Gd-aoR" firstAttribute="leading" secondItem="37M-Tq-FH2" secondAttribute="trailing" constant="8" symbolic="YES" id="5Pm-D5-RMd"/>
                             <constraint firstItem="0TR-1I-x22" firstAttribute="top" secondItem="Zue-W3-X0w" secondAttribute="top" constant="230" id="7bo-wz-yap"/>
                             <constraint firstItem="tWh-eh-KDr" firstAttribute="leading" secondItem="0TR-1I-x22" secondAttribute="leading" id="8V4-nf-eNR"/>
@@ -358,6 +348,14 @@
                             <constraint firstItem="0TR-1I-x22" firstAttribute="top" secondItem="tWh-eh-KDr" secondAttribute="bottom" constant="9" id="Nci-7K-yGd"/>
                             <constraint firstAttribute="trailing" secondItem="lRI-vi-tcA" secondAttribute="trailing" constant="20" symbolic="YES" id="OdM-6W-QJ6"/>
                             <constraint firstItem="W6i-Xp-m1z" firstAttribute="leading" secondItem="q4Z-4h-oHK" secondAttribute="trailing" constant="9" id="OwC-eC-15q"/>
+                            <constraint firstItem="zrj-nO-9QX" firstAttribute="leading" secondItem="W6i-Xp-m1z" secondAttribute="leading" id="rSv-Ld-001"/>
+                            <constraint firstItem="zrj-nO-9QX" firstAttribute="top" secondItem="0TR-1I-x22" secondAttribute="top" id="rSv-Tp-002"/>
+                            <constraint firstItem="zrj-nO-9QX" firstAttribute="top" secondItem="2Wm-dj-ARv" secondAttribute="top" priority="700" id="rSv-Tp-010"/>
+                            <constraint firstItem="zrj-nO-9QX" firstAttribute="bottom" secondItem="0TR-1I-x22" secondAttribute="bottom" id="rSv-Bt-003"/>
+                            <constraint firstItem="zrj-nO-9QX" firstAttribute="width" secondItem="0TR-1I-x22" secondAttribute="width" id="rSv-Wd-004"/>
+                            <constraint firstItem="zrj-nO-9QX" firstAttribute="trailing" secondItem="W6i-Xp-m1z" secondAttribute="trailing" priority="200" id="rSv-Tr-005"/>
+                            <constraint firstItem="0TR-1I-x22" firstAttribute="leading" secondItem="zrj-nO-9QX" secondAttribute="trailing" constant="37" id="rSv-Gp-007"/>
+                            <constraint firstItem="0TR-1I-x22" firstAttribute="trailing" secondItem="W6i-Xp-m1z" secondAttribute="trailing" id="rSv-Tr-008"/>
                             <constraint firstItem="kEK-er-2EU" firstAttribute="top" secondItem="Zue-W3-X0w" secondAttribute="top" constant="20" id="S3c-oS-FVS"/>
                             <constraint firstItem="Ncg-hL-CsH" firstAttribute="leading" secondItem="sDH-bT-UFA" secondAttribute="leading" id="SyG-oB-6He"/>
                             <constraint firstItem="sDH-bT-UFA" firstAttribute="bottom" secondItem="lRI-vi-tcA" secondAttribute="bottom" id="V6d-dK-r7t"/>
@@ -369,6 +367,9 @@
                             <constraint firstItem="q4Z-4h-oHK" firstAttribute="top" secondItem="sDH-bT-UFA" secondAttribute="bottom" constant="18" id="hTh-mu-2RQ"/>
                             <constraint firstItem="37M-Tq-FH2" firstAttribute="leading" secondItem="kEK-er-2EU" secondAttribute="trailing" constant="8" id="jmo-OG-hYP"/>
                             <constraint firstItem="sDH-bT-UFA" firstAttribute="leading" secondItem="q4Z-4h-oHK" secondAttribute="leading" id="nTO-TU-ouF"/>
+                            <constraint firstItem="Ncg-hL-CsH" firstAttribute="width" secondItem="sDH-bT-UFA" secondAttribute="width" id="lCw-sDH-000"/>
+                            <constraint firstItem="q4Z-4h-oHK" firstAttribute="width" secondItem="sDH-bT-UFA" secondAttribute="width" id="lCw-sDH-001"/>
+                            <constraint firstItem="2Wm-dj-ARv" firstAttribute="width" secondItem="sDH-bT-UFA" secondAttribute="width" constant="3" id="lCw-sDH-002"/>
                             <constraint firstItem="q4Z-4h-oHK" firstAttribute="top" secondItem="W6i-Xp-m1z" secondAttribute="top" id="pNj-v9-G9M"/>
                             <constraint firstItem="37M-Tq-FH2" firstAttribute="baseline" secondItem="Ncg-hL-CsH" secondAttribute="baseline" constant="-4" id="xKb-Jq-46B"/>
                             <constraint firstItem="Ncg-hL-CsH" firstAttribute="bottom" secondItem="kEK-er-2EU" secondAttribute="bottom" id="zof-J1-Dtp"/>
@@ -378,9 +379,12 @@
                         <outlet property="bootOrderLabel" destination="tWh-eh-KDr" id="9Ss-sU-XGa"/>
                         <outlet property="bootOrderTable" destination="Avq-va-yuz" id="N47-oD-QaB"/>
                         <outlet property="bootOrderView" destination="0TR-1I-x22" id="GtJ-dY-FVx"/>
+                        <outlet property="bootOrderViewLeading" destination="rSv-Gp-007" id="rSv-Ot-009"/>
                         <outlet property="resolutionLabelTop" destination="WfX-Lt-Bbq" id="o65-ek-pCS"/>
                         <outlet property="resolutionTable" destination="4ds-iT-Rsu" id="Tnw-rL-kQc"/>
                         <outlet property="resolutionView" destination="zrj-nO-9QX" id="fyv-L6-LM5"/>
+                        <outlet property="resolutionViewTop" destination="rSv-Tp-002" id="rSv-Ot-014"/>
+                        <outlet property="resolutionViewWidth" destination="rSv-Wd-004" id="rSv-Ot-006"/>
                         <outlet property="resolutionlabelSide" destination="2Wm-dj-ARv" id="g4o-OZ-2dk"/>
                         <outlet property="vmDescription" destination="6NK-mS-sgm" id="xis-a6-Y1F"/>
                         <outlet property="vmDescriptionLabel" destination="q4Z-4h-oHK" id="A1a-kY-hSi"/>
@@ -1152,7 +1156,7 @@
                                 </textFieldCell>
                             </textField>
                             <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="2gj-pF-841">
-                                <rect key="frame" x="142" y="13" width="80" height="32"/>
+                                <rect key="frame" x="129" y="13" width="92" height="32"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <buttonCell key="cell" type="push" title="OK" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="9Vt-oU-5OK">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -1166,7 +1170,7 @@ DQ
                                 </connections>
                             </button>
                             <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="0p0-dA-iaq">
-                                <rect key="frame" x="223" y="13" width="80" height="32"/>
+                                <rect key="frame" x="222" y="13" width="92" height="32"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <buttonCell key="cell" type="push" title="Cancel" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="aRP-p0-hBL">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -1264,6 +1268,7 @@ Gw
                         </constraints>
                     </view>
                     <connections>
+                        <outlet property="cancelButton" destination="0p0-dA-iaq" id="cNb-L1-c01"/>
                         <outlet property="cowDescriptionLabel" destination="Aca-LT-ADi" id="nda-qR-XY8"/>
                         <outlet property="diskSizeLabel" destination="uEu-kH-YSK" id="lP4-Vq-lhH"/>
                         <outlet property="diskSizeSlider" destination="bNl-Ln-zWW" id="KpE-pH-6HV"/>
@@ -1870,7 +1875,7 @@ Gw
                                 </textFieldCell>
                             </textField>
                             <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="dwG-uK-Eqq">
-                                <rect key="frame" x="132" y="13" width="80" height="32"/>
+                                <rect key="frame" x="120" y="13" width="92" height="32"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <buttonCell key="cell" type="push" title="OK" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="5Zf-cW-fcA">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -1884,7 +1889,7 @@ DQ
                                 </connections>
                             </button>
                             <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="304-5Q-1z1">
-                                <rect key="frame" x="213" y="13" width="80" height="32"/>
+                                <rect key="frame" x="213" y="13" width="92" height="32"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <buttonCell key="cell" type="push" title="Cancel" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="IZI-oK-pqc">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -1981,11 +1986,13 @@ Gw
                         </subviews>
                     </view>
                     <connections>
+                        <outlet property="cancelButton" destination="304-5Q-1z1" id="cNb-L1-p02"/>
                         <outlet property="hostMacPortField" destination="Lpg-nq-LG1" id="Ctx-yU-m6T"/>
                         <outlet property="hostMacPortLabel" destination="NhR-wD-zZ2" id="Qgo-lF-dH5"/>
                         <outlet property="hostMacPortStepper" destination="TsY-n8-M1V" id="NIr-GW-Ny0"/>
                         <outlet property="nameField" destination="kAh-2V-3MW" id="PTa-M2-irj"/>
                         <outlet property="nameLabel" destination="NEY-YA-X0D" id="yOc-ie-m9z"/>
+                        <outlet property="okButton" destination="dwG-uK-Eqq" id="oKb-L1-p01"/>
                         <outlet property="titleField" destination="OoN-qe-aI3" id="a79-RN-MvQ"/>
                         <outlet property="virtualMachinePortField" destination="5zo-EJ-dBF" id="8t2-06-R9Y"/>
                         <outlet property="virtualMachinePortLabel" destination="sW1-IW-q8b" id="cfW-uz-JAl"/>
@@ -3189,7 +3196,7 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="cIn-Lb-020">
                             <rect key="frame" x="18" y="220" width="124" height="16"/>
                             <constraints>
-                                <constraint firstAttribute="width" constant="120" id="cIn-Zz-099"/>
+                                <constraint firstAttribute="width" relation="greaterThanOrEqual" constant="120" id="cIn-Zz-099"/>
                             </constraints>
                             <textFieldCell key="cell" lineBreakMode="clipping" title="Network device:" id="cIn-Zz-100">
                                 <font key="font" usesAppearanceFont="YES"/>
@@ -3207,9 +3214,6 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                         </textField>
                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="cIn-Lb-022">
                             <rect key="frame" x="18" y="188" width="124" height="16"/>
-                            <constraints>
-                                <constraint firstAttribute="width" constant="120" id="cIn-Zz-106"/>
-                            </constraints>
                             <textFieldCell key="cell" lineBreakMode="clipping" title="IPv4:" id="cIn-Zz-107">
                                 <font key="font" usesAppearanceFont="YES"/>
                                 <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
@@ -3238,9 +3242,6 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                         </button>
                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="cIn-Lb-023">
                             <rect key="frame" x="18" y="156" width="124" height="16"/>
-                            <constraints>
-                                <constraint firstAttribute="width" constant="120" id="cIn-Zz-118"/>
-                            </constraints>
                             <textFieldCell key="cell" lineBreakMode="clipping" title="IPv4/CIDR:" id="cIn-Zz-119">
                                 <font key="font" usesAppearanceFont="YES"/>
                                 <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
@@ -3257,9 +3258,6 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                         </textField>
                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="cIn-Lb-024">
                             <rect key="frame" x="18" y="124" width="124" height="16"/>
-                            <constraints>
-                                <constraint firstAttribute="width" constant="120" id="cIn-Zz-127"/>
-                            </constraints>
                             <textFieldCell key="cell" lineBreakMode="clipping" title="Gateway (IPv4):" id="cIn-Zz-128">
                                 <font key="font" usesAppearanceFont="YES"/>
                                 <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
@@ -3276,9 +3274,6 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                         </textField>
                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="cIn-Lb-025">
                             <rect key="frame" x="18" y="84" width="124" height="16"/>
-                            <constraints>
-                                <constraint firstAttribute="width" constant="120" id="cIn-Zz-136"/>
-                            </constraints>
                             <textFieldCell key="cell" lineBreakMode="clipping" title="IPv6:" id="cIn-Zz-137">
                                 <font key="font" usesAppearanceFont="YES"/>
                                 <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
@@ -3327,9 +3322,6 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                         </button>
                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="cIn-Lb-026">
                             <rect key="frame" x="18" y="52" width="124" height="16"/>
-                            <constraints>
-                                <constraint firstAttribute="width" constant="120" id="cIn-Zz-152"/>
-                            </constraints>
                             <textFieldCell key="cell" lineBreakMode="clipping" title="IPv6/CIDR:" id="cIn-Zz-153">
                                 <font key="font" usesAppearanceFont="YES"/>
                                 <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
@@ -3346,9 +3338,6 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                         </textField>
                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="cIn-Lb-027">
                             <rect key="frame" x="18" y="20" width="124" height="16"/>
-                            <constraints>
-                                <constraint firstAttribute="width" constant="120" id="cIn-Zz-161"/>
-                            </constraints>
                             <textFieldCell key="cell" lineBreakMode="clipping" title="Gateway (IPv6):" id="cIn-Zz-162">
                                 <font key="font" usesAppearanceFont="YES"/>
                                 <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
@@ -3366,6 +3355,12 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                     </subviews>
                     <constraints>
                         <constraint firstItem="cIn-Lb-020" firstAttribute="leading" secondItem="cIn-Pv-001" secondAttribute="leading" constant="20" id="cIn-Zz-101"/>
+                        <constraint firstItem="cIn-Lb-022" firstAttribute="width" secondItem="cIn-Lb-020" secondAttribute="width" id="lCw-cIn-000"/>
+                        <constraint firstItem="cIn-Lb-023" firstAttribute="width" secondItem="cIn-Lb-020" secondAttribute="width" id="lCw-cIn-001"/>
+                        <constraint firstItem="cIn-Lb-024" firstAttribute="width" secondItem="cIn-Lb-020" secondAttribute="width" id="lCw-cIn-002"/>
+                        <constraint firstItem="cIn-Lb-025" firstAttribute="width" secondItem="cIn-Lb-020" secondAttribute="width" id="lCw-cIn-003"/>
+                        <constraint firstItem="cIn-Lb-026" firstAttribute="width" secondItem="cIn-Lb-020" secondAttribute="width" id="lCw-cIn-004"/>
+                        <constraint firstItem="cIn-Lb-027" firstAttribute="width" secondItem="cIn-Lb-020" secondAttribute="width" id="lCw-cIn-005"/>
                         <constraint firstItem="cIn-Lb-020" firstAttribute="top" secondItem="cIn-Pv-001" secondAttribute="top" constant="20" id="cIn-Zz-102"/>
                         <constraint firstItem="cIn-Lb-021" firstAttribute="leading" secondItem="cIn-Lb-020" secondAttribute="trailing" constant="8" id="cIn-Zz-104"/>
                         <constraint firstItem="cIn-Lb-021" firstAttribute="firstBaseline" secondItem="cIn-Lb-020" secondAttribute="firstBaseline" id="cIn-Zz-105"/>

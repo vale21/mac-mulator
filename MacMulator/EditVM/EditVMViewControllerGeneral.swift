@@ -18,9 +18,12 @@ class EditVMViewControllerGeneral: NSViewController, NSTableViewDataSource, NSTa
     @IBOutlet var vmDescription: NSTextView!
     @IBOutlet var bootOrderLabel: NSTextField!
     @IBOutlet var bootOrderView: NSScrollView!
+    @IBOutlet var bootOrderViewLeading: NSLayoutConstraint!
     @IBOutlet var bootOrderTable: NSTableView!
     @IBOutlet var resolutionTable: NSTableView!
     @IBOutlet var resolutionView: NSScrollView!
+    @IBOutlet var resolutionViewTop: NSLayoutConstraint!
+    @IBOutlet var resolutionViewWidth: NSLayoutConstraint!
     @IBOutlet var resolutionLabelTop: NSTextField!
     @IBOutlet var resolutionlabelSide: NSTextField!
 
@@ -41,6 +44,11 @@ class EditVMViewControllerGeneral: NSViewController, NSTableViewDataSource, NSTa
     }
 
     /// The first row shows the last resolution of the VM, that the user can not choose when the VM may not have it
+    /// QEMU VMs show the boot order list next to the resolution list, with both lists below their titles
+    private var qemuResolutionConstraints: [NSLayoutConstraint] {
+        [resolutionViewTop, resolutionViewWidth, bootOrderViewLeading]
+    }
+
     private var isLastUsedResolutionSupported: Bool {
         guard let virtualMachine, currentResolution.count == 2 else { return false }
         return Utils.isResolutionAllowed("\(currentResolution[0])x\(currentResolution[1])", by: virtualMachine)
@@ -198,8 +206,7 @@ class EditVMViewControllerGeneral: NSViewController, NSTableViewDataSource, NSTa
                 bootOrderTable.isHidden = true
                 bootOrderView.isHidden = true
 
-                resolutionView.setFrameSize(NSSize(width: 617, height: 250))
-                resolutionTable.setFrameSize(NSSize(width: 617, height: 250))
+                NSLayoutConstraint.deactivate(qemuResolutionConstraints)
                 resolutionLabelTop.isHidden = true
                 resolutionlabelSide.isHidden = false
 
@@ -208,8 +215,7 @@ class EditVMViewControllerGeneral: NSViewController, NSTableViewDataSource, NSTa
                 bootOrderTable.isHidden = false
                 bootOrderView.isHidden = false
 
-                resolutionView.setFrameSize(NSSize(width: 290, height: 250))
-                resolutionTable.setFrameSize(NSSize(width: 290, height: 250))
+                NSLayoutConstraint.activate(qemuResolutionConstraints)
                 resolutionLabelTop.isHidden = false
                 resolutionlabelSide.isHidden = true
             }

@@ -91,6 +91,7 @@ BOOL sensors_service_ensure_running(void);
 BOOL windows_has_battery(void);
 
 // The strings of the language of the user interface, English when it is none of the others
-const wchar_t **localized_strings(const wchar_t **english, const wchar_t **italian, const wchar_t **french, const wchar_t **german);
+const wchar_t **localized_strings(const wchar_t **english, const wchar_t **italian, const wchar_t **french, const wchar_t **german,
+                                 const wchar_t **spanish);
 
 #endif

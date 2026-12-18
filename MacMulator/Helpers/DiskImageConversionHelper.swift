@@ -113,7 +113,7 @@ class DiskImageConversionHelper {
 
     private func convertToSparseAsif(_ sourcePath: String, to destinationPath: String, progress: ((Double) -> Void)?, uponCompletion callback: @escaping (Int32, String?) -> Void) {
         guard let sourceSize = (try? FileManager.default.attributesOfItem(atPath: sourcePath))?[.size] as? Int else {
-            callback(-1, "Unable to read the size of " + sourcePath)
+            callback(-1, String(format: NSLocalizedString("QemuDiskImageManager.cannotReadImage", comment: ""), sourcePath))
             return
         }
         let path = (destinationPath as NSString).deletingLastPathComponent

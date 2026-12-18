@@ -118,7 +118,7 @@ class VirtualizationFrameworkVirtualMachineRunner: NSObject, VirtualMachineRunne
 
     func instllationComplete(_ result: Result<Void, Error>) {
         if case let .failure(error) = result {
-            Utils.showAlert(window: alertWindow, style: NSAlert.Style.critical, message: "Installation failed with error: " + error.localizedDescription, virtualMachine: managedVm)
+            Utils.showAlert(window: alertWindow, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("VirtualizationFrameworkInstallVMViewController.installFailed", comment: ""), error.localizedDescription), virtualMachine: managedVm)
         } else {
             Utils.findMainDrive(managedVm.drives)?.setBlank(blank: false)
             managedVm.writeToPlist()

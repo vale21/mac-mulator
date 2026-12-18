@@ -24,7 +24,7 @@
                                             </connections>
                                         </menuItem>
                                         <menuItem isSeparatorItem="YES" id="VOq-y0-SEH"/>
-                                        <menuItem title="Einstellungen..." keyEquivalent="," id="BOF-NM-1cW">
+                                        <menuItem title="Einstellungen …" keyEquivalent="," id="BOF-NM-1cW">
                                             <connections>
                                                 <action selector="preferencesMenuBarClicked:" target="Voe-Tx-rLC" id="qPp-UL-ZcE"/>
                                             </connections>
@@ -46,7 +46,7 @@
                                                 <action selector="hideOtherApplications:" target="Ady-hI-5gd" id="VT4-aY-XCT"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Alle anzeigen" id="Kd2-mp-pUS">
+                                        <menuItem title="Alle einblenden" id="Kd2-mp-pUS">
                                             <modifierMask key="keyEquivalentModifierMask"/>
                                             <connections>
                                                 <action selector="unhideAllApplications:" target="Ady-hI-5gd" id="Dhg-Le-xox"/>
@@ -61,16 +61,16 @@
                                     </items>
                                 </menu>
                             </menuItem>
-                            <menuItem title="Datei" id="dMs-cI-mzQ">
+                            <menuItem title="Ablage" id="dMs-cI-mzQ">
                                 <modifierMask key="keyEquivalentModifierMask"/>
-                                <menu key="submenu" title="Datei" id="bib-Uj-vzu">
+                                <menu key="submenu" title="Ablage" id="bib-Uj-vzu">
                                     <items>
-                                        <menuItem title="Neuer" keyEquivalent="n" id="Was-JA-tGl">
+                                        <menuItem title="Neu" keyEquivalent="n" id="Was-JA-tGl">
                                             <connections>
                                                 <action selector="newVMMenuBarClicked:" target="Voe-Tx-rLC" id="naq-Tn-pRu"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Open" keyEquivalent="o" id="IAo-SY-fd9">
+                                        <menuItem title="Öffnen" keyEquivalent="o" id="IAo-SY-fd9">
                                             <connections>
                                                 <action selector="openVMMenuBarClicked:" target="Voe-Tx-rLC" id="R1l-9m-Y15"/>
                                             </connections>
@@ -90,7 +90,7 @@
                                             </menu>
                                         </menuItem>
                                         <menuItem isSeparatorItem="YES" id="yNP-ow-gwT"/>
-                                        <menuItem title="Drucken" keyEquivalent="w" id="DVo-aG-piG">
+                                        <menuItem title="Schließen" keyEquivalent="w" id="DVo-aG-piG">
                                             <connections>
                                                 <action selector="performClose:" target="Ady-hI-5gd" id="HmO-Ls-i7Q"/>
                                             </connections>
@@ -102,12 +102,12 @@
                                 <modifierMask key="keyEquivalentModifierMask"/>
                                 <menu key="submenu" title="Bearbeiten" id="cJV-C9-WJp">
                                     <items>
-                                        <menuItem title="Rückgängig" keyEquivalent="z" id="kcV-18-eIr">
+                                        <menuItem title="Widerrufen" keyEquivalent="z" id="kcV-18-eIr">
                                             <connections>
                                                 <action selector="undo:" target="Ady-hI-5gd" id="Efp-Ib-Jo8"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Weiderholen" keyEquivalent="Z" id="cqK-H6-x5S">
+                                        <menuItem title="Wiederholen" keyEquivalent="Z" id="cqK-H6-x5S">
                                             <connections>
                                                 <action selector="redo:" target="Ady-hI-5gd" id="ljp-lk-McW"/>
                                             </connections>
@@ -123,12 +123,12 @@
                                                 <action selector="copy:" target="Ady-hI-5gd" id="Gdm-lU-GsN"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Einfügen" keyEquivalent="v" id="mnq-ik-LZC">
+                                        <menuItem title="Einsetzen" keyEquivalent="v" id="mnq-ik-LZC">
                                             <connections>
                                                 <action selector="paste:" target="Ady-hI-5gd" id="YrN-HV-Pzh"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Einfügen und Stil anpassen" keyEquivalent="V" id="LIg-Z1-EYg">
+                                        <menuItem title="Einsetzen und Stil anpassen" keyEquivalent="V" id="LIg-Z1-EYg">
                                             <modifierMask key="keyEquivalentModifierMask" option="YES" command="YES"/>
                                             <connections>
                                                 <action selector="pasteAsPlainText:" target="Ady-hI-5gd" id="tHb-1d-vKi"/>
@@ -208,7 +208,7 @@
                                                 <action selector="cloneVMMenuBarClicked:" target="Voe-Tx-rLC" id="6cZ-Az-kca"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Im Finder anzeigen" id="kcm-AV-ZBa">
+                                        <menuItem title="Im Finder zeigen" id="kcm-AV-ZBa">
                                             <modifierMask key="keyEquivalentModifierMask"/>
                                             <connections>
                                                 <action selector="showVMInFinderMenuBarClicked:" target="Voe-Tx-rLC" id="Ln8-pD-taY"/>
@@ -356,7 +356,7 @@
                                 <modifierMask key="keyEquivalentModifierMask"/>
                                 <menu key="submenu" title="Darstellung" id="HyV-fh-RgO">
                                     <items>
-                                        <menuItem title="Seitenleiste ausblended" keyEquivalent="s" id="kIP-vf-haE">
+                                        <menuItem title="Seitenleiste einblenden" keyEquivalent="s" id="kIP-vf-haE">
                                             <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
                                             <connections>
                                                 <action selector="toggleSidebar:" target="Ady-hI-5gd" id="iwa-gc-5KM"/>
