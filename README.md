@@ -10,7 +10,7 @@ MacMulator is the computer emulator for your Mac! It combines [Apple Virtualizat
 
 MacMulator is a Universal app that works on Intel and Apple Silicon Macs running macOS 12 Monterey or later. It recognizes its host hardware and picks the best way to run each guest: Apple Virtualization Framework for native macOS and Linux VMs, QEMU with Apple Hypervisor when the guest has the same architecture as the Mac, and QEMU emulation for everything else.
 
-<img width="1800" height="1169" alt="Screenshot 2026-12-18 alle 22 25 41" src="https://github.com/user-attachments/assets/b4708ab1-4511-4f00-b88b-89e879e2eed4" />
+<img width="1800" height="1169" alt="Screenshot 2026-12-18 alle 22 33 52" src="https://github.com/user-attachments/assets/a63d54c2-7565-4af9-b95d-82cedd99f1a9" />
 
 ### Support the project
 
