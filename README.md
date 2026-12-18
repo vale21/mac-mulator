@@ -22,7 +22,7 @@ MacMulator is free and open source. It is maintained only by a single unpaid vol
 
 **QEMU included**
 
-- MacMulator comes with its own build of QEMU, taken from [UTM](https://github.com/utmapp/UTM), together with the firmware of every emulated machine and swtpm for the TPM 2.0 of Windows 11: there is nothing else to install
+- QEMU is bundled with the app, together with the firmware of every emulated machine and swtpm for the TPM 2.0 of Windows 11: there is nothing else to install. MacMulator uses the macOS build of QEMU published by the [UTM](https://github.com/utmapp/UTM) project under the GNU GPL (see [Licenses and credits](#licenses-and-credits))
 - The Enthusiast flavor can also use your own QEMU installation (Homebrew, MacPorts or a custom build): turn off "Use bundled QEMU" in Preferences to use it for every VM, or choose a different QEMU for a single VM in the Advanced tab of its settings
 - MacMulator checks what each QEMU installation supports (3D acceleration, SPICE, TPM) and adapts the VM configuration to it
 
@@ -54,14 +54,6 @@ Linux VMs (Intel/AMD 32 and 64 bit, ARM 64 bit) can be configured before their f
 - Conversion between QEMU and Apple VMs, for instance to run an x86_64 Linux distribution as an Apple VM with Rosetta
 - MacMulator VMs are self contained bundles, very easy to move and share
 
-**Integration with your Mac**
-
-- MacMulator Tools for Windows, Linux and macOS guests, installed from the VM menu: clipboard sharing, shared folders, and the battery and sensors of your Mac seen by the guest
-- Shared folders: VirtioFS for Apple VMs, SPICE WebDAV or 9p for QEMU VMs
-- Disk images, ISOs and USB images attached while the VM runs, disk images created from a folder, ASIF disk images for Apple VMs (macOS 26 or later)
-- Terminal, SSH and serial console sessions, and a fully customizable QEMU command line for pro users
-- Available in English, Italian, French, German, Spanish and Portuguese
-
 **Networking**
 
 - NAT, the default: the VM reaches the internet and your network through the Mac, with port forwarding to reach the services of the VM (SSH, web servers, remote desktop) from the Mac
@@ -78,6 +70,14 @@ Linux VMs (Intel/AMD 32 and 64 bit, ARM 64 bit) can be configured before their f
 - At rest snapshots of any stopped VM, QEMU or Apple, created, restored and deleted from the VM → Snapshots menu or the Snapshots tab of the VM settings
 - Live snapshots of running Apple VMs (Apple Silicon, macOS 14 or later): the memory of the VM is saved too, with a screenshot to recognize it, and restoring it brings the VM back exactly where it was, with its apps running
 - Pause for Apple VMs (macOS 14 or later): the state of the VM is saved to disk, and the next start resumes it where it was, even after quitting MacMulator or restarting the Mac
+
+**Integration with your Mac**
+
+- MacMulator Tools for Windows, Linux and macOS guests, installed from the VM menu: clipboard sharing, shared folders, and the battery and sensors of your Mac seen by the guest
+- Shared folders: VirtioFS for Apple VMs, SPICE WebDAV or 9p for QEMU VMs
+- Disk images, ISOs and USB images attached while the VM runs, disk images created from a folder, ASIF disk images for Apple VMs (macOS 26 or later)
+- Terminal, SSH and serial console sessions, and a fully customizable QEMU command line for pro users
+- Available in English, Italian, French, German, Spanish and Portuguese
 
 ### Two flavors
 
