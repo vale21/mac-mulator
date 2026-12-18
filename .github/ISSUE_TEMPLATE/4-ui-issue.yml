@@ -1,0 +1,64 @@
+name: UI issue
+description: "Something looks wrong: layout, truncated or overlapping text, icons, dark mode, accessibility."
+labels: [ui]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: MacMulator version
+      description: From MacMulator → About MacMulator.
+      placeholder: 1.0.0 Beta 29
+    validations:
+      required: true
+  - type: dropdown
+    id: flavor
+    attributes:
+      label: Flavor
+      options:
+        - MacMulator EE (Enthusiast, from GitHub releases)
+        - MacMulator (App Store)
+        - Built from source
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: macOS 27.1
+    validations:
+      required: true
+  - type: dropdown
+    id: appearance
+    attributes:
+      label: Appearance
+      options:
+        - Light
+        - Dark
+        - Both
+  - type: input
+    id: language
+    attributes:
+      label: Language of the app
+      placeholder: English
+  - type: input
+    id: location
+    attributes:
+      label: Where
+      description: The window, panel, menu or message.
+      placeholder: New VM window, OS selection
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What looks wrong
+      description: What you see, and what you expected to see.
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Drag images here. A screenshot is the fastest way to explain a UI issue.
+    validations:
+      required: true

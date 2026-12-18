@@ -1,0 +1,19 @@
+name: Question
+description: Ask anything about MacMulator that is not a bug or a feature request.
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Questions are answered here on GitHub only, not by email. Please read the [README](https://github.com/vale21/mac-mulator#readme) first: it may already have the answer.
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Your MacMulator version and flavor, your Mac and macOS version, and the guest OS, if they matter for the question.

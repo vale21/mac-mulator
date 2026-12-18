@@ -1,7 +1,5 @@
 <div align="center">
-  <img align="left" width="128" height="128" src="docs/images/icon.png" alt="MacMulator icon">
-</div>
-<div align="center">
+  <img width="128" height="128" src="docs/images/icon.png" alt="MacMulator icon">
   <h1>MacMulator</h1>
 
 [![develop](https://img.shields.io/github/checks-status/vale21/mac-mulator/develop?label=develop)](https://github.com/vale21/mac-mulator/commits/develop) [![main](https://img.shields.io/github/checks-status/vale21/mac-mulator/main?label=main)](https://github.com/vale21/mac-mulator/commits/main) [![License](https://img.shields.io/github/license/vale21/mac-mulator)](LICENSE) [![Sponsor](https://img.shields.io/github/sponsors/vale21?label=Sponsor&logo=GitHub)](https://github.com/sponsors/vale21)
@@ -22,22 +20,40 @@ MacMulator is free and open source. It is maintained only by a single unpaid vol
 
 ### Features
 
-- Create and run a VM in a few minutes, and with a few clicks, with defaults and download links tailored to the guest OS
-- Apple Virtualization Framework VMs:
-  - macOS guests on Apple Silicon, installed from an IPSW restore image, with Recovery mode, trackpad and Mac keyboard support (on recent guests)
-  - Linux guests with the same architecture as the Mac (macOS 13 or later), with Rosetta to run x86_64 binaries on Apple Silicon (macOS 14 or later)
-  - Pause and live snapshots of the running VM (macOS 14 or later), ASIF disk images (macOS 26 or later), automatic provisioning of macOS 27 guests (macOS 27 or later)
-- QEMU VMs:
-  - Intel/AMD 32 and 64 bit, ARM and ARM 64 bit, PowerPC 32 and 64 bit and Motorola 68k guests, accelerated with Apple Hypervisor when the guest architecture matches the host
-  - Classic Mac OS, Mac OS X and Intel macOS guests (Enthusiast flavor), Windows 11 with TPM 2.0 and Secure Boot
-  - A SPICE display viewer, a Terminal, SSH and serial console sessions, snapshots, and a fully customizable QEMU command line for pro users
-  - QEMU is bundled with the app; the Enthusiast flavor can also use your own installation, globally or per VM
-- MacMulator Tools for Windows, Linux and macOS guests: clipboard sharing, shared folders and the battery and sensors of your Mac, installed from the VM menu
+**Run almost any operating system**
+
+- macOS on Apple Silicon with Apple Virtualization Framework, installed straight from an IPSW restore image, with 3D acceleration through Apple Paravirtualized Graphics, Recovery mode, trackpad and Mac keyboard support
+- Linux with Apple Virtualization Framework when it matches the architecture of the Mac (macOS 13 or later), with Rosetta to run x86_64 Linux binaries on Apple Silicon (macOS 14 or later)
+- Windows (from Windows 11, with TPM 2.0 and Secure Boot, down to Windows 95), Linux of any architecture and, in the Enthusiast flavor, Intel macOS, Mac OS X and classic Mac OS with QEMU: Intel/AMD 32 and 64 bit, ARM and ARM 64 bit, PowerPC 32 and 64 bit and Motorola 68k guests, accelerated with Apple Hypervisor when the guest architecture matches the Mac
+- 3D acceleration (VirGL) for Linux guests in QEMU, in the integrated SPICE display viewer
+- Defaults, [minimum requirements](docs/guest-os-requirements.md) and download links tailored to each guest OS: create and run a VM in a few minutes, with a few clicks
+
+**Automatic configuration with cloud-init**
+
+Linux VMs (Intel/AMD 32 and 64 bit, ARM 64 bit) can be configured before their first boot, with no installer to go through: MacMulator generates the cloud-init volume that sets up the user (name, full name, password and SSH keys), the network (DHCP or static IPv4 and IPv6, gateways, DNS servers and domains) and upgrades the packages. It works with the cloud images published by most distributions. macOS 27 guests get the same kind of automatic setup (users, automatic login, SSH) when the Mac runs macOS 27 or later.
+
+**Templates and linked clones**
+
+- Turn any VM into a read-only template, and create new VMs from it in seconds
+- Linked clones share the disks of their template and only store their own changes: they are created almost instantly and take very little disk space. Full clones are completely independent copies, and a linked clone can be converted into a full clone at any time
+- Available for QEMU VMs and, from macOS 27, for Apple VMs
+
+**Import and export**
+
+- Import and export of Parallels VMs
+- Import and export of UTM VMs (coming soon)
+- Conversion between QEMU and Apple VMs, for instance to run an x86_64 Linux distribution as an Apple VM with Rosetta
+- MacMulator VMs are self contained bundles, very easy to move and share
+
+**Integration with your Mac**
+
+- MacMulator Tools for Windows, Linux and macOS guests, installed from the VM menu: clipboard sharing, shared folders, and the battery and sensors of your Mac seen by the guest
 - Shared folders: VirtioFS for Apple VMs, SPICE WebDAV or 9p for QEMU VMs
 - Networking: NAT, bridged and custom vmnet networks (macOS 26 or later), port forwarding
-- Disk images and USB images attached while the VM runs, images created from a folder, cloud-init for Linux guests
-- Clones, linked clones and templates, conversion between QEMU and Apple VMs
-- Import and export of Parallels VMs; MacMulator VMs are self contained bundles, very easy to share
+- Disk images, ISOs and USB images attached while the VM runs, disk images created from a folder, ASIF disk images for Apple VMs (macOS 26 or later)
+- Snapshots, and pause and live snapshots of running Apple VMs (macOS 14 or later)
+- Terminal, SSH and serial console sessions, and a fully customizable QEMU command line for pro users
+- QEMU is bundled with the app; the Enthusiast flavor can also use your own installation, globally or per VM
 - Available in English, Italian, French, German, Spanish and Portuguese
 
 ### Two flavors
@@ -65,38 +81,17 @@ Everything else is the same in both flavors.
 
 ![Screenshot 2021-08-30 at 16 30 30](https://user-images.githubusercontent.com/47688632/131355571-5dc96899-357b-4faa-838d-23e0be8a3904.png)
 
-### Supported guests
-
-These are the guest systems offered when creating a VM, with the engine MacMulator uses for them by default. "Apple VM" is Apple Virtualization Framework. QEMU VMs run with Apple Hypervisor (near native speed) when the guest architecture matches the Mac, and are emulated otherwise. Any other system can be installed with the generic choices of each family, or with the "Other" family.
-
-| Guest OS | Versions | Architecture | Apple Silicon Mac | Intel Mac | Flavors |
-| --- | --- | --- | --- | --- | --- |
-| macOS | 27 Golden Gate, 26 Tahoe | ARM 64 bit | Apple VM | Not supported | Both |
-| macOS | 15 Sequoia, 14 Sonoma, 13 Ventura, 12 Monterey | ARM 64 bit on Apple Silicon, Intel 64 bit on Intel | Apple VM | QEMU with Hypervisor | Apple Silicon: both. Intel: Enthusiast |
-| macOS | 11 Big Sur down to Mac OS X 10.6 Snow Leopard | Intel 64 bit | QEMU, emulated | QEMU with Hypervisor | Enthusiast |
-| Mac OS X | 10.5 Leopard down to 10.0 Cheetah | PowerPC | QEMU, emulated | QEMU, emulated | Enthusiast |
-| Mac OS | 9, 8 | PowerPC | QEMU, emulated | QEMU, emulated | Enthusiast |
-| System | 7 | Motorola 68k | QEMU, emulated | QEMU, emulated | Enthusiast |
-| Windows | 11 | ARM 64 bit on Apple Silicon, Intel 64 bit on Intel | QEMU with Hypervisor | QEMU with Hypervisor | Both |
-| Windows | 10, 8.1, 8, 7, Vista | Intel 64 bit | QEMU, emulated | QEMU with Hypervisor | Both |
-| Windows | XP, 2000, ME, 98, NT, 95 | Intel 32 bit | QEMU, emulated | QEMU, emulated | Both |
-| Linux | Generic, AlmaLinux, Arch Linux, Debian, Fedora, Kali Linux, Linux Mint, Manjaro, openSUSE, Proxmox VE, Rocky Linux, Ubuntu | Same as the Mac | Apple VM (QEMU on macOS 12) | Apple VM (QEMU on macOS 12) | Both |
-| Linux | Raspberry Pi OS | ARM 64 bit | Apple VM (QEMU on macOS 12) | QEMU, emulated | Both |
-| Linux | Bazzite, Bodhi, CachyOS, CentOS, deepin, elementary OS, Kubuntu, Lubuntu, Mageia, MX Linux, Neptune, Netrunner, Nobara, Omarchy, Parrot Security, Pear OS, Pop!_OS, Puppy Linux, PureOS, Red Hat, Slackel, Slackware, Solus, Ubuntu MATE, Vanilla OS, Xubuntu, Zorin OS | Intel 64 bit | QEMU, emulated | QEMU with Hypervisor | Both |
-| ReactOS | | Intel 64 bit | QEMU, emulated | QEMU with Hypervisor | Both |
-| Other | Generic | Intel/AMD 32 and 64 bit, ARM and ARM 64 bit, PowerPC 32 and 64 bit, Motorola 68k | QEMU | QEMU | Both |
-
-Apple and QEMU VMs can be converted into each other from the VM menu, for instance to run an x86_64 Linux distribution as an Apple VM with Rosetta. The minimum and maximum resources of each guest, and where they come from, are listed in [docs/guest-os-requirements.md](docs/guest-os-requirements.md).
-
 ### Reporting bugs
 
-Please report bugs and request features through [GitHub issues](https://github.com/vale21/mac-mulator/issues) only: bug reports sent by email are not handled. Before opening a new issue, check whether it has already been reported. A good bug report includes:
+Please report bugs, request features and ask questions through [GitHub issues](https://github.com/vale21/mac-mulator/issues/new/choose) only: requests sent by email are not handled. Before opening a new issue, check whether it has already been reported. Pick the template that fits:
 
-- The MacMulator version and flavor (MacMulator EE or App Store), from the About box
-- Your Mac model (Intel or Apple Silicon) and macOS version
-- The guest OS and its version, and whether the VM is an Apple VM or a QEMU VM (and which QEMU, if not the bundled one)
-- The steps to reproduce the problem, what you expected and what happened instead
-- The console output of the VM (VM → Show Console Output), and screenshots if useful
+- **Bug report**: something does not work as expected
+- **Feature request**: a new feature or an improvement
+- **Localization issue**: a wrong or missing translation, or a new language
+- **UI issue**: layout, truncated text, icons, dark mode, accessibility
+- **Question**: anything else
+
+The templates ask for what is needed to reproduce the problem, such as the MacMulator version and flavor, your Mac and macOS version, the guest OS and the console output of the VM (VM → Show Console Output).
 
 ### Contributing
 

@@ -1,0 +1,50 @@
+name: Localization issue
+description: A wrong, missing or awkward translation, or a request for a new language.
+labels: [localization]
+body:
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - English
+        - Italian
+        - French
+        - German
+        - Spanish
+        - Portuguese
+        - A new language
+    validations:
+      required: true
+  - type: input
+    id: new-language
+    attributes:
+      label: New language
+      description: Only when requesting a new language.
+  - type: input
+    id: version
+    attributes:
+      label: MacMulator version
+      description: From MacMulator → About MacMulator.
+      placeholder: 1.0.0 Beta 29
+  - type: input
+    id: location
+    attributes:
+      label: Where
+      description: The window, panel, menu or message that shows the text.
+      placeholder: VM settings, Network tab
+  - type: textarea
+    id: current
+    attributes:
+      label: Current text
+      description: The text as MacMulator shows it today.
+  - type: textarea
+    id: suggested
+    attributes:
+      label: Suggested text
+      description: The text you would like to see instead, and why if it is not obvious.
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Drag images here.
