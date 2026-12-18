@@ -160,10 +160,23 @@ which downloads them into the git-ignored `Sysroot/` directory from a copy of th
 
 Then open `MacMulator.xcworkspace` and pick a scheme:
 
-| Scheme | Builds | Tests |
-| --- | --- | --- |
-| MacMulator Enthusiast | `MacMulator EE.app`: universal, not sandboxed | `MacMulatorTests` (unit tests) and `MacMulatorIntegrationTests` (tests that need real macOS services) |
-| MacMulator App Store | `MacMulator.app`: sandboxed | `MacMulatorAppStoreTests` (behavior specific to the App Store flavor) |
+<table>
+  <tr>
+    <th width="20%">Scheme</th>
+    <th width="40%">Builds</th>
+    <th width="40%">Tests</th>
+  </tr>
+  <tr>
+    <td>MacMulator Enthusiast</td>
+    <td><code>MacMulator EE.app</code>: universal, not sandboxed</td>
+    <td><code>MacMulatorTests</code> (unit tests) and <code>MacMulatorIntegrationTests</code> (tests that need real macOS services)</td>
+  </tr>
+  <tr>
+    <td>MacMulator App Store</td>
+    <td><code>MacMulator.app</code>: sandboxed</td>
+    <td><code>MacMulatorAppStoreTests</code> (behavior specific to the App Store flavor)</td>
+  </tr>
+</table>
 
 Build and run with ⌘R, run the tests with ⌘U, or from the command line:
 
