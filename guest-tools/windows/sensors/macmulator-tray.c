@@ -75,6 +75,12 @@ static const wchar_t *spanish[S_COUNT] = {
     L"Batería del Mac que ejecuta esta VM", L"Sensores", L"Sensores del Mac que ejecuta esta VM", L"Ocultar",
 };
 
+static const wchar_t *portuguese[S_COUNT] = {
+    L"Bateria", L"%d%%", L"Fonte de alimentação: %ls", L"Transformador", L"%ls até à carga completa", L"%ls restantes",
+    L"A carregar", L"Sem carregar", L"Totalmente carregada", L"A calcular o tempo restante…",
+    L"Bateria do Mac que executa esta VM", L"Sensores", L"Sensores do Mac que executa esta VM", L"Ocultar",
+};
+
 static const wchar_t **strings = english;
 static HWND window;
 static UINT taskbar_created;
@@ -547,7 +553,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, i
         return 0;
     }
 
-    strings = localized_strings(english, italian, french, german, spanish);
+    strings = localized_strings(english, italian, french, german, spanish, portuguese);
     WNDCLASSW window_class = {.lpfnWndProc = window_procedure, .hInstance = instance, .lpszClassName = TRAY_WINDOW_CLASS};
     if (!RegisterClassW(&window_class)) {
         return 1;

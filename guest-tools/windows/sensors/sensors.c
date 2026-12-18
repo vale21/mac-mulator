@@ -445,7 +445,7 @@ BOOL sensors_service_ensure_running(void) {
 }
 
 const wchar_t **localized_strings(const wchar_t **english, const wchar_t **italian, const wchar_t **french, const wchar_t **german,
-                                 const wchar_t **spanish) {
+                                 const wchar_t **spanish, const wchar_t **portuguese) {
     switch (PRIMARYLANGID(GetUserDefaultUILanguage())) {
     case LANG_ITALIAN:
         return italian;
@@ -455,6 +455,8 @@ const wchar_t **localized_strings(const wchar_t **english, const wchar_t **itali
         return german;
     case LANG_SPANISH:
         return spanish;
+    case LANG_PORTUGUESE:
+        return portuguese;
     default:
         return english;
     }
