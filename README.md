@@ -92,7 +92,7 @@ MacMulator comes in two flavors, built from the same source code:
   </tr>
   <tr>
     <td>Distribution</td>
-    <td>Mac App Store (coming soon)</td>
+    <td>Mac App Store (coming soon), or <a href="https://github.com/vale21/mac-mulator/releases">GitHub releases</a>, signed with Developer ID and notarized</td>
     <td><a href="https://github.com/vale21/mac-mulator/releases">GitHub releases</a>, signed with Developer ID and notarized</td>
   </tr>
   <tr>
@@ -109,6 +109,11 @@ MacMulator comes in two flavors, built from the same source code:
     <td>macOS guests</td>
     <td>Apple VMs on Apple Silicon only</td>
     <td>Apple VMs on Apple Silicon, plus Intel, PowerPC and 68k Mac guests in QEMU</td>
+  </tr>
+    <tr>
+    <td>Sensors</td>
+    <td>Host Mac battery only</td>
+    <td>Host Mac battery, fans and temperatures</td>
   </tr>
 </table>
 
