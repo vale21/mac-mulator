@@ -75,6 +75,7 @@ Linux VMs (Intel/AMD 32 and 64 bit, ARM 64 bit) can be configured before their f
 
 - MacMulator Tools for Windows, Linux and macOS guests, installed from the VM menu: clipboard sharing, shared folders, and the battery and sensors of your Mac seen by the guest
 - Shared folders: VirtioFS for Apple VMs, SPICE WebDAV or 9p for QEMU VMs
+- USB passthrough: connect USB devices of your Mac directly to Apple VMs from the VM → USB devices menu (Apple Silicon, macOS 27 or later). USB passthrough for QEMU VMs is coming soon
 - Disk images, ISOs and USB images attached while the VM runs, disk images created from a folder, ASIF disk images for Apple VMs (macOS 26 or later)
 - Terminal, SSH and serial console sessions, and a fully customizable QEMU command line for pro users
 - Available in English, Italian, French, German, Spanish and Portuguese
