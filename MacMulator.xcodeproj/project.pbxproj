@@ -385,6 +385,8 @@
 		3B9D7C5D280480E400C9510B /* MacOSVirtualMachineDeviceFactory.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MacOSVirtualMachineDeviceFactory.swift; sourceTree = "<group>"; };
 		3B9E42A72806178500981297 /* Virtualization.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Virtualization.framework; path = System/Library/Frameworks/Virtualization.framework; sourceTree = SDKROOT; };
 		3BA0D1922C1C76CC0079AF20 /* StartVMViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartVMViewController.swift; sourceTree = "<group>"; };
+		3BA3241E30D5396200A451BD /* pt-PT */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = "pt-PT"; path = "pt-PT.lproj/Main.storyboard"; sourceTree = "<group>"; };
+		3BA3241F30D5396200A451BD /* pt-PT */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-PT"; path = "pt-PT.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		3BA6C6E32DA32AE80067415E /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/NewVM.storyboard; sourceTree = "<group>"; };
 		3BA6C6E42DA32AE80067415E /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/EditVM.storyboard; sourceTree = "<group>"; };
 		3BA935EB307D51B800B56D61 /* MacMulator-EE.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; name = "MacMulator-EE.icon"; path = "Resources/Originals/Icon/icon/MacMulator-EE.icon"; sourceTree = "<group>"; };
@@ -976,6 +978,7 @@
 				fr,
 				de,
 				es,
+				"pt-PT",
 			);
 			mainGroup = 3B391EE025C075F50030E914;
 			packageReferences = (
@@ -1434,6 +1437,7 @@
 				3BE706162DFD6B7F00AC2203 /* fr */,
 				3B6A6E442E7C15B000548768 /* de */,
 				3B82B18430D42B710023314F /* es */,
+				3BA3241F30D5396200A451BD /* pt-PT */,
 			);
 			name = Localizable.strings;
 			sourceTree = "<group>";
@@ -1454,6 +1458,7 @@
 				3BE706152DFD6B7F00AC2203 /* fr */,
 				3B6A6E432E7C15B000548768 /* de */,
 				3B82B18330D42B710023314F /* es */,
+				3BA3241E30D5396200A451BD /* pt-PT */,
 			);
 			name = Main.storyboard;
 			sourceTree = "<group>";
