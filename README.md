@@ -84,12 +84,33 @@ Linux VMs (Intel/AMD 32 and 64 bit, ARM 64 bit) can be configured before their f
 
 MacMulator comes in two flavors, built from the same source code:
 
-|  | <img width="64" height="64" src="docs/images/icon.png" alt="MacMulator icon"><br>MacMulator (App Store) | <img width="64" height="64" src="docs/images/icon-ee.png" alt="MacMulator EE icon"><br>MacMulator EE (Enthusiast) |
-| --- | --- | --- |
-| Distribution | Mac App Store (coming soon) | [GitHub releases](https://github.com/vale21/mac-mulator/releases), signed with Developer ID and notarized |
-| App Sandbox | Yes | No |
-| QEMU | Bundled only | Bundled, or your own installation (Homebrew, MacPorts, ...), globally or per VM |
-| macOS guests | Apple VMs on Apple Silicon only | Apple VMs on Apple Silicon, plus Intel, PowerPC and 68k Mac guests in QEMU |
+<table>
+  <tr>
+    <th width="20%"></th>
+    <th width="40%"><img width="64" height="64" src="docs/images/icon.png" alt="MacMulator icon"><br>MacMulator (App Store)</th>
+    <th width="40%"><img width="64" height="64" src="docs/images/icon-ee.png" alt="MacMulator EE icon"><br>MacMulator EE (Enthusiast)</th>
+  </tr>
+  <tr>
+    <td>Distribution</td>
+    <td>Mac App Store (coming soon)</td>
+    <td><a href="https://github.com/vale21/mac-mulator/releases">GitHub releases</a>, signed with Developer ID and notarized</td>
+  </tr>
+  <tr>
+    <td>App Sandbox</td>
+    <td>Yes</td>
+    <td>No</td>
+  </tr>
+  <tr>
+    <td>QEMU</td>
+    <td>Bundled only</td>
+    <td>Bundled, or your own installation (Homebrew, MacPorts, ...), globally or per VM</td>
+  </tr>
+  <tr>
+    <td>macOS guests</td>
+    <td>Apple VMs on Apple Silicon only</td>
+    <td>Apple VMs on Apple Silicon, plus Intel, PowerPC and 68k Mac guests in QEMU</td>
+  </tr>
+</table>
 
 Everything else is the same in both flavors.
 
