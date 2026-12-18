@@ -213,7 +213,7 @@ class VirtualMachineViewController: NSViewController {
     }
 
     @IBAction func importVM(_: Any) {
-        Utils.showFileSelector(fileTypes: [MacMulatorConstants.VM_EXTENSION], uponSelection: { panel in _ = NSApp.delegate?.application!(NSApp, openFile: String(panel.url!.path)) })
+        Utils.showFileSelector(contentTypes: [MacMulatorConstants.VM_CONTENT_TYPE], uponSelection: { panel in _ = NSApp.delegate?.application!(NSApp, openFile: String(panel.url!.path)) })
     }
 
     @IBAction func editVM(_: Any) {

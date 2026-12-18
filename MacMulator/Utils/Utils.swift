@@ -7,6 +7,7 @@
 
 import Cocoa
 import Foundation
+import UniformTypeIdentifiers
 import Virtualization
 
 enum ValidationError: Error, CustomStringConvertible {
@@ -37,13 +38,13 @@ enum ValidationError: Error, CustomStringConvertible {
 
 class Utils {
     static let ALERT_RESP_OK = 1000
-    static let IMAGE_TYPES = ["img", "iso", "cdr", "toast", "vhd", "vhdx", "qcow2", "qvd", "dmg", "app", "ipsw", "fd"]
-    static let IMAGE_TYPES_USB = ["img", "iso", "cdr"]
+    static let IMAGE_TYPES = ["img", "iso", "cdr", "toast", "vhd", "vhdx", "qcow2", "qvd", "dmg", "ipsw", "fd"].compactMap { UTType(filenameExtension: $0) } + [.applicationBundle]
+    static let IMAGE_TYPES_USB = ["img", "iso", "cdr"].compactMap { UTType(filenameExtension: $0) }
     // Disk images that can be imported as a drive: cloud images are usually .img (often qcow2 inside) or .qcow2
     private static let assignedHostPortsLock = NSLock()
     private static var assignedHostPorts = Set<Int32>()
 
-    static let IMPORT_DRIVE_TYPES = ["img", "raw", "qcow2", "qcow", "qvd", "asif", "vmdk", "vdi", "vhd", "vhdx"]
+    static let IMPORT_DRIVE_TYPES = ["img", "raw", "qcow2", "qcow", "qvd", "asif", "vmdk", "vdi", "vhd", "vhdx"].compactMap { UTType(filenameExtension: $0) }
 
     /// ssh options that let old guests (e.g. old macOS versions, offering only ssh-rsa or ssh-dss host keys and SHA-1
     /// key exchanges) be reached. The legacy algorithms are appended ("+") to the defaults, so newer guests still
@@ -82,12 +83,12 @@ class Utils {
         try fileManager.removeItem(at: URL(fileURLWithPath: path))
     }
 
-    static func showFileSelector(fileTypes: [String], uponSelection: (NSOpenPanel) -> Void) {
+    static func showFileSelector(contentTypes: [UTType], uponSelection: (NSOpenPanel) -> Void) {
         let panel = NSOpenPanel()
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
-        panel.allowedFileTypes = fileTypes
+        panel.allowedContentTypes = contentTypes
         panel.allowsOtherFileTypes = false
 
         let wasOk = panel.runModal()
@@ -273,7 +274,7 @@ class Utils {
                 let index2: Int = driveInfo.distance(from: driveInfo.startIndex, to: range.lowerBound)
                 print("index2: ", index2)
 
-                return Int32(driveInfo.substring(with: String.Index(encodedOffset: index) ..< String.Index(encodedOffset: index2)))
+                return Int32(driveInfo[String.Index(utf16Offset: index, in: driveInfo) ..< String.Index(utf16Offset: index2, in: driveInfo)])
             }
         }
 
@@ -443,7 +444,7 @@ class Utils {
 
     static func getParentDir(_ path: String) -> String {
         guard let lastSlash = path.lastIndex(where: { char in char == "/" }) else { return path }
-        return path.substring(to: lastSlash)
+        return String(path[..<lastSlash])
     }
 
     static func getDefaultVmFolderPath() -> String {

@@ -94,13 +94,11 @@ class CreateVMFileViewController: NSViewController {
                 vmCreator = VMCreatorFactory().create(vm: vm)
 
                 let startTime = Int64(Date().timeIntervalSince1970)
-                var error: Error? = nil
 
                 timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true, block: { timer in
 
                     if self.shouldDownloadIpsw(vm, installMedia) {
                         let progress = self.vmCreator!.getProgress()
-                        error = self.vmCreator?.getError()
 
                         self.progressBar.doubleValue = progress
                         let currentValue = self.progressBar.doubleValue

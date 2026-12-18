@@ -66,13 +66,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @IBAction func openVMMenuBarClicked(_: Any) {
-        Utils.showFileSelector(fileTypes: [MacMulatorConstants.VM_EXTENSION], uponSelection: { panel in
+        Utils.showFileSelector(contentTypes: [MacMulatorConstants.VM_CONTENT_TYPE], uponSelection: { panel in
             _ = self.application(NSApp, openFile: String(panel.url!.path))
         })
     }
 
     @IBAction func attachUSBImageMenuBarClicked(_: Any) {
-        Utils.showFileSelector(fileTypes: Utils.IMAGE_TYPES_USB, uponSelection: { panel in
+        Utils.showFileSelector(contentTypes: Utils.IMAGE_TYPES_USB, uponSelection: { panel in
             if let path = panel.url?.path, let virtualMachine = rootController?.currentVm {
                 attachUSBImage(path, to: virtualMachine)
             }
@@ -273,7 +273,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     @IBAction func importVMFromParallelsMenuBarClicked(_: Any) {
         if #available(macOS 11.0, *) {
-            Utils.showFileSelector(fileTypes: [VMImportExportHelper.PARALLELS_EXTENSION], uponSelection: { panel in
+            Utils.showFileSelector(contentTypes: [VMImportExportHelper.PARALLELS_CONTENT_TYPE], uponSelection: { panel in
                 do {
                     let vm = try VMImportExportHelper.importVmFromParallels(sourcePath: panel.url!.path)
                     rootController?.addVirtualMachine(vm)

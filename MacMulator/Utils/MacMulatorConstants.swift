@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import UniformTypeIdentifiers
 
 // MacMulator ships in two flavors, selected by the build target through
 // SWIFT_ACTIVE_COMPILATION_CONDITIONS (and GCC_PREPROCESSOR_DEFINITIONS for ObjC):
@@ -21,6 +22,7 @@ import Foundation
 
 class MacMulatorConstants {
     static let VM_EXTENSION = "qvm"
+    static let VM_CONTENT_TYPE = UTType(exportedAs: "it.valedev.macmulator.vm")
     static let DISK_EXTENSION = "qvd"
     static let EFI_EXTENSION = "fd"
     static let IMG_EXTENSION = "img"
