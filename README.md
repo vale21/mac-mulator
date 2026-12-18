@@ -14,7 +14,7 @@ MacMulator is a Universal app that works on Intel and Apple Silicon Macs running
 
 ### Support the project
 
-MacMulator is free and open source. It is maintained only by a single unpaid volunteer, who started developing it in 2020, during the pandemic, only for his own pleasure. Now it grew a lot (with a good help from Claude Code and GitHub Copilot) and it might be useful for you as well. If you find it interesting, you can support its development through [GitHub Sponsors](https://github.com/sponsors/vale21).
+MacMulator is free and open source. It is maintained only by a single unpaid volunteer, who started developing it in 2020, during the pandemic, only for his own pleasure. Now it grew a lot (with a good help from Claude Code and GitHub Copilot) and it might be useful for you as well. Developing MacMulator comes with a cost: The Apple Developer subscription, the various AI subscriptions, the renting of cloud-based Macs to perform testing, not to mention the amount of time it requires. If you find it interesting, you can support its development through [GitHub Sponsors](https://github.com/sponsors/vale21).
 
 [![Sponsor vale21](https://img.shields.io/badge/Sponsor-vale21-ea4aaa?logo=githubsponsors&logoColor=white&style=for-the-badge)](https://github.com/sponsors/vale21)
 
