@@ -102,7 +102,7 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
     }
 
     @IBAction func openImage(_: Any) {
-        Utils.showFileSelector(fileTypes: Utils.IMAGE_TYPES, uponSelection: { panel in
+        Utils.showFileSelector(contentTypes: Utils.IMAGE_TYPES, uponSelection: { panel in
             if let path = panel.url?.path {
                 if let virtualMachine = self.virtualMachine {
                     guard let newDrive = DriveEditHelper.drive(forImageAt: path, in: virtualMachine) else {
@@ -129,7 +129,7 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
 
     @IBAction func importDrive(_: Any) {
         guard let virtualMachine else { return }
-        Utils.showFileSelector(fileTypes: Utils.IMPORT_DRIVE_TYPES, uponSelection: { panel in
+        Utils.showFileSelector(contentTypes: Utils.IMPORT_DRIVE_TYPES, uponSelection: { panel in
             guard let path = panel.url?.path else { return }
             DiskImageManagerFactory().create(forVM: virtualMachine).getDiskImageDetails(path, qemuPath: QemuUtils.getQemuPath(for: virtualMachine), uponCompletion: { details, errorMessage in
                 DispatchQueue.main.async {

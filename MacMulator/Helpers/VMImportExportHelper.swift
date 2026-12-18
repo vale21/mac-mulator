@@ -6,11 +6,13 @@
 //
 
 import Foundation
+import UniformTypeIdentifiers
 import Virtualization
 
 @available(macOS 11.0, *)
 class VMImportExportHelper {
     static let PARALLELS_EXTENSION = "macvm"
+    static let PARALLELS_CONTENT_TYPE = UTType(importedAs: "com.parallels.vm.macvmpackage")
     static let PARALLELS_TEMPLATE = "parallels_template"
     static let PARALLELS_AUXILIARY_STORAGE_NAME = "aux.bin"
     static let PARALLELS_DISK_NAME = "disk0.img"

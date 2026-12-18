@@ -37,7 +37,7 @@ class NewVMViewController: NSViewController, NSComboBoxDataSource, NSComboBoxDel
     }
 
     @IBAction func findInstallMedia(_: Any) {
-        Utils.showFileSelector(fileTypes: Utils.IMAGE_TYPES, uponSelection: { panel in
+        Utils.showFileSelector(contentTypes: Utils.IMAGE_TYPES, uponSelection: { panel in
             if let path = panel.url?.path {
                 installMedia.stringValue = path
             }
