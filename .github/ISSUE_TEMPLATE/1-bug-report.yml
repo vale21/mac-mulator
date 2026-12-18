@@ -1,0 +1,93 @@
+name: Bug report
+description: Something does not work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug. Please check the [existing issues](https://github.com/vale21/mac-mulator/issues?q=is%3Aissue) first: if the problem is already reported, add your details there instead.
+        For problems with how the app looks (layout, truncated text, appearance), use the **UI issue** template. For wrong or missing translations, use the **Localization issue** template.
+  - type: input
+    id: version
+    attributes:
+      label: MacMulator version
+      description: From MacMulator → About MacMulator.
+      placeholder: 1.0.0 Beta 29
+    validations:
+      required: true
+  - type: dropdown
+    id: flavor
+    attributes:
+      label: Flavor
+      options:
+        - MacMulator EE (Enthusiast, from GitHub releases)
+        - MacMulator (App Store)
+        - Built from source
+    validations:
+      required: true
+  - type: dropdown
+    id: mac
+    attributes:
+      label: Mac
+      options:
+        - Apple Silicon
+        - Intel
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: macOS 27.1
+    validations:
+      required: true
+  - type: input
+    id: guest
+    attributes:
+      label: Guest OS
+      description: The guest system and its version, if the bug is about a VM.
+      placeholder: Ubuntu 26.04 ARM 64 bit
+  - type: dropdown
+    id: vm-type
+    attributes:
+      label: VM type
+      description: Shown in the VM settings.
+      options:
+        - Apple VM (Apple Virtualization Framework)
+        - QEMU VM, bundled QEMU
+        - QEMU VM, my own QEMU installation
+        - Not related to a VM
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened
+      description: A clear description of the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Create a VM with ...
+        2. Start it and ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected to happen
+    validations:
+      required: true
+  - type: textarea
+    id: console
+    attributes:
+      label: Console output
+      description: From VM → Show Console Output, if the bug is about a VM. For QEMU VMs, it also contains the QEMU command line.
+      render: shell
+  - type: textarea
+    id: attachments
+    attributes:
+      label: Screenshots and other details
+      description: Drag images or files here.
