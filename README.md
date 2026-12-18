@@ -20,12 +20,21 @@ MacMulator is free and open source. It is maintained only by a single unpaid vol
 
 ### Features
 
+**QEMU included**
+
+- MacMulator comes with its own build of QEMU, taken from [UTM](https://github.com/utmapp/UTM), together with the firmware of every emulated machine and swtpm for the TPM 2.0 of Windows 11: there is nothing else to install
+- The Enthusiast flavor can also use your own QEMU installation (Homebrew, MacPorts or a custom build): turn off "Use bundled QEMU" in Preferences to use it for every VM, or choose a different QEMU for a single VM in the Advanced tab of its settings
+- MacMulator checks what each QEMU installation supports (3D acceleration, SPICE, TPM) and adapts the VM configuration to it
+
 **Run almost any operating system**
 
-- macOS on Apple Silicon with Apple Virtualization Framework, installed straight from an IPSW restore image, with 3D acceleration through Apple Paravirtualized Graphics, Recovery mode, trackpad and Mac keyboard support
+- macOS on Apple Silicon with Apple Virtualization Framework, installed straight from an IPSW restore image, with Recovery mode, trackpad and Mac keyboard support
+- Intel-based macOS with QEMU (Enthusiast flavor only): from Mac OS X Snow Leopard to macOS Sequoia virtualized with Apple Hypervisor on Intel Macs, and up to macOS Big Sur emulated on Apple Silicon
 - Linux with Apple Virtualization Framework when it matches the architecture of the Mac (macOS 13 or later), with Rosetta to run x86_64 Linux binaries on Apple Silicon (macOS 14 or later)
-- Windows (from Windows 11, with TPM 2.0 and Secure Boot, down to Windows 95), Linux of any architecture and, in the Enthusiast flavor, Intel macOS, Mac OS X and classic Mac OS with QEMU: Intel/AMD 32 and 64 bit, ARM and ARM 64 bit, PowerPC 32 and 64 bit and Motorola 68k guests, accelerated with Apple Hypervisor when the guest architecture matches the Mac
-- 3D acceleration (VirGL) for Linux guests in QEMU, in the integrated SPICE display viewer
+- Linux with QEMU, for any distribution, Intel/AMD 32 and 64 bit or ARM 64 bit, accelerated with Apple Hypervisor when the guest architecture matches the Mac
+- Windows with QEMU, from Windows 11 (ARM 64 bit on Apple Silicon, Intel 64 bit on Intel Macs, with TPM 2.0 and Secure Boot) down to Windows 95
+- Other systems with QEMU: Mac OS X and classic Mac OS on PowerPC, System 7 on Motorola 68k (Enthusiast flavor only), ReactOS, and any other system for the emulated architectures
+- 3D acceleration for macOS guests through Apple Paravirtualized Graphics, and for Linux guests in QEMU through VirGL, in the integrated SPICE display viewer
 - Defaults, [minimum requirements](docs/guest-os-requirements.md) and download links tailored to each guest OS: create and run a VM in a few minutes, with a few clicks
 
 **Automatic configuration with cloud-init**
@@ -49,12 +58,26 @@ Linux VMs (Intel/AMD 32 and 64 bit, ARM 64 bit) can be configured before their f
 
 - MacMulator Tools for Windows, Linux and macOS guests, installed from the VM menu: clipboard sharing, shared folders, and the battery and sensors of your Mac seen by the guest
 - Shared folders: VirtioFS for Apple VMs, SPICE WebDAV or 9p for QEMU VMs
-- Networking: NAT, bridged and custom vmnet networks (macOS 26 or later), port forwarding
 - Disk images, ISOs and USB images attached while the VM runs, disk images created from a folder, ASIF disk images for Apple VMs (macOS 26 or later)
-- Snapshots, and pause and live snapshots of running Apple VMs (macOS 14 or later)
 - Terminal, SSH and serial console sessions, and a fully customizable QEMU command line for pro users
-- QEMU is bundled with the app; the Enthusiast flavor can also use your own installation, globally or per VM
 - Available in English, Italian, French, German, Spanish and Portuguese
+
+**Networking**
+
+- NAT, the default: the VM reaches the internet and your network through the Mac, with port forwarding to reach the services of the VM (SSH, web servers, remote desktop) from the Mac
+- Bridged: the VM joins your local network as a separate device, with its own address
+- vmnet networks (macOS 26 or later), for Apple and QEMU VMs alike, managed in Preferences → Networks:
+  - Shared: NAT with DHCP address reservations and port forwarding
+  - Host-only: the VMs see each other and the Mac, but not the internet
+  - Isolated VM: the VM only sees the Mac
+  - Custom networks with their own subnet, and optional isolation of the VMs from each other
+- SSH sessions find the address of the VM by themselves, whatever the network
+
+**Snapshots and saved state**
+
+- At rest snapshots of any stopped VM, QEMU or Apple, created, restored and deleted from the VM → Snapshots menu or the Snapshots tab of the VM settings
+- Live snapshots of running Apple VMs (Apple Silicon, macOS 14 or later): the memory of the VM is saved too, with a screenshot to recognize it, and restoring it brings the VM back exactly where it was, with its apps running
+- Pause for Apple VMs (macOS 14 or later): the state of the VM is saved to disk, and the next start resumes it where it was, even after quitting MacMulator or restarting the Mac
 
 ### Two flavors
 
