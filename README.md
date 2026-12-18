@@ -1,4 +1,4 @@
-# <img align="left" width="128" height="128" src="docs/images/icon.png" alt="MacMulator icon"> MacMulator
+# <img align="left" width="128" height="128" src="docs/images/icon.png" alt="MacMulator icon"><img align="left" width="128" height="128" src="docs/images/icon-ee.png" alt="MacMulator EE icon"> MacMulator
 
 [![develop](https://img.shields.io/github/checks-status/vale21/mac-mulator/develop?label=develop)](https://github.com/vale21/mac-mulator/commits/develop)
 [![main](https://img.shields.io/github/checks-status/vale21/mac-mulator/main?label=main)](https://github.com/vale21/mac-mulator/commits/main)
