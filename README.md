@@ -84,7 +84,7 @@ Linux VMs (Intel/AMD 32 and 64 bit, ARM 64 bit) can be configured before their f
 
 MacMulator comes in two flavors, built from the same source code:
 
-| | MacMulator EE (Enthusiast) | MacMulator (App Store) |
+| | <img width="64" height="64" src="docs/images/icon-ee.png" alt="MacMulator EE icon"><br>MacMulator EE (Enthusiast) | <img width="64" height="64" src="docs/images/icon.png" alt="MacMulator icon"><br>MacMulator (App Store) |
 | --- | --- | --- |
 | Distribution | [GitHub releases](https://github.com/vale21/mac-mulator/releases), signed with Developer ID and notarized | Mac App Store (coming soon) |
 | App Sandbox | No | Yes |
