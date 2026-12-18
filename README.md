@@ -1,86 +1,141 @@
 # <img align="left" width="128" height="128" src="https://user-images.githubusercontent.com/47688632/131375200-1bb6224c-e6c9-4527-97a0-3814a2fccb16.png"> MacMulator
-MacMulator is the computer emulator for your Mac! It engages the power of [Qemu](https://www.qemu.org) and [Apple Virtualization Framework](https://developer.apple.com/documentation/virtualization), together with a nice, easy to use UI, to let you create any kind of Virtual Machines in a few clicks. Whatever OS you need to run on your Mac, MacMulator is the tool for you!
 
-MacMulator is a Universal app that works on Intel and Apple Silicon macs. It is able to recognize its host hardware and optimize the guest OS running in the operating system, to run it at almost native speed where possible. Whenever possible, it uses Apple Virtualization Framework to create a performant VM that enables 3D graphics and leverages macOS native features. For Qemu based VMs, It does not bundle Qemu executables, so it is very light, and lets you use the Qemu version you prefer. You have just to tell it where to find Qemu in your local machine, and you are ready to go.
+[![develop](https://img.shields.io/github/checks-status/vale21/mac-mulator/develop?label=develop)](https://github.com/vale21/mac-mulator/commits/develop)
+[![main](https://img.shields.io/github/checks-status/vale21/mac-mulator/main?label=main)](https://github.com/vale21/mac-mulator/commits/main)
+[![License](https://img.shields.io/github/license/vale21/mac-mulator)](LICENSE)
+[![Sponsor](https://img.shields.io/github/sponsors/vale21?label=Sponsor&logo=GitHub)](https://github.com/sponsors/vale21)
+
+MacMulator is the computer emulator for your Mac! It combines [Apple Virtualization Framework](https://developer.apple.com/documentation/virtualization) and [QEMU](https://www.qemu.org) with a nice, easy to use UI, to let you create any kind of Virtual Machine in a few clicks. Whatever OS you need to run on your Mac, MacMulator is the tool for you!
+
+MacMulator is a Universal app that works on Intel and Apple Silicon Macs running macOS 12 Monterey or later. It recognizes its host hardware and picks the best way to run each guest: Apple Virtualization Framework for native macOS and Linux VMs, QEMU with Apple Hypervisor when the guest has the same architecture as the Mac, and QEMU emulation for everything else.
 
 ![Screenshot 2021-08-30 at 16 27 13](https://user-images.githubusercontent.com/47688632/131355136-b78169e9-a401-4b45-b3db-2a57fd4ff748.png)
 
+### Support the project
+
+MacMulator is free and open source. If you find it useful, you can support its development through [GitHub Sponsors](https://github.com/sponsors/vale21).
+
+[![Sponsor vale21](https://img.shields.io/badge/Sponsor-vale21-ea4aaa?logo=githubsponsors&logoColor=white&style=for-the-badge)](https://github.com/sponsors/vale21)
+
 ### Features
 
-- Lets you create and run a VM in a few minutes, and with a few clicks
-- Uses Apple Virtualization Framework to create native macOS VMs whenever possible (With Linux guests on macOS Ventura and higher, with macOS guests on macOS Monterey and higher, on Apple Silicon hosts)
-- With Qemu, uses Apple Hypervisor to speed up your VM if the guest architecture is the same as the host one
-- Emulates Intel, ARM, PowerPc and Motorola 68k and lets you install any kind of OS that works on these hardwares
-- Lets you use the Qemu version you prefer, so that you can be very flexible. You can also custoimize the Qemu version for each VM
-- If you are a pro user, lets you customize the Qemu command freely. MacMulator will use your version of the command in place of its own
-- Vms are self contained and portable, very easy to share
+- Create and run a VM in a few minutes, and with a few clicks, with defaults and download links tailored to the guest OS
+- Apple Virtualization Framework VMs:
+  - macOS guests on Apple Silicon, installed from an IPSW restore image, with Recovery mode, trackpad and Mac keyboard support (on recent guests)
+  - Linux guests with the same architecture as the Mac (macOS 13 or later), with Rosetta to run x86_64 binaries on Apple Silicon (macOS 14 or later)
+  - Pause and live snapshots of the running VM (macOS 14 or later), ASIF disk images (macOS 26 or later), automatic provisioning of macOS 27 guests (macOS 27 or later)
+- QEMU VMs:
+  - Intel/AMD 32 and 64 bit, ARM and ARM 64 bit, PowerPC 32 and 64 bit and Motorola 68k guests, accelerated with Apple Hypervisor when the guest architecture matches the host
+  - Classic Mac OS, Mac OS X and Intel macOS guests (Enthusiast flavor), Windows 11 with TPM 2.0 and Secure Boot
+  - A SPICE display viewer, a Terminal, SSH and serial console sessions, snapshots, and a fully customizable QEMU command line for pro users
+  - QEMU is bundled with the app; the Enthusiast flavor can also use your own installation, globally or per VM
+- MacMulator Tools for Windows, Linux and macOS guests: clipboard sharing, shared folders and the battery and sensors of your Mac, installed from the VM menu
+- Shared folders: VirtioFS for Apple VMs, SPICE WebDAV or 9p for QEMU VMs
+- Networking: NAT, bridged and custom vmnet networks (macOS 26 or later), port forwarding
+- Disk images and USB images attached while the VM runs, images created from a folder, cloud-init for Linux guests
+- Clones, linked clones and templates, conversion between QEMU and Apple VMs
+- Import and export of Parallels VMs; MacMulator VMs are self contained bundles, very easy to share
+- Available in English, Italian, French, German, Spanish and Portuguese
+
+### Two flavors
+
+MacMulator comes in two flavors, built from the same source code:
+
+| | MacMulator EE (Enthusiast) | MacMulator (App Store) |
+| --- | --- | --- |
+| Distribution | [GitHub releases](https://github.com/vale21/mac-mulator/releases), signed with Developer ID and notarized | Mac App Store (coming soon) |
+| App Sandbox | No | Yes |
+| QEMU | Bundled, or your own installation (Homebrew, MacPorts, ...), globally or per VM | Bundled only |
+| macOS guests | Apple VMs on Apple Silicon, plus Intel, PowerPC and 68k Mac guests in QEMU | Apple VMs on Apple Silicon only |
+
+Everything else is the same in both flavors.
 
 ### How to use
 
-⚠️⚠️⚠️**WARNING! Beta software. Not all the features have been tested and there are still known bugs and limitations. Feel free to report bugs here if you find them**
+⚠️ **MacMulator is still in beta.** Not all the features have been tested and there are still known bugs and limitations. Please [report](#reporting-bugs) the problems you find.
 
-1) Download the latest release of MacMulator and install it in your mac. The app is signed with Developer ID and notarized with Apple, so your Mac will accept it with no complain
-2) MacMulator comes with Qemu, so there is nothing else to install. If you prefer your own installation of Qemu, open the Preferences panel, turn off "Use bundled QEMU" and fill the path of your installation. If you used [Homebrew](https://brew.sh) or [MacPorts](https://www.macports.org) to install Qemu you will probably find it already filled with the right path (Need help to install Qemu? Check [The official Qemu page](https://www.qemu.org/download/#macos) or [the E-macmulation forum](https://www.emaculation.com/forum/viewtopic.php?f=34&t=8848), that distributes good images of PowerPc Qemu). Each VM can also use its own Qemu, from the Advanced tab of its settings
-4) Create your VM and launch it. You just need to specify a name and the OS you are going to install. MacMulator will do the rest
-5) Enjoy your VM
+1. Download the latest release of MacMulator and install it on your Mac.
+2. MacMulator comes with QEMU, so there is nothing else to install. If you prefer your own installation of QEMU (Enthusiast flavor only), open the Preferences panel, turn off "Use bundled QEMU" and fill in the path of your installation. If you used [Homebrew](https://brew.sh) or [MacPorts](https://www.macports.org) you will probably find it already filled with the right path (need help to install QEMU? Check [the official QEMU page](https://www.qemu.org/download/#macos) or [the E-Maculation forum](https://www.emaculation.com/forum/viewtopic.php?f=34&t=8848), that distributes good builds of PowerPC QEMU). Each VM can also use its own QEMU, from the Advanced tab of its settings.
+3. Create your VM: you just need to give it a name and choose the OS you are going to install. MacMulator will do the rest.
+4. Start the VM and install the guest OS. Then choose VM → Install MacMulator Tools to get clipboard sharing, shared folders and the other integrations with your Mac.
+5. Enjoy your VM!
 
 ![Screenshot 2021-08-30 at 16 30 30](https://user-images.githubusercontent.com/47688632/131355571-5dc96899-357b-4faa-838d-23e0be8a3904.png)
 
+### Supported guests
+
+These are the guest systems offered when creating a VM, with the engine MacMulator uses for them by default. "Apple VM" is Apple Virtualization Framework. QEMU VMs run with Apple Hypervisor (near native speed) when the guest architecture matches the Mac, and are emulated otherwise. Any other system can be installed with the generic choices of each family, or with the "Other" family.
+
+| Guest OS | Versions | Architecture | Apple Silicon Mac | Intel Mac | Flavors |
+| --- | --- | --- | --- | --- | --- |
+| macOS | 27 Golden Gate, 26 Tahoe | ARM 64 bit | Apple VM | Not supported | Both |
+| macOS | 15 Sequoia, 14 Sonoma, 13 Ventura, 12 Monterey | ARM 64 bit on Apple Silicon, Intel 64 bit on Intel | Apple VM | QEMU with Hypervisor | Apple Silicon: both. Intel: Enthusiast |
+| macOS | 11 Big Sur down to Mac OS X 10.6 Snow Leopard | Intel 64 bit | QEMU, emulated | QEMU with Hypervisor | Enthusiast |
+| Mac OS X | 10.5 Leopard down to 10.0 Cheetah | PowerPC | QEMU, emulated | QEMU, emulated | Enthusiast |
+| Mac OS | 9, 8 | PowerPC | QEMU, emulated | QEMU, emulated | Enthusiast |
+| System | 7 | Motorola 68k | QEMU, emulated | QEMU, emulated | Enthusiast |
+| Windows | 11 | ARM 64 bit on Apple Silicon, Intel 64 bit on Intel | QEMU with Hypervisor | QEMU with Hypervisor | Both |
+| Windows | 10, 8.1, 8, 7, Vista | Intel 64 bit | QEMU, emulated | QEMU with Hypervisor | Both |
+| Windows | XP, 2000, ME, 98, NT, 95 | Intel 32 bit | QEMU, emulated | QEMU, emulated | Both |
+| Linux | Generic, AlmaLinux, Arch Linux, Debian, Fedora, Kali Linux, Linux Mint, Manjaro, openSUSE, Proxmox VE, Rocky Linux, Ubuntu | Same as the Mac | Apple VM (QEMU on macOS 12) | Apple VM (QEMU on macOS 12) | Both |
+| Linux | Raspberry Pi OS | ARM 64 bit | Apple VM (QEMU on macOS 12) | QEMU, emulated | Both |
+| Linux | Bazzite, Bodhi, CachyOS, CentOS, deepin, elementary OS, Kubuntu, Lubuntu, Mageia, MX Linux, Neptune, Netrunner, Nobara, Omarchy, Parrot Security, Pear OS, Pop!_OS, Puppy Linux, PureOS, Red Hat, Slackel, Slackware, Solus, Ubuntu MATE, Vanilla OS, Xubuntu, Zorin OS | Intel 64 bit | QEMU, emulated | QEMU with Hypervisor | Both |
+| ReactOS | | Intel 64 bit | QEMU, emulated | QEMU with Hypervisor | Both |
+| Other | Generic | Intel/AMD 32 and 64 bit, ARM and ARM 64 bit, PowerPC 32 and 64 bit, Motorola 68k | QEMU | QEMU | Both |
+
+Apple and QEMU VMs can be converted into each other from the VM menu, for instance to run an x86_64 Linux distribution as an Apple VM with Rosetta. The minimum and maximum resources of each guest, and where they come from, are listed in [docs/guest-os-requirements.md](docs/guest-os-requirements.md).
+
+### Reporting bugs
+
+Please report bugs and request features through [GitHub issues](https://github.com/vale21/mac-mulator/issues) only: bug reports sent by email are not handled. Before opening a new issue, check whether it has already been reported. A good bug report includes:
+
+- The MacMulator version and flavor (MacMulator EE or App Store), from the About box
+- Your Mac model (Intel or Apple Silicon) and macOS version
+- The guest OS and its version, and whether the VM is an Apple VM or a QEMU VM (and which QEMU, if not the bundled one)
+- The steps to reproduce the problem, what you expected and what happened instead
+- The console output of the VM (VM → Show Console Output), and screenshots if useful
+
+### Contributing
+
+Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for how to build MacMulator, the branching model, the coding style and the checks a pull request must pass.
+
 ### Building from source
 
-The SPICE display viewer links against the SPICE, GLib and GStreamer frameworks from the prebuilt universal sysroot that [UTM](https://github.com/utmapp/UTM) publishes from its CI; the App Store flavor also takes its bundled Qemu from it. They are not part of this repository: before the first build run
+Requirements:
+
+- A Mac with Xcode 27 (the CI uses Xcode 27.2)
+- [Homebrew](https://brew.sh) and the tools used to build MacMulator Tools: `brew install makensis sevenzip zig meson ninja pkgconf`
+- [pre-commit](https://pre-commit.com), to run the same lint checks as the CI: `brew install pre-commit`, then `pre-commit install` in the repository
+
+The SPICE display viewer links against the SPICE, GLib and GStreamer frameworks from the prebuilt universal sysroot that [UTM](https://github.com/utmapp/UTM) publishes from its CI; both flavors also take their bundled QEMU and swtpm from it. They are not part of this repository: before the first build run
 
 ```sh
 scripts/fetch_sysroot.sh
 ```
 
-which downloads them into the git-ignored `Sysroot/` directory from a copy of the UTM sysroot attached to the [releases](https://github.com/vale21/mac-mulator/releases) of this repository (pass an artifact id to pick a specific copy; the newest is used otherwise). No GitHub token is needed. Xcode Cloud does the same in `ci_scripts/ci_post_clone.sh`. To pick up a newer sysroot from UTM's CI, `scripts/fetch_utm_sysroot.sh` downloads it and packages it for a new release. How to pin a sysroot version and update Qemu and CocoaSpice when UTM releases a new version is described in [docs/sysroot.md](docs/sysroot.md).
+which downloads them into the git-ignored `Sysroot/` directory from a copy of the UTM sysroot attached to the [releases](https://github.com/vale21/mac-mulator/releases) of this repository (pass an artifact id to pick a specific copy; the newest is used otherwise). No GitHub token is needed. Xcode Cloud and GitHub Actions do the same in `ci_scripts/ci_post_clone.sh`. To pick up a newer sysroot from UTM's CI, `scripts/fetch_utm_sysroot.sh` downloads it and packages it for a new release. How to pin a sysroot version and update QEMU and CocoaSpice when UTM releases a new version is described in [docs/sysroot.md](docs/sysroot.md).
+
+Then open `MacMulator.xcworkspace` and pick a scheme:
+
+| Scheme | Builds | Tests |
+| --- | --- | --- |
+| MacMulator Enthusiast | `MacMulator EE.app`: universal, not sandboxed | `MacMulatorTests` (unit tests) and `MacMulatorIntegrationTests` (tests that need real macOS services) |
+| MacMulator App Store | `MacMulator.app`: sandboxed | `MacMulatorAppStoreTests` (behavior specific to the App Store flavor) |
+
+Build and run with ⌘R, run the tests with ⌘U, or from the command line:
+
+```sh
+xcodebuild test -workspace MacMulator.xcworkspace -scheme "MacMulator Enthusiast" -destination 'platform=macOS'
+```
+
+The entitlements include restricted ones (`com.apple.vm.networking`, `com.apple.developer.accessory-access.usb`) that need a provisioning profile from Apple. Without it, build with your own development team or with ad hoc signing (`CODE_SIGN_IDENTITY=-`) and remove those two keys from `MacMulator/Resources/MacMulator-Enthusiast.entitlements` and `MacMulator/Resources/MacMulator-AppStore.entitlements`, as the CI does in `.github/workflows/build-and-test.yaml`. Bridged networking and USB passthrough are not available in such builds.
 
 ### Licenses and credits
 
 MacMulator is released under the [Apache License 2.0](LICENSE). It is built on the work of other projects:
 
-- [UTM](https://github.com/utmapp/UTM) and [CocoaSpice](https://github.com/utmapp/CocoaSpice) by osy and the UTM contributors (Apache License 2.0): the SPICE display client, the prebuilt SPICE, GLib and GStreamer frameworks and, in the App Store flavor, the QEMU and swtpm builds come from UTM's macOS sysroot.
-- [QEMU](https://www.qemu.org) by Fabrice Bellard and the QEMU Project developers (GNU GPL version 2), bundled in the App Store flavor together with its firmware (SeaBIOS, iPXE, OpenBIOS, SLOF, OpenSBI).
+- [UTM](https://github.com/utmapp/UTM) and [CocoaSpice](https://github.com/utmapp/CocoaSpice) by osy and the UTM contributors (Apache License 2.0): the SPICE display client, the prebuilt SPICE, GLib and GStreamer frameworks and the QEMU and swtpm builds bundled in both flavors come from UTM's macOS sysroot.
+- [QEMU](https://www.qemu.org) by Fabrice Bellard and the QEMU Project developers (GNU GPL version 2), bundled in both flavors together with its firmware (SeaBIOS, iPXE, OpenBIOS, SLOF, OpenSBI).
 - [SPICE](https://www.spice-space.org), [GLib](https://gitlab.gnome.org/GNOME/glib), [GStreamer](https://gstreamer.freedesktop.org) and the other libraries they depend on (GNU LGPL and BSD/MIT-style licenses), including OpenSSL: this product includes software developed by the OpenSSL Project for use in the OpenSSL Toolkit.
 
 The complete list of third-party components, their versions, licenses, source code locations and license texts is in [MacMulator/Resources/ThirdPartyLicenses.txt](MacMulator/Resources/ThirdPartyLicenses.txt), which is also shipped inside the application and reachable from its About box. The [NOTICE](NOTICE) file carries the attributions required by the Apache License.
-
-### Testing Status
-
-Here is a summary of the testing done so far. If an OS is not in this table it means that it has not been tested at all
-
-| Host Mac | Guest OS          | Guest Atchitecture | Status         | Notes                                                                                      |
-| -------- | --------          | ------------------ | ------         | ------                                                                                     |
-| Intel    | Mac OS X Cheetah   | PowerPc            | ✅ WORKING     | Tested with Qemu 6.1.0 via Homebrew and Qemu 5.2 from E-Macmulation                   |
-| Intel    | Mac OS X Puma   | PowerPc            | ✅ WORKING     | Tested with Qemu 6.1.0 via Homebrew and Qemu 5.2 from E-Macmulation                   |
-| Intel    | Mac OS X Jaguar   | PowerPc            | ✅ WORKING     | Tested with Qemu 6.0.0 via Homebrew and Qemu 5.2 from E-Macmulation                   |
-| Intel    | Mac OS X Panther  | PowerPc            | ✅ WORKING     | Tested with Qemu 6.0.0 via Homebrew and Qemu 5.2 from E-Macmulation                   |
-| Intel    | Mac OS X Tiger    | PowerPc            | ✅ WORKING     | Tested with Qemu 6.0.0 via Homebrew and Qemu 5.2 from E-Macmulation                   |
-| Intel    | Mac OS X Leopard    | PowerPc            | ✅ WORKING     | Tested with Qemu 6.1.0 via Homebrew and Qemu 5.2 from E-Macmulation                   |
-| Intel    | Mac OS X Snow Leopard | x86_64             | ⚠️ WORKING WITH ISSUES | Works in Beta 11 or later with no audio and no HVF |
-| Intel    | Mac OS X Lion | x86_64             | ⚠️ WORKING WITH ISSUES |  Works in Beta 12 or later with no audio and no HVF |
-| Intel    | OS X Mountain Lion | x86_64             | ⚠️ WORKING WITH ISSUES | Works in Beta 13 or later with no audio and no HVF |
-| Apple Silicon | OS X Mountain Lion | x86_64             | ⚠️ WORKING WITH ISSUES | Works in Beta 13 or later with no audio |
-| Intel    | OS X Mavericks | x86_64             | ⚠️ WORKING WITH ISSUES | Works in Beta 14 or later with no audio and no HVF |
-| Intel    | OS X Yosemite | x86_64             | 🚫 NOT WORKING | Installs on Beta 13 or later, but with no networking and no HVF. It is too slow to be usable, even on powerful hardware. |
-| Intel    | OS X El Capitan | x86_64             | ⚠️ WORKING WITH ISSUES | Works in Beta 13 or later with no audio |
-| Intel    | macOS Sierra | x86_64             | 🚫 NOT WORKING | Did not have a successful boot. |
-| Intel    | macOS High Sierra | x86_64             | ⚠️ WORKING WITH ISSUES | Works in Beta 11 or later with no audio |
-| Intel    | macOS Catalina    | x86_64             | ⚠️ WORKING WITH ISSUES | Works in Beta 11 or later with no audio |
-| Intel    | macOS Big Sur     | x86_64             | ⚠️ WORKING WITH ISSUES | Works in Beta 11 or later with no audio |
-| Intel    | macOS Monterey    | x86_64             | 🚫 NOT WORKING  | 12.2 Does not boot. 12.0 and 12.1 do, if installed via an update to Big Sur |
-| Apple Silicon | macOS Monterey    | aarch64             | ✅ WORKING  | Works in Beta 14 or later using Apple Virtualization Framework |
-| Apple Silicon | macOS Ventura    | aarch64             | ✅ WORKING  | Works in Beta 14 or later using Apple Virtualization Framework |
-| Intel    | Windows XP        | i386               | ✅ WORKING     | Works, but no HVF due to different architecture (32/64 bit). No 3D acceleration  |
-| Intel    | Windows Vista        | x86_64             | ✅ WORKING     | Works in Beta 14 or later with HVF support. No 3D acceleration                                                 |
-| Intel    | Windows 7        | x86_64             | ✅ WORKING     | Works in Beta 14 or later with HVF support. No 3D acceleration                                                 |
-| Intel    | Windows 8        | x86_64             | ✅ WORKING     | Works in Beta 14 or later with HVF support. No 3D acceleration                                                 |
-| Intel    | Windows 8.1        | x86_64             | ✅ WORKING     | Works in Beta 14 or later with HVF support. No 3D acceleration                                                 |
-| Intel    | Windows 10        | x86_64             | ✅ WORKING     | Works with HVF support. No 3D acceleration                                                 |
-| Apple M1 | Windows 10 ARM    | aarch64            | ⚠️ WORKING WITH ISSUES | Works in Beta 15 or later with no networking, only if booted from a VHDX image                                                         |
-| Intel    | Ubuntu 21.04      | x86_64             | ⚠️ WORKING WITH ISSUES     | Works with HVF support. No 3D acceleration                                                 |
-| Intel    | Ubuntu 22.10      | x86_64             | ✅ WORKING     | Works in Beta 16 or later using Apple Virtualization Framework                                                 |
-| Intel    | Ubuntu 20.04 ARM  | aarch64            | ⚠️ WORKING WITH ISSUES     | Works, but no HVF due to different architecture. No 3D acceleration                   |
-| Apple M1 | Ubuntu 20.04 ARM  | aarch64            | ⚠️ WORKING WITH ISSUES     | Works with HVF support if using Qemu 6.2 or later. No 3D acceleration |
-| Apple M1 | Ubuntu 22.10 ARM  | aarch64            | ✅ WORKING     | Works in Beta 16 or later using Apple Virtualization Framework |
