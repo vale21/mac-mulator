@@ -273,7 +273,7 @@ class Utils {
                 let index2: Int = driveInfo.distance(from: driveInfo.startIndex, to: range.lowerBound)
                 print("index2: ", index2)
 
-                return Int32(driveInfo.substring(with: String.Index(encodedOffset: index) ..< String.Index(encodedOffset: index2)))
+                return Int32(driveInfo[String.Index(utf16Offset: index, in: driveInfo) ..< String.Index(utf16Offset: index2, in: driveInfo)])
             }
         }
 
@@ -443,7 +443,7 @@ class Utils {
 
     static func getParentDir(_ path: String) -> String {
         guard let lastSlash = path.lastIndex(where: { char in char == "/" }) else { return path }
-        return path.substring(to: lastSlash)
+        return String(path[..<lastSlash])
     }
 
     static func getDefaultVmFolderPath() -> String {

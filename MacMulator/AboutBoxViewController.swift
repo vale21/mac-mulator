@@ -26,7 +26,7 @@ class AboutBoxViewController: NSViewController {
     }
 
     override func viewWillAppear() {
-        var productName = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String
+        let productName = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String
         titleLabel.stringValue = productName ?? "MacMulator"
 
         var version: String = NSLocalizedString("AboutBoxViewController.version", comment: "")

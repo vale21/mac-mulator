@@ -706,7 +706,8 @@ class UtilsTest: XCTestCase {
         mac.displayResolution = QemuConstants.RES_1440_900
         // CI runners have a 1024x768 main screen, where 1280x800 does not fit
         if Utils.fitsMainScreen(QemuConstants.RES_1280_800) {
-            XCTAssertEqual(Utils.allowedResolution(for: mac), QemuConstants.RES_1280_800)
+            // On a 1280x800 main screen the main screen entry ("1280x800", without depth) ties with RES_1280_800
+            XCTAssertEqual(Utils.getResolutionElements(Utils.allowedResolution(for: mac)), Utils.getResolutionElements(QemuConstants.RES_1280_800))
         }
         for paravirtualized in [false, true] {
             mac.enable3DAcceleration = paravirtualized
