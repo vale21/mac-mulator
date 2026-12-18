@@ -1,6 +1,7 @@
 <div align="center">
   <img align="left" width="128" height="128" src="docs/images/icon.png" alt="MacMulator icon">
-    
+</div>
+<div align="center">
   <h1>MacMulator</h1>
 
 [![develop](https://img.shields.io/github/checks-status/vale21/mac-mulator/develop?label=develop)](https://github.com/vale21/mac-mulator/commits/develop) [![main](https://img.shields.io/github/checks-status/vale21/mac-mulator/main?label=main)](https://github.com/vale21/mac-mulator/commits/main) [![License](https://img.shields.io/github/license/vale21/mac-mulator)](LICENSE) [![Sponsor](https://img.shields.io/github/sponsors/vale21?label=Sponsor&logo=GitHub)](https://github.com/sponsors/vale21)
