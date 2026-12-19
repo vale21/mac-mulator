@@ -22,3 +22,14 @@ if [ "$CI_XCODEBUILD_ACTION" = "build-for-testing" ]; then
         cat "$ENTITLEMENTS"
     done
 fi
+
+# Only archives ship the MacMulator Tools. Building them (about 1 GB of downloads for Windows, GLib and the SPICE
+# agent for macOS) is skipped for the other actions, which only add to the compute hours of the build: the marker
+# makes scripts/embed_macmulator_tools.sh leave them out of the app.
+MARKER="$CI_PRIMARY_REPOSITORY_PATH/.skip-macmulator-tools"
+if [ "$CI_XCODEBUILD_ACTION" = "archive" ]; then
+    rm -f "$MARKER"
+else
+    touch "$MARKER"
+    echo "MacMulator Tools will not be built for $CI_XCODEBUILD_ACTION."
+fi

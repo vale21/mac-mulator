@@ -21,10 +21,30 @@ set -e
 # ("Validatation") in Xcode itself.
 defaults write com.apple.dt.Xcode IDESkipPackagePluginFingerprintValidatation -bool YES
 
+# Each Xcode Cloud action (Test, Analyze, Archive) runs on its own machine, clones the repository again and runs
+# this script, and its minutes add up to the compute hours of the build. Only the archive ships the MacMulator Tools:
+# the other actions skip building them (ci_pre_xcodebuild.sh does the same before each xcodebuild, in case
+# CI_XCODEBUILD_ACTION is not set yet here). Outside Xcode Cloud, or with an unknown action, everything is set up.
+echo "Xcode Cloud action: ${CI_XCODEBUILD_ACTION:-unknown}"
+case "${CI_XCODEBUILD_ACTION:-}" in
+    build-for-testing|test-without-building|analyze|build)
+        NEEDS_TOOLS=false
+        touch "$CI_PRIMARY_REPOSITORY_PATH/.skip-macmulator-tools"
+        ;;
+    *)
+        NEEDS_TOOLS=true
+        ;;
+esac
+
 # The "Embed MacMulator Tools" build phase builds the MacMulator Tools for Windows installer with makensis and
 # sevenzip, and the SPICE agent of MacMulator Tools for macOS, with GLib, with meson, ninja and pkgconf
 # (scripts/embed_macmulator_tools.sh, guest-tools/windows/build.sh, guest-tools/macos/build.sh)
-brew install makensis sevenzip zig meson ninja pkgconf
+if [ "$NEEDS_TOOLS" = true ]; then
+    # Skip Homebrew's update of its index and its cleanup, which only cost time on a throwaway machine
+    HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install makensis sevenzip zig meson ninja pkgconf
+else
+    echo "MacMulator Tools are not built for this action: Homebrew tools not installed."
+fi
 
 SCRIPTS="$CI_PRIMARY_REPOSITORY_PATH/scripts"
 PINNED_ID="${SYSROOT_ARTIFACT_ID:-$(sed -n 's/^| *Artifact *|.* id `\([0-9][0-9]*\)`.*/\1/p' "$CI_PRIMARY_REPOSITORY_PATH/docs/sysroot.md")}"
