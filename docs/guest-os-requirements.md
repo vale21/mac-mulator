@@ -47,8 +47,8 @@ sources noted.
 
 | Subtype | CPUs | Memory | Disk | Source |
 | --- | --- | --- | --- | --- |
-| Golden Gate, Tahoe, Sequoia, Sonoma, Ventura, Monterey | 2 | 4096 | 40 | No official figure for VMs. Apple VMs also check `VZMacOSConfigurationRequirements` of the restore image. Monterey: 26 GB to upgrade from Big Sur ([Apple](https://support.apple.com/en-us/102861)) |
-| Big Sur | 1 | 4096 | 40 | 35.5 GB of available storage ([Apple](https://support.apple.com/en-us/105114)) |
+| Golden Gate, Tahoe, Sequoia, Sonoma, Ventura, Monterey | 2 | 4096 | 40 | No official figure for VMs. Apple VMs also check `VZMacOSConfigurationRequirements` of the restore image. Monterey: 26 GB to upgrade from Big Sur |
+| Big Sur | 1 | 4096 | 40 | 35.5 GB of available storage |
 | Catalina | 1 | 4096 | 20 | 4 GB, 12.5 GB (18.5 GB from older versions) |
 | Mojave | 1 | 2048 | 20 | 2 GB, 12.5 GB (18.5 GB from older versions) |
 | High Sierra | 1 | 2048 | 15 | 2 GB, 14.3 GB |
