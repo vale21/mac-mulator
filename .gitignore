@@ -98,3 +98,7 @@ MacMulator-UTM-SysRoot-*.zip
 # MacMulator Tools for Windows, built from source by the "Embed MacMulator Tools" build phase
 # (scripts/embed_macmulator_tools.sh, guest-tools/windows/build.sh)
 MacMulator/Resources/macmulator-tools.iso.zip
+
+# Written on Xcode Cloud by ci_scripts/ci_post_clone.sh and ci_pre_xcodebuild.sh: actions that do not archive skip
+# the MacMulator Tools (scripts/embed_macmulator_tools.sh)
+.skip-macmulator-tools
