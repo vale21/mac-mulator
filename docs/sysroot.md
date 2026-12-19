@@ -107,8 +107,8 @@ Xcode Cloud starts from a clean clone, so it downloads the sysroot on every buil
   required, but Xcode Cloud machines share IP addresses, so GitHub's limit of 60 anonymous API
   requests per hour can be hit; the same `GH_TOKEN` avoids it.
 - Every action (Test, Analyze, Archive) runs on its own machine and downloads the sysroot again. Only Archive
-  builds the MacMulator Tools and installs their Homebrew tools: for the other actions `ci_post_clone.sh` and
-  `ci_pre_xcodebuild.sh` write a `.skip-macmulator-tools` marker that makes the "Embed MacMulator Tools" build
+  builds the MacMulator Tools and installs their Homebrew tools (`ci_pre_xcodebuild.sh`): for the other actions
+  it writes a `.skip-macmulator-tools` marker that makes the "Embed MacMulator Tools" build
   phase leave them out, which saves compute hours.
 - To build against a different sysroot than the pin, add an environment variable
   `SYSROOT_ARTIFACT_ID` with the artifact id. It is handled like the pin.
