@@ -65,6 +65,8 @@ class MacMulatorConstants {
     static let VMNET_NETWORKS_CHANGED_NOTIFICATION = Notification.Name("MacMulator.vmnetNetworksChanged")
     static let VM_PAUSE_STATE_CHANGED_NOTIFICATION = Notification.Name("MacMulator.vmPauseStateChanged")
     static let VM_RUN_STATE_CHANGED_NOTIFICATION = Notification.Name("MacMulator.vmRunStateChanged")
+    static let VM_MENUS_REFRESHED_NOTIFICATION = Notification.Name("MacMulator.vmMenusRefreshed")
+    static let VM_TOOLBAR_CHANGED_NOTIFICATION = Notification.Name("MacMulator.vmToolbarChanged")
 
     static let PREFERENCE_KEY_SAVED_VMS = "savedVMs"
     static let PREFERENCE_KEY_VMS_FOLDER_PATH = "vmsFolderPath"
@@ -75,6 +77,8 @@ class MacMulatorConstants {
     // On by default: `defaults write <bundle id> shareHostSensors -bool NO` stops sharing the sensors of the Mac. The bundle id of
     // the App Store flavor is it.valedev.MacMulator.appstore
     static let PREFERENCE_KEY_SHARE_HOST_SENSORS = "shareHostSensors"
+    static let PREFERENCE_KEY_VM_TOOLBAR_MODE = "vmToolbarMode"
+    static let PREFERENCE_KEY_VM_TOOLBAR_HIDDEN = "vmToolbarHidden"
 
     static let APP_STATE_FILE = ".macmulator.plist"
     static let MACMULATOR_TOOLS = "MacMulator Tools"

@@ -110,6 +110,8 @@
 		3B9D7C5E280480E400C9510B /* MacOSVirtualMachineDeviceFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B9D7C5D280480E400C9510B /* MacOSVirtualMachineDeviceFactory.swift */; };
 		3B9E42A82806178500981297 /* Virtualization.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3B9E42A72806178500981297 /* Virtualization.framework */; };
 		3BA0D1932C1C76CC0079AF20 /* StartVMViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA0D1922C1C76CC0079AF20 /* StartVMViewController.swift */; };
+		3BA3255530D6CAAC00A451BD /* VMToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA3255430D6CAAC00A451BD /* VMToolbar.swift */; };
+		3BA3255630D6CAAC00A451BD /* VMToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA3255430D6CAAC00A451BD /* VMToolbar.swift */; };
 		3BA6C6E62DA32AE80067415E /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 3BA6C6E12DA32AE80067415E /* Main.storyboard */; };
 		3BA6C6E72DA32AE80067415E /* EditVM.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 3BA6C6E02DA32AE80067415E /* EditVM.storyboard */; };
 		3BA6C6E82DA32AE80067415E /* NewVM.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 3BA6C6E22DA32AE80067415E /* NewVM.storyboard */; };
@@ -387,6 +389,7 @@
 		3BA0D1922C1C76CC0079AF20 /* StartVMViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartVMViewController.swift; sourceTree = "<group>"; };
 		3BA3241E30D5396200A451BD /* pt-PT */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = "pt-PT"; path = "pt-PT.lproj/Main.storyboard"; sourceTree = "<group>"; };
 		3BA3241F30D5396200A451BD /* pt-PT */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-PT"; path = "pt-PT.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		3BA3255430D6CAAC00A451BD /* VMToolbar.swift */ = {isa = PBXFileReference; path = VMToolbar.swift; sourceTree = "<group>"; };
 		3BA6C6E32DA32AE80067415E /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/NewVM.storyboard; sourceTree = "<group>"; };
 		3BA6C6E42DA32AE80067415E /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/EditVM.storyboard; sourceTree = "<group>"; };
 		3BA935EB307D51B800B56D61 /* MacMulator-EE.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; name = "MacMulator-EE.icon"; path = "Resources/Originals/Icon/icon/MacMulator-EE.icon"; sourceTree = "<group>"; };
@@ -524,6 +527,7 @@
 				3BBFB8A32808495C00DBCAAB /* VirtualizationFrameworkVirtualMachineRunner.swift */,
 				3BA0D1922C1C76CC0079AF20 /* StartVMViewController.swift */,
 				3BC81760309501F30025C20B /* TerminalSessionWindowController.swift */,
+				3BA3255430D6CAAC00A451BD /* VMToolbar.swift */,
 			);
 			path = RunVM;
 			sourceTree = "<group>";
@@ -1175,6 +1179,7 @@
 				3BD9CCEE262DCDDD008341D9 /* NewVMViewController.swift in Sources */,
 				3BBB474225CABDD000A4DBA7 /* VirtualMachine.swift in Sources */,
 				3BD88E0E26DCF0A500B4A0E5 /* AboutBoxViewController.swift in Sources */,
+				3BA3255530D6CAAC00A451BD /* VMToolbar.swift in Sources */,
 				3BE72EDC3074F0D600599EBB /* RunningVMManagerViewController.swift in Sources */,
 				3BBD5EB630C06B16008A88A5 /* CreateImageFromFolderViewController.swift in Sources */,
 				3B26D5A330CBEF5A000AC020 /* VmDefaults.swift in Sources */,
@@ -1312,6 +1317,7 @@
 				3BFB2B363078F067005A4B51 /* NewVMViewController.swift in Sources */,
 				3BFB2B373078F067005A4B51 /* VirtualMachine.swift in Sources */,
 				3BFB2B383078F067005A4B51 /* AboutBoxViewController.swift in Sources */,
+				3BA3255630D6CAAC00A451BD /* VMToolbar.swift in Sources */,
 				3BFB2B393078F067005A4B51 /* RunningVMManagerViewController.swift in Sources */,
 				3BBD5EB730C06B16008A88A5 /* CreateImageFromFolderViewController.swift in Sources */,
 				3B26D5A430CBEF5A000AC020 /* VmDefaults.swift in Sources */,

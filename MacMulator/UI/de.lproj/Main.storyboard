@@ -219,7 +219,7 @@
                                             <modifierMask key="keyEquivalentModifierMask"/>
                                             <menu key="submenu" title="USB-Geräte" id="M5G-y6-hvW">
                                                 <items>
-                                                    <menuItem title="Image einbinden" id="Xwl-s4-O9v">
+                                                    <menuItem title="Image einbinden..." id="Xwl-s4-O9v">
                                                         <modifierMask key="keyEquivalentModifierMask"/>
                                                         <connections>
                                                             <action selector="attachUSBImageMenuBarClicked:" target="Voe-Tx-rLC" id="b1f-Bg-fc4"/>
@@ -335,6 +335,12 @@
                                                 <action selector="showConsolemenuBarClicked:" target="Voe-Tx-rLC" id="Vfu-Jl-qmq"/>
                                             </connections>
                                         </menuItem>
+                                        <menuItem title="Bildschirmfoto aufnehmen" id="tsM-Mi-001">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="takeScreenshotMenuBarClicked:" target="Voe-Tx-rLC" id="tsM-Ac-001"/>
+                                            </connections>
+                                        </menuItem>
                                         <menuItem isSeparatorItem="YES" id="2sf-jj-A7v"/>
                                         <menuItem title="MacMulator Tools installieren" id="mmT-In-001">
                                             <modifierMask key="keyEquivalentModifierMask"/>
@@ -367,6 +373,33 @@
                                             <connections>
                                                 <action selector="toggleFullScreen:" target="Ady-hI-5gd" id="dU3-MA-1Rq"/>
                                             </connections>
+                                        </menuItem>
+                                        <menuItem isSeparatorItem="YES" id="vtM-Sp-001"/>
+                                        <menuItem title="Symbolleiste" id="vtM-Mi-001">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <menu key="submenu" title="Symbolleiste" id="vtM-Mn-001">
+                                                <items>
+                                                    <menuItem title="Angedockt" id="vtM-Mi-002">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="dockToolbarMenuBarClicked:" target="Voe-Tx-rLC" id="vtM-Ac-001"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="Schwebend" id="vtM-Mi-003">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="floatToolbarMenuBarClicked:" target="Voe-Tx-rLC" id="vtM-Ac-002"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem isSeparatorItem="YES" id="vtM-Sp-002"/>
+                                                    <menuItem title="Symbolleiste ausblenden" keyEquivalent="t" id="vtM-Mi-004">
+                                                        <modifierMask key="keyEquivalentModifierMask" option="YES" command="YES"/>
+                                                        <connections>
+                                                            <action selector="toggleToolbarMenuBarClicked:" target="Voe-Tx-rLC" id="vtM-Ac-003"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                </items>
+                                            </menu>
                                         </menuItem>
                                     </items>
                                 </menu>
@@ -450,6 +483,11 @@
                         <outlet property="usbConfigureMenuItem" destination="vyi-Nn-ga9" id="rXr-Sq-PvZ"/>
                         <outlet property="usbDetachImageMenuItem" destination="dtM-Mi-001" id="dtM-Ot-001"/>
                         <outlet property="usbDevicesMenuItem" destination="S7C-pL-vez" id="Cyf-X7-X0C"/>
+                        <outlet property="dockedToolbarMenuItem" destination="vtM-Mi-002" id="vtM-Ot-001"/>
+                        <outlet property="floatingToolbarMenuItem" destination="vtM-Mi-003" id="vtM-Ot-002"/>
+                        <outlet property="hideToolbarMenuItem" destination="vtM-Mi-004" id="vtM-Ot-003"/>
+                        <outlet property="toolbarMenuItem" destination="vtM-Mi-001" id="vtM-Ot-004"/>
+                        <outlet property="takeScreenshotMenuItem" destination="tsM-Mi-001" id="tsM-Ot-001"/>
                         <outlet property="vmMenu" destination="Ah7-Df-n96" id="XtM-qV-UmM"/>
                     </connections>
                 </customObject>

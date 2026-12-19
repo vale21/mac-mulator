@@ -1078,6 +1078,11 @@ class Utils {
         return details.format != QemuConstants.FORMAT_ASIF && isQemuImgSupported(vm)
     }
 
+    static func isCaptureMouseHotPlugNeeded(_ vm: VirtualMachine) -> Bool {
+        // The arm64 virt machine has only the USB tablet, which takes no relative motion; the PC and Mac machines have a PS/2 or ADB mouse
+        isQemuVirtualMachine(vm) && vm.qemuCommand == nil && vm.architecture == QemuConstants.ARCH_ARM64
+    }
+
     static func isUSBImageAttachSupported(_ vm: VirtualMachine) -> Bool {
         if vm.type == MacMulatorConstants.APPLE_VM {
             if #available(macOS 15.0, *) {

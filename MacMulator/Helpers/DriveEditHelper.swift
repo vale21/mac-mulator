@@ -34,6 +34,15 @@ enum DriveEditHelper {
         return VirtualDrive(path: path, name: mediaType + "-" + String(Utils.computeNextDriveIndex(virtualMachine, mediaType)), format: format, mediaType: mediaType, size: 0)
     }
 
+    static func usbDrive(forImageAt path: String, in virtualMachine: VirtualMachine) -> VirtualDrive? {
+        guard !virtualMachine.drives.contains(where: { $0.path == path }) else { return nil }
+
+        // Qemu shows disc images to the guest as a USB CD-ROM drive
+        let isDiscImage = ["iso", "cdr"].contains((path as NSString).pathExtension.lowercased())
+        let mediaType = Utils.isQemuVirtualMachine(virtualMachine) && isDiscImage ? QemuConstants.MEDIATYPE_USB_CDROM : QemuConstants.MEDIATYPE_USB
+        return VirtualDrive(path: path, name: mediaType + "-" + String(Utils.computeNextDriveIndex(virtualMachine, mediaType)), format: QemuConstants.FORMAT_RAW, mediaType: mediaType, size: 0)
+    }
+
     static func importPlan(for details: DiskImageDetails, into virtualMachine: VirtualMachine) -> DriveImportPlan {
         guard Utils.isDiskImageImportSupported(details, virtualMachine) else { return .unsupported }
         // A drive saved by MacMulator, in a format this VM uses, is imported as it is

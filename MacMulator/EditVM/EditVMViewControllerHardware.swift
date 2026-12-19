@@ -102,11 +102,16 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
     }
 
     @IBAction func openImage(_: Any) {
-        Utils.showFileSelector(contentTypes: Utils.IMAGE_TYPES, uponSelection: { panel in
+        let qemuRunner = vmLocked ? vmRunner as? QemuRunner : nil
+        Utils.showFileSelector(contentTypes: qemuRunner != nil ? Utils.IMAGE_TYPES_USB : Utils.IMAGE_TYPES, uponSelection: { panel in
             if let path = panel.url?.path {
                 if let virtualMachine = self.virtualMachine {
                     guard let newDrive = DriveEditHelper.drive(forImageAt: path, in: virtualMachine) else {
                         Utils.showAlert(window: self.view.window!, style: NSAlert.Style.informational, message: String(format: NSLocalizedString("EditVMViewControllerHardware.imageAlreadyLoaded", comment: ""), path), virtualMachine: virtualMachine)
+                        return
+                    }
+                    if let qemuRunner, let usbDrive = DriveEditHelper.usbDrive(forImageAt: path, in: virtualMachine) {
+                        attachImageLive(usbDrive, to: virtualMachine, with: qemuRunner)
                         return
                     }
                     if newDrive.mediaType == QemuConstants.MEDIATYPE_USB, virtualMachine.type == MacMulatorConstants.APPLE_VM, #available(macOS 15.0, *), vmRunner?.isVMRunning() == true,
@@ -362,7 +367,7 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
             } else if let virtualMachine, vmLocked {
                 // Only USB images can be detached from a running VM
                 cellView.editButton.isEnabled = false
-                cellView.deleteButton.isEnabled = drive?.mediaType == QemuConstants.MEDIATYPE_USB && isUSBHotPlugAvailable(virtualMachine)
+                cellView.deleteButton.isEnabled = [QemuConstants.MEDIATYPE_USB, QemuConstants.MEDIATYPE_USB_CDROM].contains(drive?.mediaType ?? "") && isUSBHotPlugAvailable(virtualMachine)
             } else if drive?.mediaType == QemuConstants.MEDIATYPE_CDROM || drive?.mediaType == QemuConstants.MEDIATYPE_USB || drive?.mediaType == QemuConstants.MEDIATYPE_USB_CDROM || drive?.mediaType == QemuConstants.MEDIATYPE_IPSW {
                 cellView.editButton.isEnabled = false
                 cellView.deleteButton.isEnabled = true
@@ -442,6 +447,13 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
 
                 let appDelegate = NSApp.delegate as! AppDelegate
                 appDelegate.refreshVMMenus()
+            } else if let qemuRunner = vmRunner as? QemuRunner, qemuRunner.isVMRunning() {
+                qemuRunner.detachUSBImageFromVM(virtualDrive: removedDrive) { error in
+                    if let error {
+                        Utils.showAlert(window: self.view.window, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.couldNotDetachImage", comment: ""), removedDrive.path, error.localizedDescription), virtualMachine: virtualMachine)
+                    }
+                }
+                (NSApp.delegate as? AppDelegate)?.refreshVMMenus()
             }
         }
     }
@@ -528,10 +540,30 @@ class EditVMViewControllerHardware: NSViewController, NSComboBoxDataSource, NSCo
     }
 
     private func isUSBHotPlugAvailable(_ virtualMachine: VirtualMachine) -> Bool {
+        if Utils.isQemuVirtualMachine(virtualMachine) {
+            return Utils.isUSBImageAttachSupported(virtualMachine) && (vmRunner as? QemuRunner)?.isVMRunning() == true
+        }
         if #available(macOS 15.0, *) {
             return virtualMachine.type == MacMulatorConstants.APPLE_VM && vmRunner?.isVMRunning() == true
         }
         return false
+    }
+
+    private func attachImageLive(_ drive: VirtualDrive, to virtualMachine: VirtualMachine, with runner: QemuRunner) {
+        virtualMachine.addVirtualDrive(drive)
+        virtualMachine.writeToPlist()
+        updateView()
+        (NSApp.delegate as? AppDelegate)?.refreshVMMenus()
+
+        runner.attachUSBImageToVM(virtualDrive: drive) { error in
+            guard let error else { return }
+            // An image that could not be attached would otherwise show up at the next boot
+            virtualMachine.removeVirtualDrive(drive.path)
+            virtualMachine.writeToPlist()
+            self.updateView()
+            (NSApp.delegate as? AppDelegate)?.refreshVMMenus()
+            Utils.showAlert(window: self.view.window, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("VirtualMachineViewController.couldNotAttachImage", comment: ""), drive.path, error.localizedDescription), virtualMachine: virtualMachine)
+        }
     }
 
     private func askToConvert(message: String, detail: String, convertTitle: String, keepTitle: String, completion: @escaping (Bool) -> Void) {

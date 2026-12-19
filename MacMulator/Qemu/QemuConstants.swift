@@ -748,6 +748,8 @@ class QemuConstants {
 
     static let USB_KEYBOARD = "usb-kbd"
     static let USB_TABLET = "usb-tablet"
+    static let USB_MOUSE = "usb-mouse"
+    static let CAPTURE_MOUSE_DEVICE_ID = "macmulator-capture-mouse"
     static let QEMU_XHCI = "qemu-xhci"
     static let NEC_USB_XHCI = "nec-usb-xhci,id=usb-bus"
     static let RAMFB = "ramfb"

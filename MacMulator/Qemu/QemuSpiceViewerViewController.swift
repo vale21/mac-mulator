@@ -15,6 +15,7 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
 
     private let displayView = SpiceDisplayView(frame: .zero, device: MTLCreateSystemDefaultDevice())
     private let statusLabel = NSTextField(labelWithString: "")
+    private let displayBackground = NSView()
 
     private var renderer: CSMetalRenderer?
     private var connection: CSConnection?
@@ -37,6 +38,7 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
     /// connection, only disconnects from the VM instead of stopping it
     private var isSession = false
     private var isMouseCaptured = false
+    private var isCaptureMouseAttached = false
     /// Where the pointer was (in Core Graphics coordinates) when it was grabbed, to put it back on release
     private var locationBeforeCapture: CGPoint?
     private var windowTitleBeforeCapture: String?
@@ -211,7 +213,35 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
         if !enabled {
             releaseMouseCapture()
         }
-        input?.requestMouseMode(enabled)
+        toolbar?.refresh()
+
+        guard let virtualMachine, Utils.isCaptureMouseHotPlugNeeded(virtualMachine), let runner = vmRunner as? QemuRunner, enabled != isCaptureMouseAttached else {
+            input?.requestMouseMode(enabled)
+            return
+        }
+        // Relative motion needs a relative device, and the guest gets absolute positioning back only once that device is gone
+        if enabled {
+            isCaptureMouseAttached = true
+            input?.requestMouseMode(true)
+            runner.attachCaptureMouse { [weak self] error in
+                if error != nil {
+                    self?.isCaptureMouseAttached = false
+                }
+            }
+        } else {
+            runner.detachCaptureMouse { [weak self] _ in
+                guard let self else { return }
+                isCaptureMouseAttached = false
+                input?.requestMouseMode(mouseCaptureEnabled)
+            }
+        }
+    }
+
+    override func toggleMouseCapture() {
+        setMouseCaptureEnabled(!mouseCaptureEnabled)
+        guard mouseCaptureEnabled, input != nil else { return }
+        view.window?.makeFirstResponder(displayView)
+        captureMouse()
     }
 
     /// True while a connection is being established and no attempt has succeeded yet
@@ -240,6 +270,18 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
         display?.value(forKey: "cursor") as? CSCursor
     }
 
+    override var guestView: NSView {
+        displayView
+    }
+
+    override var isMouseCaptureSupported: Bool {
+        true
+    }
+
+    override var isMouseCaptureEnabled: Bool {
+        mouseCaptureEnabled
+    }
+
     override func setVirtualMachine(_ vm: VirtualMachine) {
         super.setVirtualMachine(vm)
         socketPath = QemuUtils.spiceSocketPath(forVMAt: vm.path)
@@ -257,7 +299,10 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
         super.viewDidLoad()
 
         view.wantsLayer = true
-        view.layer?.backgroundColor = NSColor.black.cgColor
+        displayBackground.wantsLayer = true
+        displayBackground.layer?.backgroundColor = NSColor.black.cgColor
+        displayBackground.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(displayBackground)
 
         displayView.translatesAutoresizingMaskIntoConstraints = false
         displayView.clearColor = MTLClearColorMake(0, 0, 0, 1)
@@ -273,14 +318,17 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
         view.addSubview(statusLabel)
 
         NSLayoutConstraint.activate([
-            displayView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            displayBackground.leadingAnchor.constraint(equalTo: displayView.leadingAnchor),
+            displayBackground.trailingAnchor.constraint(equalTo: displayView.trailingAnchor),
+            displayBackground.topAnchor.constraint(equalTo: displayView.topAnchor),
+            displayBackground.bottomAnchor.constraint(equalTo: displayView.bottomAnchor),
             displayView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             displayView.topAnchor.constraint(equalTo: view.topAnchor),
             displayView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            statusLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            statusLabel.centerYAnchor.constraint(equalTo: view.centerYAnchor),
-            statusLabel.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 20),
-            statusLabel.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -20),
+            statusLabel.centerXAnchor.constraint(equalTo: displayView.centerXAnchor),
+            statusLabel.centerYAnchor.constraint(equalTo: displayView.centerYAnchor),
+            statusLabel.leadingAnchor.constraint(greaterThanOrEqualTo: displayView.leadingAnchor, constant: 20),
+            statusLabel.trailingAnchor.constraint(lessThanOrEqualTo: displayView.trailingAnchor, constant: -20),
         ])
 
         if displayView.device != nil {
@@ -350,6 +398,11 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
         disconnect()
         if let virtualMachine {
             SpiceSharedFolders.remove(for: virtualMachine)
+        }
+        // A session left on a running VM must not keep the guest in relative mode
+        if isCaptureMouseAttached {
+            isCaptureMouseAttached = false
+            (vmRunner as? QemuRunner)?.detachCaptureMouse { _ in }
         }
     }
 
@@ -537,18 +590,19 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
             return
         }
 
+        let toolbarWidth = toolbar?.dockedWidth ?? 0
         var target = displaySize
         if let screen = window.screen ?? NSScreen.main {
             let available = screen.visibleFrame.size
-            let frame = window.frameRect(forContentRect: CGRect(origin: .zero, size: target))
+            let frame = window.frameRect(forContentRect: CGRect(origin: .zero, size: CGSize(width: target.width + toolbarWidth, height: target.height)))
             if frame.width > available.width || frame.height > available.height {
-                let scale = min(available.width / frame.width, available.height / frame.height)
+                let scale = min((available.width - toolbarWidth) / (frame.width - toolbarWidth), available.height / frame.height)
                 target = CGSize(width: floor(displaySize.width * scale), height: floor(displaySize.height * scale))
             }
         }
 
-        if view.bounds.size != target {
-            window.setContentSize(target)
+        if displayView.bounds.size != target {
+            window.setContentSize(CGSize(width: target.width + toolbarWidth, height: target.height))
         }
     }
 
@@ -587,7 +641,7 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
         guard let display else {
             return
         }
-        let wanted = CGSize(width: floor(view.bounds.width), height: floor(view.bounds.height))
+        let wanted = CGSize(width: floor(displayView.bounds.width), height: floor(displayView.bounds.height))
         guard wanted.width > 0, wanted.height > 0, wanted != display.displaySize else {
             return
         }

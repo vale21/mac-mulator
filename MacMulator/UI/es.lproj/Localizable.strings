@@ -24,6 +24,7 @@
 "AppDelegate.errorReading" = "Error al leer %@: %@";
 "AppDelegate.exportFailed" = "La exportación ha fallado con el error: %@";
 "AppDelegate.exportToParallelsComplete" = "Exportación a Parallels completada.";
+"AppDelegate.hideToolbar" = "Ocultar barra de herramientas";
 "AppDelegate.importFailed" = "La importación ha fallado con el error: %@";
 "AppDelegate.installTools" = "Instalar %@";
 "AppDelegate.noSharedFolders" = "No hay carpetas compartidas";
@@ -33,6 +34,7 @@
 "AppDelegate.openTerminalSession" = "Abrir una sesión de Terminal";
 "AppDelegate.quit" = "Salir";
 "AppDelegate.reinstallTools" = "Reinstalar/Desinstalar %@";
+"AppDelegate.showToolbar" = "Mostrar barra de herramientas";
 "AppDelegate.showVMScreen" = "Mostrar la pantalla de la VM";
 "AppDelegate.toolsAttached" = "%@ ya está en la VM como unidad de CD. En Windows, ábrela y ejecuta install-macmulator-tools.exe.";
 "AppDelegate.toolsAttachedLinux" = "%@ ya está en la VM como unidad de CD. En Linux, ábrela y ejecuta: sudo sh install.sh";
@@ -184,7 +186,7 @@
 "EditVMViewControllerHardware.importUseRaw" = "Usar RAW";
 "EditVMViewControllerHardware.memoryAboveSafeLimit" = "Este Mac tiene %@ de memoria. Asignar tanta a la VM puede dejar muy poca para macOS y las demás apps, y ralentizarlo todo.";
 "EditVMViewControllerHardware.memoryLabel" = "Memoria (MB)";
-"EditVMViewControllerHardware.openImageButton" = "Abrir imagen...";
+"EditVMViewControllerHardware.openImageButton" = "Conectar imagen...";
 "EditVMViewControllerHardware.openImageIPSWTooltip" = "Ya hay una imagen de instalación conectada a esta VM. Quítala para conectar otra imagen.";
 "EditVMViewControllerHardware.openImageTooltip" = "Conecta una imagen existente a esta VM, p. ej. una ISO de instalación. La imagen se usa donde está, sin copiarla.";
 "EditVMViewControllerHardware.openImageVMRunningTooltip" = "Conecta una imagen USB a la VM en ejecución.";
@@ -444,6 +446,7 @@
 "RootViewController.templateHasLinkedClones" = "La plantilla \"%@\" no se puede eliminar porque tiene clones enlazados que dependen de ella:\n\n%@\n\nElimina primero los clones enlazados o conviértelos en clones completos.";
 "RootViewController.vmConvertedToApple" = "La VM se ha convertido correctamente al formato de Apple.";
 "RootViewController.vmConvertedToQemu" = "La VM se ha convertido correctamente al formato de QEMU.";
+"RunningVMManagerViewController.screenshotSaveFailed" = "No se ha podido guardar la captura de pantalla en %1$@: %2$@";
 "Shell.alreadyLaunched" = "No se puede ejecutar el comando porque ya se ha iniciado otro comando en el mismo shell: %@";
 "Shell.terminatedBySignal" = "La señal %d ha terminado el proceso.";
 "Shell.unsupportedCommand" = "No se puede ejecutar el comando porque contiene sintaxis de shell no compatible: %@";
@@ -478,6 +481,20 @@
 "Utils.unsupportedCommandSyntax" = "Comando Qemu incorrecto: debe ser una línea de comandos de Qemu simple, con todas las comillas cerradas y sin operadores, sustituciones ni variables del shell (como ;, |, &, $ o `).\n\nEl comando indicado era: %@";
 "Utils.virtualizationNotSupported" = "La VM no se puede arrancar porque Apple Virtualization Framework no es compatible con esta VM.";
 "Utils.workingPathError" = "Comando Qemu incorrecto: el ejecutable indicado no se ejecuta en la ruta correcta. \n\nLa ruta esperada es: \"%@\".\n\nEl comando indicado era: %@";
+"VMToolbar.captureMouse" = "Capturar el ratón (pulsa ⌃⌥ para liberarlo)";
+"VMToolbar.configure" = "Configurar";
+"VMToolbar.dock" = "Acoplar la barra de herramientas junto a la pantalla";
+"VMToolbar.enterFullScreen" = "Usar pantalla completa";
+"VMToolbar.exitFullScreen" = "Salir de pantalla completa";
+"VMToolbar.float" = "Hacer flotar la barra de herramientas sobre la pantalla";
+"VMToolbar.pause" = "Pausar";
+"VMToolbar.screenshot" = "Hacer captura de pantalla";
+"VMToolbar.sessions" = "Abrir una sesión";
+"VMToolbar.sharedFolders" = "Carpetas compartidas";
+"VMToolbar.snapshot" = "Crear una instantánea";
+"VMToolbar.stop" = "Detener";
+"VMToolbar.stopCapturingMouse" = "Dejar de capturar el ratón";
+"VMToolbar.usb" = "Dispositivos USB";
 "VirtualMachine.infoPlistReadError" = "Error al leer Info.plist: %@";
 "VirtualMachine.infoPlistWriteError" = "Error al escribir Info.plist: %@";
 "VirtualMachine.rdpPortMapping" = "Asignación del puerto RDP";

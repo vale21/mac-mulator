@@ -114,7 +114,7 @@ class RootViewController: NSSplitViewController, NSWindowDelegate {
     }
 
     func editVMmenuBarClicked(_ sender: Any) {
-        NSApp.mainWindow?.windowController?.performSegue(withIdentifier: MacMulatorConstants.EDIT_VM_SEGUE, sender: [sender, currentVm as Any]) // The sender here determines which tab to show
+        view.window?.windowController?.performSegue(withIdentifier: MacMulatorConstants.EDIT_VM_SEGUE, sender: [sender, currentVm as Any]) // The sender here determines which tab to show
     }
 
     func createVMSnapshot(sender: Any) {
