@@ -140,16 +140,7 @@ class VirtualMachineContainerViewController: RunningVMManagerViewController {
     }
 
     func takeScreenshot() {
-        // No image for a minimized or off-screen window
-        guard let window = view.window, let virtualMachine else { return }
-        let inf = CGFloat(FP_INFINITE)
-        let null = CGRect(x: inf, y: inf, width: 0, height: 0)
-        guard let windowImage = CGWindowListCreateImage(null, .optionIncludingWindow, CGWindowID(window.windowNumber), [.bestResolution, .boundsIgnoreFraming]) else { return }
-        // Keep only the guest display, without the title bar and the toolbar
-        let scale = CGFloat(windowImage.width) / window.frame.width
-        let guestFrame = guestView.convert(guestView.bounds, to: nil)
-        let cropRect = CGRect(x: guestFrame.minX * scale, y: (window.frame.height - guestFrame.maxY) * scale, width: guestFrame.width * scale, height: guestFrame.height * scale)
-        let cgImage = windowImage.cropping(to: cropRect.integral) ?? windowImage
+        guard let virtualMachine, let cgImage = guestScreenImage() else { return }
         let image = NSImage(cgImage: cgImage, size: guestView.bounds.size)
         guard let tiffData = image.tiffRepresentation else { return }
         let pngData = NSBitmapImageRep(data: tiffData)?.representation(using: .png, properties: [:])

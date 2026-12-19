@@ -16,6 +16,14 @@ class FeatureSupportTest: XCTestCase {
         XCTAssertFalse(Utils.isGuestAgentSupported(appleVM(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN)))
     }
 
+    func testCaptureMouseHotPlugOnlyForArm64QemuVMs() {
+        XCTAssertTrue(Utils.isCaptureMouseHotPlugNeeded(qemuVM(architecture: QemuConstants.ARCH_ARM64)))
+        for architecture in [QemuConstants.ARCH_X86, QemuConstants.ARCH_X64, QemuConstants.ARCH_PPC, QemuConstants.ARCH_PPC64] {
+            XCTAssertFalse(Utils.isCaptureMouseHotPlugNeeded(qemuVM(architecture: architecture)), architecture)
+        }
+        XCTAssertFalse(Utils.isCaptureMouseHotPlugNeeded(appleVM(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN)))
+    }
+
     func testVirtFSNeedsA9pDriverAndNoCustomCommand() {
         XCTAssertTrue(Utils.isVirtFSSupported(qemuVM(architecture: QemuConstants.ARCH_X64)))
         XCTAssertFalse(Utils.isVirtFSSupported(qemuVM(os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_11, architecture: QemuConstants.ARCH_X64)))

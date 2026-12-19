@@ -39,8 +39,8 @@ final class VMToolbar: NSObject {
 
     private let virtualMachine: VirtualMachine
     private let stackView = NSStackView()
-    private let dockedBackground = NSVisualEffectView()
-    private let floatingContent = NSView()
+    private var dockedBackground = NSView()
+    private let floatingContent = ArrowCursorView()
     private var floatingBackground: NSView = NSVisualEffectView()
     private var guestDockedLeading: NSLayoutConstraint?
     private var guestFloatingLeading: NSLayoutConstraint?
@@ -48,21 +48,30 @@ final class VMToolbar: NSObject {
     private var observers: [NSObjectProtocol] = []
     private weak var guestView: NSView?
     private weak var container: NSView?
+    private weak var host: RunningVMManagerViewController?
     private(set) var isDocked = false
 
     private lazy var pauseButton = makeButton("pause.fill", "VMToolbar.pause", #selector(pauseClicked(_:)))
     private lazy var stopButton = makeButton("power", "VMToolbar.stop", #selector(stopClicked(_:)))
     private lazy var usbButton = makeButton("cable.connector", "VMToolbar.usb", #selector(usbClicked(_:)))
     private lazy var sharedFoldersButton = makeButton("folder", "VMToolbar.sharedFolders", #selector(sharedFoldersClicked(_:)))
-    private lazy var snapshotButton = makeButton("camera", "VMToolbar.snapshot", #selector(snapshotClicked(_:)))
+    private lazy var snapshotButton = makeButton("stopwatch", "VMToolbar.snapshot", #selector(snapshotClicked(_:)))
+    private lazy var screenshotButton = makeButton("camera", "VMToolbar.screenshot", #selector(screenshotClicked(_:)))
     private lazy var sessionsButton = makeButton("terminal", "VMToolbar.sessions", #selector(sessionsClicked(_:)))
+    private lazy var mouseCaptureButton: NSButton = {
+        let button = makeButton("cursorarrow.click.2", "VMToolbar.captureMouse", #selector(mouseCaptureClicked(_:)))
+        button.setButtonType(.pushOnPushOff)
+        return button
+    }()
+
     private lazy var fullScreenButton = makeButton("arrow.up.left.and.arrow.down.right", "VMToolbar.enterFullScreen", #selector(fullScreenClicked(_:)))
     private lazy var configureButton = makeButton("slider.horizontal.3", "VMToolbar.configure", #selector(configureClicked(_:)))
     private lazy var modeButton = makeButton("rectangle.on.rectangle", "VMToolbar.float", #selector(modeClicked(_:)))
     private lazy var floatingOnlySeparator = makeSeparator()
 
-    init(virtualMachine: VirtualMachine) {
+    init(virtualMachine: VirtualMachine, host: RunningVMManagerViewController) {
         self.virtualMachine = virtualMachine
+        self.host = host
         super.init()
     }
 
@@ -72,6 +81,10 @@ final class VMToolbar: NSObject {
 
     var dockedWidth: CGFloat {
         isDocked ? VMToolbar.width : 0
+    }
+
+    func setFloatingToolbarHidden(_ hidden: Bool) {
+        floatingBackground.isHidden = hidden
     }
 
     func install(in container: NSView, guestView: NSView) {
@@ -101,8 +114,14 @@ final class VMToolbar: NSObject {
         setToolTip(fullScreenButton, isFullScreen ? "VMToolbar.exitFullScreen" : "VMToolbar.enterFullScreen")
 
         pauseButton.isHidden = !Utils.isPauseSupported(virtualMachine)
+        let isMouseCaptureEnabled = host?.isMouseCaptureEnabled ?? false
+        mouseCaptureButton.isHidden = !(host?.isMouseCaptureSupported ?? false)
+        mouseCaptureButton.state = isMouseCaptureEnabled ? .on : .off
+        mouseCaptureButton.contentTintColor = isMouseCaptureEnabled ? .controlAccentColor : nil
+        setToolTip(mouseCaptureButton, isMouseCaptureEnabled ? "VMToolbar.stopCapturingMouse" : "VMToolbar.captureMouse")
         usbButton.isHidden = !Utils.isUSBImageAttachSupported(virtualMachine)
         sharedFoldersButton.isHidden = !Utils.isSharedFoldersSupported(virtualMachine)
+        snapshotButton.isHidden = !Utils.areLiveSnapshotsSupported(virtualMachine)
 
         // The menu items describe the current VM: they apply to this toolbar only while its window is the main one
         guard let appDelegate = NSApp.delegate as? AppDelegate, appDelegate.rootController?.currentVm === virtualMachine else {
@@ -113,6 +132,7 @@ final class VMToolbar: NSObject {
         usbButton.isEnabled = isAvailable(appDelegate.usbDevicesMenuItem)
         sharedFoldersButton.isEnabled = isAvailable(appDelegate.sharedFoldersMenuItem)
         snapshotButton.isEnabled = isAvailable(appDelegate.snapshotCreateMenuItem)
+        screenshotButton.isEnabled = isAvailable(appDelegate.takeScreenshotMenuItem)
         configureButton.isEnabled = isAvailable(appDelegate.settingsMenuItem)
 
         let sessionItems = [appDelegate.openSSHSessionMenuItem, appDelegate.openTerminalSessionMenuItem].compactMap(\.self)
@@ -140,6 +160,10 @@ final class VMToolbar: NSObject {
         perform((NSApp.delegate as? AppDelegate)?.snapshotCreateMenuItem)
     }
 
+    @objc private func screenshotClicked(_: NSButton) {
+        perform((NSApp.delegate as? AppDelegate)?.takeScreenshotMenuItem)
+    }
+
     @objc private func sessionsClicked(_ sender: NSButton) {
         guard let appDelegate = NSApp.delegate as? AppDelegate else { return }
         let menu = NSMenu()
@@ -156,6 +180,10 @@ final class VMToolbar: NSObject {
 
     @objc private func mirroredItemClicked(_ sender: NSMenuItem) {
         perform(sender.representedObject as? NSMenuItem)
+    }
+
+    @objc private func mouseCaptureClicked(_: NSButton) {
+        host?.toggleMouseCapture()
     }
 
     @objc private func fullScreenClicked(_: NSButton) {
@@ -175,18 +203,23 @@ final class VMToolbar: NSObject {
         stackView.alignment = .centerX
         stackView.spacing = 4
         stackView.translatesAutoresizingMaskIntoConstraints = false
-        for view in [pauseButton, stopButton, makeSeparator(), usbButton, sharedFoldersButton, makeSeparator(), snapshotButton, sessionsButton] {
+        for view in [pauseButton, stopButton, makeSeparator(), usbButton, sharedFoldersButton, makeSeparator(), snapshotButton, screenshotButton, sessionsButton] {
             stackView.addView(view, in: .top)
         }
-        for view in [floatingOnlySeparator, fullScreenButton, configureButton, makeSeparator(), modeButton] {
+        for view in [floatingOnlySeparator, mouseCaptureButton, fullScreenButton, configureButton, makeSeparator(), modeButton] {
             stackView.addView(view, in: .bottom)
         }
     }
 
     private func setupDockedBackground(in container: NSView) {
-        dockedBackground.material = .sidebar
-        dockedBackground.blendingMode = .behindWindow
-        dockedBackground.state = .followsWindowActiveState
+        // Same background as the title bar: transparent over the window background from macOS 26, its own material before
+        if #unavailable(macOS 26.0) {
+            let effect = NSVisualEffectView()
+            effect.material = .titlebar
+            effect.blendingMode = .withinWindow
+            effect.state = .followsWindowActiveState
+            dockedBackground = effect
+        }
         dockedBackground.translatesAutoresizingMaskIntoConstraints = false
         container.addSubview(dockedBackground)
         NSLayoutConstraint.activate([
@@ -341,5 +374,49 @@ final class VMToolbar: NSObject {
     private func symbol(_ name: String) -> NSImage? {
         NSImage(systemSymbolName: name, accessibilityDescription: nil)?
             .withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 15, weight: .regular))
+    }
+}
+
+// The guest display hides the host pointer over all its area, the floating toolbar included: show the arrow over the toolbar
+private final class ArrowCursorView: NSView {
+    private var trackingArea: NSTrackingArea?
+    private var isPointerInside = false
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let trackingArea {
+            removeTrackingArea(trackingArea)
+        }
+        let area = NSTrackingArea(rect: .zero, options: [.cursorUpdate, .mouseMoved, .mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self, userInfo: nil)
+        addTrackingArea(area)
+        trackingArea = area
+    }
+
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        super.viewWillMove(toWindow: newWindow)
+        if newWindow == nil, isPointerInside {
+            isPointerInside = false
+            NSCursor.pop()
+        }
+    }
+
+    override func cursorUpdate(with _: NSEvent) {
+        NSCursor.arrow.set()
+    }
+
+    override func mouseEntered(with _: NSEvent) {
+        guard !isPointerInside else { return }
+        isPointerInside = true
+        NSCursor.arrow.push()
+    }
+
+    override func mouseMoved(with _: NSEvent) {
+        NSCursor.arrow.set()
+    }
+
+    override func mouseExited(with _: NSEvent) {
+        guard isPointerInside else { return }
+        isPointerInside = false
+        NSCursor.pop()
     }
 }

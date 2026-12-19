@@ -186,7 +186,7 @@
 "EditVMViewControllerHardware.importUseRaw" = "Use RAW";
 "EditVMViewControllerHardware.memoryAboveSafeLimit" = "This Mac has %@ of memory. Giving this much to the VM may leave too little to macOS and the other apps, and slow everything down.";
 "EditVMViewControllerHardware.memoryLabel" = "Memory (MB)";
-"EditVMViewControllerHardware.openImageButton" = "Open image...";
+"EditVMViewControllerHardware.openImageButton" = "Attach image...";
 "EditVMViewControllerHardware.openImageIPSWTooltip" = "An installation image is already attached to this VM. Remove it to attach another image.";
 "EditVMViewControllerHardware.openImageTooltip" = "Attach an existing image to this VM, e.g. an installation ISO. The image is used where it is, without copying it.";
 "EditVMViewControllerHardware.openImageVMRunningTooltip" = "Attach a USB image to the running VM.";
@@ -216,7 +216,7 @@
 "EditVMViewControllerNetworkVF.networkModeBridged" = "Bridged network";
 "EditVMViewControllerNetworkVF.networkModeNAT" = "NAT";
 "EditVMViewControllerNetworkVF.networkModeVmnet" = "Advanced (vmnet)";
-"EditVMViewControllerNetworkVF.phisicalDevice" = "Phisical device";
+"EditVMViewControllerNetworkVF.phisicalDevice" = "Physical device";
 "EditVMViewControllerNetworkVF.portMappingsDescription" = "In the table below you can map ports of this VM to ports on the host Mac. A connection to the \"Host Mac Port\" on the host Mac is forwarded to the corresponding \"Virtual Machine Port\" on this VM.";
 "EditVMViewControllerNetworkVF.vmnetNetwork" = "Network";
 "EditVMViewControllerSharedFolders.addSharedFolder" = "Add shared folder...";
@@ -446,6 +446,7 @@
 "RootViewController.templateHasLinkedClones" = "Template \"%@\" cannot be deleted because it has linked clones depending on it:\n\n%@\n\nDelete the linked clones or convert them to full clones first.";
 "RootViewController.vmConvertedToApple" = "The VM was successfully converted to Apple format.";
 "RootViewController.vmConvertedToQemu" = "The VM was successfully converted to QEMU format.";
+"RunningVMManagerViewController.screenshotSaveFailed" = "Could not save the screenshot to %1$@: %2$@";
 "Shell.alreadyLaunched" = "The command cannot be run, because another command was already started in the same shell: %@";
 "Shell.terminatedBySignal" = "The process was terminated by signal %d.";
 "Shell.unsupportedCommand" = "The command cannot be run, because it contains unsupported shell syntax: %@";
@@ -480,16 +481,19 @@
 "Utils.unsupportedCommandSyntax" = "Incorrect Qemu command provided: it must be a plain Qemu command line, with all quotes closed and without shell operators, substitutions or variables (such as ;, |, &, $ or `).\n\nProvided command was: %@";
 "Utils.virtualizationNotSupported" = "The VM cannot be started because Apple Virtualization Framework is not supported with this VM.";
 "Utils.workingPathError" = "Incorrect Qemu command provided: The provided executable does not run in the correct path. \n\nExpected path is: \"%@\".\n\nProvided command was: %@";
+"VMToolbar.captureMouse" = "Capture the mouse (press ⌃⌥ to release it)";
 "VMToolbar.configure" = "Configure";
 "VMToolbar.dock" = "Dock the toolbar beside the display";
 "VMToolbar.enterFullScreen" = "Enter Full Screen";
 "VMToolbar.exitFullScreen" = "Exit Full Screen";
 "VMToolbar.float" = "Float the toolbar over the display";
 "VMToolbar.pause" = "Pause";
+"VMToolbar.screenshot" = "Take Screenshot";
 "VMToolbar.sessions" = "Open a session";
 "VMToolbar.sharedFolders" = "Shared folders";
 "VMToolbar.snapshot" = "Take a snapshot";
 "VMToolbar.stop" = "Stop";
+"VMToolbar.stopCapturingMouse" = "Stop capturing the mouse";
 "VMToolbar.usb" = "USB devices";
 "VirtualMachine.infoPlistReadError" = "Error while reading Info.plist: %@";
 "VirtualMachine.infoPlistWriteError" = "Error while writing Info.plist: %@";

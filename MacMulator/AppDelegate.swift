@@ -49,6 +49,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     @IBOutlet var dockedToolbarMenuItem: NSMenuItem!
     @IBOutlet var floatingToolbarMenuItem: NSMenuItem!
     @IBOutlet var hideToolbarMenuItem: NSMenuItem!
+    @IBOutlet var takeScreenshotMenuItem: NSMenuItem!
 
     private var savedVMs: [String]? = []
     private var toolsInstallsInProgress = Set<String>()
@@ -369,6 +370,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     @IBAction func showVMInFinderMenuBarClicked(_: Any) {
         rootController?.showVMInFinderMenuBarClicked(MacMulatorConstants.mainMenuSender)
+    }
+
+    @IBAction func takeScreenshotMenuBarClicked(_: Any) {
+        guard let vm = rootController?.currentVm else { return }
+        displayController(for: vm)?.saveScreenshot()
     }
 
     @IBAction func dockToolbarMenuBarClicked(_: Any) {
@@ -719,6 +725,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         return nil
     }
 
+    private func displayController(for vm: VirtualMachine) -> RunningVMManagerViewController? {
+        NSApp.windows.lazy.compactMap { $0.contentViewController as? RunningVMManagerViewController }.first { $0.virtualMachine === vm }
+    }
+
     private func refreshToolbarMenu() {
         dockedToolbarMenuItem.state = VMToolbarPreferences.mode == .docked ? .on : .off
         floatingToolbarMenuItem.state = VMToolbarPreferences.mode == .floating ? .on : .off
@@ -727,6 +737,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func updateMenusForNoVM() {
         pauseVMMenuItem.isEnabled = false
+        takeScreenshotMenuItem.isEnabled = false
         startVMMenuItem.isEnabled = false
         startVMInRecoveryMenuItem.isEnabled = false
         stopVMMenuItem.isEnabled = false
@@ -753,6 +764,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func updateMenusForTemplate() {
         pauseVMMenuItem.isEnabled = false
+        takeScreenshotMenuItem.isEnabled = false
         startVMMenuItem.isEnabled = false
         startVMInRecoveryMenuItem.isEnabled = false
         stopVMMenuItem.isEnabled = false
@@ -786,7 +798,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         showVMInFinderMenuItem.isEnabled = true
         settingsMenuItem.isEnabled = true
         snapshotsMenuItem.isEnabled = true
-        snapshotCreateMenuItem.isEnabled = true
+        snapshotCreateMenuItem.isEnabled = !isRunning || Utils.areLiveSnapshotsSupported(vm)
         snapshotsViewRestoreMenuItem.isEnabled = true
 
         updatePowerMenus(for: vm, isRunning: isRunning)
@@ -797,6 +809,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         installToolsMenuItem.isHidden = !Utils.isMacMulatorToolsSupported(vm)
         installToolsSeparator.isHidden = !Utils.isMacMulatorToolsSupported(vm)
         installToolsMenuItem.isEnabled = isRunning
+        takeScreenshotMenuItem.isEnabled = isRunning && displayController(for: vm) != nil
         installToolsMenuItem.title = toolsMenuTitle(toolsStatuses[vm.id] ?? .notInstalled)
         updateSessionMenus(for: vm, isRunning: isRunning)
     }
@@ -887,21 +900,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func attachUSBImage(_ path: String, to virtualMachine: VirtualMachine) {
-        if virtualMachine.drives.contains(where: { $0.path == path }) {
+        guard let newDrive = DriveEditHelper.usbDrive(forImageAt: path, in: virtualMachine) else {
             Utils.showAlert(window: NSApp.mainWindow, style: NSAlert.Style.informational, message: String(format: NSLocalizedString("EditVMViewControllerHardware.imageAlreadyLoaded", comment: ""), path), virtualMachine: nil)
             return
         }
-
-        // Qemu shows disc images to the guest as a USB CD-ROM drive
-        let isDiscImage = ["iso", "cdr"].contains((path as NSString).pathExtension.lowercased())
-        let mediaType = Utils.isQemuVirtualMachine(virtualMachine) && isDiscImage ? QemuConstants.MEDIATYPE_USB_CDROM : QemuConstants.MEDIATYPE_USB
-        let newDrive = VirtualDrive(
-            path: path,
-            name: mediaType + "-" + String(Utils.computeNextDriveIndex(virtualMachine, mediaType)),
-            format: QemuConstants.FORMAT_RAW,
-            mediaType: mediaType,
-            size: 0
-        )
         virtualMachine.drives.append(newDrive)
         virtualMachine.writeToPlist()
 

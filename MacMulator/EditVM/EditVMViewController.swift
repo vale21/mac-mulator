@@ -189,13 +189,29 @@ class EditVMViewController: NSTabViewController {
         let selectedController = tabViewItems.indices.contains(selectedTabViewItemIndex) ? tabViewItems[selectedTabViewItemIndex].viewController : nil
         // Tabs that lock nothing, like Snapshots, show no notice
         guard vmLocked, let lockable = selectedController as? VMSettingsLockable, lockable.allowedEditsWhileLocked != .everything else {
-            lockedNotice.isHidden = true
+            setLockedNoticeHidden(true)
             return
         }
 
         let key = (vmPaused ? "EditVMViewController.vmPausedNotice" : "EditVMViewController.vmRunningNotice") + lockable.allowedEditsWhileLocked.rawValue
         lockedNoticeLabel.stringValue = NSLocalizedString(key, comment: "")
-        lockedNotice.isHidden = false
+        setLockedNoticeHidden(false)
+    }
+
+    private func setLockedNoticeHidden(_ hidden: Bool) {
+        guard lockedNotice.isHidden != hidden else { return }
+        guard let window = view.window, window.titlebarAccessoryViewControllers.contains(lockedNotice) else {
+            lockedNotice.isHidden = hidden
+            return
+        }
+        // The notice takes its height from the content, which would cut the bottom of the tabs: the window grows downwards instead
+        let contentHeight = window.contentLayoutRect.height
+        lockedNotice.isHidden = hidden
+        let delta = contentHeight - window.contentLayoutRect.height
+        var frame = window.frame
+        frame.origin.y -= delta
+        frame.size.height += delta
+        window.setFrame(frame, display: true)
     }
 
     private func makeLockedNotice() -> NSTitlebarAccessoryViewController {

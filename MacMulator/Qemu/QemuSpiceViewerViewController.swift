@@ -15,6 +15,7 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
 
     private let displayView = SpiceDisplayView(frame: .zero, device: MTLCreateSystemDefaultDevice())
     private let statusLabel = NSTextField(labelWithString: "")
+    private let displayBackground = NSView()
 
     private var renderer: CSMetalRenderer?
     private var connection: CSConnection?
@@ -37,6 +38,7 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
     /// connection, only disconnects from the VM instead of stopping it
     private var isSession = false
     private var isMouseCaptured = false
+    private var isCaptureMouseAttached = false
     /// Where the pointer was (in Core Graphics coordinates) when it was grabbed, to put it back on release
     private var locationBeforeCapture: CGPoint?
     private var windowTitleBeforeCapture: String?
@@ -211,7 +213,35 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
         if !enabled {
             releaseMouseCapture()
         }
-        input?.requestMouseMode(enabled)
+        toolbar?.refresh()
+
+        guard let virtualMachine, Utils.isCaptureMouseHotPlugNeeded(virtualMachine), let runner = vmRunner as? QemuRunner, enabled != isCaptureMouseAttached else {
+            input?.requestMouseMode(enabled)
+            return
+        }
+        // Relative motion needs a relative device, and the guest gets absolute positioning back only once that device is gone
+        if enabled {
+            isCaptureMouseAttached = true
+            input?.requestMouseMode(true)
+            runner.attachCaptureMouse { [weak self] error in
+                if error != nil {
+                    self?.isCaptureMouseAttached = false
+                }
+            }
+        } else {
+            runner.detachCaptureMouse { [weak self] _ in
+                guard let self else { return }
+                isCaptureMouseAttached = false
+                input?.requestMouseMode(mouseCaptureEnabled)
+            }
+        }
+    }
+
+    override func toggleMouseCapture() {
+        setMouseCaptureEnabled(!mouseCaptureEnabled)
+        guard mouseCaptureEnabled, input != nil else { return }
+        view.window?.makeFirstResponder(displayView)
+        captureMouse()
     }
 
     /// True while a connection is being established and no attempt has succeeded yet
@@ -244,6 +274,14 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
         displayView
     }
 
+    override var isMouseCaptureSupported: Bool {
+        true
+    }
+
+    override var isMouseCaptureEnabled: Bool {
+        mouseCaptureEnabled
+    }
+
     override func setVirtualMachine(_ vm: VirtualMachine) {
         super.setVirtualMachine(vm)
         socketPath = QemuUtils.spiceSocketPath(forVMAt: vm.path)
@@ -261,7 +299,10 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
         super.viewDidLoad()
 
         view.wantsLayer = true
-        view.layer?.backgroundColor = NSColor.black.cgColor
+        displayBackground.wantsLayer = true
+        displayBackground.layer?.backgroundColor = NSColor.black.cgColor
+        displayBackground.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(displayBackground)
 
         displayView.translatesAutoresizingMaskIntoConstraints = false
         displayView.clearColor = MTLClearColorMake(0, 0, 0, 1)
@@ -277,6 +318,10 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
         view.addSubview(statusLabel)
 
         NSLayoutConstraint.activate([
+            displayBackground.leadingAnchor.constraint(equalTo: displayView.leadingAnchor),
+            displayBackground.trailingAnchor.constraint(equalTo: displayView.trailingAnchor),
+            displayBackground.topAnchor.constraint(equalTo: displayView.topAnchor),
+            displayBackground.bottomAnchor.constraint(equalTo: displayView.bottomAnchor),
             displayView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             displayView.topAnchor.constraint(equalTo: view.topAnchor),
             displayView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
@@ -353,6 +398,11 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
         disconnect()
         if let virtualMachine {
             SpiceSharedFolders.remove(for: virtualMachine)
+        }
+        // A session left on a running VM must not keep the guest in relative mode
+        if isCaptureMouseAttached {
+            isCaptureMouseAttached = false
+            (vmRunner as? QemuRunner)?.detachCaptureMouse { _ in }
         }
     }
 

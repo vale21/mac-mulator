@@ -219,7 +219,7 @@
                                             <modifierMask key="keyEquivalentModifierMask"/>
                                             <menu key="submenu" title="USB-Geräte" id="M5G-y6-hvW">
                                                 <items>
-                                                    <menuItem title="Image einbinden" id="Xwl-s4-O9v">
+                                                    <menuItem title="Image einbinden..." id="Xwl-s4-O9v">
                                                         <modifierMask key="keyEquivalentModifierMask"/>
                                                         <connections>
                                                             <action selector="attachUSBImageMenuBarClicked:" target="Voe-Tx-rLC" id="b1f-Bg-fc4"/>
@@ -333,6 +333,12 @@
                                             <modifierMask key="keyEquivalentModifierMask"/>
                                             <connections>
                                                 <action selector="showConsolemenuBarClicked:" target="Voe-Tx-rLC" id="Vfu-Jl-qmq"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Bildschirmfoto aufnehmen" id="tsM-Mi-001">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="takeScreenshotMenuBarClicked:" target="Voe-Tx-rLC" id="tsM-Ac-001"/>
                                             </connections>
                                         </menuItem>
                                         <menuItem isSeparatorItem="YES" id="2sf-jj-A7v"/>
@@ -481,6 +487,7 @@
                         <outlet property="floatingToolbarMenuItem" destination="vtM-Mi-003" id="vtM-Ot-002"/>
                         <outlet property="hideToolbarMenuItem" destination="vtM-Mi-004" id="vtM-Ot-003"/>
                         <outlet property="toolbarMenuItem" destination="vtM-Mi-001" id="vtM-Ot-004"/>
+                        <outlet property="takeScreenshotMenuItem" destination="tsM-Mi-001" id="tsM-Ot-001"/>
                         <outlet property="vmMenu" destination="Ah7-Df-n96" id="XtM-qV-UmM"/>
                     </connections>
                 </customObject>

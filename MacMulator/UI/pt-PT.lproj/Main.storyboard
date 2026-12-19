@@ -335,6 +335,12 @@
                                                 <action selector="showConsolemenuBarClicked:" target="Voe-Tx-rLC" id="Vfu-Jl-qmq"/>
                                             </connections>
                                         </menuItem>
+                                        <menuItem title="Fazer captura de ecrã" id="tsM-Mi-001">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="takeScreenshotMenuBarClicked:" target="Voe-Tx-rLC" id="tsM-Ac-001"/>
+                                            </connections>
+                                        </menuItem>
                                         <menuItem isSeparatorItem="YES" id="2sf-jj-A7v"/>
                                         <menuItem title="Instalar MacMulator Tools" id="mmT-In-001">
                                             <modifierMask key="keyEquivalentModifierMask"/>
@@ -481,6 +487,7 @@
                         <outlet property="floatingToolbarMenuItem" destination="vtM-Mi-003" id="vtM-Ot-002"/>
                         <outlet property="hideToolbarMenuItem" destination="vtM-Mi-004" id="vtM-Ot-003"/>
                         <outlet property="toolbarMenuItem" destination="vtM-Mi-001" id="vtM-Ot-004"/>
+                        <outlet property="takeScreenshotMenuItem" destination="tsM-Mi-001" id="tsM-Ot-001"/>
                         <outlet property="vmMenu" destination="Ah7-Df-n96" id="XtM-qV-UmM"/>
                     </connections>
                 </customObject>

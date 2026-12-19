@@ -815,7 +815,7 @@
                             </button>
                             <button verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="0Sa-qf-AbG">
                                 <rect key="frame" x="373" y="-69" width="176" height="23"/>
-                                <buttonCell key="cell" type="roundTextured" title="Open image..." bezelStyle="texturedRounded" image="folder.fill" catalog="system" imagePosition="leading" alignment="center" lineBreakMode="truncatingTail" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="vYy-lz-K0T">
+                                <buttonCell key="cell" type="roundTextured" title="Attach image..." bezelStyle="texturedRounded" image="folder.fill" catalog="system" imagePosition="leading" alignment="center" lineBreakMode="truncatingTail" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="vYy-lz-K0T">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="system"/>
                                 </buttonCell>
@@ -890,7 +890,7 @@
                             <constraint firstItem="Hw3-U6-vgX" firstAttribute="top" secondItem="L7T-qH-Elu" secondAttribute="top" constant="20" symbolic="YES" id="gv3-OY-d5j"/>
                             <constraint firstItem="TgZ-59-ml0" firstAttribute="leading" secondItem="alY-XH-NeD" secondAttribute="leading" id="hJA-g9-XOP"/>
                             <constraint firstItem="iDr-Bt-001" firstAttribute="baseline" secondItem="0Sa-qf-AbG" secondAttribute="baseline" id="hzZ-oe-F9t"/>
-                            <constraint firstAttribute="bottom" secondItem="iDr-Bt-001" secondAttribute="bottom" constant="-38" id="i7o-sk-GOk"/>
+                            <constraint firstAttribute="bottom" secondItem="iDr-Bt-001" secondAttribute="bottom" constant="20" id="i7o-sk-GOk"/>
                             <constraint firstItem="yFi-CV-bFa" firstAttribute="leading" secondItem="b8h-92-h8a" secondAttribute="leading" id="iq6-HI-V1B"/>
                             <constraint firstItem="Or2-CQ-Js9" firstAttribute="top" secondItem="Bqq-6n-VM7" secondAttribute="bottom" constant="13" id="j37-by-Ofa"/>
                             <constraint firstItem="CcA-C3-o7H" firstAttribute="trailing" secondItem="Bub-6U-mRr" secondAttribute="trailing" id="la9-1C-rAM"/>
@@ -1549,7 +1549,7 @@ Gw
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="qNt-00-007">
                                             <rect key="frame" x="10" y="357" width="120" height="16"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                            <textFieldCell key="cell" lineBreakMode="clipping" title="Phisical device" id="qNt-00-008">
+                                            <textFieldCell key="cell" lineBreakMode="clipping" title="Physical device" id="qNt-00-008">
                                                 <font key="font" usesAppearanceFont="YES"/>
                                                 <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
                                                 <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
@@ -2291,7 +2291,7 @@ The virtual machine is created with "Ram framebuffer standalone device". This is
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="T0M-Tv-Uth">
                                             <rect key="frame" x="10" y="357" width="120" height="16"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                            <textFieldCell key="cell" lineBreakMode="clipping" title="Phisical device" id="gNW-va-iRk">
+                                            <textFieldCell key="cell" lineBreakMode="clipping" title="Physical device" id="gNW-va-iRk">
                                                 <font key="font" usesAppearanceFont="YES"/>
                                                 <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
                                                 <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>

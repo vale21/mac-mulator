@@ -186,7 +186,7 @@
 "EditVMViewControllerHardware.importUseRaw" = "RAW verwenden";
 "EditVMViewControllerHardware.memoryAboveSafeLimit" = "Dieser Mac hat %@ Arbeitsspeicher. Wenn die VM so viel erhält, bleibt macOS und den anderen Apps möglicherweise zu wenig, und alles wird langsamer.";
 "EditVMViewControllerHardware.memoryLabel" = "Speicher (MB)";
-"EditVMViewControllerHardware.openImageButton" = "Abbild öffnen...";
+"EditVMViewControllerHardware.openImageButton" = "Image einbinden...";
 "EditVMViewControllerHardware.openImageIPSWTooltip" = "Mit dieser VM ist bereits ein Installations-Image verbunden. Entferne es, um ein anderes Image zu verbinden.";
 "EditVMViewControllerHardware.openImageTooltip" = "Ein vorhandenes Image mit dieser VM verbinden, z. B. eine Installations-ISO. Das Image wird an seinem Ort verwendet, ohne es zu kopieren.";
 "EditVMViewControllerHardware.openImageVMRunningTooltip" = "Ein USB-Image mit der laufenden VM verbinden.";
@@ -446,6 +446,7 @@
 "RootViewController.templateHasLinkedClones" = "Die Vorlage \"%@\" kann nicht gelöscht werden, da verknüpfte Klone von ihr abhängen:\n\n%@\n\nLösche zuerst die verknüpften Klone oder wandle sie in vollständige Klone um.";
 "RootViewController.vmConvertedToApple" = "Die VM wurde erfolgreich ins Apple-Format konvertiert.";
 "RootViewController.vmConvertedToQemu" = "Die VM wurde erfolgreich ins QEMU-Format konvertiert.";
+"RunningVMManagerViewController.screenshotSaveFailed" = "Das Bildschirmfoto konnte nicht unter %1$@ gesichert werden: %2$@";
 "Shell.alreadyLaunched" = "Der Befehl kann nicht ausgeführt werden, da in derselben Shell bereits ein anderer Befehl gestartet wurde: %@";
 "Shell.terminatedBySignal" = "Der Prozess wurde durch das Signal %d beendet.";
 "Shell.unsupportedCommand" = "Der Befehl kann nicht ausgeführt werden, da er nicht unterstützte Shell-Syntax enthält: %@";
@@ -480,16 +481,19 @@
 "Utils.unsupportedCommandSyntax" = "Falscher Qemu-Befehl angegeben: Er muss eine einfache Qemu-Befehlszeile sein, mit geschlossenen Anführungszeichen und ohne Shell-Operatoren, Ersetzungen oder Variablen (wie ;, |, &, $ oder `).\n\nAngegebener Befehl: %@";
 "Utils.virtualizationNotSupported" = "Die VM kann nicht gestartet werden, da das Apple Virtualization Framework für diese VM nicht unterstützt wird.";
 "Utils.workingPathError" = "Falscher Qemu-Befehl angegeben: Das angegebene Programm läuft nicht im richtigen Pfad. \n\nErwarteter Pfad: \"%@\".\n\nAngegebener Befehl: %@";
+"VMToolbar.captureMouse" = "Maus einfangen (⌃⌥ drücken, um sie freizugeben)";
 "VMToolbar.configure" = "Konfigurieren";
 "VMToolbar.dock" = "Symbolleiste neben dem Bildschirm andocken";
 "VMToolbar.enterFullScreen" = "Vollbildmodus";
 "VMToolbar.exitFullScreen" = "Vollbildmodus aus";
 "VMToolbar.float" = "Symbolleiste über dem Bildschirm schweben lassen";
 "VMToolbar.pause" = "Pausieren";
+"VMToolbar.screenshot" = "Bildschirmfoto aufnehmen";
 "VMToolbar.sessions" = "Sitzung öffnen";
 "VMToolbar.sharedFolders" = "Freigegebene Ordner";
 "VMToolbar.snapshot" = "Snapshot erstellen";
 "VMToolbar.stop" = "Anhalten";
+"VMToolbar.stopCapturingMouse" = "Maus nicht mehr einfangen";
 "VMToolbar.usb" = "USB-Geräte";
 "VirtualMachine.infoPlistReadError" = "Fehler beim Lesen der Info.plist: %@";
 "VirtualMachine.infoPlistWriteError" = "Fehler beim Schreiben der Info.plist: %@";

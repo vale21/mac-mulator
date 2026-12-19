@@ -33,6 +33,8 @@ class Shell {
     private var output = ""
     private let streamsOpen = DispatchGroup()
     private var finished = false
+    private var watchdog: Process?
+    private let watchdogPipe = Pipe()
 
     func runCommand(_ command: String, _ currentDirectoryPath: String, uponCompletion completionHandler: @escaping (Int32, String?) -> Void) {
         completion.enter()
@@ -82,6 +84,7 @@ class Shell {
                     if let pidFilePath = self.pidFilePath, let info = Shell.processInfo(self.task.processIdentifier) {
                         self.willWritePidFile?()
                         try? Shell.pidFileContents(self.task.processIdentifier, info.startTime).write(toFile: pidFilePath, atomically: true, encoding: .utf8)
+                        self.startWatchdog(for: self.task.processIdentifier)
                     }
                 }
                 if cancelled {
@@ -286,6 +289,7 @@ class Shell {
 
         pipe_err.fileHandleForReading.readabilityHandler = nil
         pipe_out.fileHandleForReading.readabilityHandler = nil
+        stopWatchdog()
         if let pidFilePath {
             // A command that exits right away gets here while its pid file is being written: removing it must come last
             launchLock.withLock {
@@ -305,6 +309,29 @@ class Shell {
         // What the command wrote before is not why it ended: often only warnings
         let reason = String(format: NSLocalizedString("Shell.terminatedBySignal", comment: ""), task.terminationStatus)
         callback(task.terminationStatus, output.isEmpty ? reason : reason + "\n\n" + output)
+    }
+
+    private func startWatchdog(for processIdentifier: pid_t) {
+        let watchdog = Process()
+        watchdog.executableURL = URL(fileURLWithPath: "/bin/sh")
+        // macOS has no parent-death signal: only MacMulator writes this pipe, so its end of file means MacMulator is gone, even if killed
+        watchdog.arguments = ["-c", "read -r _; kill -TERM \"$1\"", "sh", String(processIdentifier)]
+        watchdog.standardInput = watchdogPipe
+        watchdog.standardOutput = FileHandle.nullDevice
+        watchdog.standardError = FileHandle.nullDevice
+        do {
+            try watchdog.run()
+            self.watchdog = watchdog
+        } catch {
+            print("Could not start the watchdog of pid " + String(processIdentifier) + ": " + error.localizedDescription)
+        }
+    }
+
+    private func stopWatchdog() {
+        guard let watchdog = launchLock.withLock({ self.watchdog }) else { return }
+        // Killed rather than released: once the command has exited, its pid may already belong to another process
+        Darwin.kill(watchdog.processIdentifier, SIGKILL)
+        watchdog.waitUntilExit()
     }
 
     private func capture(_ pipe: Pipe, into captured: CapturedOutput) {

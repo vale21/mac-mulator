@@ -359,6 +359,18 @@ class QemuRunner: VirtualMachineRunner, LiveUSBImageAttaching, MacMulatorToolsVe
         })
     }
 
+    func attachCaptureMouse(uponCompletion: @escaping (Error?) -> Void) {
+        runMonitorCommands({ monitor in
+            try monitor.execute("device_add", arguments: ["driver": QemuConstants.USB_MOUSE, "id": QemuConstants.CAPTURE_MOUSE_DEVICE_ID])
+        }, uponCompletion: uponCompletion)
+    }
+
+    func detachCaptureMouse(uponCompletion: @escaping (Error?) -> Void) {
+        runMonitorCommands({ monitor in
+            try monitor.execute("device_del", arguments: ["id": QemuConstants.CAPTURE_MOUSE_DEVICE_ID])
+        }, uponCompletion: uponCompletion)
+    }
+
     private static func quotedHumanMonitorArgument(_ argument: String) -> String {
         "\"" + argument.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\""
     }

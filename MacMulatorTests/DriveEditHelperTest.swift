@@ -49,6 +49,18 @@ final class DriveEditHelperTest: XCTestCase {
         assertDrive("/d/install.iso", x64Linux, QemuConstants.MEDIATYPE_CDROM, QemuConstants.FORMAT_RAW)
     }
 
+    func testLiveAttachedImageIsAlwaysAUSBDrive() throws {
+        let qemu = qemuVM(architecture: QemuConstants.ARCH_X64)
+        let iso = try XCTUnwrap(DriveEditHelper.usbDrive(forImageAt: "/i/setup.ISO", in: qemu))
+        XCTAssertEqual(QemuConstants.MEDIATYPE_USB_CDROM, iso.mediaType)
+        XCTAssertEqual(QemuConstants.FORMAT_RAW, iso.format)
+        XCTAssertEqual(QemuConstants.MEDIATYPE_USB, DriveEditHelper.usbDrive(forImageAt: "/i/stick.img", in: qemu)?.mediaType)
+        XCTAssertEqual(QemuConstants.MEDIATYPE_USB, DriveEditHelper.usbDrive(forImageAt: "/i/setup.iso", in: appleVM())?.mediaType)
+
+        qemu.drives.append(iso)
+        XCTAssertNil(DriveEditHelper.usbDrive(forImageAt: "/i/setup.ISO", in: qemu))
+    }
+
     func testOpenedImageGetsTheNextFreeName() throws {
         let vm = qemuVM(architecture: QemuConstants.ARCH_X64)
         vm.addVirtualDrive(VirtualDrive(path: "/images/first.iso", name: "cdrom-0", format: QemuConstants.FORMAT_RAW, mediaType: QemuConstants.MEDIATYPE_CDROM, size: 0))
