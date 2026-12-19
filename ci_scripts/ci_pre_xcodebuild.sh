@@ -22,3 +22,24 @@ if [ "$CI_XCODEBUILD_ACTION" = "build-for-testing" ]; then
         cat "$ENTITLEMENTS"
     done
 fi
+
+# Only archives ship the MacMulator Tools. Building them (about 1 GB of downloads for Windows, GLib and the SPICE
+# agent for macOS) is skipped for the other actions, which only add to the compute hours of the build: the marker
+# makes scripts/embed_macmulator_tools.sh leave them out of the app. test-without-building runs on a machine that
+# only has ci_scripts, without the repository, and builds nothing.
+MARKER="$CI_PRIMARY_REPOSITORY_PATH/.skip-macmulator-tools"
+case "$CI_XCODEBUILD_ACTION" in
+    archive)
+        rm -f "$MARKER"
+        # The "Embed MacMulator Tools" build phase builds the MacMulator Tools for Windows installer with makensis,
+        # sevenzip and zig, and the SPICE agent of MacMulator Tools for macOS with meson, ninja and pkgconf
+        # (scripts/embed_macmulator_tools.sh, guest-tools/windows/build.sh, guest-tools/macos/build.sh)
+        HOMEBREW_NO_INSTALL_CLEANUP=1 brew install makensis sevenzip zig meson ninja pkgconf
+        ;;
+    test-without-building)
+        ;;
+    *)
+        touch "$MARKER"
+        echo "MacMulator Tools will not be built for $CI_XCODEBUILD_ACTION."
+        ;;
+esac

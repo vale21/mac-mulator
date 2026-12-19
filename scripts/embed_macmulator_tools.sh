@@ -21,6 +21,12 @@
 # pkgconf: brew install makensis sevenzip zig meson ninja pkgconf
 set -e
 
+# Xcode Cloud actions that do not archive (Test, Analyze) leave the tools out: see ci_scripts/ci_pre_xcodebuild.sh
+if [ -f "${PROJECT_DIR}/.skip-macmulator-tools" ]; then
+    echo "MacMulator Tools not embedded: ${PROJECT_DIR}/.skip-macmulator-tools exists (CI action without archive)."
+    exit 0
+fi
+
 TOOLS_VERSION="${MARKETING_VERSION:-0.0.0} (${CURRENT_PROJECT_VERSION:-0})"
 
 DEST_DIR="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}"
