@@ -63,11 +63,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: ci_scripts/ci_post_clone.sh
 
-      # Only archives ship the MacMulator Tools: as in Xcode Cloud test actions
-      # (ci_scripts/ci_pre_xcodebuild.sh), the marker makes the "Embed MacMulator
-      # Tools" build phase leave them out.
-      - name: Skip MacMulator Tools
-        run: touch .skip-macmulator-tools
+      # The "Embed MacMulator Tools" build phase builds the MacMulator Tools for
+      # Windows, Linux and macOS, so a broken tools build fails here. Xcode Cloud
+      # only builds them when archiving (ci_scripts/ci_pre_xcodebuild.sh).
+      - name: Install MacMulator Tools build tools
+        run: HOMEBREW_NO_INSTALL_CLEANUP=1 brew install makensis sevenzip zig meson ninja pkgconf
 
       - name: Drop restricted entitlements
         run: |
