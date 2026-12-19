@@ -240,6 +240,10 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
         display?.value(forKey: "cursor") as? CSCursor
     }
 
+    override var guestView: NSView {
+        displayView
+    }
+
     override func setVirtualMachine(_ vm: VirtualMachine) {
         super.setVirtualMachine(vm)
         socketPath = QemuUtils.spiceSocketPath(forVMAt: vm.path)
@@ -273,14 +277,13 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
         view.addSubview(statusLabel)
 
         NSLayoutConstraint.activate([
-            displayView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             displayView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             displayView.topAnchor.constraint(equalTo: view.topAnchor),
             displayView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            statusLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            statusLabel.centerYAnchor.constraint(equalTo: view.centerYAnchor),
-            statusLabel.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 20),
-            statusLabel.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -20),
+            statusLabel.centerXAnchor.constraint(equalTo: displayView.centerXAnchor),
+            statusLabel.centerYAnchor.constraint(equalTo: displayView.centerYAnchor),
+            statusLabel.leadingAnchor.constraint(greaterThanOrEqualTo: displayView.leadingAnchor, constant: 20),
+            statusLabel.trailingAnchor.constraint(lessThanOrEqualTo: displayView.trailingAnchor, constant: -20),
         ])
 
         if displayView.device != nil {
@@ -537,18 +540,19 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
             return
         }
 
+        let toolbarWidth = toolbar?.dockedWidth ?? 0
         var target = displaySize
         if let screen = window.screen ?? NSScreen.main {
             let available = screen.visibleFrame.size
-            let frame = window.frameRect(forContentRect: CGRect(origin: .zero, size: target))
+            let frame = window.frameRect(forContentRect: CGRect(origin: .zero, size: CGSize(width: target.width + toolbarWidth, height: target.height)))
             if frame.width > available.width || frame.height > available.height {
-                let scale = min(available.width / frame.width, available.height / frame.height)
+                let scale = min((available.width - toolbarWidth) / (frame.width - toolbarWidth), available.height / frame.height)
                 target = CGSize(width: floor(displaySize.width * scale), height: floor(displaySize.height * scale))
             }
         }
 
-        if view.bounds.size != target {
-            window.setContentSize(target)
+        if displayView.bounds.size != target {
+            window.setContentSize(CGSize(width: target.width + toolbarWidth, height: target.height))
         }
     }
 
@@ -587,7 +591,7 @@ class QemuSpiceViewerViewController: RunningVMManagerViewController {
         guard let display else {
             return
         }
-        let wanted = CGSize(width: floor(view.bounds.width), height: floor(view.bounds.height))
+        let wanted = CGSize(width: floor(displayView.bounds.width), height: floor(displayView.bounds.height))
         guard wanted.width > 0, wanted.height > 0, wanted != display.displaySize else {
             return
         }

@@ -24,6 +24,7 @@
 "AppDelegate.errorReading" = "Erro ao ler %@: %@";
 "AppDelegate.exportFailed" = "A exportação falhou com o erro: %@";
 "AppDelegate.exportToParallelsComplete" = "Exportação para o Parallels concluída.";
+"AppDelegate.hideToolbar" = "Ocultar barra de ferramentas";
 "AppDelegate.importFailed" = "A importação falhou com o erro: %@";
 "AppDelegate.installTools" = "Instalar %@";
 "AppDelegate.noSharedFolders" = "Nenhuma pasta partilhada";
@@ -33,6 +34,7 @@
 "AppDelegate.openTerminalSession" = "Abrir uma sessão do Terminal";
 "AppDelegate.quit" = "Sair";
 "AppDelegate.reinstallTools" = "Reinstalar/Desinstalar %@";
+"AppDelegate.showToolbar" = "Mostrar barra de ferramentas";
 "AppDelegate.showVMScreen" = "Mostrar o ecrã da VM";
 "AppDelegate.toolsAttached" = "%@ está agora na VM como unidade de CD. No Windows, abra-a e execute install-macmulator-tools.exe.";
 "AppDelegate.toolsAttachedLinux" = "%@ está agora na VM como unidade de CD. No Linux, abra-a e execute: sudo sh install.sh";
@@ -478,6 +480,17 @@
 "Utils.unsupportedCommandSyntax" = "Comando Qemu incorreto: tem de ser uma linha de comando Qemu simples, com todas as aspas fechadas e sem operadores, substituições ou variáveis da shell (como ;, |, &, $ ou `).\n\nO comando indicado foi: %@";
 "Utils.virtualizationNotSupported" = "Não é possível iniciar a VM porque o Apple Virtualization Framework não é suportado com esta VM.";
 "Utils.workingPathError" = "Comando Qemu incorreto: o executável indicado não é executado no caminho correto. \n\nO caminho esperado é: \"%@\".\n\nO comando indicado foi: %@";
+"VMToolbar.configure" = "Configurar";
+"VMToolbar.dock" = "Ancorar a barra de ferramentas ao lado do ecrã";
+"VMToolbar.enterFullScreen" = "Ecrã completo";
+"VMToolbar.exitFullScreen" = "Sair do modo de ecrã completo";
+"VMToolbar.float" = "Fazer flutuar a barra de ferramentas sobre o ecrã";
+"VMToolbar.pause" = "Pausar";
+"VMToolbar.sessions" = "Abrir uma sessão";
+"VMToolbar.sharedFolders" = "Pastas partilhadas";
+"VMToolbar.snapshot" = "Criar um instantâneo";
+"VMToolbar.stop" = "Parar";
+"VMToolbar.usb" = "Dispositivos USB";
 "VirtualMachine.infoPlistReadError" = "Erro ao ler o Info.plist: %@";
 "VirtualMachine.infoPlistWriteError" = "Erro ao escrever o Info.plist: %@";
 "VirtualMachine.rdpPortMapping" = "Mapeamento da porta RDP";

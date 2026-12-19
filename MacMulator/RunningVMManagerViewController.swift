@@ -13,6 +13,11 @@ class RunningVMManagerViewController: NSViewController, NSWindowDelegate {
     var vmController: VirtualMachineViewController?
     var vmRunner: VirtualMachineRunner?
     var isFullScreen = false
+    private(set) var toolbar: VMToolbar?
+
+    var guestView: NSView {
+        view
+    }
 
     func setVirtualMachine(_ vm: VirtualMachine) {
         virtualMachine = vm
@@ -30,6 +35,15 @@ class RunningVMManagerViewController: NSViewController, NSWindowDelegate {
         vmRunner = runner
     }
 
+    override func viewWillAppear() {
+        super.viewWillAppear()
+        if toolbar == nil, let virtualMachine {
+            let toolbar = VMToolbar(virtualMachine: virtualMachine)
+            toolbar.install(in: view, guestView: guestView)
+            self.toolbar = toolbar
+        }
+    }
+
     override func viewDidAppear() {
         view.window?.delegate = self
         view.window?.title = (virtualMachine?.displayName ?? "") + " - MacMulator"
@@ -41,7 +55,7 @@ class RunningVMManagerViewController: NSViewController, NSWindowDelegate {
             if let displayOrigin = virtualMachine.displayOrigin {
                 origin = Utils.getOriginElements(displayOrigin)
             }
-            view.window?.setContentSize(CGSize(width: resolution[0], height: resolution[1]))
+            view.window?.setContentSize(CGSize(width: CGFloat(resolution[0]) + (toolbar?.dockedWidth ?? 0), height: CGFloat(resolution[1])))
 
             if origin.isEmpty || (origin[0] == "c" && origin[1] == "c") {
                 view.window?.center()
@@ -65,7 +79,7 @@ class RunningVMManagerViewController: NSViewController, NSWindowDelegate {
     }
 
     func windowWillClose(_: Notification) {
-        let content = view.window!.contentView!.frame
+        let content = guestView.frame
         let window = view.window!.frame
         let resolution = "\(Int(content.width))x\(Int(content.height))x32"
         let origin = isFullScreen ? "f;f" : "\(Int(window.origin.x));\(Int(window.origin.y))"
@@ -80,6 +94,7 @@ class RunningVMManagerViewController: NSViewController, NSWindowDelegate {
 
     /// When the VM window comes to the foreground, make its VM the current one so that the menus act on it
     func windowDidBecomeMain(_: Notification) {
+        toolbar?.refresh()
         guard let virtualMachine,
               let rootController = (NSApp.delegate as? AppDelegate)?.rootController,
               rootController.currentVm !== virtualMachine,
@@ -93,10 +108,12 @@ class RunningVMManagerViewController: NSViewController, NSWindowDelegate {
 
     func windowDidEnterFullScreen(_: Notification) {
         isFullScreen = true
+        toolbar?.refresh()
     }
 
     func windowDidExitFullScreen(_: Notification) {
         isFullScreen = false
+        toolbar?.refresh()
     }
 
     func stopVM(_ closeWindow: Bool) {

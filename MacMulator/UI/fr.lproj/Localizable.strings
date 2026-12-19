@@ -24,6 +24,7 @@
 "AppDelegate.errorReading" = "Erreur lors de la lecture de %@ : %@";
 "AppDelegate.exportFailed" = "Échec de l’exportation avec l’erreur : %@";
 "AppDelegate.exportToParallelsComplete" = "Exportation vers Parallels terminée.";
+"AppDelegate.hideToolbar" = "Masquer la barre d’outils";
 "AppDelegate.importFailed" = "Échec de l’importation avec l’erreur : %@";
 "AppDelegate.installTools" = "Installer %@";
 "AppDelegate.noSharedFolders" = "Aucun dossier partagé";
@@ -33,6 +34,7 @@
 "AppDelegate.openTerminalSession" = "Ouvrir une session Terminal";
 "AppDelegate.quit" = "Quitter";
 "AppDelegate.reinstallTools" = "Réinstaller/Désinstaller %@";
+"AppDelegate.showToolbar" = "Afficher la barre d’outils";
 "AppDelegate.showVMScreen" = "Afficher l’écran de la VM";
 "AppDelegate.toolsAttached" = "%@ est maintenant disponible dans la VM comme lecteur de CD. Dans Windows, ouvrez-le et lancez install-macmulator-tools.exe.";
 "AppDelegate.toolsAttachedLinux" = "%@ est maintenant disponible dans la VM comme lecteur de CD. Dans Linux, ouvrez-le et lancez : sudo sh install.sh";
@@ -478,6 +480,17 @@
 "Utils.unsupportedCommandSyntax" = "Commande Qemu incorrecte fournie : elle doit être une simple ligne de commande Qemu, avec tous les guillemets fermés et sans opérateurs, substitutions ou variables du shell (comme ;, |, &, $ ou `).\n\nCommande fournie : %@";
 "Utils.virtualizationNotSupported" = "La machine virtuelle ne peut pas démarrer car Apple Virtualization Framework n’est pas pris en charge avec cette VM.";
 "Utils.workingPathError" = "Commande Qemu incorrecte fournie : L’exécutable fourni ne s’exécute pas dans le chemin attendu.\n\nChemin attendu : \"%@\".\n\nCommande fournie : %@";
+"VMToolbar.configure" = "Configuration";
+"VMToolbar.dock" = "Ancrer la barre d’outils à côté de l’écran";
+"VMToolbar.enterFullScreen" = "Activer le mode plein écran";
+"VMToolbar.exitFullScreen" = "Quitter le mode plein écran";
+"VMToolbar.float" = "Faire flotter la barre d’outils sur l’écran";
+"VMToolbar.pause" = "Mettre en pause";
+"VMToolbar.sessions" = "Ouvrir une session";
+"VMToolbar.sharedFolders" = "Dossiers partagés";
+"VMToolbar.snapshot" = "Créer un instantané";
+"VMToolbar.stop" = "Arrêter";
+"VMToolbar.usb" = "Périphériques USB";
 "VirtualMachine.infoPlistReadError" = "Erreur lors de la lecture du fichier Info.plist : %@";
 "VirtualMachine.infoPlistWriteError" = "Erreur lors de l’écriture du fichier Info.plist : %@";
 "VirtualMachine.rdpPortMapping" = "Redirection de port RDP";

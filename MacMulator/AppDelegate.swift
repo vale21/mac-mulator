@@ -45,6 +45,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     @IBOutlet var addSharedFolderMenuItem: NSMenuItem!
     @IBOutlet var deleteSharedFolderMenuItem: NSMenuItem!
     @IBOutlet var configureSharedFoldersMenuItem: NSMenuItem!
+    @IBOutlet var toolbarMenuItem: NSMenuItem!
+    @IBOutlet var dockedToolbarMenuItem: NSMenuItem!
+    @IBOutlet var floatingToolbarMenuItem: NSMenuItem!
+    @IBOutlet var hideToolbarMenuItem: NSMenuItem!
 
     private var savedVMs: [String]? = []
     private var toolsInstallsInProgress = Set<String>()
@@ -367,6 +371,20 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         rootController?.showVMInFinderMenuBarClicked(MacMulatorConstants.mainMenuSender)
     }
 
+    @IBAction func dockToolbarMenuBarClicked(_: Any) {
+        VMToolbarPreferences.mode = .docked
+        VMToolbarPreferences.isHidden = false
+    }
+
+    @IBAction func floatToolbarMenuBarClicked(_: Any) {
+        VMToolbarPreferences.mode = .floating
+        VMToolbarPreferences.isHidden = false
+    }
+
+    @IBAction func toggleToolbarMenuBarClicked(_: Any) {
+        VMToolbarPreferences.isHidden.toggle()
+    }
+
     func application(_ sender: NSApplication, openFile filename: String) -> Bool {
         // Opened from the Finder or an open panel: keep the access to it across launches.
         SandboxBookmarks.remember(URL(fileURLWithPath: filename))
@@ -386,6 +404,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_: Notification) {
         updateAboutMenuItemTitle()
         vmMenu.delegate = self
+        toolbarMenuItem.submenu?.delegate = self
 
         if #available(macOS 27.0, *) {
             #if arch(arm64)
@@ -569,7 +588,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func refreshVMMenus() {
-        defer { refreshUSBPassthroughMenu() }
+        defer {
+            refreshUSBPassthroughMenu()
+            NotificationCenter.default.post(name: MacMulatorConstants.VM_MENUS_REFRESHED_NOTIFICATION, object: nil)
+        }
         vmMenu.autoenablesItems = false
         preferencesMenuItem.isHidden = !PreferencesTabViewController.hasTabs()
         preferencesSeparator.isHidden = !PreferencesTabViewController.hasTabs()
@@ -695,6 +717,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         return nil
+    }
+
+    private func refreshToolbarMenu() {
+        dockedToolbarMenuItem.state = VMToolbarPreferences.mode == .docked ? .on : .off
+        floatingToolbarMenuItem.state = VMToolbarPreferences.mode == .floating ? .on : .off
+        hideToolbarMenuItem.title = NSLocalizedString(VMToolbarPreferences.isHidden ? "AppDelegate.showToolbar" : "AppDelegate.hideToolbar", comment: "")
     }
 
     private func updateMenusForNoVM() {
@@ -1050,6 +1078,8 @@ extension AppDelegate: NSMenuDelegate {
     func menuWillOpen(_ menu: NSMenu) {
         if menu === vmMenu {
             refreshToolsStatus()
+        } else if menu === toolbarMenuItem.submenu {
+            refreshToolbarMenu()
         }
     }
 }

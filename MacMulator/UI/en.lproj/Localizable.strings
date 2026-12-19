@@ -24,6 +24,7 @@
 "AppDelegate.errorReading" = "Error while reading %@: %@";
 "AppDelegate.exportFailed" = "Export failed with error: %@";
 "AppDelegate.exportToParallelsComplete" = "Export to Parallels complete.";
+"AppDelegate.hideToolbar" = "Hide Toolbar";
 "AppDelegate.importFailed" = "Import failed with error: %@";
 "AppDelegate.installTools" = "Install %@";
 "AppDelegate.noSharedFolders" = "No shared folders";
@@ -33,6 +34,7 @@
 "AppDelegate.openTerminalSession" = "Open a Terminal session";
 "AppDelegate.quit" = "Quit";
 "AppDelegate.reinstallTools" = "Reinstall/Uninstall %@";
+"AppDelegate.showToolbar" = "Show Toolbar";
 "AppDelegate.showVMScreen" = "Show VM screen";
 "AppDelegate.toolsAttached" = "%@ is now in the VM as a CD drive. In Windows, open it and run install-macmulator-tools.exe.";
 "AppDelegate.toolsAttachedLinux" = "%@ is now in the VM as a CD drive. In Linux, open it and run: sudo sh install.sh";
@@ -478,6 +480,17 @@
 "Utils.unsupportedCommandSyntax" = "Incorrect Qemu command provided: it must be a plain Qemu command line, with all quotes closed and without shell operators, substitutions or variables (such as ;, |, &, $ or `).\n\nProvided command was: %@";
 "Utils.virtualizationNotSupported" = "The VM cannot be started because Apple Virtualization Framework is not supported with this VM.";
 "Utils.workingPathError" = "Incorrect Qemu command provided: The provided executable does not run in the correct path. \n\nExpected path is: \"%@\".\n\nProvided command was: %@";
+"VMToolbar.configure" = "Configure";
+"VMToolbar.dock" = "Dock the toolbar beside the display";
+"VMToolbar.enterFullScreen" = "Enter Full Screen";
+"VMToolbar.exitFullScreen" = "Exit Full Screen";
+"VMToolbar.float" = "Float the toolbar over the display";
+"VMToolbar.pause" = "Pause";
+"VMToolbar.sessions" = "Open a session";
+"VMToolbar.sharedFolders" = "Shared folders";
+"VMToolbar.snapshot" = "Take a snapshot";
+"VMToolbar.stop" = "Stop";
+"VMToolbar.usb" = "USB devices";
 "VirtualMachine.infoPlistReadError" = "Error while reading Info.plist: %@";
 "VirtualMachine.infoPlistWriteError" = "Error while writing Info.plist: %@";
 "VirtualMachine.rdpPortMapping" = "RDP port mapping";

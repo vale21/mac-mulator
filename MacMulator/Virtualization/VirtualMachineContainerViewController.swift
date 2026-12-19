@@ -24,24 +24,47 @@ class BusyViewInformation {
 class VirtualMachineContainerViewController: RunningVMManagerViewController {
     /// True when the window is a session showing an already running headless VM: closing it leaves the VM running
     private var isSession = false
+    private var vmView: VZVirtualMachineView?
+
+    override var guestView: NSView {
+        vmView ?? view
+    }
 
     func setSession(_ session: Bool) {
         isSession = session
     }
 
+    override func loadView() {
+        super.loadView()
+        guard let machineView = view as? VZVirtualMachineView else { return }
+
+        // The storyboard view becomes the guest display, next to the toolbar
+        let container = NSView(frame: machineView.frame)
+        container.wantsLayer = true
+        machineView.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(machineView)
+        NSLayoutConstraint.activate([
+            machineView.topAnchor.constraint(equalTo: container.topAnchor),
+            machineView.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+            machineView.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+        ])
+        vmView = machineView
+        view = container
+    }
+
     override func viewDidAppear() {
         super.viewDidAppear()
 
-        if let virtualMachine {
+        if let virtualMachine, let vmView {
             if let vmRunner {
                 let runner = vmRunner as! VirtualizationFrameworkVirtualMachineRunner
                 if isSession {
-                    runner.attachView(view as! VZVirtualMachineView, self)
+                    runner.attachView(vmView, self)
                     // Route input to the VM view right away, so the guest gets pointer events and draws its cursor
-                    view.window?.makeFirstResponder(view)
+                    view.window?.makeFirstResponder(vmView)
                     return
                 }
-                runner.setVmView(view as! VZVirtualMachineView)
+                runner.setVmView(vmView)
                 runner.setVmViewController(self)
                 runner.runVM(recoveryMode: recoveryMode, uponCompletion: {
                     result, _ in
@@ -121,8 +144,13 @@ class VirtualMachineContainerViewController: RunningVMManagerViewController {
         guard let window = view.window, let virtualMachine else { return }
         let inf = CGFloat(FP_INFINITE)
         let null = CGRect(x: inf, y: inf, width: 0, height: 0)
-        guard let cgImage = CGWindowListCreateImage(null, .optionIncludingWindow, CGWindowID(window.windowNumber), .bestResolution) else { return }
-        let image = NSImage(cgImage: cgImage, size: view.bounds.size)
+        guard let windowImage = CGWindowListCreateImage(null, .optionIncludingWindow, CGWindowID(window.windowNumber), [.bestResolution, .boundsIgnoreFraming]) else { return }
+        // Keep only the guest display, without the title bar and the toolbar
+        let scale = CGFloat(windowImage.width) / window.frame.width
+        let guestFrame = guestView.convert(guestView.bounds, to: nil)
+        let cropRect = CGRect(x: guestFrame.minX * scale, y: (window.frame.height - guestFrame.maxY) * scale, width: guestFrame.width * scale, height: guestFrame.height * scale)
+        let cgImage = windowImage.cropping(to: cropRect.integral) ?? windowImage
+        let image = NSImage(cgImage: cgImage, size: guestView.bounds.size)
         guard let tiffData = image.tiffRepresentation else { return }
         let pngData = NSBitmapImageRep(data: tiffData)?.representation(using: .png, properties: [:])
         try? pngData?.write(to: URL(fileURLWithPath: virtualMachine.path + "/" + MacMulatorConstants.SCREENSHOT_FILE_NAME))
