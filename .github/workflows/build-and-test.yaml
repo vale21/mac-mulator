@@ -56,13 +56,18 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # Same setup as on Xcode Cloud: Homebrew tools for the MacMulator Tools
-      # build phase, and the pinned sysroot (docs/sysroot.md).
-      - name: Install tools and fetch sysroot
+      # Same setup as on Xcode Cloud: the pinned sysroot (docs/sysroot.md).
+      - name: Fetch sysroot
         env:
           CI_PRIMARY_REPOSITORY_PATH: ${{ github.workspace }}
           GH_TOKEN: ${{ github.token }}
         run: ci_scripts/ci_post_clone.sh
+
+      # Only archives ship the MacMulator Tools: as in Xcode Cloud test actions
+      # (ci_scripts/ci_pre_xcodebuild.sh), the marker makes the "Embed MacMulator
+      # Tools" build phase leave them out.
+      - name: Skip MacMulator Tools
+        run: touch .skip-macmulator-tools
 
       - name: Drop restricted entitlements
         run: |
