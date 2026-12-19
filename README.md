@@ -20,39 +20,23 @@ MacMulator is free and open source. It is maintained only by a single unpaid vol
 
 ### Features
 
+**Run almost any operating system**
+
+- macOS on Apple Silicon with Apple Virtualization Framework, installed straight from an IPSW restore image, with Recovery mode, trackpad and Mac keyboard support. 3D Acceleration available with Apple Paravirtualized graphics
+- Intel-based macOS with QEMU (Enthusiast flavor only): from Mac OS X Snow Leopard to macOS Sequoia virtualized with Apple Hypervisor on Intel Macs, and up to macOS Big Sur emulated on Apple Silicon. 3D Acceleration available with Apple Paravirtualized graphics on macOS Big Sur and later
+- Linux with Apple Virtualization Framework when it matches the architecture of the Mac (macOS 13 or later), with Rosetta to run x86_64 Linux binaries on Apple Silicon (macOS 14 or later)
+- Linux with QEMU, for any distribution, Intel/AMD 32 and 64 bit or ARM 64 bit, accelerated with Apple Hypervisor when the guest architecture matches the Mac. 3D Acceleration available with VirGL Renderer, in the integrated SPICE display viewer
+- Windows with QEMU, from Windows 11 (ARM 64 bit on Apple Silicon, Intel 64 bit on Intel Macs, with TPM 2.0 and Secure Boot) down to Windows 95
+- Other systems with QEMU: Mac OS X and classic Mac OS on PowerPC, System 7 on Motorola 68k (Enthusiast flavor only), ReactOS, and any other system for the emulated architectures
+- Defaults, [minimum requirements](docs/guest-os-requirements.md) and download links tailored to each guest OS: create and run a VM in a few minutes, with a few clicks
+
+
 **QEMU included**
 
 - QEMU is bundled with the app, together with the firmware of every emulated machine and swtpm for the TPM 2.0 of Windows 11: there is nothing else to install. MacMulator uses the macOS build of QEMU published by the [UTM](https://github.com/utmapp/UTM) project under the GNU GPL (see [Licenses and credits](#licenses-and-credits))
 - The Enthusiast flavor can also use your own QEMU installation (Homebrew, MacPorts or a custom build): turn off "Use bundled QEMU" in Preferences to use it for every VM, or choose a different QEMU for a single VM in the Advanced tab of its settings
 - MacMulator checks what each QEMU installation supports (3D acceleration, SPICE, TPM) and adapts the VM configuration to it
 
-**Run almost any operating system**
-
-- macOS on Apple Silicon with Apple Virtualization Framework, installed straight from an IPSW restore image, with Recovery mode, trackpad and Mac keyboard support
-- Intel-based macOS with QEMU (Enthusiast flavor only): from Mac OS X Snow Leopard to macOS Sequoia virtualized with Apple Hypervisor on Intel Macs, and up to macOS Big Sur emulated on Apple Silicon
-- Linux with Apple Virtualization Framework when it matches the architecture of the Mac (macOS 13 or later), with Rosetta to run x86_64 Linux binaries on Apple Silicon (macOS 14 or later)
-- Linux with QEMU, for any distribution, Intel/AMD 32 and 64 bit or ARM 64 bit, accelerated with Apple Hypervisor when the guest architecture matches the Mac
-- Windows with QEMU, from Windows 11 (ARM 64 bit on Apple Silicon, Intel 64 bit on Intel Macs, with TPM 2.0 and Secure Boot) down to Windows 95
-- Other systems with QEMU: Mac OS X and classic Mac OS on PowerPC, System 7 on Motorola 68k (Enthusiast flavor only), ReactOS, and any other system for the emulated architectures
-- 3D acceleration for macOS guests through Apple Paravirtualized Graphics, and for Linux guests in QEMU through VirGL, in the integrated SPICE display viewer
-- Defaults, [minimum requirements](docs/guest-os-requirements.md) and download links tailored to each guest OS: create and run a VM in a few minutes, with a few clicks
-
-**Automatic configuration with cloud-init**
-
-Linux VMs (Intel/AMD 32 and 64 bit, ARM 64 bit) can be configured before their first boot, with no installer to go through: MacMulator generates the cloud-init volume that sets up the user (name, full name, password and SSH keys), the network (DHCP or static IPv4 and IPv6, gateways, DNS servers and domains) and upgrades the packages. It works with the cloud images published by most distributions. macOS 27 guests get the same kind of automatic setup (users, automatic login, SSH) when the Mac runs macOS 27 or later.
-
-**Templates and linked clones**
-
-- Turn any VM into a read-only template, and create new VMs from it in seconds
-- Linked clones share the disks of their template and only store their own changes: they are created almost instantly and take very little disk space. Full clones are completely independent copies, and a linked clone can be converted into a full clone at any time
-- Available for QEMU VMs and, from macOS 27, for Apple VMs
-
-**Import and export**
-
-- Import and export of Parallels VMs
-- Import and export of UTM VMs (coming soon)
-- Conversion between QEMU and Apple VMs, for instance to run an x86_64 Linux distribution as an Apple VM with Rosetta
-- MacMulator VMs are self contained bundles, very easy to move and share
 
 **Networking**
 
@@ -65,11 +49,31 @@ Linux VMs (Intel/AMD 32 and 64 bit, ARM 64 bit) can be configured before their f
   - Custom networks with their own subnet, and optional isolation of the VMs from each other
 - SSH sessions find the address of the VM by themselves, whatever the network
 
+**Templates and linked clones**
+
+- Turn any VM into a read-only template, and create new VMs from it in seconds
+- Linked clones share the disks of their template and only store their own changes: they are created almost instantly and take very little disk space. Full clones are completely independent copies, and a linked clone can be converted into a full clone at any time
+- Available for QEMU VMs and, from macOS 27, for Apple VMs
+
+
 **Snapshots and saved state**
 
 - At rest snapshots of any stopped VM, QEMU or Apple, created, restored and deleted from the VM → Snapshots menu or the Snapshots tab of the VM settings
 - Live snapshots of running Apple VMs (Apple Silicon, macOS 14 or later): the memory of the VM is saved too, with a screenshot to recognize it, and restoring it brings the VM back exactly where it was, with its apps running
 - Pause for Apple VMs (macOS 14 or later): the state of the VM is saved to disk, and the next start resumes it where it was, even after quitting MacMulator or restarting the Mac
+
+
+**Import and export**
+
+- Import and export of Parallels VMs
+- Import and export of UTM VMs (coming soon)
+- MacMulator VMs are self contained bundles, very easy to move and share
+
+
+**Automatic Linux configuration with cloud-init**
+
+Linux VMs (Intel/AMD 32 and 64 bit, ARM 64 bit) can be configured before their first boot, with no installer to go through: MacMulator generates the cloud-init volume that sets up the user (name, full name, password and SSH keys), the network (DHCP or static IPv4 and IPv6, gateways, DNS servers and domains) and upgrades the packages. It works with the cloud images published by most distributions. macOS 27 guests get the same kind of automatic setup (users, automatic login, SSH) when the Mac runs macOS 27 or later.
+
 
 **Integration with your Mac**
 
