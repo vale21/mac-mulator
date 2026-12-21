@@ -59,7 +59,7 @@ final class VMImportExportTest: XCTestCase {
 
         XCTAssertEqual("Work Mac", vm.displayName)
         XCTAssertEqual(QemuConstants.OS_MAC, vm.os)
-        XCTAssertEqual(QemuConstants.SUB_MAC_VENTURA, vm.subtype)
+        XCTAssertEqual(QemuConstants.SUB_MAC_LATEST, vm.subtype)
         XCTAssertEqual(QemuConstants.ARCH_ARM64, vm.architecture)
         XCTAssertEqual(VMCreatorFactory().getVMType(os: vm.os, subtype: vm.subtype, architecture: vm.architecture), vm.type)
         XCTAssertNotNil(vm.macAddress)

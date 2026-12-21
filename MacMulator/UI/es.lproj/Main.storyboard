@@ -86,6 +86,12 @@
                                                             <action selector="importVMFromParallelsMenuBarClicked:" target="Voe-Tx-rLC" id="dvq-Lw-sgY"/>
                                                         </connections>
                                                     </menuItem>
+                                                    <menuItem title="UTM" id="utM-Im-001">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="importVMFromUTMMenuBarClicked:" target="Voe-Tx-rLC" id="utM-Im-002"/>
+                                                        </connections>
+                                                    </menuItem>
                                                 </items>
                                             </menu>
                                         </menuItem>
@@ -300,6 +306,12 @@
                                                             <action selector="exportVMToParallelsMenuBarClicked:" target="Voe-Tx-rLC" id="FXO-G3-Gh1"/>
                                                         </connections>
                                                     </menuItem>
+                                                    <menuItem title="VM de UTM" id="utM-Ex-001">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="exportVMToUTMMenuBarClicked:" target="Voe-Tx-rLC" id="utM-Ex-002"/>
+                                                        </connections>
+                                                    </menuItem>
                                                 </items>
                                             </menu>
                                         </menuItem>
@@ -460,7 +472,9 @@
                         <outlet property="deleteVMMenuItem" destination="JDx-w1-vpc" id="NGa-NC-eB4"/>
                         <outlet property="exportMenuItem" destination="cZp-mO-IqY" id="1ge-FO-b1M"/>
                         <outlet property="exportToParallelsMenuItem" destination="FzN-3M-7zL" id="WsJ-pa-zEs"/>
+                        <outlet property="exportToUTMMenuItem" destination="utM-Ex-001" id="utM-Ot-001"/>
                         <outlet property="importFromParallelsMenuItem" destination="BlF-ys-fL5" id="dCY-FF-mSN"/>
+                        <outlet property="importFromUTMMenuItem" destination="utM-Im-001" id="utM-Ot-002"/>
                         <outlet property="installToolsMenuItem" destination="mmT-In-001" id="mmT-Ot-001"/>
                         <outlet property="installToolsSeparator" destination="mmT-Sp-001" id="mmT-Ot-002"/>
                         <outlet property="openSSHSessionMenuItem" destination="ssM-Sh-001" id="ssM-Ot-002"/>

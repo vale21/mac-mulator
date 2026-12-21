@@ -126,7 +126,7 @@ extension DiskImageManager {
         return DiskImageDetails(format: format, virtualSize: Int64(bigEndian(24)), hasBackingFile: bigEndian(8) != 0)
     }
 
-    private func isAsifImage(_ imagePath: String) -> Bool {
+    func isAsifImage(_ imagePath: String) -> Bool {
         if (imagePath as NSString).pathExtension.lowercased() == QemuConstants.FORMAT_ASIF.lowercased() {
             return true
         }

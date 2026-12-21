@@ -1607,6 +1607,13 @@ class Utils {
         }
     }
 
+    static func isUTMExportSupported(_ vm: VirtualMachine) -> Bool {
+        guard vm.type == MacMulatorConstants.APPLE_VM, !vm.hasLinkedDrives else {
+            return false
+        }
+        return isFullFeaturedMacOSVM(vm) || (vm.os == QemuConstants.OS_LINUX && isVMAvailable(vm))
+    }
+
     static func removeUnexistingDrives(_ virtualMachine: VirtualMachine) {
         if let window = NSApp.mainWindow {
             for drive in virtualMachine.drives {
@@ -1774,7 +1781,7 @@ class Utils {
         return nil
     }
 
-    private static func parseDimensions(_ res: String) -> (width: Int, height: Int)? {
+    static func parseDimensions(_ res: String) -> (width: Int, height: Int)? {
         let parts = res
             .split(whereSeparator: { !$0.isNumber })
             .compactMap { Int($0) }
@@ -1812,37 +1819,8 @@ class Utils {
     }
 
     private static func isMacVersionGreaterOrEqualThan(subtype: String, target: String) -> Bool {
-        let versions = [
-            QemuConstants.SUB_MAC_OS_8,
-            QemuConstants.SUB_MAC_OS_9,
-            QemuConstants.SUB_MAC_BETA,
-            QemuConstants.SUB_MAC_CHEETAH,
-            QemuConstants.SUB_MAC_PUMA,
-            QemuConstants.SUB_MAC_JAGUAR,
-            QemuConstants.SUB_MAC_PANTHER,
-            QemuConstants.SUB_MAC_TIGER,
-            QemuConstants.SUB_MAC_LEOPARD,
-            QemuConstants.SUB_MAC_SNOW_LEOPARD,
-            QemuConstants.SUB_MAC_LION,
-            QemuConstants.SUB_MAC_MOUNTAIN_LION,
-            QemuConstants.SUB_MAC_MAVERICKS,
-            QemuConstants.SUB_MAC_YOSEMITE,
-            QemuConstants.SUB_MAC_EL_CAPITAN,
-            QemuConstants.SUB_MAC_SIERRA,
-            QemuConstants.SUB_MAC_HIGH_SIERRA,
-            QemuConstants.SUB_MAC_MOJAVE,
-            QemuConstants.SUB_MAC_CATALINA,
-            QemuConstants.SUB_MAC_BIG_SUR,
-            QemuConstants.SUB_MAC_MONTEREY,
-            QemuConstants.SUB_MAC_VENTURA,
-            QemuConstants.SUB_MAC_SONOMA,
-            QemuConstants.SUB_MAC_SEQUOIA,
-            QemuConstants.SUB_MAC_TAHOE,
-            QemuConstants.SUB_MAC_GOLDEN_GATE,
-        ]
-
-        let version = versions.firstIndex(of: subtype)
-        let targetVersion = versions.firstIndex(of: target)
+        let version = QemuConstants.ALL_MAC_VERSIONS.firstIndex(of: subtype)
+        let targetVersion = QemuConstants.ALL_MAC_VERSIONS.firstIndex(of: target)
 
         if let version, let targetVersion {
             return version >= targetVersion

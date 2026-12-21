@@ -86,6 +86,23 @@
 				</array>
 			</dict>
 		</dict>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>com.apple.package</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>UTM virtual machine</string>
+			<key>UTTypeIdentifier</key>
+			<string>com.utmapp.utm</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>utm</string>
+				</array>
+			</dict>
+		</dict>
 	</array>
 </dict>
 </plist>

@@ -576,6 +576,12 @@ class UtilsTest: XCTestCase {
                        [QemuConstants.OS_MAC, QemuConstants.OS_WIN, QemuConstants.OS_LINUX, QemuConstants.OS_OTHER])
     }
 
+    func testLatestMacVersionIsTheNewestMacProfile() throws {
+        let macProfiles = VmDefaults.guestOSProfiles.filter { $0.os == QemuConstants.OS_MAC && $0.subtype != QemuConstants.SUB_MAC_GENERIC }.map(\.subtype)
+        XCTAssertEqual(QemuConstants.SUB_MAC_LATEST, macProfiles.first)
+        XCTAssertEqual([], macProfiles.filter { $0.hasPrefix("macOS ") && !QemuConstants.ALL_MAC_VERSIONS.contains($0) }, "every macOS profile is in ALL_MAC_VERSIONS")
+    }
+
     func testAppStoreHasNoMacGuestsOnIntelHosts() throws {
         XCTAssertEqual(macSubtypes(qemuMacGuests: false, hostArchitecture: "x86_64"), [])
         XCTAssertEqual(Utils.getOfferedVMTypes(qemuMacGuests: false, hostArchitecture: "x86_64"),
