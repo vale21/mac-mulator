@@ -484,9 +484,9 @@
 "Utils.workingPathError" = "Incorrect Qemu command provided: The provided executable does not run in the correct path. \n\nExpected path is: \"%@\".\n\nProvided command was: %@";
 "VMImportExportError.hostUnsupported" = "“%@” cannot run on this Mac as an Apple VM.";
 "VMImportExportError.linkedDrives" = "The VM has drives linked to a template: convert it to a full clone first, then export it again.";
-"VMImportExportError.notUTMAppleVM" = "“%@” is not a UTM virtual machine that MacMulator can import.";
-"VMImportExportError.utmKernelBoot" = "“%@” boots a Linux kernel directly: only Linux VMs that boot with UEFI can be imported.";
-"VMImportExportError.utmQemuVM" = "“%@” is a QEMU virtual machine: only UTM virtual machines that use Apple Virtualization can be imported.";
+"VMImportExportError.unsupportedUTMVM" = "“%@” is not a UTM virtual machine that MacMulator can import.";
+"VMImportExportError.utmArchitectureUnsupported" = "“%1$@” emulates a %2$@ architecture, which MacMulator does not support.";
+"VMImportExportError.utmKernelBoot" = "“%@” boots a Linux kernel directly, which MacMulator does not support: only VMs that boot from their drives can be imported.";
 "VMToolbar.captureMouse" = "Capture the mouse (press ⌃⌥ to release it)";
 "VMToolbar.configure" = "Configure";
 "VMToolbar.dock" = "Dock the toolbar beside the display";

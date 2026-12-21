@@ -1608,7 +1608,13 @@ class Utils {
     }
 
     static func isUTMExportSupported(_ vm: VirtualMachine) -> Bool {
-        guard vm.type == MacMulatorConstants.APPLE_VM, !vm.hasLinkedDrives else {
+        guard !vm.hasLinkedDrives else {
+            return false
+        }
+        if vm.type == MacMulatorConstants.QEMU_VM {
+            return UTMQemuConfiguration.ARCHITECTURES.contains { $0.macMulator == vm.architecture }
+        }
+        guard vm.type == MacMulatorConstants.APPLE_VM else {
             return false
         }
         return isFullFeaturedMacOSVM(vm) || (vm.os == QemuConstants.OS_LINUX && isVMAvailable(vm))

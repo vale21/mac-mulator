@@ -122,6 +122,35 @@ final class UTMImportExportTest: XCTestCase {
         XCTAssertEqual("52:54:00:aa:bb:cc", vm.macAddress)
     }
 
+    func testImportMapsVmnetNetworks() throws {
+        let utmPath = try export(makeLinuxVM("Vmnet"))
+        for (mode, network) in [("NATNetwork", VmnetNetwork.SHARED_ID), ("Host", VmnetNetwork.HOST_ONLY_ID)] {
+            try editConfiguration(utmPath) { $0.networks = [UTMConfiguration.Network(mode: mode, macAddress: "52:54:00:aa:bb:cc", bridgeInterface: nil)] }
+
+            let vm = try importVM(utmPath)
+
+            if Utils.isVmnetSupportedOnHost() {
+                XCTAssertEqual(QemuConstants.ATTACHMENT_VMNET, vm.networkDevice)
+                XCTAssertEqual(network, vm.vmnetNetworkId)
+            } else {
+                XCTAssertEqual(QemuConstants.ATTACHMENT_NAT, vm.networkDevice)
+            }
+            try FileManager.default.removeItem(atPath: vm.path)
+        }
+    }
+
+    func testExportMapsVmnetNetworks() throws {
+        let vm = try makeLinuxVM("Vmnet Export")
+        vm.networkDevice = QemuConstants.ATTACHMENT_VMNET
+        for (network, mode) in [(VmnetNetwork.SHARED_ID, "NATNetwork"), (VmnetNetwork.HOST_ONLY_ID, "Host"), (VmnetNetwork.ISOLATED_ID, "Host")] {
+            vm.vmnetNetworkId = network
+            let utmPath = try export(vm)
+
+            XCTAssertEqual(mode, try readConfiguration(utmPath).networks?.first?.mode)
+            try FileManager.default.removeItem(atPath: utmPath)
+        }
+    }
+
     func testImportWithoutNetworkDisablesTheNetwork() throws {
         let utmPath = try export(makeLinuxVM("Offline"))
         try editConfiguration(utmPath) { $0.networks = [] }
@@ -138,12 +167,12 @@ final class UTMImportExportTest: XCTestCase {
         XCTAssertEqual(["disk-0"], try importVM(utmPath).drives.map(\.name))
     }
 
-    func testQemuVMIsNotImported() throws {
+    func testAppleConfigurationWithQemuBackendIsNotImported() throws {
         let utmPath = try export(makeLinuxVM("Qemu"))
         try editConfiguration(utmPath) { $0.backend = "QEMU" }
 
         XCTAssertThrowsError(try importVM(utmPath)) { error in
-            guard case VMImportExportError.utmQemuVM = error else { return XCTFail("\(error)") }
+            guard case VMImportExportError.unsupportedUTMVM = error else { return XCTFail("\(error)") }
         }
     }
 
@@ -164,7 +193,7 @@ final class UTMImportExportTest: XCTestCase {
         try editConfiguration(utmPath) { $0.configurationVersion = 5 }
 
         XCTAssertThrowsError(try importVM(utmPath)) { error in
-            guard case VMImportExportError.notUTMAppleVM = error else { return XCTFail("\(error)") }
+            guard case VMImportExportError.unsupportedUTMVM = error else { return XCTFail("\(error)") }
         }
     }
 
@@ -207,9 +236,9 @@ final class UTMImportExportTest: XCTestCase {
         }
     }
 
-    func testOnlyAppleVMsCanBeExported() throws {
-        let vm = try makeLinuxVM("Qemu Linux")
-        vm.type = MacMulatorConstants.QEMU_VM
+    func testTemplatesCannotBeExported() throws {
+        let vm = try makeLinuxVM("Template")
+        vm.type = MacMulatorConstants.APPLE_TEMPLATE_VM
 
         XCTAssertFalse(Utils.isUTMExportSupported(vm))
     }

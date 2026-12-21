@@ -879,7 +879,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         #else
             let isParallelsVM = false
         #endif
-        let isUTMVM = vm.type == MacMulatorConstants.APPLE_VM
+        let isUTMVM = vm.type == MacMulatorConstants.APPLE_VM || vm.type == MacMulatorConstants.QEMU_VM
         let canExportToParallels = isStopped && isParallelsVM
         let canExportToUTM = isStopped && Utils.isUTMExportSupported(vm)
         exportMenuItem.isEnabled = canExportToParallels || canExportToUTM

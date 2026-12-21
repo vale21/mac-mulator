@@ -484,9 +484,9 @@
 "Utils.workingPathError" = "Commande Qemu incorrecte fournie : L’exécutable fourni ne s’exécute pas dans le chemin attendu.\n\nChemin attendu : \"%@\".\n\nCommande fournie : %@";
 "VMImportExportError.hostUnsupported" = "« %@ » ne peut pas s'exécuter sur ce Mac en tant que VM Apple.";
 "VMImportExportError.linkedDrives" = "La VM a des disques liés à un modèle : convertissez-la d'abord en clone complet, puis exportez-la de nouveau.";
-"VMImportExportError.notUTMAppleVM" = "« %@ » n'est pas une machine virtuelle UTM que MacMulator peut importer.";
-"VMImportExportError.utmKernelBoot" = "« %@ » démarre directement un noyau Linux : seules les VM Linux qui démarrent avec UEFI peuvent être importées.";
-"VMImportExportError.utmQemuVM" = "« %@ » est une machine virtuelle QEMU : seules les machines virtuelles UTM qui utilisent Apple Virtualization peuvent être importées.";
+"VMImportExportError.unsupportedUTMVM" = "« %@ » n'est pas une machine virtuelle UTM que MacMulator peut importer.";
+"VMImportExportError.utmArchitectureUnsupported" = "« %1$@ » émule une architecture %2$@, que MacMulator ne prend pas en charge.";
+"VMImportExportError.utmKernelBoot" = "« %@ » démarre directement un noyau Linux, ce que MacMulator ne prend pas en charge : seules les VM qui démarrent depuis leurs disques peuvent être importées.";
 "VMToolbar.captureMouse" = "Capturer la souris (appuyez sur ⌃⌥ pour la libérer)";
 "VMToolbar.configure" = "Configuration";
 "VMToolbar.dock" = "Ancrer la barre d’outils à côté de l’écran";
