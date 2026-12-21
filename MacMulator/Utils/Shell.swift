@@ -35,6 +35,7 @@ class Shell {
     private var finished = false
     private var watchdog: Process?
     private let watchdogPipe = Pipe()
+    private let watchdogExited = DispatchSemaphore(value: 0)
 
     func runCommand(_ command: String, _ currentDirectoryPath: String, uponCompletion completionHandler: @escaping (Int32, String?) -> Void) {
         completion.enter()
@@ -319,6 +320,7 @@ class Shell {
         watchdog.standardInput = watchdogPipe
         watchdog.standardOutput = FileHandle.nullDevice
         watchdog.standardError = FileHandle.nullDevice
+        watchdog.terminationHandler = { [watchdogExited] _ in watchdogExited.signal() }
         do {
             try watchdog.run()
             self.watchdog = watchdog
@@ -331,7 +333,8 @@ class Shell {
         guard let watchdog = launchLock.withLock({ self.watchdog }) else { return }
         // Killed rather than released: once the command has exited, its pid may already belong to another process
         Darwin.kill(watchdog.processIdentifier, SIGKILL)
-        watchdog.waitUntilExit()
+        // Not waitUntilExit: it can hang forever when the watchdog is killed right after it was launched
+        _ = watchdogExited.wait(timeout: .now() + 2)
     }
 
     private func capture(_ pipe: Pipe, into captured: CapturedOutput) {

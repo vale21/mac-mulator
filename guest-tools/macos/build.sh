@@ -107,17 +107,22 @@ logged() {
     fi
 }
 
-# download <url> <sha256> <file>
+# download <sha256> <file> <url>...: the URLs are tried in order, until one gives the expected checksum
 download() {
-    if [[ ! -f "$3" ]] || [[ "$(shasum -a 256 "$3" | cut -d' ' -f1)" != "$2" ]]; then
-        echo "Downloading $1"
-        curl -fsSL -o "$3" "$1"
-        if [[ "$(shasum -a 256 "$3" | cut -d' ' -f1)" != "$2" ]]; then
-            echo "error: $1 does not have the expected checksum" >&2
-            rm -f "$3"
-            exit 1
+    local sha256="$1" file="$2" url
+    shift 2
+    [[ -f "$file" ]] && [[ "$(shasum -a 256 "$file" | cut -d' ' -f1)" == "$sha256" ]] && return
+    for url in "$@"; do
+        echo "Downloading $url"
+        if curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 --connect-timeout 30 -o "$file" "$url" \
+            && [[ "$(shasum -a 256 "$file" | cut -d' ' -f1)" == "$sha256" ]]; then
+            return
         fi
-    fi
+        echo "Could not download $url with the expected checksum"
+        rm -f "$file"
+    done
+    echo "error: could not download ${file:t} from $*" >&2
+    exit 1
 }
 
 build_gettext() {
@@ -191,8 +196,12 @@ mkdir -p "$SOURCES"
 # Static GLib and gettext for each architecture, built once
 for arch in $ARCHS; do
     [[ -f "$DEPS/$arch/lib/libglib-2.0.a" ]] && continue
-    download "https://ftp.gnu.org/gnu/gettext/gettext-$GETTEXT_VERSION.tar.xz" "$GETTEXT_SHA256" "$SOURCES/gettext-$GETTEXT_VERSION.tar.xz"
-    download "https://download.gnome.org/sources/glib/${GLIB_VERSION%.*}/glib-$GLIB_VERSION.tar.xz" "$GLIB_SHA256" "$SOURCES/glib-$GLIB_VERSION.tar.xz"
+    # ftp.gnu.org is often unreachable from CI machines: ftpmirror.gnu.org redirects to a nearby mirror
+    download "$GETTEXT_SHA256" "$SOURCES/gettext-$GETTEXT_VERSION.tar.xz" \
+        "https://ftpmirror.gnu.org/gnu/gettext/gettext-$GETTEXT_VERSION.tar.xz" \
+        "https://ftp.gnu.org/gnu/gettext/gettext-$GETTEXT_VERSION.tar.xz"
+    download "$GLIB_SHA256" "$SOURCES/glib-$GLIB_VERSION.tar.xz" \
+        "https://download.gnome.org/sources/glib/${GLIB_VERSION%.*}/glib-$GLIB_VERSION.tar.xz"
     if [[ ! -d "$SOURCES/glib-$GLIB_VERSION" ]]; then
         tar xf "$SOURCES/glib-$GLIB_VERSION.tar.xz" -C "$SOURCES"
         # girepository is unused and requires macOS 10.15
