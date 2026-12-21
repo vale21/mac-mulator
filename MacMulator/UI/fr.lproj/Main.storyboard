@@ -299,7 +299,7 @@
                                         <menuItem isSeparatorItem="YES" id="REb-uD-tB6"/>
                                         <menuItem title="Exporter en tant que" id="cZp-mO-IqY">
                                             <modifierMask key="keyEquivalentModifierMask"/>
-                                            <menu key="submenu" title="Exporter en tant que" id="3Ko-t4-AGP">
+                                            <menu key="submenu" title="Exporter en tant que" autoenablesItems="NO" id="3Ko-t4-AGP">
                                                 <items>
                                                     <menuItem title="Parallels VM" id="FzN-3M-7zL">
                                                         <modifierMask key="keyEquivalentModifierMask"/>

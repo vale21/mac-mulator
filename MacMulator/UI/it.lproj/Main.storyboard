@@ -299,7 +299,7 @@
                                         <menuItem isSeparatorItem="YES" id="gL4-jK-ibL"/>
                                         <menuItem title="Esporta come" id="cZp-mO-IqY">
                                             <modifierMask key="keyEquivalentModifierMask"/>
-                                            <menu key="submenu" title="Esporta come" id="3Ko-t4-AGP">
+                                            <menu key="submenu" title="Esporta come" autoenablesItems="NO" id="3Ko-t4-AGP">
                                                 <items>
                                                     <menuItem title="VM Parallels" id="FzN-3M-7zL">
                                                         <modifierMask key="keyEquivalentModifierMask"/>

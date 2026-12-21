@@ -875,13 +875,17 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         importFromParallelsMenuItem.isEnabled = true
         importFromUTMMenuItem.isEnabled = true
         #if arch(arm64)
-            let canExportToParallels = isStopped && Utils.isFullFeaturedMacOSVM(vm)
+            let isParallelsVM = Utils.isFullFeaturedMacOSVM(vm)
         #else
-            let canExportToParallels = false
+            let isParallelsVM = false
         #endif
+        let isUTMVM = vm.type == MacMulatorConstants.APPLE_VM
+        let canExportToParallels = isStopped && isParallelsVM
         let canExportToUTM = isStopped && Utils.isUTMExportSupported(vm)
         exportMenuItem.isEnabled = canExportToParallels || canExportToUTM
+        exportToParallelsMenuItem.isHidden = !isParallelsVM
         exportToParallelsMenuItem.isEnabled = canExportToParallels
+        exportToUTMMenuItem.isHidden = !isUTMVM
         exportToUTMMenuItem.isEnabled = canExportToUTM
     }
 
