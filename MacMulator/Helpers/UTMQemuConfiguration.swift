@@ -348,6 +348,21 @@ struct UTMQemuConfiguration: Codable {
         return QemuConstants.ALL_VIDEO_ADAPTERS_DESC.keys.contains(hardware) ? hardware : nil
     }
 
+    // MacMulator leaves these machines with the video card of their board, while UTM starts every machine with -nodefaults
+    static func boardVideoDevice(for architecture: String) -> String? {
+        switch architecture {
+        case QemuConstants.ARCH_PPC, QemuConstants.ARCH_PPC64, QemuConstants.ARCH_ARM: QemuConstants.VGA_STANDARD
+        case QemuConstants.ARCH_68K: QemuConstants.VGA_NUBUS_MACFB
+        case QemuConstants.ARCH_X86: QemuConstants.VGA_VIRTIO
+        default: nil
+        }
+    }
+
+    // UTM adds the RNG as a PCI device, which the Quadra has no bus for, and the classic guests have no driver for
+    static func isRNGDeviceSupported(_ architecture: String) -> Bool {
+        [QemuConstants.ARCH_X86, QemuConstants.ARCH_X64, QemuConstants.ARCH_ARM64].contains(architecture)
+    }
+
     static func diskInterface(for architecture: String) -> String {
         switch architecture {
         case QemuConstants.ARCH_ARM64: INTERFACE_VIRTIO
@@ -529,7 +544,9 @@ extension UTMQemuConfiguration {
         var displays: [Display] = []
         if !Utils.isHeadless(vm) {
             var videoDevice = vm.videoDevice ?? Utils.getVideoForSubType(vm.os, vm.subtype)
-            if QemuUtils.requiresOpenCore(vm) {
+            if let boardVideoDevice = Self.boardVideoDevice(for: vm.architecture) {
+                videoDevice = boardVideoDevice
+            } else if QemuUtils.requiresOpenCore(vm) {
                 // As in QemuRunner: Intel macOS guests get paravirtualized graphics with 3D acceleration, virtio-vga without
                 videoDevice = (vm.enable3DAcceleration ?? true) ? QemuConstants.VGA_APPLE_GFX_PCI : QemuConstants.VGA_VIRTIO
             } else if vm.enable3DAcceleration == true {
@@ -551,7 +568,7 @@ extension UTMQemuConfiguration {
             qemu: QEMU(
                 hasDebugLog: false,
                 hasUefiBoot: isUefi,
-                hasRNGDevice: true,
+                hasRNGDevice: Self.isRNGDeviceSupported(vm.architecture),
                 hasBalloonDevice: false,
                 hasTPMDevice: isSecureBoot || Utils.getTPMForSubType(vm.os, vm.subtype),
                 hasHypervisor: vm.hvf ?? Utils.getAccelForSubType(vm.os, vm.subtype),

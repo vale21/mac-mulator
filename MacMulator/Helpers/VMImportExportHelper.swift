@@ -313,7 +313,8 @@ class VMImportExportHelper {
         do {
             let dataPath = sourcePath + "/" + UTM_DATA_FOLDER
             try importUTMQemuDrives(configuration, from: dataPath, into: vm)
-            QemuUtils.createAuxiliaryDriveFilesOnDisk(vm)
+            // An installed guest needs no drivers disc, and its boot index would make the firmware skip the disks without one
+            QemuUtils.createAuxiliaryDriveFilesOnDisk(vm, withWindowsDrivers: false)
             try importUTMQemuEfiVariables(from: dataPath, into: vm)
             try importUTMQemuTPMState(from: dataPath, into: vm)
             if !additionalArguments.isEmpty {

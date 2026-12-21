@@ -719,6 +719,7 @@ class QemuConstants {
     static let VGA_CIRRUS = "cirrus-vga"
     static let VGA_DM_163 = "dm163"
     static let VGA_LED = "led"
+    static let VGA_NUBUS_MACFB = "nubus-macfb"
     static let VGA_RAMFB = "ramfb"
     static let VGA_SECONDARY = "secondary-vga"
     static let VGA_SSD_0323 = "ssd0323"

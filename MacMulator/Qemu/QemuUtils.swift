@@ -50,12 +50,12 @@ class QemuUtils {
         return QemuConstants.HD
     }
 
-    static func createAuxiliaryDriveFilesOnDisk(_ vm: VirtualMachine) {
+    static func createAuxiliaryDriveFilesOnDisk(_ vm: VirtualMachine, withWindowsDrivers: Bool = true) {
         if Utils.getTPMForSubType(vm.os, vm.subtype) {
             try? FileManager.default.createDirectory(at: URL(fileURLWithPath: vm.path + "/tpm"), withIntermediateDirectories: false)
         }
 
-        if vm.subtype == QemuConstants.SUB_WINDOWS_11 {
+        if withWindowsDrivers, vm.subtype == QemuConstants.SUB_WINDOWS_11 {
             let driversCdRom = VirtualDrive(
                 path: vm.path + "/" + QemuConstants.MEDIATYPE_USB_CDROM + "-windows-drivers-0." + MacMulatorConstants.ISO_EXTENSION,
                 name: QemuConstants.MEDIATYPE_USB_CDROM + "-windows-drivers-0",

@@ -60,6 +60,20 @@ final class UTMQemuImportExportTest: XCTestCase {
         XCTAssertEqual(firmware.prefix(0x84000), FileManager.default.contents(atPath: utmPath + "/Data/efi_vars.fd"))
     }
 
+    func testClassicMacExportKeepsTheVideoCardOfTheBoard() throws {
+        let tiger = try makeVM("Tiger", os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_TIGER, architecture: QemuConstants.ARCH_PPC, bootMode: QemuConstants.BOOT_BIOS)
+        tiger.videoDevice = QemuConstants.VGA_VIRTIO_GPU
+        let quadra = try makeVM("Quadra", os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_SYSTEM_7, architecture: QemuConstants.ARCH_68K, bootMode: QemuConstants.BOOT_BIOS)
+
+        let tigerConfiguration = try readConfiguration(export(tiger))
+        let quadraConfiguration = try readConfiguration(export(quadra))
+
+        XCTAssertEqual(["VGA"], tigerConfiguration.displays?.map(\.hardware), "OpenBIOS and Mac OS X draw on the standard VGA card only")
+        XCTAssertEqual(false, tigerConfiguration.qemu.hasRNGDevice)
+        XCTAssertEqual(["nubus-macfb"], quadraConfiguration.displays?.map(\.hardware))
+        XCTAssertEqual(false, quadraConfiguration.qemu.hasRNGDevice, "The Quadra has no PCI bus for the RNG")
+    }
+
     func testLinuxExportThenImportKeepsTheVM() throws {
         let original = try makeVM("Round Trip", os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_ARM64, bootMode: QemuConstants.BOOT_UEFI)
         original.networkDevice = QemuConstants.NETWORK_VIRTIO_NET_PCI
@@ -311,6 +325,8 @@ final class UTMQemuImportExportTest: XCTestCase {
 
         XCTAssertEqual(QemuConstants.BOOT_UEFI_SECURE, vm.bootMode, "UTM boots aarch64 VMs with a TPM in secure boot")
         XCTAssertEqual(permanentState, FileManager.default.contents(atPath: vm.path + "/tpm/tpm2-00.permall"))
+        XCTAssertEqual(QemuConstants.SUB_WINDOWS_11, vm.subtype)
+        XCTAssertFalse(vm.drives.contains { $0.mediaType == QemuConstants.MEDIATYPE_USB_CDROM }, "A drivers disc with a boot index would make the firmware skip the Windows disk")
     }
 
     func testInvalidTPMStateIsIgnored() {
