@@ -111,7 +111,8 @@ logged() {
 download() {
     if [[ ! -f "$3" ]] || [[ "$(shasum -a 256 "$3" | cut -d' ' -f1)" != "$2" ]]; then
         echo "Downloading $1"
-        curl -fsSL -o "$3" "$1"
+        curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 --connect-timeout 30 -o "$3" "$1" \
+            || { echo "error: could not download $1" >&2; rm -f "$3"; exit 1; }
         if [[ "$(shasum -a 256 "$3" | cut -d' ' -f1)" != "$2" ]]; then
             echo "error: $1 does not have the expected checksum" >&2
             rm -f "$3"

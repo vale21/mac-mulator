@@ -73,7 +73,9 @@ download() {
     local url="$1" file="$2" sha256="$3"
     if [[ ! -f "$file" ]]; then
         echo "Downloading ${file:t}"
-        curl -fL --progress-bar -o "$file.part" "$url"
+        # Xcode Cloud and GitHub runners sometimes drop these large downloads: retry instead of failing the build
+        curl -fL --progress-bar --retry 5 --retry-all-errors --retry-delay 10 --connect-timeout 30 -o "$file.part" "$url" \
+            || { echo "error: could not download $url" >&2; exit 1; }
         mv "$file.part" "$file"
     fi
     echo "$sha256  $file" | shasum -a 256 -c - >/dev/null || { echo "Checksum mismatch for $file" >&2; exit 1; }
