@@ -189,7 +189,7 @@ class DiskImageConversionHelper {
         })
     }
 
-    private func copy(_ sourcePath: String, to destinationPath: String, progress: ((Double) -> Void)?) -> (Int32, String?) {
+    func copy(_ sourcePath: String, to destinationPath: String, progress: ((Double) -> Void)?) -> (Int32, String?) {
         // APFS only: on the same volume a clone is immediate, and takes no space until the VM writes to the disk.
         // On other filesystems (HFS+, exFAT, network shares) or across volumes clonefile fails, and we fall back to a copy
         if clonefile(sourcePath, destinationPath, 0) == 0 {

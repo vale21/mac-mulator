@@ -14,6 +14,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     @IBOutlet var preferencesSeparator: NSMenuItem!
     @IBOutlet var vmMenu: NSMenu!
     @IBOutlet var importFromParallelsMenuItem: NSMenuItem!
+    @IBOutlet var importFromUTMMenuItem: NSMenuItem!
     @IBOutlet var startVMMenuItem: NSMenuItem!
     @IBOutlet var startVMInRecoveryMenuItem: NSMenuItem!
     @IBOutlet var stopVMMenuItem: NSMenuItem!
@@ -23,6 +24,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     @IBOutlet var showVMInFinderMenuItem: NSMenuItem!
     @IBOutlet var exportMenuItem: NSMenuItem!
     @IBOutlet var exportToParallelsMenuItem: NSMenuItem!
+    @IBOutlet var exportToUTMMenuItem: NSMenuItem!
     @IBOutlet var convertToQemuMenuItem: NSMenuItem!
     @IBOutlet var convertToAppleMenuItem: NSMenuItem!
     @IBOutlet var convertToTemplateMenuItem: NSMenuItem!
@@ -281,6 +283,34 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             Utils.showFileSelector(contentTypes: [VMImportExportHelper.PARALLELS_CONTENT_TYPE], uponSelection: { panel in
                 do {
                     let vm = try VMImportExportHelper.importVmFromParallels(sourcePath: panel.url!.path)
+                    rootController?.addVirtualMachine(vm)
+                } catch {
+                    Utils.showAlert(window: NSApp.mainWindow, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.importFailed", comment: ""), error.localizedDescription), virtualMachine: nil)
+                }
+            })
+        }
+    }
+
+    @IBAction func exportVMToUTMMenuBarClicked(_: Any) {
+        if #available(macOS 11.0, *) {
+            Utils.showDirectorySelector(uponSelection: { panel in
+                if let vm = rootController?.currentVm {
+                    do {
+                        try VMImportExportHelper.exportVmToUTM(vm: vm, destinationPath: panel.url!.path)
+                        Utils.showAlert(window: NSApp.mainWindow, style: NSAlert.Style.informational, message: NSLocalizedString("AppDelegate.exportToUTMComplete", comment: ""), virtualMachine: vm)
+                    } catch {
+                        Utils.showAlert(window: NSApp.mainWindow, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.exportFailed", comment: ""), error.localizedDescription), virtualMachine: vm)
+                    }
+                }
+            })
+        }
+    }
+
+    @IBAction func importVMFromUTMMenuBarClicked(_: Any) {
+        if #available(macOS 11.0, *) {
+            Utils.showFileSelector(contentTypes: [VMImportExportHelper.UTM_CONTENT_TYPE], uponSelection: { panel in
+                do {
+                    let vm = try VMImportExportHelper.importVmFromUTM(sourcePath: panel.url!.path)
                     rootController?.addVirtualMachine(vm)
                 } catch {
                     Utils.showAlert(window: NSApp.mainWindow, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.importFailed", comment: ""), error.localizedDescription), virtualMachine: nil)
@@ -843,13 +873,20 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func updateExportImportMenus(for vm: VirtualMachine, isStopped: Bool) {
         importFromParallelsMenuItem.isEnabled = true
+        importFromUTMMenuItem.isEnabled = true
         #if arch(arm64)
-            let canExport = isStopped && Utils.isFullFeaturedMacOSVM(vm)
+            let isParallelsVM = Utils.isFullFeaturedMacOSVM(vm)
         #else
-            let canExport = false
+            let isParallelsVM = false
         #endif
-        exportMenuItem.isEnabled = canExport
-        exportToParallelsMenuItem.isEnabled = canExport
+        let isUTMVM = vm.type == MacMulatorConstants.APPLE_VM
+        let canExportToParallels = isStopped && isParallelsVM
+        let canExportToUTM = isStopped && Utils.isUTMExportSupported(vm)
+        exportMenuItem.isEnabled = canExportToParallels || canExportToUTM
+        exportToParallelsMenuItem.isHidden = !isParallelsVM
+        exportToParallelsMenuItem.isEnabled = canExportToParallels
+        exportToUTMMenuItem.isHidden = !isUTMVM
+        exportToUTMMenuItem.isEnabled = canExportToUTM
     }
 
     private func updateConversionMenus(for vm: VirtualMachine, canConvert: Bool, rootController: RootViewController) {

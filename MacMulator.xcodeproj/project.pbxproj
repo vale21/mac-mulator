@@ -389,7 +389,7 @@
 		3BA0D1922C1C76CC0079AF20 /* StartVMViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartVMViewController.swift; sourceTree = "<group>"; };
 		3BA3241E30D5396200A451BD /* pt-PT */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = "pt-PT"; path = "pt-PT.lproj/Main.storyboard"; sourceTree = "<group>"; };
 		3BA3241F30D5396200A451BD /* pt-PT */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-PT"; path = "pt-PT.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		3BA3255430D6CAAC00A451BD /* VMToolbar.swift */ = {isa = PBXFileReference; path = VMToolbar.swift; sourceTree = "<group>"; };
+		3BA3255430D6CAAC00A451BD /* VMToolbar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VMToolbar.swift; sourceTree = "<group>"; };
 		3BA6C6E32DA32AE80067415E /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/NewVM.storyboard; sourceTree = "<group>"; };
 		3BA6C6E42DA32AE80067415E /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/EditVM.storyboard; sourceTree = "<group>"; };
 		3BA935EB307D51B800B56D61 /* MacMulator-EE.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; name = "MacMulator-EE.icon"; path = "Resources/Originals/Icon/icon/MacMulator-EE.icon"; sourceTree = "<group>"; };

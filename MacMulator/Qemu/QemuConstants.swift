@@ -96,6 +96,37 @@ class QemuConstants {
     static let SUB_SYSTEM_2 = "System 2"
     static let SUB_SYSTEM_1 = "System 1"
 
+    // Oldest first: a new macOS goes at the end, and becomes SUB_MAC_LATEST
+    static let ALL_MAC_VERSIONS = [
+        SUB_MAC_OS_8,
+        SUB_MAC_OS_9,
+        SUB_MAC_BETA,
+        SUB_MAC_CHEETAH,
+        SUB_MAC_PUMA,
+        SUB_MAC_JAGUAR,
+        SUB_MAC_PANTHER,
+        SUB_MAC_TIGER,
+        SUB_MAC_LEOPARD,
+        SUB_MAC_SNOW_LEOPARD,
+        SUB_MAC_LION,
+        SUB_MAC_MOUNTAIN_LION,
+        SUB_MAC_MAVERICKS,
+        SUB_MAC_YOSEMITE,
+        SUB_MAC_EL_CAPITAN,
+        SUB_MAC_SIERRA,
+        SUB_MAC_HIGH_SIERRA,
+        SUB_MAC_MOJAVE,
+        SUB_MAC_CATALINA,
+        SUB_MAC_BIG_SUR,
+        SUB_MAC_MONTEREY,
+        SUB_MAC_VENTURA,
+        SUB_MAC_SONOMA,
+        SUB_MAC_SEQUOIA,
+        SUB_MAC_TAHOE,
+        SUB_MAC_GOLDEN_GATE,
+    ]
+    static let SUB_MAC_LATEST = ALL_MAC_VERSIONS[ALL_MAC_VERSIONS.count - 1]
+
     static let DESC_MAC_HIGH_SIERRA = "macOS High Sierra"
     static let DESC_MAC_MOJAVE = "macOS Mojave"
     static let DESC_MAC_CATALINA = "macOS Catalin)"

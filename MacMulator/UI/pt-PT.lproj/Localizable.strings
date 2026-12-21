@@ -24,6 +24,7 @@
 "AppDelegate.errorReading" = "Erro ao ler %@: %@";
 "AppDelegate.exportFailed" = "A exportação falhou com o erro: %@";
 "AppDelegate.exportToParallelsComplete" = "Exportação para o Parallels concluída.";
+"AppDelegate.exportToUTMComplete" = "Exportação para o UTM concluída.";
 "AppDelegate.hideToolbar" = "Ocultar barra de ferramentas";
 "AppDelegate.importFailed" = "A importação falhou com o erro: %@";
 "AppDelegate.installTools" = "Instalar %@";
@@ -481,6 +482,11 @@
 "Utils.unsupportedCommandSyntax" = "Comando Qemu incorreto: tem de ser uma linha de comando Qemu simples, com todas as aspas fechadas e sem operadores, substituições ou variáveis da shell (como ;, |, &, $ ou `).\n\nO comando indicado foi: %@";
 "Utils.virtualizationNotSupported" = "Não é possível iniciar a VM porque o Apple Virtualization Framework não é suportado com esta VM.";
 "Utils.workingPathError" = "Comando Qemu incorreto: o executável indicado não é executado no caminho correto. \n\nO caminho esperado é: \"%@\".\n\nO comando indicado foi: %@";
+"VMImportExportError.hostUnsupported" = "“%@” não pode ser executada neste Mac como VM Apple.";
+"VMImportExportError.linkedDrives" = "A VM tem discos ligados a um modelo: converta-a primeiro num clone completo e depois exporte-a novamente.";
+"VMImportExportError.notUTMAppleVM" = "“%@” não é uma máquina virtual do UTM que o MacMulator possa importar.";
+"VMImportExportError.utmKernelBoot" = "“%@” arranca diretamente um kernel Linux: só podem ser importadas VMs Linux que arranquem com UEFI.";
+"VMImportExportError.utmQemuVM" = "“%@” é uma máquina virtual QEMU: só podem ser importadas máquinas virtuais do UTM que usem a Apple Virtualization.";
 "VMToolbar.captureMouse" = "Capturar o rato (prima ⌃⌥ para o libertar)";
 "VMToolbar.configure" = "Configurar";
 "VMToolbar.dock" = "Ancorar a barra de ferramentas ao lado do ecrã";
