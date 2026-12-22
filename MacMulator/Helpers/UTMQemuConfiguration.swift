@@ -41,6 +41,7 @@ struct UTMQemuConfiguration: Codable {
         var hasTSO: Bool?
         var hasRTCLocalTime: Bool?
         var hasPS2Controller: Bool?
+        var hasInterruptRemapping: Bool?
         var additionalArguments: [String]?
 
         enum CodingKeys: String, CodingKey {
@@ -53,6 +54,7 @@ struct UTMQemuConfiguration: Codable {
             case hasTSO = "TSO"
             case hasRTCLocalTime = "RTCLocalTime"
             case hasPS2Controller = "PS2Controller"
+            case hasInterruptRemapping = "InterruptRemapping"
             case additionalArguments = "AdditionalArguments"
         }
     }
@@ -496,7 +498,7 @@ extension UTMQemuConfiguration {
             // OpenCore is rebuilt by MacMulator on every start: UTM gets it as the first disk, so that the firmware boots it
             let identifier = UUID().uuidString
             let imageName = identifier + "." + Helper.UTM_DISK_EXTENSION
-            try QemuUtils.writeOpenCoreImage(at: dataPath + "/" + imageName, screenResolution: Utils.getResolutionOnly(Utils.allowedResolution(for: vm)))
+            try QemuUtils.writeOpenCoreImage(at: dataPath + "/" + imageName, screenResolution: Self.openCoreResolution(for: vm))
             drives.append(Drive(imageName: imageName, imageType: Self.IMAGE_TYPE_DISK, interface: Self.INTERFACE_IDE, interfaceVersion: 1, identifier: identifier, isReadOnly: false))
         }
         for drive in vm.drives {
@@ -547,8 +549,9 @@ extension UTMQemuConfiguration {
             if let boardVideoDevice = Self.boardVideoDevice(for: vm.architecture) {
                 videoDevice = boardVideoDevice
             } else if QemuUtils.requiresOpenCore(vm) {
-                // As in QemuRunner: Intel macOS guests get paravirtualized graphics with 3D acceleration, virtio-vga without
-                videoDevice = (vm.enable3DAcceleration ?? true) ? QemuConstants.VGA_APPLE_GFX_PCI : QemuConstants.VGA_VIRTIO
+                // Never paravirtualized graphics: they draw through the main dispatch queue, which UTM blocks by running the
+                // main loop of Qemu in the main thread, so the screen would stay at "Guest has not initialized the display"
+                videoDevice = QemuConstants.VGA_VIRTIO
             } else if vm.enable3DAcceleration == true {
                 videoDevice = Utils.convertDeviceToGLVariant(videoDevice)
             }
@@ -575,6 +578,9 @@ extension UTMQemuConfiguration {
                 hasTSO: false,
                 hasRTCLocalTime: Utils.isRtcInLocalTime(vm),
                 hasPS2Controller: false,
+                // UTM adds an Intel IOMMU by default: the macOS driver reads its registers with 64-bit instructions that
+                // the HVF emulator of Qemu does not handle, and Qemu aborts ("bad size") while the kernel starts
+                hasInterruptRemapping: vm.os == QemuConstants.OS_MAC ? false : nil,
                 additionalArguments: additionalArguments
             ),
             input: Input(usbBusSupport: vm.architecture == QemuConstants.ARCH_ARM64 ? "3.0" : "2.0", hasUsbSharing: false, maximumUsbShare: 3),
@@ -587,6 +593,14 @@ extension UTMQemuConfiguration {
             backend: Helper.UTM_BACKEND_QEMU,
             configurationVersion: Helper.UTM_CONFIGURATION_VERSION
         )
+    }
+
+    private static func openCoreResolution(for vm: VirtualMachine) -> String {
+        // UTM gets virtio-vga, which supports fewer resolutions than paravirtualized graphics
+        let enable3DAcceleration = vm.enable3DAcceleration
+        vm.enable3DAcceleration = false
+        defer { vm.enable3DAcceleration = enable3DAcceleration }
+        return Utils.getResolutionOnly(Utils.allowedResolution(for: vm))
     }
 
     private static func additionalArguments(of vm: VirtualMachine) -> [String] {

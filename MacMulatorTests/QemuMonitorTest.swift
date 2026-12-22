@@ -282,9 +282,9 @@ final class FakeSocketServer {
         }
         guard bound == 0, listen(listener, 1) == 0 else { throw QemuMonitorError(message: String(cString: strerror(errno))) }
 
-        let listener = listener
+        let listeningSocket = listener
         Thread.detachNewThread { [self] in
-            let descriptor = accept(listener, nil, nil)
+            let descriptor = accept(listeningSocket, nil, nil)
             if descriptor >= 0 {
                 let client = Client(descriptor: descriptor)
                 do {

@@ -261,6 +261,7 @@ final class UTMQemuImportExportTest: XCTestCase {
         try XCTSkipUnless(Utils.QEMU_MAC_GUESTS_SUPPORTED, "Qemu macOS guests are not supported in this flavor")
         let vm = try makeVM("Intel Mac", os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_HIGH_SIERRA, architecture: QemuConstants.ARCH_X64, bootMode: QemuConstants.BOOT_UEFI)
         vm.enable3DAcceleration = true
+        vm.displayResolution = QemuConstants.RES_1440_900
         vm.drives.first?.mediaType = QemuConstants.MEDIATYPE_NVME
         XCTAssertTrue(Utils.isUTMExportSupported(vm))
 
@@ -271,8 +272,12 @@ final class UTMQemuImportExportTest: XCTestCase {
         XCTAssertEqual(["IDE", "NVMe", "IDE"], configuration.drives?.map(\.interface))
         let openCoreName = try XCTUnwrap(configuration.drives?.first?.imageName)
         let openCore = try FatImage(path: utmPath + "/Data/" + openCoreName)
-        XCTAssertFalse(try String(decoding: openCore.readFile("EFI/OC/config.plist"), as: UTF8.self).contains("{screenResolution}"))
-        XCTAssertEqual([QemuConstants.VGA_APPLE_GFX_PCI], configuration.displays?.map(\.hardware))
+        let openCoreConfiguration = try String(decoding: openCore.readFile("EFI/OC/config.plist"), as: UTF8.self)
+        XCTAssertFalse(openCoreConfiguration.contains("{screenResolution}"))
+        XCTAssertFalse(openCoreConfiguration.contains("1440x900"), "virtio-vga does not support it")
+        XCTAssertEqual([QemuConstants.VGA_VIRTIO], configuration.displays?.map(\.hardware), "UTM never shows the paravirtualized graphics")
+        XCTAssertEqual(true, vm.enable3DAcceleration, "the export does not change the VM")
+        XCTAssertEqual(false, configuration.qemu.hasInterruptRemapping, "Qemu aborts when macOS uses the IOMMU that UTM adds by default")
         let arguments = try XCTUnwrap(configuration.qemu.additionalArguments)
         XCTAssertEqual("-cpu", arguments.first)
         XCTAssertTrue(arguments.contains { $0.hasPrefix("isa-applesmc,osk=") && !$0.contains("\"") }, "High Sierra needs the SMC of Qemu")
@@ -292,7 +297,7 @@ final class UTMQemuImportExportTest: XCTestCase {
             XCTAssertEqual(Utils.getCpuTypeForSubType(QemuConstants.OS_MAC, original, false), Utils.getCpuTypeForSubType(QemuConstants.OS_MAC, vm.subtype, false))
             XCTAssertNil(vm.qemuCommand, "the arguments of the export are the ones MacMulator generates")
             XCTAssertEqual(QemuConstants.VGA_VIRTIO, vm.videoDevice)
-            XCTAssertEqual(true, vm.enable3DAcceleration)
+            XCTAssertEqual(false, vm.enable3DAcceleration, "UTM has no working paravirtualized graphics")
             XCTAssertEqual([QemuConstants.MEDIATYPE_NVME], vm.drives.filter { $0.mediaType == QemuConstants.MEDIATYPE_DISK || $0.mediaType == QemuConstants.MEDIATYPE_NVME }.map(\.mediaType), "the OpenCore disk of the export is not imported")
             XCTAssertTrue(vm.drives.contains { $0.mediaType == QemuConstants.MEDIATYPE_OPENCORE })
         }
