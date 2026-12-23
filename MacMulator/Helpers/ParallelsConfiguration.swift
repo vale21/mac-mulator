@@ -61,6 +61,8 @@ struct ParallelsConfiguration {
     static let VIDEO_PARALLELS = 0
     static let VIDEO_VIRTIO = 1
     static let VIDEO_APPLE = 2
+    static let SOUND_AC97 = 0
+    static let SOUND_HD_AUDIO = 2
     static let HYPERVISOR_PARALLELS = 0
     static let HYPERVISOR_APPLE = 1
 
@@ -128,6 +130,10 @@ struct ParallelsConfiguration {
 
     var isEfiEnabled: Bool {
         efiMode != ParallelsConfiguration.EFI_DISABLED
+    }
+
+    private var isIntelMac: Bool {
+        osType == ParallelsConfiguration.OS_TYPE_MAC && efiMode != ParallelsConfiguration.EFI_ARM64
     }
 
     var isSecureBootEnabled: Bool {
@@ -261,7 +267,7 @@ struct ParallelsConfiguration {
                 ]),
                 element("UsbController", attributes: ["UhcEnabled_patch": "1", "dyn_lists": ""], [
                     // Without UHCI, an Intel macOS guest gets no input from the virtual keyboard and mouse
-                    element("UhcEnabled", osType == typeOf.OS_TYPE_MAC && efiMode != typeOf.EFI_ARM64 ? "1" : "0"),
+                    element("UhcEnabled", isIntelMac ? "1" : "0"),
                     element("EhcEnabled", "1"),
                     element("XhcEnabled", "1"),
                 ]),
@@ -525,6 +531,8 @@ struct ParallelsConfiguration {
             element("Enabled", "1"),
             element("Connected", "1"),
             element("EmulatedType", "0"),
+            // macOS has no driver for AC'97, the default of Parallels
+            element("AdvancedType", String(isIntelMac ? ParallelsConfiguration.SOUND_HD_AUDIO : ParallelsConfiguration.SOUND_AC97)),
             element("SystemName", ""),
             element("UserFriendlyName", ""),
             element("Remote", "0"),
