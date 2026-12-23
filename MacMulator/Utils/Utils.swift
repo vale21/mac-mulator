@@ -43,6 +43,12 @@ class Utils {
     // Disk images that can be imported as a drive: cloud images are usually .img (often qcow2 inside) or .qcow2
     private static let assignedHostPortsLock = NSLock()
     private static var assignedHostPorts = Set<Int32>()
+    private static let isHostingTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+    private static let testWorkspaceFolderPath: String = {
+        let path = NSTemporaryDirectory() + "MacMulator Test Workspace " + UUID().uuidString
+        try? FileManager.default.createDirectory(atPath: path, withIntermediateDirectories: true)
+        return path
+    }()
 
     static let IMPORT_DRIVE_TYPES = ["img", "raw", "qcow2", "qcow", "qvd", "asif", "vmdk", "vdi", "vhd", "vhdx"].compactMap { UTType(filenameExtension: $0) }
 
@@ -453,6 +459,10 @@ class Utils {
 
     /// The app state file lives in the VMs folder chosen in Preferences.
     static func getAppStateFilePath() -> String {
+        if isHostingTests {
+            // Tests change the global QEMU settings: the state of the user must never be loaded nor saved by the test host
+            return testWorkspaceFolderPath + "/" + MacMulatorConstants.APP_STATE_FILE
+        }
         let path = UserDefaults.standard.string(forKey: MacMulatorConstants.PREFERENCE_KEY_VMS_FOLDER_PATH) ?? getDefaultVmFolderPath()
         return Utils.unescape(path) + "/" + MacMulatorConstants.APP_STATE_FILE
     }
@@ -1608,7 +1618,13 @@ class Utils {
     }
 
     static func isUTMExportSupported(_ vm: VirtualMachine) -> Bool {
-        guard vm.type == MacMulatorConstants.APPLE_VM, !vm.hasLinkedDrives else {
+        guard !vm.hasLinkedDrives else {
+            return false
+        }
+        if vm.type == MacMulatorConstants.QEMU_VM {
+            return UTMQemuConfiguration.ARCHITECTURES.contains { $0.macMulator == vm.architecture }
+        }
+        guard vm.type == MacMulatorConstants.APPLE_VM else {
             return false
         }
         return isFullFeaturedMacOSVM(vm) || (vm.os == QemuConstants.OS_LINUX && isVMAvailable(vm))

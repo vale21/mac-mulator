@@ -286,6 +286,14 @@ class VirtualMachineModelTest: XCTestCase {
         }
     }
 
+    func testTestHostDoesNotUseTheWorkspaceOfTheUser() {
+        let userStateFile = Utils.getDefaultVmFolderPath() + "/" + MacMulatorConstants.APP_STATE_FILE
+
+        XCTAssertNotEqual(userStateFile, Utils.getAppStateFilePath())
+        XCTAssertTrue(Utils.getAppStateFilePath().hasPrefix(NSTemporaryDirectory()))
+        XCTAssertEqual(Utils.getAppStateFilePath(), WorkspaceState.shared.filePath)
+    }
+
     private func writeVM(at folder: URL, backingPath: String?) throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let disk = drive("disk-0", QemuConstants.MEDIATYPE_DISK)

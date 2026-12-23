@@ -50,12 +50,12 @@ class QemuUtils {
         return QemuConstants.HD
     }
 
-    static func createAuxiliaryDriveFilesOnDisk(_ vm: VirtualMachine) {
+    static func createAuxiliaryDriveFilesOnDisk(_ vm: VirtualMachine, withWindowsDrivers: Bool = true) {
         if Utils.getTPMForSubType(vm.os, vm.subtype) {
             try? FileManager.default.createDirectory(at: URL(fileURLWithPath: vm.path + "/tpm"), withIntermediateDirectories: false)
         }
 
-        if vm.subtype == QemuConstants.SUB_WINDOWS_11 {
+        if withWindowsDrivers, vm.subtype == QemuConstants.SUB_WINDOWS_11 {
             let driversCdRom = VirtualDrive(
                 path: vm.path + "/" + QemuConstants.MEDIATYPE_USB_CDROM + "-windows-drivers-0." + MacMulatorConstants.ISO_EXTENSION,
                 name: QemuConstants.MEDIATYPE_USB_CDROM + "-windows-drivers-0",
@@ -443,7 +443,7 @@ class QemuUtils {
         DispatchQueue.global(qos: .userInitiated).async {
             var failure: Error?
             do {
-                try writeOpenCoreImage(vmPath, screenResolution)
+                try writeOpenCoreImage(at: vmPath + "/opencore-0.img", screenResolution: screenResolution)
             } catch {
                 print("ERROR while preparing OpenCore image: " + error.localizedDescription)
                 try? FileManager.default.removeItem(atPath: vmPath + "/opencore-0.img")
@@ -553,21 +553,21 @@ class QemuUtils {
         Utils.QEMU_MAC_GUESTS_SUPPORTED && vm.os == QemuConstants.OS_MAC && vm.architecture == QemuConstants.ARCH_X64 // || (vm.subtype == QemuConstants.SUB_WINDOWS_11 && vm.architecture == QemuConstants.ARCH_X64)
     }
 
-    private static func writeOpenCoreImage(_ vmPath: String, _ screenResolution: String) throws {
+    static func writeOpenCoreImage(at imagePath: String, screenResolution: String) throws {
         let fileManager = FileManager.default
-        let imagePath = vmPath + "/opencore-0.img"
+        let folderPath = (imagePath as NSString).deletingLastPathComponent
         guard let zipPath = Bundle.main.path(forResource: QemuConstants.OPENCORE + ".zip", ofType: nil) else {
             throw CocoaError(.fileNoSuchFile)
         }
         if fileManager.fileExists(atPath: imagePath) {
             try fileManager.removeItem(atPath: imagePath)
         }
-        let unzippedPath = vmPath + "/" + QemuConstants.OPENCORE + ".img"
+        let unzippedPath = folderPath + "/" + QemuConstants.OPENCORE + ".img"
         try? fileManager.removeItem(atPath: unzippedPath)
-        try fileManager.unzipItem(at: URL(fileURLWithPath: zipPath), to: URL(fileURLWithPath: vmPath), skipCRC32: true)
+        try fileManager.unzipItem(at: URL(fileURLWithPath: zipPath), to: URL(fileURLWithPath: folderPath), skipCRC32: true)
 
         // Rename unzipped image and clean up garbage empty folder
-        try? fileManager.removeItem(at: URL(fileURLWithPath: vmPath + "/__MACOSX"))
+        try? fileManager.removeItem(at: URL(fileURLWithPath: folderPath + "/__MACOSX"))
         try fileManager.moveItem(atPath: unzippedPath, toPath: imagePath)
 
         let machineDetails = HostMachineDetails()
