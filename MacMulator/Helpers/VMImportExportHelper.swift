@@ -296,7 +296,7 @@ class VMImportExportHelper {
                     .write(to: URL(fileURLWithPath: hddPath + "/" + Parallels.DISK_DESCRIPTOR_NAME))
                 // Parallels keeps an empty file named as the disk in its folder
                 FileManager.default.createFile(atPath: hddPath + "/" + hddName, contents: Data())
-                let interfaceType = drive.mediaType == QemuConstants.MEDIATYPE_NVME ? Parallels.INTERFACE_NVME : Parallels.INTERFACE_SATA
+                let interfaceType = Parallels.diskInterface(os: vm.os, mediaType: drive.mediaType)
                 hardDisks.append(Parallels.HardDisk(systemName: hddName, interfaceType: interfaceType, sizeInMegabytes: Int(geometry.sectors / 2048)))
             }
             try Parallels(exporting: vm, hardDisks: hardDisks).xmlData().write(to: URL(fileURLWithPath: pvmPath + "/" + Parallels.CONFIG_NAME))

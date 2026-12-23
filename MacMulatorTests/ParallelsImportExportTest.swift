@@ -210,7 +210,26 @@ final class ParallelsImportExportTest: XCTestCase {
         XCTAssertEqual(ParallelsConfiguration.OS_NUMBER_MAC_GENERIC, configuration.osNumber)
         XCTAssertEqual(ParallelsConfiguration.EFI_X64, configuration.efiMode)
         XCTAssertEqual(1, configuration.hardDisks.count, "Parallels boots macOS without OpenCore")
-        XCTAssertEqual(ParallelsConfiguration.INTERFACE_NVME, configuration.hardDisks.first?.interfaceType)
+        XCTAssertEqual(ParallelsConfiguration.INTERFACE_SATA, configuration.hardDisks.first?.interfaceType, "macOS does not boot from the NVMe controller of Parallels")
+        XCTAssertEqual(ParallelsConfiguration.VIDEO_APPLE, configuration.videoType)
+    }
+
+    func testOnlyIntelMacExportEnablesUHCI() throws {
+        let mac = try makeQemuVM("Sequoia", os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_SEQUOIA, architecture: QemuConstants.ARCH_X64)
+        let windows = try makeQemuVM("Windows", os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_11)
+
+        for (vm, expected) in [(mac, "1"), (windows, "0")] {
+            let document = try XMLDocument(data: Data(contentsOf: URL(fileURLWithPath: export(vm, into: vm.displayName) + "/config.pvs")))
+            XCTAssertEqual([expected], try document.nodes(forXPath: "/ParallelsVirtualMachine/Settings/UsbController/UhcEnabled").map { $0.stringValue ?? "" }, vm.displayName)
+        }
+    }
+
+    func testAppleGraphicsAreForBigSurAndLater() {
+        let videoType = { ParallelsConfiguration.videoType(os: QemuConstants.OS_MAC, subtype: $0) }
+        XCTAssertEqual(ParallelsConfiguration.VIDEO_PARALLELS, videoType(QemuConstants.SUB_MAC_CATALINA))
+        XCTAssertEqual(ParallelsConfiguration.VIDEO_APPLE, videoType(QemuConstants.SUB_MAC_BIG_SUR))
+        XCTAssertEqual(ParallelsConfiguration.VIDEO_APPLE, videoType(QemuConstants.SUB_MAC_LATEST))
+        XCTAssertEqual(ParallelsConfiguration.VIDEO_PARALLELS, videoType(QemuConstants.SUB_MAC_GENERIC))
     }
 
     func testIntelMacImportGetsOpenCore() throws {

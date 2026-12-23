@@ -60,6 +60,7 @@ struct ParallelsConfiguration {
     static let TPM_2 = 201
     static let VIDEO_PARALLELS = 0
     static let VIDEO_VIRTIO = 1
+    static let VIDEO_APPLE = 2
     static let HYPERVISOR_PARALLELS = 0
     static let HYPERVISOR_APPLE = 1
 
@@ -259,7 +260,8 @@ struct ParallelsConfiguration {
                     element("HypervisorType", String(efiMode == typeOf.EFI_ARM64 ? typeOf.HYPERVISOR_APPLE : typeOf.HYPERVISOR_PARALLELS)),
                 ]),
                 element("UsbController", attributes: ["UhcEnabled_patch": "1", "dyn_lists": ""], [
-                    element("UhcEnabled", "0"),
+                    // Without UHCI, an Intel macOS guest gets no input from the virtual keyboard and mouse
+                    element("UhcEnabled", osType == typeOf.OS_TYPE_MAC && efiMode != typeOf.EFI_ARM64 ? "1" : "0"),
                     element("EhcEnabled", "1"),
                     element("XhcEnabled", "1"),
                 ]),
@@ -388,6 +390,27 @@ struct ParallelsConfiguration {
             (OS_TYPE_LINUX, LINUX_OS_NUMBERS.first { $0.value == subtype }?.key ?? OS_NUMBER_LINUX_GENERIC)
         default:
             (OS_TYPE_OTHER, OS_NUMBER_OTHER)
+        }
+    }
+
+    static func diskInterface(os: String, mediaType: String) -> Int {
+        // macOS does not boot from the NVMe controller of Parallels
+        os != QemuConstants.OS_MAC && mediaType == QemuConstants.MEDIATYPE_NVME ? INTERFACE_NVME : INTERFACE_SATA
+    }
+
+    static func videoType(os: String, subtype: String) -> Int {
+        switch os {
+        case QemuConstants.OS_LINUX:
+            return VIDEO_VIRTIO
+        case QemuConstants.OS_MAC:
+            // The paravirtualized graphics of Apple need a driver that older versions of macOS do not have
+            let versions = QemuConstants.ALL_MAC_VERSIONS
+            guard let version = versions.firstIndex(of: subtype), let bigSur = versions.firstIndex(of: QemuConstants.SUB_MAC_BIG_SUR) else {
+                return VIDEO_PARALLELS
+            }
+            return version >= bigSur ? VIDEO_APPLE : VIDEO_PARALLELS
+        default:
+            return VIDEO_PARALLELS
         }
     }
 
@@ -591,7 +614,7 @@ extension ParallelsConfiguration {
             efiMode: efiMode,
             secureBoot: isQemu && vm.bootMode == QemuConstants.BOOT_UEFI_SECURE ? Parallels.SECURE_BOOT_ENABLED : Parallels.SECURE_BOOT_DISABLED,
             tpmType: hasTPM ? Parallels.TPM_2 : Parallels.TPM_NONE,
-            videoType: vm.os == QemuConstants.OS_LINUX ? Parallels.VIDEO_VIRTIO : Parallels.VIDEO_PARALLELS,
+            videoType: Parallels.videoType(os: vm.os, subtype: vm.subtype),
             isRosettaEnabled: !isQemu && vm.os == QemuConstants.OS_LINUX && vm.isRosettaEnabled,
             hardDisks: hardDisks,
             // Parallels Tools are installed from a CD

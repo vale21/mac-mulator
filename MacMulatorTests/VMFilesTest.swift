@@ -145,6 +145,7 @@ class VMFilesTest: XCTestCase {
     }
 
     func testExportToParallels() throws {
+        try XCTSkipUnless(Utils.hostArchitecture() == QemuConstants.HOST_ARM64, "macOS Apple VMs need an Apple silicon Mac")
         let vm = makeVM(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_VENTURA, architecture: QemuConstants.ARCH_ARM64)
         vm.displayName = "My Ventura"
         let files = [
@@ -170,6 +171,7 @@ class VMFilesTest: XCTestCase {
     }
 
     func testExportToParallelsFailsWithoutTheVMFiles() throws {
+        try XCTSkipUnless(Utils.hostArchitecture() == QemuConstants.HOST_ARM64, "macOS Apple VMs need an Apple silicon Mac")
         let vm = makeVM(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_VENTURA, architecture: QemuConstants.ARCH_ARM64)
 
         XCTAssertThrowsError(try VMImportExportHelper.exportVmToParallels(vm: vm, destinationPath: root.path))

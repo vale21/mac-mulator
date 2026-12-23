@@ -99,6 +99,7 @@ final class VMImportExportTest: XCTestCase {
     }
 
     func testExportThenImportKeepsTheVM() throws {
+        try XCTSkipUnless(Utils.hostArchitecture() == QemuConstants.HOST_ARM64, "macOS Apple VMs need an Apple silicon Mac")
         let imported = try importVM(makeParallelsVM("Round Trip"))
         let exportFolder = root.appendingPathComponent("Exported")
         try FileManager.default.createDirectory(at: exportFolder, withIntermediateDirectories: true)
