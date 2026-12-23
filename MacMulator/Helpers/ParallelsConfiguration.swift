@@ -65,6 +65,7 @@ struct ParallelsConfiguration {
     static let SOUND_HD_AUDIO = 2
     static let HYPERVISOR_PARALLELS = 0
     static let HYPERVISOR_APPLE = 1
+    static let NETWORK_BUS_PCI = 0
 
     static let INTERFACE_IDE = 0
     static let INTERFACE_SATA = 2
@@ -264,6 +265,8 @@ struct ParallelsConfiguration {
                     element("SystemFlags", ""),
                     // Parallels picks its own hypervisor when the element is missing, while a new ARM VM uses Apple's one
                     element("HypervisorType", String(efiMode == typeOf.EFI_ARM64 ? typeOf.HYPERVISOR_APPLE : typeOf.HYPERVISOR_PARALLELS)),
+                    // Without it the network card of an ARM VM is virtio-mmio, which has no driver in Windows: QEMU and Apple guests had it on PCI
+                    element("NetworkBusType", String(typeOf.NETWORK_BUS_PCI)),
                 ]),
                 element("UsbController", attributes: ["UhcEnabled_patch": "1", "dyn_lists": ""], [
                     // Without UHCI, an Intel macOS guest gets no input from the virtual keyboard and mouse
@@ -404,9 +407,12 @@ struct ParallelsConfiguration {
         os != QemuConstants.OS_MAC && mediaType == QemuConstants.MEDIATYPE_NVME ? INTERFACE_NVME : INTERFACE_SATA
     }
 
-    static func videoType(os: String, subtype: String) -> Int {
+    static func videoType(os: String, subtype: String, architecture: String) -> Int {
         switch os {
         case QemuConstants.OS_LINUX:
+            return VIDEO_VIRTIO
+        // Windows on ARM hangs at boot with the Parallels adapter, while it starts the Basic Display driver on the virtio one
+        case QemuConstants.OS_WIN where architecture == QemuConstants.ARCH_ARM64:
             return VIDEO_VIRTIO
         case QemuConstants.OS_MAC:
             // The paravirtualized graphics of Apple need a driver that older versions of macOS do not have
@@ -622,7 +628,7 @@ extension ParallelsConfiguration {
             efiMode: efiMode,
             secureBoot: isQemu && vm.bootMode == QemuConstants.BOOT_UEFI_SECURE ? Parallels.SECURE_BOOT_ENABLED : Parallels.SECURE_BOOT_DISABLED,
             tpmType: hasTPM ? Parallels.TPM_2 : Parallels.TPM_NONE,
-            videoType: Parallels.videoType(os: vm.os, subtype: vm.subtype),
+            videoType: Parallels.videoType(os: vm.os, subtype: vm.subtype, architecture: vm.architecture),
             isRosettaEnabled: !isQemu && vm.os == QemuConstants.OS_LINUX && vm.isRosettaEnabled,
             hardDisks: hardDisks,
             // Parallels Tools are installed from a CD

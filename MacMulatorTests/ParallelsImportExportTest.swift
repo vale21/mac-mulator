@@ -113,7 +113,7 @@ final class ParallelsImportExportTest: XCTestCase {
         XCTAssertEqual(2067, configuration.osNumber)
         XCTAssertEqual(ParallelsConfiguration.SECURE_BOOT_ENABLED, configuration.secureBoot)
         XCTAssertEqual(ParallelsConfiguration.TPM_2, configuration.tpmType)
-        XCTAssertEqual(ParallelsConfiguration.VIDEO_PARALLELS, configuration.videoType)
+        XCTAssertEqual(vm.architecture == QemuConstants.ARCH_ARM64 ? ParallelsConfiguration.VIDEO_VIRTIO : ParallelsConfiguration.VIDEO_PARALLELS, configuration.videoType)
         XCTAssertEqual(ParallelsConfiguration.ADAPTER_E1000, configuration.networkAdapters.first?.adapterType)
         XCTAssertEqual(ParallelsConfiguration.INTERFACE_NVME, configuration.hardDisks.first?.interfaceType)
     }
@@ -136,6 +136,7 @@ final class ParallelsImportExportTest: XCTestCase {
         let expectedHypervisor = vm.architecture == QemuConstants.ARCH_X64 ? ParallelsConfiguration.HYPERVISOR_PARALLELS : ParallelsConfiguration.HYPERVISOR_APPLE
         XCTAssertEqual(["1"], try document.nodes(forXPath: "/ParallelsVirtualMachine/Settings/UsbController/XhcEnabled").map { $0.stringValue ?? "" })
         XCTAssertEqual([String(expectedHypervisor)], try document.nodes(forXPath: "/ParallelsVirtualMachine/Settings/Runtime/HypervisorType").map { $0.stringValue ?? "" })
+        XCTAssertEqual([String(ParallelsConfiguration.NETWORK_BUS_PCI)], try document.nodes(forXPath: "/ParallelsVirtualMachine/Settings/Runtime/NetworkBusType").map { $0.stringValue ?? "" }, "Windows has no driver for a virtio-mmio network card")
     }
 
     func testExportMapsNetworkModes() throws {
@@ -226,11 +227,17 @@ final class ParallelsImportExportTest: XCTestCase {
     }
 
     func testAppleGraphicsAreForBigSurAndLater() {
-        let videoType = { ParallelsConfiguration.videoType(os: QemuConstants.OS_MAC, subtype: $0) }
+        let videoType = { ParallelsConfiguration.videoType(os: QemuConstants.OS_MAC, subtype: $0, architecture: QemuConstants.ARCH_X64) }
         XCTAssertEqual(ParallelsConfiguration.VIDEO_PARALLELS, videoType(QemuConstants.SUB_MAC_CATALINA))
         XCTAssertEqual(ParallelsConfiguration.VIDEO_APPLE, videoType(QemuConstants.SUB_MAC_BIG_SUR))
         XCTAssertEqual(ParallelsConfiguration.VIDEO_APPLE, videoType(QemuConstants.SUB_MAC_LATEST))
         XCTAssertEqual(ParallelsConfiguration.VIDEO_PARALLELS, videoType(QemuConstants.SUB_MAC_GENERIC))
+    }
+
+    func testWindowsOnARMGetsVirtioGraphics() {
+        XCTAssertEqual(ParallelsConfiguration.VIDEO_VIRTIO, ParallelsConfiguration.videoType(os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_11, architecture: QemuConstants.ARCH_ARM64), "Windows on ARM hangs at boot with the Parallels adapter")
+        XCTAssertEqual(ParallelsConfiguration.VIDEO_PARALLELS, ParallelsConfiguration.videoType(os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_11, architecture: QemuConstants.ARCH_X64))
+        XCTAssertEqual(ParallelsConfiguration.VIDEO_PARALLELS, ParallelsConfiguration.videoType(os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_7, architecture: QemuConstants.ARCH_X64))
     }
 
     func testIntelMacImportGetsOpenCore() throws {
