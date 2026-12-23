@@ -117,6 +117,8 @@
 		3BA6C6E82DA32AE80067415E /* NewVM.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 3BA6C6E22DA32AE80067415E /* NewVM.storyboard */; };
 		3BA935EC307D51B800B56D61 /* MacMulator-EE.icon in Resources */ = {isa = PBXBuildFile; fileRef = 3BA935EB307D51B800B56D61 /* MacMulator-EE.icon */; };
 		3BAC69FE2A4AC89A00B6A027 /* VirtualizationFrameworkDiskImageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAC69FD2A4AC89A00B6A027 /* VirtualizationFrameworkDiskImageManager.swift */; };
+		3BAEF69C30DA662E0064B76E /* ParallelsConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAEF69B30DA662E0064B76E /* ParallelsConfiguration.swift */; };
+		3BAEF69D30DA662E0064B76E /* ParallelsConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAEF69B30DA662E0064B76E /* ParallelsConfiguration.swift */; };
 		3BB10094266F52D8005D0E44 /* QemuMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BB10093266F52D8005D0E44 /* QemuMonitor.swift */; };
 		3BB2A73E2AF68E260043D9B1 /* VirtualizationFrameworkPauseResumeVMViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BB2A73D2AF68E250043D9B1 /* VirtualizationFrameworkPauseResumeVMViewController.swift */; };
 		3BBB471F25CABDAE00A4DBA7 /* Shell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBB471D25CABDAE00A4DBA7 /* Shell.swift */; };
@@ -394,6 +396,7 @@
 		3BA6C6E42DA32AE80067415E /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/EditVM.storyboard; sourceTree = "<group>"; };
 		3BA935EB307D51B800B56D61 /* MacMulator-EE.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; name = "MacMulator-EE.icon"; path = "Resources/Originals/Icon/icon/MacMulator-EE.icon"; sourceTree = "<group>"; };
 		3BAC69FD2A4AC89A00B6A027 /* VirtualizationFrameworkDiskImageManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VirtualizationFrameworkDiskImageManager.swift; sourceTree = "<group>"; };
+		3BAEF69B30DA662E0064B76E /* ParallelsConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParallelsConfiguration.swift; sourceTree = "<group>"; };
 		3BB10093266F52D8005D0E44 /* QemuMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QemuMonitor.swift; sourceTree = "<group>"; };
 		3BB2A73D2AF68E250043D9B1 /* VirtualizationFrameworkPauseResumeVMViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VirtualizationFrameworkPauseResumeVMViewController.swift; sourceTree = "<group>"; };
 		3BBA2BBD2DA329FE00EBE373 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -659,6 +662,7 @@
 				3B82AFC930D2D17E0023314F /* VMCloneHelper.swift */,
 				3B25EBBF30AC484A00028C39 /* DiskImageConversionHelper.swift */,
 				3B82AFCC30D2D3AF0023314F /* DriveEditHelper.swift */,
+				3BAEF69B30DA662E0064B76E /* ParallelsConfiguration.swift */,
 			);
 			path = Helpers;
 			sourceTree = "<group>";
@@ -1164,6 +1168,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				3BC5262D25E4F0F700A70699 /* NewDiskViewController.swift in Sources */,
+				3BAEF69D30DA662E0064B76E /* ParallelsConfiguration.swift in Sources */,
 				3BA0D1932C1C76CC0079AF20 /* StartVMViewController.swift in Sources */,
 				3BD657EE289BFF07002A52EA /* NewPortMappingViewController.swift in Sources */,
 				3B6A9E1425CBFDDC00123D6B /* ObjC.m in Sources */,
@@ -1302,6 +1307,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				3BFB2B2C3078F067005A4B51 /* NewDiskViewController.swift in Sources */,
+				3BAEF69C30DA662E0064B76E /* ParallelsConfiguration.swift in Sources */,
 				3BFB2B2D3078F067005A4B51 /* StartVMViewController.swift in Sources */,
 				3BFB2B2E3078F067005A4B51 /* NewPortMappingViewController.swift in Sources */,
 				3BFB2B2F3078F067005A4B51 /* ObjC.m in Sources */,

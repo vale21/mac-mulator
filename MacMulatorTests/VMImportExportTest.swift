@@ -9,23 +9,15 @@ import XCTest
 final class VMImportExportTest: XCTestCase {
     private var root: URL!
     private var qemu: FakeQemuImg!
-    private var globalQemuPath: String!
-    private var globalUseBundledQemu = true
 
     override func setUpWithError() throws {
         root = FileManager.default.temporaryDirectory.appendingPathComponent("VMImportExportTest " + UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         qemu = try FakeQemuImg(in: root)
         try qemu.setInfo("image: disk-0.qvd\nfile format: raw\nvirtual size: 80 GiB (85899345920 bytes)\n")
-        globalQemuPath = WorkspaceState.shared.qemuPath
-        globalUseBundledQemu = WorkspaceState.shared.useBundledQemu
-        WorkspaceState.shared.useBundledQemu = false
-        WorkspaceState.shared.qemuPath = qemu.path
     }
 
     override func tearDownWithError() throws {
-        WorkspaceState.shared.qemuPath = globalQemuPath
-        WorkspaceState.shared.useBundledQemu = globalUseBundledQemu
         try? FileManager.default.removeItem(at: root)
     }
 
@@ -113,7 +105,7 @@ final class VMImportExportTest: XCTestCase {
         imported.displayName = "Round Trip 2"
 
         try VMImportExportHelper.exportVmToParallels(vm: imported, destinationPath: exportFolder.path)
-        let reimported = try VMImportExportHelper.importVmFromParallels(sourcePath: exportFolder.path + "/Round Trip 2.macvm", into: root.appendingPathComponent("Again").path)
+        let reimported = try VMImportExportHelper.importVmFromParallels(sourcePath: exportFolder.path + "/Round Trip 2.macvm", into: root.appendingPathComponent("Again").path, qemuPath: qemu.path)
 
         XCTAssertEqual("Round Trip 2", reimported.displayName)
         for (parallelsName, macMulatorName) in fileNames {
@@ -131,7 +123,7 @@ final class VMImportExportTest: XCTestCase {
     }
 
     private func importVM(_ source: String) throws -> VirtualMachine {
-        try VMImportExportHelper.importVmFromParallels(sourcePath: source, into: root.appendingPathComponent("Imported").path)
+        try VMImportExportHelper.importVmFromParallels(sourcePath: source, into: root.appendingPathComponent("Imported").path, qemuPath: qemu.path)
     }
 
     /// The files of a Parallels VM, each with its own name as content

@@ -249,8 +249,8 @@ class Utils {
         return ret
     }
 
-    static func computeSizeOfPhysicalDrive(_ path: String, uponCompletion callback: @escaping (Int32, Int32) -> Void) {
-        QemuDiskImageManager().getDiskImageInfo(path, NSHomeDirectory(), uponCompletion: {
+    static func computeSizeOfPhysicalDrive(_ path: String, qemuPath: String = QemuUtils.getQemuPath(), uponCompletion callback: @escaping (Int32, Int32) -> Void) {
+        QemuDiskImageManager(qemuPath: qemuPath).getDiskImageInfo(path, NSHomeDirectory(), uponCompletion: {
             infoCode, output in
             if infoCode == 0 {
                 let driveSize = Utils.extractDriveSize(output)
@@ -1605,6 +1605,23 @@ class Utils {
         } else {
             false
         }
+    }
+
+    static func isParallelsExportSupported(_ vm: VirtualMachine) -> Bool {
+        #if arch(arm64)
+            if isFullFeaturedMacOSVM(vm) {
+                return true
+            }
+        #endif
+        // The disks are converted by qemu-img
+        guard !vm.hasLinkedDrives, isQemuImgSupported(vm) else {
+            return false
+        }
+        // Parallels runs guests of the same architecture as the Mac, and macOS only on Intel: the disk goes without OpenCore
+        if isQemuVirtualMachine(vm) {
+            return (vm.os != QemuConstants.OS_MAC || vm.architecture == QemuConstants.ARCH_X64) && vm.architecture == getPreferredArchitecture()
+        }
+        return vm.type == MacMulatorConstants.APPLE_VM && vm.os == QemuConstants.OS_LINUX
     }
 
     static func isUTMExportSupported(_ vm: VirtualMachine) -> Bool {

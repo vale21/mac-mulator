@@ -25,8 +25,10 @@
 "AppDelegate.exportFailed" = "Export fehlgeschlagen mit Fehler: %@";
 "AppDelegate.exportToParallelsComplete" = "Export nach Parallels abgeschlossen.";
 "AppDelegate.exportToUTMComplete" = "Export nach UTM abgeschlossen.";
+"AppDelegate.exportingToParallels" = "„%@“ wird nach Parallels exportiert …";
 "AppDelegate.hideToolbar" = "Symbolleiste ausblenden";
 "AppDelegate.importFailed" = "Import fehlgeschlagen mit Fehler: %@";
+"AppDelegate.importingFromParallels" = "„%@“ wird aus Parallels importiert …";
 "AppDelegate.installTools" = "%@ installieren";
 "AppDelegate.noSharedFolders" = "Keine freigegebenen Ordner";
 "AppDelegate.noUsbDevices" = "Keine USB-Geräte verfügbar";
@@ -484,7 +486,10 @@
 "Utils.workingPathError" = "Falscher Qemu-Befehl angegeben: Das angegebene Programm läuft nicht im richtigen Pfad. \n\nErwarteter Pfad: \"%@\".\n\nAngegebener Befehl: %@";
 "VMImportExportError.hostUnsupported" = "„%@“ kann auf diesem Mac nicht als Apple-VM ausgeführt werden.";
 "VMImportExportError.linkedDrives" = "Die VM hat Laufwerke, die mit einer Vorlage verknüpft sind: Wandle sie zuerst in einen vollständigen Klon um und exportiere sie dann erneut.";
+"VMImportExportError.notParallelsVM" = "„%@“ ist keine Parallels-VM, die MacMulator importieren kann.";
 "VMImportExportError.notUTMAppleVM" = "„%@“ ist keine UTM-VM, die MacMulator importieren kann.";
+"VMImportExportError.parallelsDiskUnsupported" = "Das Laufwerk „%@“ kann nicht importiert werden: Es hat Snapshots oder ist auf mehrere Dateien aufgeteilt. Lösche seine Snapshots in Parallels Desktop und importiere die VM dann erneut.";
+"VMImportExportError.parallelsMacUnsupported" = "„%@“ ist eine Intel-macOS-VM: Nur MacMulator Enthusiast kann sie importieren.";
 "VMImportExportError.utmKernelBoot" = "„%@“ startet direkt einen Linux-Kernel: Nur Linux-VMs, die mit UEFI starten, können importiert werden.";
 "VMImportExportError.utmQemuVM" = "„%@“ ist eine QEMU-VM: Nur UTM-VMs, die Apple Virtualization verwenden, können importiert werden.";
 "VMToolbar.captureMouse" = "Maus einfangen (⌃⌥ drücken, um sie freizugeben)";

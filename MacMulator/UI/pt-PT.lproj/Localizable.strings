@@ -25,8 +25,10 @@
 "AppDelegate.exportFailed" = "A exportação falhou com o erro: %@";
 "AppDelegate.exportToParallelsComplete" = "Exportação para o Parallels concluída.";
 "AppDelegate.exportToUTMComplete" = "Exportação para o UTM concluída.";
+"AppDelegate.exportingToParallels" = "A exportar “%@” para o Parallels…";
 "AppDelegate.hideToolbar" = "Ocultar barra de ferramentas";
 "AppDelegate.importFailed" = "A importação falhou com o erro: %@";
+"AppDelegate.importingFromParallels" = "A importar “%@” do Parallels…";
 "AppDelegate.installTools" = "Instalar %@";
 "AppDelegate.noSharedFolders" = "Nenhuma pasta partilhada";
 "AppDelegate.noUsbDevices" = "Nenhum dispositivo USB disponível";
@@ -484,7 +486,10 @@
 "Utils.workingPathError" = "Comando Qemu incorreto: o executável indicado não é executado no caminho correto. \n\nO caminho esperado é: \"%@\".\n\nO comando indicado foi: %@";
 "VMImportExportError.hostUnsupported" = "“%@” não pode ser executada neste Mac como VM Apple.";
 "VMImportExportError.linkedDrives" = "A VM tem discos ligados a um modelo: converta-a primeiro num clone completo e depois exporte-a novamente.";
+"VMImportExportError.notParallelsVM" = "“%@” não é uma máquina virtual do Parallels que o MacMulator possa importar.";
 "VMImportExportError.notUTMAppleVM" = "“%@” não é uma máquina virtual do UTM que o MacMulator possa importar.";
+"VMImportExportError.parallelsDiskUnsupported" = "O disco “%@” não pode ser importado: tem instantâneos ou está dividido em vários ficheiros. Apague os seus instantâneos no Parallels Desktop e depois importe a VM novamente.";
+"VMImportExportError.parallelsMacUnsupported" = "“%@” é uma máquina virtual macOS Intel: só o MacMulator Enthusiast a pode importar.";
 "VMImportExportError.utmKernelBoot" = "“%@” arranca diretamente um kernel Linux: só podem ser importadas VMs Linux que arranquem com UEFI.";
 "VMImportExportError.utmQemuVM" = "“%@” é uma máquina virtual QEMU: só podem ser importadas máquinas virtuais do UTM que usem a Apple Virtualization.";
 "VMToolbar.captureMouse" = "Capturar o rato (prima ⌃⌥ para o libertar)";

@@ -12,8 +12,7 @@ class QemuRunnerTest: XCTestCase {
     var rootDirectory: URL!
     var vmDirectory: URL!
     var qemuDirectory: URL!
-    var globalQemuPath = ""
-    var globalUseBundledQemu = true
+    var qemuSettings: QemuSettings!
 
     override func setUpWithError() throws {
         rootDirectory = FileManager.default.temporaryDirectory.appendingPathComponent("QemuRunnerTest-" + UUID().uuidString)
@@ -22,14 +21,10 @@ class QemuRunnerTest: XCTestCase {
         qemuDirectory = rootDirectory.appendingPathComponent("Qemu folder")
         try FileManager.default.createDirectory(at: vmDirectory, withIntermediateDirectories: true)
 
-        globalQemuPath = WorkspaceState.shared.qemuPath
-        globalUseBundledQemu = WorkspaceState.shared.useBundledQemu
-        WorkspaceState.shared.useBundledQemu = false
+        qemuSettings = QemuSettings(useBundledQemu: false, qemuPath: qemuDirectory.path)
     }
 
     override func tearDownWithError() throws {
-        WorkspaceState.shared.qemuPath = globalQemuPath
-        WorkspaceState.shared.useBundledQemu = globalUseBundledQemu
         try? FileManager.default.removeItem(at: rootDirectory)
     }
 
@@ -186,7 +181,7 @@ class QemuRunnerTest: XCTestCase {
         let vm = makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_X64)
         let disk = try addDrive(to: vm, name: "disk; rm -rf ~ | `id` & \"x\" 'y' \\z.qcow2", mediaType: QemuConstants.MEDIATYPE_DISK, format: QemuConstants.FORMAT_QCOW2, isBootDrive: true)
 
-        let command = QemuRunner(virtualMachine: vm).getQemuCommand()
+        let command = QemuRunner(virtualMachine: vm, qemuSettings: qemuSettings).getQemuCommand()
 
         XCTAssertEqual(["file=" + disk.path + ",format=qcow2,index=0,media=disk"], try values(of: "-drive", in: XCTUnwrap(Shell.splitArguments(command))))
     }
@@ -457,7 +452,7 @@ class QemuRunnerTest: XCTestCase {
         let vm = makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_X64)
         vm.qemuCommand = "'" + qemuDirectory.path + "/qemu-system-x86_64' -m 512"
 
-        XCTAssertEqual(vm.qemuCommand, QemuRunner(virtualMachine: vm).getQemuCommand())
+        XCTAssertEqual(vm.qemuCommand, QemuRunner(virtualMachine: vm, qemuSettings: qemuSettings).getQemuCommand())
     }
 
     func testGeneratedCommandsPassValidation() throws {
@@ -473,7 +468,7 @@ class QemuRunnerTest: XCTestCase {
         for (os, subtype, architecture) in configurations {
             let vm = makeVirtualMachine(os: os, subtype: subtype, architecture: architecture)
             try addDrive(to: vm, name: "Bob's disk $(id).qcow2", mediaType: QemuConstants.MEDIATYPE_DISK, format: QemuConstants.FORMAT_QCOW2, isBootDrive: true)
-            let command = QemuRunner(virtualMachine: vm).getQemuCommand()
+            let command = QemuRunner(virtualMachine: vm, qemuSettings: qemuSettings).getQemuCommand()
 
             XCTAssertNoThrow(try QemuRunner.validateQemuCommand(command: command, globalQemuPath: "/nonexistent", configuredQemuPath: qemuDirectory.path) { _, _ in }, subtype)
         }
@@ -481,7 +476,7 @@ class QemuRunnerTest: XCTestCase {
 
     func testValidationRejectsTamperedCommands() throws {
         let vm = makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_X64)
-        let command = QemuRunner(virtualMachine: vm).getQemuCommand()
+        let command = QemuRunner(virtualMachine: vm, qemuSettings: qemuSettings).getQemuCommand()
 
         XCTAssertThrowsError(try QemuRunner.validateQemuCommand(command: command + " ; touch pwned", globalQemuPath: "/nonexistent", configuredQemuPath: qemuDirectory.path) { _, _ in }) { error in
             guard case ValidationError.unsupportedCommandSyntax = error else { return XCTFail("Unexpected error: \(error)") }
@@ -498,7 +493,7 @@ class QemuRunnerTest: XCTestCase {
     }
 
     func testGlobalQemuFolderIsUsedWhenTheVMHasNone() throws {
-        WorkspaceState.shared.qemuPath = Utils.escape(rootDirectory.appendingPathComponent("Global Qemu (arm)").path)
+        qemuSettings = QemuSettings(useBundledQemu: false, qemuPath: Utils.escape(rootDirectory.appendingPathComponent("Global Qemu (arm)").path))
         let vm = makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_X64)
         vm.qemuPath = nil
 
@@ -508,21 +503,21 @@ class QemuRunnerTest: XCTestCase {
     }
 
     func testBundledQemuIsUsedWhenEnabledInPreferences() {
-        WorkspaceState.shared.useBundledQemu = true
+        let settings = QemuSettings(useBundledQemu: true, qemuPath: qemuDirectory.path)
         let vm = makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_X64)
         vm.qemuPath = nil
 
-        XCTAssertEqual(QemuUtils.bundledQemuPath, QemuUtils.getQemuPath())
-        XCTAssertEqual(QemuUtils.bundledQemuPath, QemuUtils.getQemuPath(for: vm))
-        XCTAssertTrue(QemuUtils.usesBundledQemu(vm))
+        XCTAssertEqual(QemuUtils.bundledQemuPath, QemuUtils.getQemuPath(settings))
+        XCTAssertEqual(QemuUtils.bundledQemuPath, QemuUtils.getQemuPath(for: vm, settings))
+        XCTAssertTrue(QemuUtils.usesBundledQemu(vm, settings))
     }
 
     func testVMQemuPathOverridesTheBundledQemu() {
-        WorkspaceState.shared.useBundledQemu = true
+        let settings = QemuSettings(useBundledQemu: true, qemuPath: qemuDirectory.path)
         let vm = makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_X64)
 
-        XCTAssertEqual(qemuDirectory.path, QemuUtils.getQemuPath(for: vm))
-        XCTAssertFalse(QemuUtils.usesBundledQemu(vm))
+        XCTAssertEqual(qemuDirectory.path, QemuUtils.getQemuPath(for: vm, settings))
+        XCTAssertFalse(QemuUtils.usesBundledQemu(vm, settings))
     }
 
     func testBundledQemuChoiceKeepsTheVMQemuPath() {
@@ -538,13 +533,12 @@ class QemuRunnerTest: XCTestCase {
     }
 
     func testVMCanUseTheGlobalCustomQemuWhilePreferencesUseTheBundledOne() {
-        WorkspaceState.shared.useBundledQemu = true
-        WorkspaceState.shared.qemuPath = qemuDirectory.path
+        let settings = QemuSettings(useBundledQemu: true, qemuPath: qemuDirectory.path)
         let vm = makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_X64)
         vm.qemuPath = nil
         vm.useBundledQemu = false
 
-        XCTAssertEqual(qemuDirectory.path, QemuUtils.getQemuPath(for: vm))
+        XCTAssertEqual(qemuDirectory.path, QemuUtils.getQemuPath(for: vm, settings))
     }
 
     func testVMCanUseTheBundledQemuWhilePreferencesUseACustomOne() {
@@ -883,7 +877,7 @@ class QemuRunnerTest: XCTestCase {
 
     func testValidationUsesTheGlobalQemuFolderWhenTheVMHasNone() throws {
         let vm = makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_X64)
-        let command = QemuRunner(virtualMachine: vm).getQemuCommand()
+        let command = QemuRunner(virtualMachine: vm, qemuSettings: qemuSettings).getQemuCommand()
 
         XCTAssertNoThrow(try validate(command, configuredQemuPath: nil, globalQemuPath: qemuDirectory.path))
         XCTAssertThrowsError(try validate(command, configuredQemuPath: nil, globalQemuPath: "/opt/other")) { error in
@@ -893,7 +887,7 @@ class QemuRunnerTest: XCTestCase {
 
     func testValidationAcceptsAnEscapedQemuFolder() throws {
         let vm = makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_X64)
-        let command = QemuRunner(virtualMachine: vm).getQemuCommand()
+        let command = QemuRunner(virtualMachine: vm, qemuSettings: qemuSettings).getQemuCommand()
 
         XCTAssertNoThrow(try validate(command, configuredQemuPath: Utils.escape(qemuDirectory.path)))
     }
@@ -924,7 +918,7 @@ class QemuRunnerTest: XCTestCase {
     func testValidationSucceedsWithAWorkingQemu() throws {
         try makeFakeExecutable(QemuConstants.QEMU_IMG, output: "qemu-img version 9.2.0")
         let vm = makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_X64)
-        let command = QemuRunner(virtualMachine: vm).getQemuCommand()
+        let command = QemuRunner(virtualMachine: vm, qemuSettings: qemuSettings).getQemuCommand()
         let completed = expectation(description: "validation")
 
         try validate(command, configuredQemuPath: qemuDirectory.path) { valid, error in
@@ -940,7 +934,7 @@ class QemuRunnerTest: XCTestCase {
         // Preferences stores the Qemu folder escaped (e.g. "Qemu\ folder")
         try makeFakeExecutable(QemuConstants.QEMU_IMG, output: "qemu-img version 9.2.0")
         let vm = makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_X64)
-        let command = QemuRunner(virtualMachine: vm).getQemuCommand()
+        let command = QemuRunner(virtualMachine: vm, qemuSettings: qemuSettings).getQemuCommand()
         let configured = expectation(description: "configured folder")
         let global = expectation(description: "global folder")
 
@@ -960,7 +954,7 @@ class QemuRunnerTest: XCTestCase {
 
     func testValidationFailsWithoutAWorkingQemu() throws {
         let vm = makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_X64)
-        let command = QemuRunner(virtualMachine: vm).getQemuCommand()
+        let command = QemuRunner(virtualMachine: vm, qemuSettings: qemuSettings).getQemuCommand()
         let completed = expectation(description: "validation")
 
         try validate(command, configuredQemuPath: qemuDirectory.path) { valid, error in
@@ -1039,7 +1033,7 @@ class QemuRunnerTest: XCTestCase {
     }
 
     private func arguments(for vm: VirtualMachine) throws -> [String] {
-        let command = QemuRunner(virtualMachine: vm).getQemuCommand()
+        let command = QemuRunner(virtualMachine: vm, qemuSettings: qemuSettings).getQemuCommand()
         return try XCTUnwrap(Shell.splitArguments(command), command)
     }
 

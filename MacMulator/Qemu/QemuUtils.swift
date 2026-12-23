@@ -50,12 +50,12 @@ class QemuUtils {
         return QemuConstants.HD
     }
 
-    static func createAuxiliaryDriveFilesOnDisk(_ vm: VirtualMachine) {
+    static func createAuxiliaryDriveFilesOnDisk(_ vm: VirtualMachine, withWindowsDrivers: Bool = true) {
         if Utils.getTPMForSubType(vm.os, vm.subtype) {
             try? FileManager.default.createDirectory(at: URL(fileURLWithPath: vm.path + "/tpm"), withIntermediateDirectories: false)
         }
 
-        if vm.subtype == QemuConstants.SUB_WINDOWS_11 {
+        if withWindowsDrivers, vm.subtype == QemuConstants.SUB_WINDOWS_11 {
             let driversCdRom = VirtualDrive(
                 path: vm.path + "/" + QemuConstants.MEDIATYPE_USB_CDROM + "-windows-drivers-0." + MacMulatorConstants.ISO_EXTENSION,
                 name: QemuConstants.MEDIATYPE_USB_CDROM + "-windows-drivers-0",
@@ -147,27 +147,27 @@ class QemuUtils {
         }
     }
 
-    static func getQemuPath() -> String {
+    static func getQemuPath(_ settings: QemuSettings = .workspace) -> String {
         #if APPSTORE
             return bundledQemuPath
         #else
-            return WorkspaceState.shared.useBundledQemu ? bundledQemuPath : WorkspaceState.shared.qemuPath
+            return settings.useBundledQemu ? bundledQemuPath : settings.qemuPath
         #endif
     }
 
-    static func getQemuPath(for vm: VirtualMachine) -> String {
+    static func getQemuPath(for vm: VirtualMachine, _ settings: QemuSettings = .workspace) -> String {
         #if APPSTORE
             return bundledQemuPath
         #else
-            return usesBundledQemu(vm) ? bundledQemuPath : vm.qemuPath ?? WorkspaceState.shared.qemuPath
+            return usesBundledQemu(vm, settings) ? bundledQemuPath : vm.qemuPath ?? settings.qemuPath
         #endif
     }
 
-    static func usesBundledQemu(_ vm: VirtualMachine) -> Bool {
+    static func usesBundledQemu(_ vm: VirtualMachine, _ settings: QemuSettings = .workspace) -> Bool {
         #if APPSTORE
             return true
         #else
-            return vm.useBundledQemu ?? (vm.qemuPath == nil && WorkspaceState.shared.useBundledQemu)
+            return vm.useBundledQemu ?? (vm.qemuPath == nil && settings.useBundledQemu)
         #endif
     }
 

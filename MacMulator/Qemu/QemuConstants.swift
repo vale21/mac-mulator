@@ -37,6 +37,7 @@ class QemuConstants {
     static let FORMAT_ASIF = "asif"
     static let FORMAT_UNKNOWN = "unknown"
     static let FORMAT_VHDX = "vhdx"
+    static let FORMAT_PARALLELS = "parallels"
 
     // Virtual Machine constants
 

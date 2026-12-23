@@ -25,8 +25,10 @@
 "AppDelegate.exportFailed" = "La exportación ha fallado con el error: %@";
 "AppDelegate.exportToParallelsComplete" = "Exportación a Parallels completada.";
 "AppDelegate.exportToUTMComplete" = "Exportación a UTM completada.";
+"AppDelegate.exportingToParallels" = "Exportando “%@” a Parallels…";
 "AppDelegate.hideToolbar" = "Ocultar barra de herramientas";
 "AppDelegate.importFailed" = "La importación ha fallado con el error: %@";
+"AppDelegate.importingFromParallels" = "Importando “%@” desde Parallels…";
 "AppDelegate.installTools" = "Instalar %@";
 "AppDelegate.noSharedFolders" = "No hay carpetas compartidas";
 "AppDelegate.noUsbDevices" = "No hay dispositivos USB disponibles";
@@ -484,7 +486,10 @@
 "Utils.workingPathError" = "Comando Qemu incorrecto: el ejecutable indicado no se ejecuta en la ruta correcta. \n\nLa ruta esperada es: \"%@\".\n\nEl comando indicado era: %@";
 "VMImportExportError.hostUnsupported" = "“%@” no se puede ejecutar en este Mac como VM de Apple.";
 "VMImportExportError.linkedDrives" = "La VM tiene unidades enlazadas a una plantilla: conviértela primero en un clon completo y vuelve a exportarla.";
+"VMImportExportError.notParallelsVM" = "“%@” no es una máquina virtual de Parallels que MacMulator pueda importar.";
 "VMImportExportError.notUTMAppleVM" = "“%@” no es una máquina virtual de UTM que MacMulator pueda importar.";
+"VMImportExportError.parallelsDiskUnsupported" = "El disco “%@” no se puede importar: tiene instantáneas o está dividido en varios archivos. Elimina sus instantáneas en Parallels Desktop y vuelve a importar la VM.";
+"VMImportExportError.parallelsMacUnsupported" = "“%@” es una máquina virtual macOS de Intel: solo MacMulator Enthusiast puede importarla.";
 "VMImportExportError.utmKernelBoot" = "“%@” arranca directamente un kernel de Linux: solo se pueden importar VMs de Linux que arranquen con UEFI.";
 "VMImportExportError.utmQemuVM" = "“%@” es una máquina virtual QEMU: solo se pueden importar máquinas virtuales de UTM que usen Apple Virtualization.";
 "VMToolbar.captureMouse" = "Capturar el ratón (pulsa ⌃⌥ para liberarlo)";

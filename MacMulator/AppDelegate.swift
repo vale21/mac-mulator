@@ -266,12 +266,20 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     @IBAction func exportVMToParallelsMenuBarClicked(_: Any) {
         if #available(macOS 11.0, *) {
             Utils.showDirectorySelector(uponSelection: { panel in
-                if let vm = rootController?.currentVm {
+                guard let vm = rootController?.currentVm, let destinationPath = panel.url?.path else { return }
+                let progressSheet = showImportExportProgress(String(format: NSLocalizedString("AppDelegate.exportingToParallels", comment: ""), vm.displayName))
+                DispatchQueue.global(qos: .userInitiated).async {
                     do {
-                        try VMImportExportHelper.exportVmToParallels(vm: vm, destinationPath: panel.url!.path)
-                        Utils.showAlert(window: NSApp.mainWindow, style: NSAlert.Style.informational, message: NSLocalizedString("AppDelegate.exportToParallelsComplete", comment: ""), virtualMachine: vm)
+                        try VMImportExportHelper.exportVmToParallels(vm: vm, destinationPath: destinationPath, progress: progressSheet?.updateProgress)
+                        DispatchQueue.main.async {
+                            progressSheet?.dismiss(nil)
+                            Utils.showAlert(window: NSApp.mainWindow, style: NSAlert.Style.informational, message: NSLocalizedString("AppDelegate.exportToParallelsComplete", comment: ""), virtualMachine: vm)
+                        }
                     } catch {
-                        Utils.showAlert(window: NSApp.mainWindow, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.exportFailed", comment: ""), error.localizedDescription), virtualMachine: vm)
+                        DispatchQueue.main.async {
+                            progressSheet?.dismiss(nil)
+                            Utils.showAlert(window: NSApp.mainWindow, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.exportFailed", comment: ""), error.localizedDescription), virtualMachine: vm)
+                        }
                     }
                 }
             })
@@ -280,12 +288,24 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     @IBAction func importVMFromParallelsMenuBarClicked(_: Any) {
         if #available(macOS 11.0, *) {
-            Utils.showFileSelector(contentTypes: [VMImportExportHelper.PARALLELS_CONTENT_TYPE], uponSelection: { panel in
-                do {
-                    let vm = try VMImportExportHelper.importVmFromParallels(sourcePath: panel.url!.path)
-                    rootController?.addVirtualMachine(vm)
-                } catch {
-                    Utils.showAlert(window: NSApp.mainWindow, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.importFailed", comment: ""), error.localizedDescription), virtualMachine: nil)
+            Utils.showFileSelector(contentTypes: [VMImportExportHelper.PARALLELS_CONTENT_TYPE, VMImportExportHelper.PARALLELS_VM_CONTENT_TYPE], uponSelection: { panel in
+                guard let sourcePath = panel.url?.path else { return }
+                let name = ((sourcePath as NSString).lastPathComponent as NSString).deletingPathExtension
+                let progressSheet = showImportExportProgress(String(format: NSLocalizedString("AppDelegate.importingFromParallels", comment: ""), name))
+                // The disks of a Parallels VM are converted by qemu-img, which takes a while
+                DispatchQueue.global(qos: .userInitiated).async {
+                    do {
+                        let vm = try VMImportExportHelper.importVmFromParallels(sourcePath: sourcePath, progress: progressSheet?.updateProgress)
+                        DispatchQueue.main.async {
+                            progressSheet?.dismiss(nil)
+                            self.rootController?.addVirtualMachine(vm)
+                        }
+                    } catch {
+                        DispatchQueue.main.async {
+                            progressSheet?.dismiss(nil)
+                            Utils.showAlert(window: NSApp.mainWindow, style: NSAlert.Style.critical, message: String(format: NSLocalizedString("AppDelegate.importFailed", comment: ""), error.localizedDescription), virtualMachine: nil)
+                        }
+                    }
                 }
             })
         }
@@ -874,11 +894,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private func updateExportImportMenus(for vm: VirtualMachine, isStopped: Bool) {
         importFromParallelsMenuItem.isEnabled = true
         importFromUTMMenuItem.isEnabled = true
-        #if arch(arm64)
-            let isParallelsVM = Utils.isFullFeaturedMacOSVM(vm)
-        #else
-            let isParallelsVM = false
-        #endif
+        let isParallelsVM = Utils.isParallelsExportSupported(vm)
         let isUTMVM = vm.type == MacMulatorConstants.APPLE_VM
         let canExportToParallels = isStopped && isParallelsVM
         let canExportToUTM = isStopped && Utils.isUTMExportSupported(vm)
@@ -1110,6 +1126,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         if userDefaults.value(forKey: MacMulatorConstants.PREFERENCE_KEY_VMS_FOLDER_PATH) == nil {
             userDefaults.set(Utils.getDefaultVmFolderPath(), forKey: MacMulatorConstants.PREFERENCE_KEY_VMS_FOLDER_PATH)
         }
+    }
+
+    private func showImportExportProgress(_ message: String) -> ConvertVMViewController? {
+        guard let progressSheet = NSStoryboard(name: "MainContent", bundle: nil).instantiateController(withIdentifier: MacMulatorConstants.CONVERT_VM_CONTROLLER) as? ConvertVMViewController else { return nil }
+
+        progressSheet.setMessage(message)
+        rootController?.presentAsSheet(progressSheet)
+        return progressSheet
     }
 }
 
