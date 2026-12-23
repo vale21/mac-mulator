@@ -487,11 +487,11 @@
 "VMImportExportError.hostUnsupported" = "“%@” non può essere eseguita su questo Mac come VM Apple.";
 "VMImportExportError.linkedDrives" = "La VM ha dischi collegati a un template: convertila prima in un clone completo, poi esportala di nuovo.";
 "VMImportExportError.notParallelsVM" = "“%@” non è una macchina virtuale Parallels che MacMulator può importare.";
-"VMImportExportError.notUTMAppleVM" = "“%@” non è una macchina virtuale UTM che MacMulator può importare.";
 "VMImportExportError.parallelsDiskUnsupported" = "Il disco “%@” non può essere importato: ha degli snapshot o è diviso in più file. Elimina i suoi snapshot in Parallels Desktop, poi importa di nuovo la VM.";
 "VMImportExportError.parallelsMacUnsupported" = "“%@” è una macchina virtuale macOS Intel: solo MacMulator Enthusiast può importarla.";
-"VMImportExportError.utmKernelBoot" = "“%@” avvia direttamente un kernel Linux: si possono importare solo VM Linux che si avviano con UEFI.";
-"VMImportExportError.utmQemuVM" = "“%@” è una macchina virtuale QEMU: si possono importare solo macchine virtuali UTM che usano Apple Virtualization.";
+"VMImportExportError.unsupportedUTMVM" = "“%@” non è una macchina virtuale UTM che MacMulator può importare.";
+"VMImportExportError.utmArchitectureUnsupported" = "“%1$@” emula un'architettura %2$@, che MacMulator non supporta.";
+"VMImportExportError.utmKernelBoot" = "“%@” avvia direttamente un kernel Linux, cosa che MacMulator non supporta: si possono importare solo VM che si avviano dai propri dischi.";
 "VMToolbar.captureMouse" = "Cattura il mouse (premi ⌃⌥ per rilasciarlo)";
 "VMToolbar.configure" = "Configura";
 "VMToolbar.dock" = "Ancora la barra strumenti accanto allo schermo";
