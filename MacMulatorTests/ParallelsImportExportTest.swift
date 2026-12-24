@@ -215,11 +215,12 @@ final class ParallelsImportExportTest: XCTestCase {
         XCTAssertEqual(ParallelsConfiguration.VIDEO_APPLE, configuration.videoType)
     }
 
-    func testOnlyIntelMacExportEnablesUHCIAndHDAudio() throws {
+    func testExportPicksUHCIAndSoundCardByGuest() throws {
         let mac = try makeQemuVM("Sequoia", os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_SEQUOIA, architecture: QemuConstants.ARCH_X64)
-        let windows = try makeQemuVM("Windows", os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_11)
+        let intelWindows = try makeQemuVM("Windows x64", os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_11, architecture: QemuConstants.ARCH_X64)
+        let armWindows = try makeQemuVM("Windows ARM", os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_11, architecture: QemuConstants.ARCH_ARM64)
 
-        for (vm, uhci, sound) in [(mac, "1", ParallelsConfiguration.SOUND_HD_AUDIO), (windows, "0", ParallelsConfiguration.SOUND_AC97)] {
+        for (vm, uhci, sound) in [(mac, "1", ParallelsConfiguration.SOUND_HD_AUDIO), (intelWindows, "0", ParallelsConfiguration.SOUND_AC97), (armWindows, "0", ParallelsConfiguration.SOUND_HD_AUDIO)] {
             let document = try XMLDocument(data: Data(contentsOf: URL(fileURLWithPath: export(vm, into: vm.displayName) + "/config.pvs")))
             XCTAssertEqual([uhci], try document.nodes(forXPath: "/ParallelsVirtualMachine/Settings/UsbController/UhcEnabled").map { $0.stringValue ?? "" }, vm.displayName)
             XCTAssertEqual([String(sound)], try document.nodes(forXPath: "/ParallelsVirtualMachine/Hardware/Sound/AdvancedType").map { $0.stringValue ?? "" }, vm.displayName)

@@ -537,8 +537,8 @@ struct ParallelsConfiguration {
             element("Enabled", "1"),
             element("Connected", "1"),
             element("EmulatedType", "0"),
-            // macOS has no driver for AC'97, the default of Parallels
-            element("AdvancedType", String(isIntelMac ? ParallelsConfiguration.SOUND_HD_AUDIO : ParallelsConfiguration.SOUND_AC97)),
+            // macOS has no driver for AC'97, the default of Parallels on Intel, and ARM VMs get no sound card at all with it
+            element("AdvancedType", String(isIntelMac || efiMode == ParallelsConfiguration.EFI_ARM64 ? ParallelsConfiguration.SOUND_HD_AUDIO : ParallelsConfiguration.SOUND_AC97)),
             element("SystemName", ""),
             element("UserFriendlyName", ""),
             element("Remote", "0"),
