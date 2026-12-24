@@ -389,6 +389,78 @@ struct UTMQemuConfiguration: Codable {
         return length > 0 && length <= UInt64(firmware.count) ? Int(length) : nil
     }
 
+    /// Whether the firmware would boot an installed system: the entries it creates by itself for the disks, the shell and
+    /// the setup have no file in their path, while the ones installers write point to a boot loader
+    static func hasInstalledSystemBootEntry(_ firmware: Data) -> Bool {
+        let variables = globalVariables(firmware)
+        guard let bootOrder = variables["BootOrder"] else { return false }
+        return stride(from: 0, to: bootOrder.count - 1, by: 2).contains { offset in
+            let number = Int(bootOrder[offset]) | Int(bootOrder[offset + 1]) << 8
+            return variables[String(format: "Boot%04X", number)].map(isInstalledSystemBootOption) ?? false
+        }
+    }
+
+    private static func globalVariables(_ firmware: Data) -> [String: [UInt8]] {
+        guard let volumeLength = variableStoreLength(firmware) else { return [:] }
+        let store = [UInt8](firmware.prefix(volumeLength))
+        let integer: (Int, Int) -> Int = { offset, size in
+            (0 ..< size).reduce(0) { $0 | Int(store[offset + $1]) << (8 * $1) }
+        }
+        // gEfiAuthenticatedVariableGuid: the variable format of the firmware of both UTM and MacMulator
+        let storeSignature: [UInt8] = [0x78, 0x2C, 0xF3, 0xAA, 0x7B, 0x94, 0x9A, 0x43, 0xA1, 0x80, 0x2E, 0x14, 0x4E, 0xC3, 0x77, 0x92]
+        let globalVariableGUID: [UInt8] = [0x61, 0xDF, 0xE4, 0x8B, 0xCA, 0x93, 0xD2, 0x11, 0xAA, 0x0D, 0x00, 0xE0, 0x98, 0x03, 0x2B, 0x8C]
+        let storeHeaderLength = 28
+        let variableHeaderLength = 60
+        let stateAdded = 0x3F
+        let stateBeingReplaced = 0x3E
+
+        guard store.count >= 0x32 else { return [:] }
+        let storeOffset = integer(0x30, 2)
+        guard storeOffset + storeHeaderLength <= store.count, Array(store[storeOffset ..< storeOffset + 16]) == storeSignature else { return [:] }
+        let end = min(storeOffset + integer(storeOffset + 16, 4), store.count)
+
+        var variables: [String: [UInt8]] = [:]
+        var offset = storeOffset + storeHeaderLength
+        while offset + variableHeaderLength <= end, integer(offset, 2) == 0x55AA {
+            let state = integer(offset + 2, 1)
+            let nameOffset = offset + variableHeaderLength
+            let dataOffset = nameOffset + integer(offset + 36, 4)
+            let dataEnd = dataOffset + integer(offset + 40, 4)
+            guard dataEnd <= end else { break }
+            if state == stateAdded || state == stateBeingReplaced, Array(store[offset + 44 ..< nameOffset]) == globalVariableGUID {
+                let name = String(decoding: stride(from: nameOffset, to: dataOffset - 1, by: 2).map { UInt16(integer($0, 2)) }.prefix { $0 != 0 }, as: UTF16.self)
+                if state == stateAdded || variables[name] == nil {
+                    variables[name] = Array(store[dataOffset ..< dataEnd])
+                }
+            }
+            offset = (dataEnd + 3) & ~3
+        }
+        return variables
+    }
+
+    private static func isInstalledSystemBootOption(_ option: [UInt8]) -> Bool {
+        let activeAttribute: UInt8 = 1
+        let mediaType: UInt8 = 4
+        let filePathSubtype: UInt8 = 4
+        // Attributes, length of the device path, description and device path
+        guard option.count >= 6, option[0] & activeAttribute != 0 else { return false }
+        var offset = 6
+        while offset + 1 < option.count, option[offset] != 0 || option[offset + 1] != 0 {
+            offset += 2
+        }
+        offset += 2
+        let end = min(offset + (Int(option[4]) | Int(option[5]) << 8), option.count)
+        while offset + 4 <= end {
+            if option[offset] == mediaType, option[offset + 1] == filePathSubtype {
+                return true
+            }
+            let length = Int(option[offset + 2]) | Int(option[offset + 3]) << 8
+            guard length >= 4 else { return false }
+            offset += length
+        }
+        return false
+    }
+
     static func qcow2VirtualSize(_ path: String) -> Int64? {
         guard let handle = FileHandle(forReadingAtPath: path) else { return nil }
         defer { try? handle.close() }

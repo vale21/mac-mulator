@@ -132,6 +132,43 @@ final class UTMQemuImportExportTest: XCTestCase {
         XCTAssertEqual(firmware.count, imported.count)
     }
 
+    func testImportWithoutAnInstalledSystemEntryUsesTheDefaultVariables() throws {
+        for (architecture, template, name) in [(QemuConstants.ARCH_ARM64, "EFI_VARS_ARM.fd", "efi-vars-0.fd"), (QemuConstants.ARCH_X64, "EFI_x64.fd", "efi-0.fd")] {
+            let original = try makeVM("Cloud image " + architecture, os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: architecture, bootMode: QemuConstants.BOOT_UEFI)
+            let defaults = try readFirmware(template)
+            // The entries UTM leaves: its disk first, then the setup and the shell, which are files of the firmware
+            let firmware = addingVariables([
+                ("Boot0000", bootOption("UiApp", path: Self.firmwareFilePath)),
+                ("Boot0002", bootOption("EFI Internal Shell", path: Self.firmwareFilePath)),
+                ("Boot0004", bootOption("UEFI Misc Device 2", path: Self.pciDiskPath)),
+                ("BootOrder", Data([4, 0, 0, 0, 2, 0])),
+            ], to: defaults)
+            try firmware.write(to: URL(fileURLWithPath: original.path + "/" + name))
+
+            let vm = try importVM(export(original))
+
+            XCTAssertEqual(defaults, FileManager.default.contents(atPath: vm.path + "/" + name), architecture)
+        }
+    }
+
+    func testInstalledSystemBootEntry() throws {
+        let store = try readFirmware("EFI_VARS_ARM.fd").prefix(0xC0000)
+        let installed = bootOption("debian", path: Self.bootLoaderPath)
+        let order = ("BootOrder", Data([3, 0]))
+        let hasEntry: ([(String, Data)]) -> Bool = { UTMQemuConfiguration.hasInstalledSystemBootEntry(self.addingVariables($0, to: Data(store))) }
+
+        XCTAssertTrue(hasEntry([("Boot0003", installed), order]))
+        XCTAssertFalse(hasEntry([]))
+        XCTAssertFalse(hasEntry([("Boot0003", installed)]), "the firmware ignores the entries out of the boot order")
+        XCTAssertFalse(hasEntry([("Boot0003", bootOption("debian", path: Self.bootLoaderPath, isActive: false)), order]))
+        XCTAssertFalse(hasEntry([("Boot0003", bootOption("UEFI Misc Device", path: Self.pciDiskPath)), order]))
+        XCTAssertFalse(UTMQemuConfiguration.hasInstalledSystemBootEntry(addingVariables([("Boot0003", installed), order], to: Data(store), state: 0x3C)), "deleted variables")
+        XCTAssertFalse(UTMQemuConfiguration.hasInstalledSystemBootEntry(Data()))
+        XCTAssertFalse(UTMQemuConfiguration.hasInstalledSystemBootEntry(Data(count: 0x1000)))
+        // A damaged store must not crash the import
+        XCTAssertFalse(UTMQemuConfiguration.hasInstalledSystemBootEntry(addingVariables([("Boot0003", Data([1, 0, 0, 0, 0xFF, 0xFF])), order], to: Data(store))))
+    }
+
     func testImportMapsDrivesNetworkAndDisplay() throws {
         let utmPath = try export(makeVM("Devices", os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_FEDORA, architecture: QemuConstants.ARCH_X64, bootMode: QemuConstants.BOOT_BIOS))
         try Data("iso".utf8).write(to: URL(fileURLWithPath: utmPath + "/Data/install.iso"))
@@ -407,18 +444,54 @@ final class UTMQemuImportExportTest: XCTestCase {
     }
 
     private func makeX64Firmware(_ vm: VirtualMachine, name: String, template: String) throws -> Data {
-        var firmware = try Data(contentsOf: URL(fileURLWithPath: XCTUnwrap(Bundle.main.path(forResource: template, ofType: nil))))
-        // A boot entry the guest would have written in the variable store
-        firmware[0x1000] = 0x42
+        // The boot entry the installer of the guest would have written in the variable store
+        let firmware = try addingVariables([("Boot0003", bootOption("debian", path: Self.bootLoaderPath)), ("BootOrder", Data([3, 0]))], to: readFirmware(template))
         try firmware.write(to: URL(fileURLWithPath: vm.path + "/" + name))
         return firmware
     }
 
     private func makeARMVariables(_ vm: VirtualMachine, name: String = "efi-vars-0.fd", template: String = "EFI_VARS_ARM.fd") throws -> Data {
-        var variables = try Data(contentsOf: URL(fileURLWithPath: XCTUnwrap(Bundle.main.path(forResource: template, ofType: nil))))
-        variables[0x1000] = 0x42
+        // The boot entry the installer of the guest would have written in the variable store
+        let variables = try addingVariables([("Boot0003", bootOption("debian", path: Self.bootLoaderPath)), ("BootOrder", Data([3, 0]))], to: readFirmware(template))
         try variables.write(to: URL(fileURLWithPath: vm.path + "/" + name))
         return variables
+    }
+
+    private static let endOfPath = Data([0x7F, 0xFF, 4, 0])
+    private static let firmwareFilePath = Data([4, 7, 20, 0]) + Data(count: 16) + Data([4, 6, 20, 0]) + Data(count: 16) + endOfPath
+    private static let pciDiskPath = Data([2, 1, 12, 0, 0xD0, 0x41, 3, 10, 0, 0, 0, 0, 1, 1, 6, 0, 0, 6]) + endOfPath
+    private static let bootLoaderPath = Data([4, 1, 42, 0]) + Data(count: 38) + Data([4, 4, 10, 0]) + Data("\\a\0".utf16.flatMap { [UInt8($0), 0] }) + endOfPath
+
+    private func readFirmware(_ template: String) throws -> Data {
+        try Data(contentsOf: URL(fileURLWithPath: XCTUnwrap(Bundle.main.path(forResource: template, ofType: nil))))
+    }
+
+    private func bootOption(_ description: String, path: Data, isActive: Bool = true) -> Data {
+        Data([isActive ? 1 : 0, 0, 0, 0, UInt8(path.count), 0]) + utf16(description) + path
+    }
+
+    private func utf16(_ string: String) -> Data {
+        Data((string + "\0").utf16.flatMap { [UInt8($0 & 0xFF), UInt8($0 >> 8)] })
+    }
+
+    /// Appends variables to the store of a firmware, as EDK II does
+    private func addingVariables(_ variables: [(String, Data)], to firmware: Data, state: UInt8 = 0x3F) -> Data {
+        var result = firmware
+        let size: (Int) -> Int = { offset in (0 ..< 4).reduce(0) { $0 | Int(result[offset + $1]) << (8 * $1) } }
+        var offset = 0x64
+        while result[offset] == 0xAA, result[offset + 1] == 0x55 {
+            offset = (offset + 60 + size(offset + 36) + size(offset + 40) + 3) & ~3
+        }
+        for (name, data) in variables {
+            let encodedName = utf16(name)
+            var variable = Data([0xAA, 0x55, state, 0, 7, 0, 0, 0]) + Data(count: 28)
+            variable += Data([UInt8(encodedName.count), 0, 0, 0, UInt8(data.count), 0, 0, 0])
+            variable += Data([0x61, 0xDF, 0xE4, 0x8B, 0xCA, 0x93, 0xD2, 0x11, 0xAA, 0x0D, 0x00, 0xE0, 0x98, 0x03, 0x2B, 0x8C])
+            variable += encodedName + data
+            result.replaceSubrange(offset ..< offset + variable.count, with: variable)
+            offset = (offset + variable.count + 3) & ~3
+        }
+        return result
     }
 
     private func export(_ vm: VirtualMachine) throws -> String {

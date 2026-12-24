@@ -597,7 +597,13 @@ class VMImportExportHelper {
             QemuUtils.populateUEFIConfig(virtualMachine: vm)
         }
         // Without the UTM variable store the firmware starts from its defaults, and boots from the fallback path of the disk
-        guard let variables = FileManager.default.contents(atPath: dataPath + "/" + UTM_EFI_VARIABLE_STORE_NAME) else { return }
+        // The boot order of UTM only works here with the entry of an installed system: without one, the firmware
+        // replaces the entry of the disk with a new one after the EFI shell, which would start instead of the guest
+        guard let variables = FileManager.default.contents(atPath: dataPath + "/" + UTM_EFI_VARIABLE_STORE_NAME),
+              UTMQemuConfiguration.hasInstalledSystemBootEntry(variables)
+        else {
+            return
+        }
         if vm.architecture == QemuConstants.ARCH_ARM64 {
             let name = isSecureBoot ? QemuConstants.MEDIATYPE_EFI_SECURE_VARS : QemuConstants.MEDIATYPE_EFI_VARS
             let url = URL(fileURLWithPath: vm.path + "/" + name + "-0." + MacMulatorConstants.EFI_EXTENSION)
