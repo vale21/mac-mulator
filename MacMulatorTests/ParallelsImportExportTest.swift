@@ -241,6 +241,22 @@ final class ParallelsImportExportTest: XCTestCase {
         XCTAssertEqual(ParallelsConfiguration.VIDEO_PARALLELS, ParallelsConfiguration.videoType(os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_7, architecture: QemuConstants.ARCH_X64))
     }
 
+    func testOnlyWindowsOnARMExportComesWithTheGraphicsScript() throws {
+        let windows = try makeQemuVM("Vale's Windows", os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_11, architecture: QemuConstants.ARCH_ARM64)
+        let linux = try makeQemuVM("Debian", os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_ARM64)
+
+        let windowsFolder = try (export(windows, into: "Windows") as NSString).deletingLastPathComponent
+        let linuxFolder = try (export(linux, into: "Linux") as NSString).deletingLastPathComponent
+
+        let scriptPath = windowsFolder + "/" + VMImportExportHelper.parallelsGraphicsScriptName(windows)
+        let script = try String(contentsOfFile: scriptPath, encoding: .utf8)
+        XCTAssertTrue(script.contains("PVM_NAME='Vale'\\''s Windows.pvm'"), "The name of the bundle is quoted for the shell")
+        XCTAssertTrue(script.contains("VM_NAME='Vale'\\''s Windows'"))
+        XCTAssertFalse(script.contains("@PVM_NAME@") || script.contains("@VM_NAME@"))
+        XCTAssertEqual(0o755, try FileManager.default.attributesOfItem(atPath: scriptPath)[.posixPermissions] as? Int, "Finder runs a .command only if it is executable")
+        XCTAssertEqual(["Debian.pvm"], try FileManager.default.contentsOfDirectory(atPath: linuxFolder))
+    }
+
     func testIntelMacImportGetsOpenCore() throws {
         let pvmPath = try makeParallelsVM("Big Sur", configuration: Self.windows11Configuration
             .replacingOccurrences(of: "<OsType>8</OsType>", with: "<OsType>7</OsType>")

@@ -273,8 +273,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                         try VMImportExportHelper.exportVmToParallels(vm: vm, destinationPath: destinationPath, progress: progressSheet?.updateProgress)
                         DispatchQueue.main.async {
                             progressSheet?.dismiss(nil)
-                            let isWindowsOnARM = vm.os == QemuConstants.OS_WIN && vm.architecture == QemuConstants.ARCH_ARM64
-                            let instructions = isWindowsOnARM ? String(format: NSLocalizedString("AppDelegate.exportToParallelsWindowsARM", comment: ""), vm.displayName) : nil
+                            let instructions = VMImportExportHelper.needsParallelsGraphicsScript(vm) ? String(format: NSLocalizedString("AppDelegate.exportToParallelsWindowsARM", comment: ""), VMImportExportHelper.parallelsGraphicsScriptName(vm)) : nil
                             Utils.showAlert(window: NSApp.mainWindow, style: NSAlert.Style.informational, message: NSLocalizedString("AppDelegate.exportToParallelsComplete", comment: ""), informativeText: instructions, virtualMachine: vm)
                         }
                     } catch {

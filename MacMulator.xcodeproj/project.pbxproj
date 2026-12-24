@@ -121,6 +121,8 @@
 		3BAEF64530D92E520064B76E /* UTMQemuConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAEF64330D92E520064B76E /* UTMQemuConfiguration.swift */; };
 		3BAEF69C30DA662E0064B76E /* ParallelsConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAEF69B30DA662E0064B76E /* ParallelsConfiguration.swift */; };
 		3BAEF69D30DA662E0064B76E /* ParallelsConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAEF69B30DA662E0064B76E /* ParallelsConfiguration.swift */; };
+		3BAEF8ED30DD3F120064B76E /* parallels_windows_arm_graphics.command in Resources */ = {isa = PBXBuildFile; fileRef = 3BAEF8EC30DD3F120064B76E /* parallels_windows_arm_graphics.command */; };
+		3BAEF8EE30DD3F120064B76E /* parallels_windows_arm_graphics.command in Resources */ = {isa = PBXBuildFile; fileRef = 3BAEF8EC30DD3F120064B76E /* parallels_windows_arm_graphics.command */; };
 		3BB10094266F52D8005D0E44 /* QemuMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BB10093266F52D8005D0E44 /* QemuMonitor.swift */; };
 		3BB2A73E2AF68E260043D9B1 /* VirtualizationFrameworkPauseResumeVMViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BB2A73D2AF68E250043D9B1 /* VirtualizationFrameworkPauseResumeVMViewController.swift */; };
 		3BBB471F25CABDAE00A4DBA7 /* Shell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBB471D25CABDAE00A4DBA7 /* Shell.swift */; };
@@ -400,6 +402,7 @@
 		3BAC69FD2A4AC89A00B6A027 /* VirtualizationFrameworkDiskImageManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VirtualizationFrameworkDiskImageManager.swift; sourceTree = "<group>"; };
 		3BAEF64330D92E520064B76E /* UTMQemuConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UTMQemuConfiguration.swift; sourceTree = "<group>"; };
 		3BAEF69B30DA662E0064B76E /* ParallelsConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParallelsConfiguration.swift; sourceTree = "<group>"; };
+		3BAEF8EC30DD3F120064B76E /* parallels_windows_arm_graphics.command */ = {isa = PBXFileReference; path = parallels_windows_arm_graphics.command; sourceTree = "<group>"; };
 		3BB10093266F52D8005D0E44 /* QemuMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QemuMonitor.swift; sourceTree = "<group>"; };
 		3BB2A73D2AF68E250043D9B1 /* VirtualizationFrameworkPauseResumeVMViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VirtualizationFrameworkPauseResumeVMViewController.swift; sourceTree = "<group>"; };
 		3BBA2BBD2DA329FE00EBE373 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -769,6 +772,7 @@
 				3BFB2B243078EFA0005A4B51 /* MacMulator-AppStore.entitlements */,
 				3B9796343078F85C00577824 /* QemuHelper.entitlements */,
 				3BBC26A8307A970600603BA6 /* ThirdPartyLicenses.txt */,
+				3BAEF8EC30DD3F120064B76E /* parallels_windows_arm_graphics.command */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -1017,6 +1021,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3BAEF8EE30DD3F120064B76E /* parallels_windows_arm_graphics.command in Resources */,
 				3B89B6EE2CDFD5A700B67EFA /* SECURE_EFI_ARM.fd in Resources */,
 				3BFB1F862CD3F1B400EBF67D /* windows-11-drivers.iso.zip in Resources */,
 				3B3DF81C2CE5FA94000F2396 /* SECURE_EFI_VARS_ARM.fd in Resources */,
@@ -1075,6 +1080,7 @@
 				3BFB2B7E3078F067005A4B51 /* Main.storyboard in Resources */,
 				3BBC26AA307A970600603BA6 /* ThirdPartyLicenses.txt in Resources */,
 				3BFB2B7F3078F067005A4B51 /* EditVM.storyboard in Resources */,
+				3BAEF8ED30DD3F120064B76E /* parallels_windows_arm_graphics.command in Resources */,
 				3BFB2B803078F067005A4B51 /* MainContent.storyboard in Resources */,
 				3BFB2B813078F067005A4B51 /* NewVM.storyboard in Resources */,
 				3B59CBB130B82B6D00EF86EC /* Preferences.storyboard in Resources */,
