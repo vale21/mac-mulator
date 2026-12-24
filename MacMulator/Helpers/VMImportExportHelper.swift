@@ -56,8 +56,6 @@ class VMImportExportHelper {
     static let PARALLELS_VM_EXTENSION = "pvm"
     static let PARALLELS_VM_CONTENT_TYPE = UTType(importedAs: "com.parallels.vm.vmpackage")
     static let PARALLELS_DISK_NAME_PREFIX = "harddisk"
-    static let PARALLELS_GRAPHICS_SCRIPT = "parallels_windows_arm_graphics"
-    static let PARALLELS_GRAPHICS_SCRIPT_EXTENSION = "command"
     static let UTM_EXTENSION = "utm"
     static let UTM_CONTENT_TYPE = UTType(importedAs: "com.utmapp.utm")
     static let UTM_CONFIG_NAME = "config.plist"
@@ -91,14 +89,6 @@ class VMImportExportHelper {
         } else {
             try importMacVmFromParallels(sourcePath: sourcePath, into: folderPath, qemuPath: qemuPath)
         }
-    }
-
-    static func needsParallelsGraphicsScript(_ vm: VirtualMachine) -> Bool {
-        vm.os == QemuConstants.OS_WIN && vm.architecture == QemuConstants.ARCH_ARM64
-    }
-
-    static func parallelsGraphicsScriptName(_ vm: VirtualMachine) -> String {
-        String(format: NSLocalizedString("VMImportExportHelper.parallelsGraphicsScriptName", comment: ""), vm.displayName) + "." + PARALLELS_GRAPHICS_SCRIPT_EXTENSION
     }
 
     static func exportVmToUTM(vm: VirtualMachine, destinationPath: String) throws {
@@ -310,32 +300,10 @@ class VMImportExportHelper {
                 hardDisks.append(Parallels.HardDisk(systemName: hddName, interfaceType: interfaceType, sizeInMegabytes: Int(geometry.sectors / 2048)))
             }
             try Parallels(exporting: vm, hardDisks: hardDisks).xmlData().write(to: URL(fileURLWithPath: pvmPath + "/" + Parallels.CONFIG_NAME))
-            if needsParallelsGraphicsScript(vm) {
-                try writeParallelsGraphicsScript(vm: vm, pvmPath: pvmPath)
-            }
         } catch {
             try? FileManager.default.removeItem(atPath: pvmPath)
-            try? FileManager.default.removeItem(atPath: parallelsGraphicsScriptPath(vm: vm, destinationPath: destinationPath))
             throw error
         }
-    }
-
-    private static func parallelsGraphicsScriptPath(vm: VirtualMachine, destinationPath: String) -> String {
-        destinationPath + "/" + parallelsGraphicsScriptName(vm)
-    }
-
-    // The script finds its VM through the bundle next to it, or by name if Parallels Desktop moved it
-    private static func writeParallelsGraphicsScript(vm: VirtualMachine, pvmPath: String) throws {
-        guard let templatePath = Bundle.main.path(forResource: PARALLELS_GRAPHICS_SCRIPT, ofType: PARALLELS_GRAPHICS_SCRIPT_EXTENSION) else {
-            throw VMImportExportError.copyFailed(reason: PARALLELS_GRAPHICS_SCRIPT + "." + PARALLELS_GRAPHICS_SCRIPT_EXTENSION)
-        }
-        let quoted = { (value: String) in value.replacingOccurrences(of: "'", with: "'\\''") }
-        let script = try String(contentsOfFile: templatePath, encoding: .utf8)
-            .replacingOccurrences(of: "@PVM_NAME@", with: quoted((pvmPath as NSString).lastPathComponent))
-            .replacingOccurrences(of: "@VM_NAME@", with: quoted(vm.displayName))
-        let scriptPath = parallelsGraphicsScriptPath(vm: vm, destinationPath: (pvmPath as NSString).deletingLastPathComponent)
-        try script.write(toFile: scriptPath, atomically: true, encoding: .utf8)
-        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: scriptPath)
     }
 
     private static func importVmFromParallelsPackage(sourcePath: String, into folderPath: String?, qemuPath: String, progress: ((Double) -> Void)?) throws -> VirtualMachine {

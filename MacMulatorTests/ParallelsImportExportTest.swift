@@ -103,7 +103,7 @@ final class ParallelsImportExportTest: XCTestCase {
     }
 
     func testWindows11ExportHasSecureBootAndTPM() throws {
-        let vm = try makeQemuVM("Windows", os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_11, mediaType: QemuConstants.MEDIATYPE_NVME)
+        let vm = try makeQemuVM("Windows", os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_11, architecture: QemuConstants.ARCH_X64, mediaType: QemuConstants.MEDIATYPE_NVME)
         vm.bootMode = QemuConstants.BOOT_UEFI_SECURE
         vm.networkDevice = QemuConstants.NETWORK_E1000
 
@@ -113,13 +113,13 @@ final class ParallelsImportExportTest: XCTestCase {
         XCTAssertEqual(2067, configuration.osNumber)
         XCTAssertEqual(ParallelsConfiguration.SECURE_BOOT_ENABLED, configuration.secureBoot)
         XCTAssertEqual(ParallelsConfiguration.TPM_2, configuration.tpmType)
-        XCTAssertEqual(vm.architecture == QemuConstants.ARCH_ARM64 ? ParallelsConfiguration.VIDEO_VIRTIO : ParallelsConfiguration.VIDEO_PARALLELS, configuration.videoType)
+        XCTAssertEqual(ParallelsConfiguration.VIDEO_PARALLELS, configuration.videoType)
         XCTAssertEqual(ParallelsConfiguration.ADAPTER_E1000, configuration.networkAdapters.first?.adapterType)
         XCTAssertEqual(ParallelsConfiguration.INTERFACE_NVME, configuration.hardDisks.first?.interfaceType)
     }
 
     func testBiosExportDisablesEfiOnIntelOnly() throws {
-        let vm = try makeQemuVM("BIOS", os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_11)
+        let vm = try makeQemuVM("BIOS", os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_LINUX_GENERIC)
         vm.bootMode = QemuConstants.BOOT_BIOS
 
         let configuration = try readConfiguration(export(vm))
@@ -129,14 +129,14 @@ final class ParallelsImportExportTest: XCTestCase {
     }
 
     func testExportUsesTheDefaultsOfParallelsForUSBAndHypervisor() throws {
-        let vm = try makeQemuVM("Defaults", os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_11)
+        let vm = try makeQemuVM("Defaults", os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN)
 
         let document = try XMLDocument(data: Data(contentsOf: URL(fileURLWithPath: export(vm) + "/config.pvs")))
 
         let expectedHypervisor = vm.architecture == QemuConstants.ARCH_X64 ? ParallelsConfiguration.HYPERVISOR_PARALLELS : ParallelsConfiguration.HYPERVISOR_APPLE
         XCTAssertEqual(["1"], try document.nodes(forXPath: "/ParallelsVirtualMachine/Settings/UsbController/XhcEnabled").map { $0.stringValue ?? "" })
         XCTAssertEqual([String(expectedHypervisor)], try document.nodes(forXPath: "/ParallelsVirtualMachine/Settings/Runtime/HypervisorType").map { $0.stringValue ?? "" })
-        XCTAssertEqual([String(ParallelsConfiguration.NETWORK_BUS_PCI)], try document.nodes(forXPath: "/ParallelsVirtualMachine/Settings/Runtime/NetworkBusType").map { $0.stringValue ?? "" }, "Windows has no driver for a virtio-mmio network card")
+        XCTAssertEqual([String(ParallelsConfiguration.NETWORK_BUS_PCI)], try document.nodes(forXPath: "/ParallelsVirtualMachine/Settings/Runtime/NetworkBusType").map { $0.stringValue ?? "" }, "Parallels puts the network card of new VMs on PCI")
     }
 
     func testExportMapsNetworkModes() throws {
@@ -218,9 +218,9 @@ final class ParallelsImportExportTest: XCTestCase {
     func testExportPicksUHCIAndSoundCardByGuest() throws {
         let mac = try makeQemuVM("Sequoia", os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_SEQUOIA, architecture: QemuConstants.ARCH_X64)
         let intelWindows = try makeQemuVM("Windows x64", os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_11, architecture: QemuConstants.ARCH_X64)
-        let armWindows = try makeQemuVM("Windows ARM", os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_11, architecture: QemuConstants.ARCH_ARM64)
+        let armLinux = try makeQemuVM("Debian ARM", os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_ARM64)
 
-        for (vm, uhci, sound) in [(mac, "1", ParallelsConfiguration.SOUND_HD_AUDIO), (intelWindows, "0", ParallelsConfiguration.SOUND_AC97), (armWindows, "0", ParallelsConfiguration.SOUND_HD_AUDIO)] {
+        for (vm, uhci, sound) in [(mac, "1", ParallelsConfiguration.SOUND_HD_AUDIO), (intelWindows, "0", ParallelsConfiguration.SOUND_AC97), (armLinux, "0", ParallelsConfiguration.SOUND_HD_AUDIO)] {
             let document = try XMLDocument(data: Data(contentsOf: URL(fileURLWithPath: export(vm, into: vm.displayName) + "/config.pvs")))
             XCTAssertEqual([uhci], try document.nodes(forXPath: "/ParallelsVirtualMachine/Settings/UsbController/UhcEnabled").map { $0.stringValue ?? "" }, vm.displayName)
             XCTAssertEqual([String(sound)], try document.nodes(forXPath: "/ParallelsVirtualMachine/Hardware/Sound/AdvancedType").map { $0.stringValue ?? "" }, vm.displayName)
@@ -228,33 +228,11 @@ final class ParallelsImportExportTest: XCTestCase {
     }
 
     func testAppleGraphicsAreForBigSurAndLater() {
-        let videoType = { ParallelsConfiguration.videoType(os: QemuConstants.OS_MAC, subtype: $0, architecture: QemuConstants.ARCH_X64) }
+        let videoType = { ParallelsConfiguration.videoType(os: QemuConstants.OS_MAC, subtype: $0) }
         XCTAssertEqual(ParallelsConfiguration.VIDEO_PARALLELS, videoType(QemuConstants.SUB_MAC_CATALINA))
         XCTAssertEqual(ParallelsConfiguration.VIDEO_APPLE, videoType(QemuConstants.SUB_MAC_BIG_SUR))
         XCTAssertEqual(ParallelsConfiguration.VIDEO_APPLE, videoType(QemuConstants.SUB_MAC_LATEST))
         XCTAssertEqual(ParallelsConfiguration.VIDEO_PARALLELS, videoType(QemuConstants.SUB_MAC_GENERIC))
-    }
-
-    func testWindowsOnARMGetsVirtioGraphics() {
-        XCTAssertEqual(ParallelsConfiguration.VIDEO_VIRTIO, ParallelsConfiguration.videoType(os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_11, architecture: QemuConstants.ARCH_ARM64), "Windows on ARM hangs at boot with the Parallels adapter")
-        XCTAssertEqual(ParallelsConfiguration.VIDEO_PARALLELS, ParallelsConfiguration.videoType(os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_11, architecture: QemuConstants.ARCH_X64))
-        XCTAssertEqual(ParallelsConfiguration.VIDEO_PARALLELS, ParallelsConfiguration.videoType(os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_7, architecture: QemuConstants.ARCH_X64))
-    }
-
-    func testOnlyWindowsOnARMExportComesWithTheGraphicsScript() throws {
-        let windows = try makeQemuVM("Vale's Windows", os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_11, architecture: QemuConstants.ARCH_ARM64)
-        let linux = try makeQemuVM("Debian", os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, architecture: QemuConstants.ARCH_ARM64)
-
-        let windowsFolder = try (export(windows, into: "Windows") as NSString).deletingLastPathComponent
-        let linuxFolder = try (export(linux, into: "Linux") as NSString).deletingLastPathComponent
-
-        let scriptPath = windowsFolder + "/" + VMImportExportHelper.parallelsGraphicsScriptName(windows)
-        let script = try String(contentsOfFile: scriptPath, encoding: .utf8)
-        XCTAssertTrue(script.contains("PVM_NAME='Vale'\\''s Windows.pvm'"), "The name of the bundle is quoted for the shell")
-        XCTAssertTrue(script.contains("VM_NAME='Vale'\\''s Windows'"))
-        XCTAssertFalse(script.contains("@PVM_NAME@") || script.contains("@VM_NAME@"))
-        XCTAssertEqual(0o755, try FileManager.default.attributesOfItem(atPath: scriptPath)[.posixPermissions] as? Int, "Finder runs a .command only if it is executable")
-        XCTAssertEqual(["Debian.pvm"], try FileManager.default.contentsOfDirectory(atPath: linuxFolder))
     }
 
     func testIntelMacImportGetsOpenCore() throws {
@@ -417,6 +395,14 @@ final class ParallelsImportExportTest: XCTestCase {
 
         vm.architecture = QemuConstants.ARCH_PPC
         XCTAssertFalse(Utils.isParallelsExportSupported(vm))
+
+        vm.os = QemuConstants.OS_WIN
+        vm.subtype = QemuConstants.SUB_WINDOWS_11
+        vm.architecture = QemuConstants.ARCH_ARM64
+        XCTAssertFalse(Utils.isParallelsExportSupported(vm), "Windows on ARM hangs at boot on the Parallels video adapter")
+
+        vm.architecture = QemuConstants.ARCH_X64
+        XCTAssertEqual(Utils.getPreferredArchitecture() == QemuConstants.ARCH_X64, Utils.isParallelsExportSupported(vm))
 
         vm.os = QemuConstants.OS_MAC
         vm.architecture = QemuConstants.ARCH_X64

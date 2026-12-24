@@ -24,7 +24,6 @@
 "AppDelegate.errorReading" = "Erreur lors de la lecture de %@ : %@";
 "AppDelegate.exportFailed" = "Échec de l’exportation avec l’erreur : %@";
 "AppDelegate.exportToParallelsComplete" = "Exportation vers Parallels terminée.";
-"AppDelegate.exportToParallelsWindowsARM" = "Pour utiliser les graphismes de Parallels :\n1. Démarrez la VM dans Parallels Desktop.\n2. Installez les Parallels Tools.\n3. Exécutez « %@ », à côté de la VM.";
 "AppDelegate.exportToUTMComplete" = "Exportation vers UTM terminée.";
 "AppDelegate.exportingToParallels" = "Exportation de « %@ » vers Parallels…";
 "AppDelegate.hideToolbar" = "Masquer la barre d’outils";
@@ -493,7 +492,6 @@
 "VMImportExportError.unsupportedUTMVM" = "« %@ » n'est pas une machine virtuelle UTM que MacMulator peut importer.";
 "VMImportExportError.utmArchitectureUnsupported" = "« %1$@ » émule une architecture %2$@, que MacMulator ne prend pas en charge.";
 "VMImportExportError.utmKernelBoot" = "« %@ » démarre directement un noyau Linux, ce que MacMulator ne prend pas en charge : seules les VM qui démarrent depuis leurs disques peuvent être importées.";
-"VMImportExportHelper.parallelsGraphicsScriptName" = "Configurer les graphismes Parallels pour %@";
 "VMToolbar.captureMouse" = "Capturer la souris (appuyez sur ⌃⌥ pour la libérer)";
 "VMToolbar.configure" = "Configuration";
 "VMToolbar.dock" = "Ancrer la barre d’outils à côté de l’écran";

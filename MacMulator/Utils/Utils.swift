@@ -134,7 +134,7 @@ class Utils {
         present(alert, window: window, completionHandler: nil)
     }
 
-    static func showAlert(window: NSWindow?, style: NSAlert.Style, message: String, informativeText: String? = nil, completionHandler handler: ((NSApplication.ModalResponse) -> Void)? = nil, virtualMachine: VirtualMachine?) {
+    static func showAlert(window: NSWindow?, style: NSAlert.Style, message: String, completionHandler handler: ((NSApplication.ModalResponse) -> Void)? = nil, virtualMachine: VirtualMachine?) {
         let alert = NSAlert()
 
         if let virtualMachine {
@@ -143,9 +143,6 @@ class Utils {
 
         alert.alertStyle = style
         alert.messageText = message
-        if let informativeText {
-            alert.informativeText = informativeText
-        }
         alert.addButton(withTitle: NSLocalizedString("Utils.ok", comment: ""))
         present(alert, window: window, completionHandler: handler)
     }
@@ -1631,9 +1628,11 @@ class Utils {
         guard !vm.hasLinkedDrives, isQemuImgSupported(vm) else {
             return false
         }
-        // Parallels runs guests of the same architecture as the Mac, and macOS only on Intel: the disk goes without OpenCore
+        // Parallels runs guests of the same architecture as the Mac, and macOS only on Intel: the disk goes without OpenCore.
+        // Windows on ARM hangs at boot on the Parallels video adapter (issue #236)
         if isQemuVirtualMachine(vm) {
-            return (vm.os != QemuConstants.OS_MAC || vm.architecture == QemuConstants.ARCH_X64) && vm.architecture == getPreferredArchitecture()
+            let isWindowsOnARM = vm.os == QemuConstants.OS_WIN && vm.architecture == QemuConstants.ARCH_ARM64
+            return (vm.os != QemuConstants.OS_MAC || vm.architecture == QemuConstants.ARCH_X64) && !isWindowsOnARM && vm.architecture == getPreferredArchitecture()
         }
         return vm.type == MacMulatorConstants.APPLE_VM && vm.os == QemuConstants.OS_LINUX
     }

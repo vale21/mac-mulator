@@ -273,8 +273,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                         try VMImportExportHelper.exportVmToParallels(vm: vm, destinationPath: destinationPath, progress: progressSheet?.updateProgress)
                         DispatchQueue.main.async {
                             progressSheet?.dismiss(nil)
-                            let instructions = VMImportExportHelper.needsParallelsGraphicsScript(vm) ? String(format: NSLocalizedString("AppDelegate.exportToParallelsWindowsARM", comment: ""), VMImportExportHelper.parallelsGraphicsScriptName(vm)) : nil
-                            Utils.showAlert(window: NSApp.mainWindow, style: NSAlert.Style.informational, message: NSLocalizedString("AppDelegate.exportToParallelsComplete", comment: ""), informativeText: instructions, virtualMachine: vm)
+                            Utils.showAlert(window: NSApp.mainWindow, style: NSAlert.Style.informational, message: NSLocalizedString("AppDelegate.exportToParallelsComplete", comment: ""), virtualMachine: vm)
                         }
                     } catch {
                         DispatchQueue.main.async {
