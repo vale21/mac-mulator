@@ -1622,7 +1622,8 @@ class Utils {
 
     static func isParallelsExportSupported(_ vm: VirtualMachine) -> Bool {
         #if arch(arm64)
-            if isFullFeaturedMacOSVM(vm) {
+            // Only Apple VMs are exported as a macvm: templates and Intel macOS guests of QEMU are not
+            if vm.type == MacMulatorConstants.APPLE_VM, isFullFeaturedMacOSVM(vm) {
                 return true
             }
         #endif

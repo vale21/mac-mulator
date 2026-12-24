@@ -418,7 +418,22 @@ final class ParallelsImportExportTest: XCTestCase {
         vm.type = MacMulatorConstants.QEMU_TEMPLATE_VM
         XCTAssertFalse(Utils.isParallelsExportSupported(vm))
 
+        vm.os = QemuConstants.OS_MAC
+        vm.subtype = QemuConstants.SUB_MAC_VENTURA
+        vm.architecture = QemuConstants.ARCH_ARM64
+        vm.type = MacMulatorConstants.APPLE_VM
+        XCTAssertEqual(Utils.hostArchitecture() == QemuConstants.HOST_ARM64, Utils.isParallelsExportSupported(vm), "macOS Apple VMs need an Apple silicon Mac")
+
+        vm.type = MacMulatorConstants.APPLE_TEMPLATE_VM
+        XCTAssertFalse(Utils.isParallelsExportSupported(vm), "macOS templates are not exported")
+
         vm.type = MacMulatorConstants.QEMU_VM
+        vm.architecture = QemuConstants.ARCH_X64
+        XCTAssertEqual(Utils.getPreferredArchitecture() == QemuConstants.ARCH_X64, Utils.isParallelsExportSupported(vm), "Parallels runs Intel macOS guests on Intel Macs only")
+
+        vm.os = QemuConstants.OS_LINUX
+        vm.subtype = QemuConstants.SUB_DEBIAN
+        vm.architecture = Utils.getPreferredArchitecture()
         vm.qemuPath = root.appendingPathComponent("Missing").path
         XCTAssertFalse(Utils.isParallelsExportSupported(vm), "the disks are converted by qemu-img")
     }
