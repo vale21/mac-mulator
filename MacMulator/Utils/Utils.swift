@@ -134,7 +134,7 @@ class Utils {
         present(alert, window: window, completionHandler: nil)
     }
 
-    static func showAlert(window: NSWindow?, style: NSAlert.Style, message: String, completionHandler handler: ((NSApplication.ModalResponse) -> Void)? = nil, virtualMachine: VirtualMachine?) {
+    static func showAlert(window: NSWindow?, style: NSAlert.Style, message: String, informativeText: String? = nil, completionHandler handler: ((NSApplication.ModalResponse) -> Void)? = nil, virtualMachine: VirtualMachine?) {
         let alert = NSAlert()
 
         if let virtualMachine {
@@ -143,6 +143,9 @@ class Utils {
 
         alert.alertStyle = style
         alert.messageText = message
+        if let informativeText {
+            alert.informativeText = informativeText
+        }
         alert.addButton(withTitle: NSLocalizedString("Utils.ok", comment: ""))
         present(alert, window: window, completionHandler: handler)
     }

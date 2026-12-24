@@ -24,6 +24,7 @@
 "AppDelegate.errorReading" = "Fehler beim Lesen von %@: %@";
 "AppDelegate.exportFailed" = "Export fehlgeschlagen mit Fehler: %@";
 "AppDelegate.exportToParallelsComplete" = "Export nach Parallels abgeschlossen.";
+"AppDelegate.exportToParallelsWindowsARM" = "Windows on ARM wurde mit der virtio-Grafikkarte exportiert, da es mit der Parallels-Grafikkarte erst startet, wenn der Parallels-Grafiktreiber eingerichtet ist. Für die dynamische Auflösung der Parallels Tools starte die VM in Parallels Desktop, installiere die Parallels Tools und fahre sie herunter. Führe dann scripts/parallels_windows_arm_display.sh \"%@\" aus dem MacMulator-Repository auf GitHub (github.com/vale21/mac-mulator) aus.";
 "AppDelegate.exportToUTMComplete" = "Export nach UTM abgeschlossen.";
 "AppDelegate.exportingToParallels" = "„%@“ wird nach Parallels exportiert …";
 "AppDelegate.hideToolbar" = "Symbolleiste ausblenden";
