@@ -36,7 +36,9 @@
 		3B25EBBA30AB767A00028C39 /* ImportDriveViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B25EBB930AB767A00028C39 /* ImportDriveViewController.swift */; };
 		3B25EBBB30AB767A00028C39 /* ImportDriveViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B25EBB930AB767A00028C39 /* ImportDriveViewController.swift */; };
 		3B25EBC030AC484A00028C39 /* DiskImageConversionHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B25EBBF30AC484A00028C39 /* DiskImageConversionHelper.swift */; };
+		3BC0DE0230DB000100A1B2C3 /* ImportExportOperation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BC0DE0130DB000100A1B2C3 /* ImportExportOperation.swift */; };
 		3B25EBC130AC484A00028C39 /* DiskImageConversionHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B25EBBF30AC484A00028C39 /* DiskImageConversionHelper.swift */; };
+		3BC0DE0330DB000100A1B2C3 /* ImportExportOperation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BC0DE0130DB000100A1B2C3 /* ImportExportOperation.swift */; };
 		3B26A3CC28D5F9A300ED336B /* VirtualizationFrameworkMacOSSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26A3CB28D5F9A300ED336B /* VirtualizationFrameworkMacOSSupport.swift */; };
 		3B26D5A330CBEF5A000AC020 /* VmDefaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26D5A230CBEF5A000AC020 /* VmDefaults.swift */; };
 		3B26D5A430CBEF5A000AC020 /* VmDefaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26D5A230CBEF5A000AC020 /* VmDefaults.swift */; };
@@ -327,6 +329,7 @@
 		3B25EBB530AB603A00028C39 /* CloudInitVolume.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudInitVolume.swift; sourceTree = "<group>"; };
 		3B25EBB930AB767A00028C39 /* ImportDriveViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportDriveViewController.swift; sourceTree = "<group>"; };
 		3B25EBBF30AC484A00028C39 /* DiskImageConversionHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiskImageConversionHelper.swift; sourceTree = "<group>"; };
+		3BC0DE0130DB000100A1B2C3 /* ImportExportOperation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportExportOperation.swift; sourceTree = "<group>"; };
 		3B26A3CB28D5F9A300ED336B /* VirtualizationFrameworkMacOSSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VirtualizationFrameworkMacOSSupport.swift; sourceTree = "<group>"; };
 		3B26D5A230CBEF5A000AC020 /* VmDefaults.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VmDefaults.swift; sourceTree = "<group>"; };
 		3B26D5A630CFFBBE000AC020 /* HostSensorsPublisher+Virtualization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HostSensorsPublisher+Virtualization.swift"; sourceTree = "<group>"; };
@@ -664,6 +667,7 @@
 				3B82AFC630D2D17D0023314F /* VMConversionHelper.swift */,
 				3B82AFC930D2D17E0023314F /* VMCloneHelper.swift */,
 				3B25EBBF30AC484A00028C39 /* DiskImageConversionHelper.swift */,
+				3BC0DE0130DB000100A1B2C3 /* ImportExportOperation.swift */,
 				3B82AFCC30D2D3AF0023314F /* DriveEditHelper.swift */,
 				3BAEF64330D92E520064B76E /* UTMQemuConfiguration.swift */,
 				3BAEF69B30DA662E0064B76E /* ParallelsConfiguration.swift */,
@@ -1177,6 +1181,7 @@
 				3BD657EE289BFF07002A52EA /* NewPortMappingViewController.swift in Sources */,
 				3B6A9E1425CBFDDC00123D6B /* ObjC.m in Sources */,
 				3B25EBC030AC484A00028C39 /* DiskImageConversionHelper.swift in Sources */,
+				3BC0DE0230DB000100A1B2C3 /* ImportExportOperation.swift in Sources */,
 				3B7365F729337C34004ACBE5 /* VMImportExportHelper.swift in Sources */,
 				3B73E41625CAE040004BAA92 /* QemuRunner.swift in Sources */,
 				3B69E40B3094E5A50043D5CF /* EditVMViewControllerCloudInit.swift in Sources */,
@@ -1317,6 +1322,7 @@
 				3BFB2B2E3078F067005A4B51 /* NewPortMappingViewController.swift in Sources */,
 				3BFB2B2F3078F067005A4B51 /* ObjC.m in Sources */,
 				3B25EBC130AC484A00028C39 /* DiskImageConversionHelper.swift in Sources */,
+				3BC0DE0330DB000100A1B2C3 /* ImportExportOperation.swift in Sources */,
 				3BFB2B303078F067005A4B51 /* VMImportExportHelper.swift in Sources */,
 				3BFB2B313078F067005A4B51 /* QemuRunner.swift in Sources */,
 				3B69E40C3094E5A50043D5CF /* EditVMViewControllerCloudInit.swift in Sources */,

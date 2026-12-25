@@ -9,9 +9,11 @@ import Foundation
 
 class DiskImageConversionHelper {
     let qemuPath: String
+    private let operation: ImportExportOperation?
 
-    init(qemuPath: String = QemuUtils.getQemuPath()) {
+    init(qemuPath: String = QemuUtils.getQemuPath(), operation: ImportExportOperation? = nil) {
         self.qemuPath = qemuPath
+        self.operation = operation
     }
 
     static func replaceDiskImage(_ drivePath: String, with tempPath: String, format: String, uponCompletion callback: @escaping (Int32, String?) -> Void) {
@@ -105,6 +107,7 @@ class DiskImageConversionHelper {
             }
         }
 
+        operation?.track(shell)
         let command = "/usr/sbin/diskutil image create from --format " + targetFormat + " " + Utils.shellQuote(sourcePath) + " " + Utils.shellQuote(destinationPath)
         shell.runCommand(command, (destinationPath as NSString).deletingLastPathComponent, uponCompletion: { terminationCode, errorMessage in
             callback(terminationCode, terminationCode == 0 ? nil : self.pruneDiskutilProgress(errorMessage ?? shell.readFromStandardError()))
@@ -184,6 +187,7 @@ class DiskImageConversionHelper {
             .withTargetName(destinationPath)
             .build()
 
+        operation?.track(shell)
         shell.runCommand(command, (destinationPath as NSString).deletingLastPathComponent, uponCompletion: { terminationCode, errorMessage in
             callback(terminationCode, terminationCode == 0 ? nil : (errorMessage ?? shell.readFromStandardError()))
         })
@@ -212,6 +216,7 @@ class DiskImageConversionHelper {
 
             var copied: Int64 = 0
             while let chunk = try input.read(upToCount: chunkSize), !chunk.isEmpty {
+                try operation?.checkCancelled()
                 // Zero chunks are not written, and the file gets its full size at the end. They stay holes only on
                 // filesystems with sparse file support (APFS): elsewhere (HFS+, exFAT) they get allocated and zero-filled
                 if chunk != zeroChunk.prefix(chunk.count) {

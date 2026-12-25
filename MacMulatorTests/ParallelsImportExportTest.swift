@@ -170,6 +170,11 @@ final class ParallelsImportExportTest: XCTestCase {
     func testExportThenImportKeepsTheVM() throws {
         let original = try makeQemuVM("Round Trip", os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_UBUNTU)
         let pvmPath = try export(original)
+        // The converted image is a fake one, without a size
+        let descriptorPath = pvmPath + "/harddisk.hdd/DiskDescriptor.xml"
+        try String(contentsOfFile: descriptorPath, encoding: .utf8)
+            .replacingOccurrences(of: "<Disk_size>0</Disk_size>", with: "<Disk_size>2097152</Disk_size>")
+            .write(toFile: descriptorPath, atomically: true, encoding: .utf8)
 
         let vm = try importVM(pvmPath)
 
@@ -194,6 +199,8 @@ final class ParallelsImportExportTest: XCTestCase {
         XCTAssertEqual(QemuConstants.FORMAT_QCOW2, disk.format)
         XCTAssertEqual(QemuConstants.MEDIATYPE_DISK, disk.mediaType)
         XCTAssertFalse(disk.isBlank())
+        XCTAssertTrue(disk.isBootDrive)
+        XCTAssertEqual(1, disk.size)
         XCTAssertEqual(Data("disk-0".utf8), FileManager.default.contents(atPath: disk.path))
         XCTAssertTrue(FileManager.default.fileExists(atPath: vm.path + "/" + MacMulatorConstants.INFO_PLIST))
 
@@ -337,6 +344,204 @@ final class ParallelsImportExportTest: XCTestCase {
 
         XCTAssertThrowsError(try export(vm))
         XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("Exported/Failing.pvm").path))
+        XCTAssertEqual([], try FileManager.default.contentsOfDirectory(atPath: root.appendingPathComponent("Exported").path))
+    }
+
+    func testCancelledExportLeavesNothing() throws {
+        let vm = try makeQemuVM("Cancelled", os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN)
+        let folder = root.appendingPathComponent("Exported")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let operation = ImportExportOperation()
+
+        XCTAssertThrowsError(try VMImportExportHelper.exportVmToParallels(vm: vm, destinationPath: folder.path, operation: operation, progress: { _ in operation.cancel() })) { error in
+            XCTAssertEqual(.userCancelled, (error as? CocoaError)?.code)
+        }
+        XCTAssertEqual([], try FileManager.default.contentsOfDirectory(atPath: folder.path))
+    }
+
+    func testCancelledImportLeavesNothingAndCanBeRepeated() throws {
+        let pvmPath = try makeParallelsVM("Cancelled", configuration: Self.windows11Configuration)
+        let folder = root.appendingPathComponent("Imported")
+        let operation = ImportExportOperation()
+
+        XCTAssertThrowsError(try VMImportExportHelper.importVmFromParallels(sourcePath: pvmPath, into: folder.path, qemuPath: qemu.path, operation: operation, progress: { _ in operation.cancel() })) { error in
+            XCTAssertEqual(.userCancelled, (error as? CocoaError)?.code)
+        }
+        XCTAssertEqual([], try FileManager.default.contentsOfDirectory(atPath: folder.path))
+
+        // What a MacMulator that was killed leaves behind is not in the way
+        try FileManager.default.createDirectory(at: folder.appendingPathComponent(".Cancelled." + MacMulatorConstants.VM_EXTENSION + ".partial/tpm"), withIntermediateDirectories: true)
+        let vm = try importVM(pvmPath)
+        XCTAssertEqual([(vm.path as NSString).lastPathComponent], try FileManager.default.contentsOfDirectory(atPath: folder.path))
+        XCTAssertTrue(vm.drives.allSatisfy { $0.path.hasPrefix(vm.path + "/") })
+    }
+
+    func testExportDoesNotReplaceAnExistingVM() throws {
+        let vm = try makeQemuVM("Existing", os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN)
+        let path = try export(vm)
+        try Data("mine".utf8).write(to: URL(fileURLWithPath: path + "/note.txt"))
+
+        XCTAssertThrowsError(try export(vm))
+        XCTAssertEqual(Data("mine".utf8), FileManager.default.contents(atPath: path + "/note.txt"))
+    }
+
+    func testExportDetectsTheUnknownFormatOfADrive() throws {
+        let vm = try makeQemuVM("Unknown", os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN)
+        vm.drives[0].format = QemuConstants.FORMAT_UNKNOWN
+        try qemu.setJSONInfo(#"{"format": "qcow2", "virtual-size": 1073741824}"#)
+
+        _ = try export(vm)
+
+        let conversion = try XCTUnwrap(qemu.invocations.first { $0.first == "convert" })
+        XCTAssertEqual(["convert", "-p", "-f", "qcow2", "-O", "parallels"], Array(conversion.prefix(6)))
+    }
+
+    func testExportWithoutABootModeUsesTheOneOfTheProfile() throws {
+        let vm = try makeQemuVM("Windows 10", os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_10, architecture: QemuConstants.ARCH_X64)
+        vm.bootMode = nil
+        XCTAssertEqual(ParallelsConfiguration.EFI_DISABLED, try readConfiguration(export(vm)).efiMode)
+
+        let windows11 = try makeQemuVM("Windows 11", os: QemuConstants.OS_WIN, subtype: QemuConstants.SUB_WINDOWS_11, architecture: QemuConstants.ARCH_X64)
+        windows11.bootMode = nil
+        let configuration = try readConfiguration(export(windows11))
+        XCTAssertEqual(ParallelsConfiguration.EFI_X64, configuration.efiMode)
+        XCTAssertEqual(ParallelsConfiguration.SECURE_BOOT_ENABLED, configuration.secureBoot)
+    }
+
+    func testImageOutsideItsDiskIsNotImported() throws {
+        let secret = root.appendingPathComponent("secret.txt")
+        try Data("secret".utf8).write(to: secret)
+        for (name, imageName) in [("Traversal", "../../../secret.txt"), ("Absolute", secret.path)] {
+            let pvmPath = try makeParallelsVM(name, configuration: Self.windows11Configuration, imageType: "Plain", imageName: imageName)
+            assertDiskOutside(pvmPath)
+        }
+
+        let linked = try makeParallelsVM("Linked", configuration: Self.windows11Configuration, imageType: "Plain")
+        let image = linked + "/harddisk.hdd/harddisk.hdd.0." + ParallelsConfiguration.BASE_IMAGE_GUID + ".hds"
+        try FileManager.default.removeItem(atPath: image)
+        try FileManager.default.createSymbolicLink(atPath: image, withDestinationPath: secret.path)
+        assertDiskOutside(linked)
+    }
+
+    func testExternalDiskNeedsToBeAllowed() throws {
+        let other = try makeParallelsVM("Other", configuration: Self.windows11Configuration) + "/harddisk.hdd"
+        let relative = try makeParallelsVM("Relative", configuration: Self.windows11Configuration.replacingOccurrences(of: "<SystemName>harddisk.hdd<", with: "<SystemName>../Other.pvm/harddisk.hdd<"))
+        XCTAssertEqual([], VMImportExportHelper.checkParallelsImport(sourcePath: relative).externalDisks)
+        assertDiskOutside(relative)
+
+        let external = try makeParallelsVM("External", configuration: Self.windows11Configuration.replacingOccurrences(of: "<SystemName>harddisk.hdd<", with: "<SystemName>" + other + "<"))
+        let externalDisks = VMImportExportHelper.checkParallelsImport(sourcePath: external).externalDisks
+        XCTAssertEqual(1, externalDisks.count)
+        assertDiskOutside(external)
+
+        let vm = try VMImportExportHelper.importVmFromParallels(sourcePath: external, into: root.appendingPathComponent("Imported").path, qemuPath: qemu.path, allowedExternalDisks: externalDisks)
+        XCTAssertEqual(Data("windows".utf8), try FileManager.default.contents(atPath: XCTUnwrap(vm.drives.first).path))
+    }
+
+    func testImportCheckWarnsAboutTheTPM() throws {
+        XCTAssertTrue(try VMImportExportHelper.checkParallelsImport(sourcePath: makeParallelsVM("TPM", configuration: Self.windows11Configuration)).losesTPMState)
+        let withoutTPM = Self.windows11Configuration.replacingOccurrences(of: "<Type>201</Type>", with: "<Type>0</Type>")
+        XCTAssertFalse(try VMImportExportHelper.checkParallelsImport(sourcePath: makeParallelsVM("No TPM", configuration: withoutTPM)).losesTPMState)
+    }
+
+    func testUnknownImageTypeOrInvalidSizeIsNotImported() throws {
+        let noSize = Self.windows11Configuration.replacingOccurrences(of: "<Size>262144</Size>", with: "<Size>0</Size>")
+        for pvmPath in try [
+            makeParallelsVM("Unknown Type", configuration: Self.windows11Configuration, imageType: "Expanding"),
+            makeParallelsVM("Missing Type", configuration: Self.windows11Configuration, imageType: ""),
+            makeParallelsVM("No Size", configuration: noSize, sectors: "0"),
+            makeParallelsVM("Negative Size", configuration: Self.windows11Configuration, sectors: "-8"),
+            makeParallelsVM("Huge Size", configuration: Self.windows11Configuration, sectors: "9000000000000000"),
+        ] {
+            assertDiskInvalid(pvmPath)
+        }
+    }
+
+    func testImageSmallerThanItsDescriptionIsNotImported() throws {
+        // The fake qemu-img copies the image: a qcow2 header gives the size of the converted disk
+        let header: (Int64) -> Data = { size in
+            var data = Data([0x51, 0x46, 0x49, 0xFB]) + Data(count: 20)
+            withUnsafeBytes(of: size.bigEndian) { data.append(contentsOf: $0) }
+            return data
+        }
+        let imageName = "/harddisk.hdd/harddisk.hdd.0." + ParallelsConfiguration.BASE_IMAGE_GUID + ".hds"
+
+        let truncated = try makeParallelsVM("Truncated", configuration: Self.windows11Configuration)
+        try header(1 << 30).write(to: URL(fileURLWithPath: truncated + imageName))
+        assertDiskInvalid(truncated)
+
+        // The configuration still has the size from before the disk was resized
+        let resized = try makeParallelsVM("Resized", configuration: Self.windows11Configuration)
+        try header(300 << 30).write(to: URL(fileURLWithPath: resized + imageName))
+        XCTAssertEqual(300, try importVM(resized).drives.first?.size)
+    }
+
+    func testImportKeepsTheBootOrder() throws {
+        let secondDisk = """
+        <Hdd id="1" dyn_lists="Partition 0"><Index>1</Index><Enabled>1</Enabled><EmulatedType>1</EmulatedType><SystemName>boot.hdd</SystemName><InterfaceType>2</InterfaceType><Size>262144</Size></Hdd>
+        <NetworkAdapter
+        """
+        let bootingOrder = """
+        <BootingOrder>
+        <BootDevice><Index>0</Index><Type>6</Type><BootingNumber>2</BootingNumber><InUse>1</InUse></BootDevice>
+        <BootDevice><Index>0</Index><Type>5</Type><BootingNumber>0</BootingNumber><InUse>1</InUse></BootDevice>
+        <BootDevice><Index>1</Index><Type>6</Type><BootingNumber>1</BootingNumber><InUse>1</InUse></BootDevice>
+        </BootingOrder>
+        <Bios
+        """
+        let pvmPath = try makeParallelsVM("Boot Order", configuration: Self.windows11Configuration
+            .replacingOccurrences(of: "<NetworkAdapter", with: secondDisk)
+            .replacingOccurrences(of: "<Bios", with: bootingOrder))
+        try FileManager.default.copyItem(atPath: pvmPath + "/harddisk.hdd", toPath: pvmPath + "/boot.hdd")
+        try Data("boot".utf8).write(to: URL(fileURLWithPath: pvmPath + "/boot.hdd/harddisk.hdd.0." + ParallelsConfiguration.BASE_IMAGE_GUID + ".hds"))
+
+        let vm = try importVM(pvmPath)
+
+        XCTAssertEqual([Data("boot".utf8), Data("windows".utf8)], vm.drives.map { FileManager.default.contents(atPath: $0.path) })
+        XCTAssertEqual([true, false], vm.drives.map(\.isBootDrive))
+    }
+
+    func testIntelGuestStaysAnIntelOne() throws {
+        let efi = Self.windows11Configuration.replacingOccurrences(of: "<EfiEnabled>5<", with: "<EfiEnabled>1<")
+        let windows11 = try importVM(makeParallelsVM("Windows 11 x64", configuration: efi))
+        XCTAssertEqual(QemuConstants.ARCH_X64, windows11.architecture)
+        XCTAssertEqual(QemuConstants.SUB_WINDOWS_11, windows11.subtype)
+        XCTAssertEqual(QemuConstants.BOOT_UEFI_SECURE, windows11.bootMode)
+        XCTAssertEqual(QemuConstants.NETWORK_E1000, windows11.networkDevice)
+        XCTAssertNotEqual(QemuConstants.VGA_RAMFB, windows11.videoDevice)
+
+        let bios = Self.windows11Configuration.replacingOccurrences(of: "<EfiEnabled>5<", with: "<EfiEnabled>0<")
+        let windows7 = try importVM(makeParallelsVM("Windows 7", configuration: bios.replacingOccurrences(of: "<OsNumber>2067<", with: "<OsNumber>2059<")))
+        XCTAssertEqual(QemuConstants.ARCH_X64, windows7.architecture)
+        XCTAssertEqual(QemuConstants.SUB_WINDOWS_7, windows7.subtype)
+        XCTAssertEqual(QemuConstants.BOOT_BIOS, windows7.bootMode)
+        XCTAssertEqual(QemuConstants.MEDIATYPE_DISK, windows7.drives.first?.mediaType)
+
+        let windowsXP = try importVM(makeParallelsVM("Windows XP", configuration: bios.replacingOccurrences(of: "<OsNumber>2067<", with: "<OsNumber>2055<")))
+        XCTAssertEqual(QemuConstants.ARCH_X86, windowsXP.architecture)
+        XCTAssertEqual(QemuConstants.SUB_WINDOWS_XP, windowsXP.subtype)
+        XCTAssertEqual(QemuConstants.BOOT_BIOS, windowsXP.bootMode)
+        XCTAssertEqual(QemuConstants.MEDIATYPE_DISK, windowsXP.drives.first?.mediaType)
+    }
+
+    func testARMGuestStaysAnARMOne() throws {
+        let vm = try importVM(makeParallelsVM("Windows ARM", configuration: Self.windows11Configuration))
+        XCTAssertEqual(QemuConstants.ARCH_ARM64, vm.architecture)
+        XCTAssertEqual(QemuConstants.VGA_RAMFB, vm.videoDevice)
+        XCTAssertEqual(QemuConstants.SUB_WINDOWS_11, ParallelsConfiguration.guestOS(osType: 8, osNumber: 2063, architecture: QemuConstants.ARCH_ARM64).subtype)
+        XCTAssertEqual(QemuConstants.SUB_LINUX_GENERIC, ParallelsConfiguration.guestOS(osType: 9, osNumber: 2321, architecture: QemuConstants.ARCH_ARM64).subtype)
+        XCTAssertEqual(QemuConstants.SUB_DEBIAN, ParallelsConfiguration.guestOS(osType: 9, osNumber: 2310, architecture: QemuConstants.ARCH_X64).subtype)
+    }
+
+    func testOnlyWindowsVersionsWithADriverGetNVMe() {
+        let mediaType = { ParallelsConfiguration.importedMediaType(os: QemuConstants.OS_WIN, subtype: $0, interfaceType: ParallelsConfiguration.INTERFACE_SATA) }
+        for subtype in [QemuConstants.SUB_WINDOWS_8_1, QemuConstants.SUB_WINDOWS_10, QemuConstants.SUB_WINDOWS_11] {
+            XCTAssertEqual(QemuConstants.MEDIATYPE_NVME, mediaType(subtype), subtype)
+        }
+        for subtype in [QemuConstants.SUB_WINDOWS_8, QemuConstants.SUB_WINDOWS_7, QemuConstants.SUB_WINDOWS_VISTA, QemuConstants.SUB_WINDOWS_XP, QemuConstants.SUB_WIN_GENERIC] {
+            XCTAssertEqual(QemuConstants.MEDIATYPE_DISK, mediaType(subtype), subtype)
+        }
+        XCTAssertEqual(QemuConstants.MEDIATYPE_NVME, ParallelsConfiguration.importedMediaType(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, interfaceType: ParallelsConfiguration.INTERFACE_NVME))
     }
 
     func testGuestOSFallsBackToAProfileOfTheHostArchitecture() {
@@ -483,22 +688,39 @@ final class ParallelsImportExportTest: XCTestCase {
         try VMImportExportHelper.importVmFromParallels(sourcePath: pvmPath, into: root.appendingPathComponent("Imported").path, qemuPath: qemu.path)
     }
 
+    private func assertDiskOutside(_ pvmPath: String, line: UInt = #line) {
+        XCTAssertThrowsError(try importVM(pvmPath), pvmPath, line: line) { error in
+            guard case VMImportExportError.parallelsDiskOutside = error else {
+                return XCTFail("\(error)", line: line)
+            }
+        }
+        XCTAssertEqual([], qemu.invocations.filter { $0.first == "convert" }, "nothing is read", line: line)
+    }
+
+    private func assertDiskInvalid(_ pvmPath: String, line: UInt = #line) {
+        XCTAssertThrowsError(try importVM(pvmPath), pvmPath, line: line) { error in
+            guard case VMImportExportError.parallelsDiskInvalid = error else {
+                return XCTFail("\(error)", line: line)
+            }
+        }
+    }
+
     private func readConfiguration(_ pvmPath: String) throws -> ParallelsConfiguration {
         try ParallelsConfiguration(data: Data(contentsOf: URL(fileURLWithPath: pvmPath + "/config.pvs")))
     }
 
-    private func makeParallelsVM(_ name: String, configuration: String, imageType: String = "Compressed", images: Int = 1) throws -> String {
+    private func makeParallelsVM(_ name: String, configuration: String, imageType: String = "Compressed", imageName customImageName: String? = nil, sectors: String = "536870912", images: Int = 1) throws -> String {
         let path = root.appendingPathComponent("Parallels/" + name + "." + VMImportExportHelper.PARALLELS_VM_EXTENSION).path
         let hddPath = path + "/harddisk.hdd"
         try FileManager.default.createDirectory(atPath: hddPath, withIntermediateDirectories: true)
         try configuration.write(toFile: path + "/config.pvs", atomically: true, encoding: .utf8)
         let imageName = "harddisk.hdd.0." + ParallelsConfiguration.BASE_IMAGE_GUID + ".hds"
         try Data("windows".utf8).write(to: URL(fileURLWithPath: hddPath + "/" + imageName))
-        let image = "<Image><GUID>\(ParallelsConfiguration.BASE_IMAGE_GUID)</GUID><Type>\(imageType)</Type><File>\(imageName)</File></Image>"
+        let image = "<Image><GUID>\(ParallelsConfiguration.BASE_IMAGE_GUID)</GUID><Type>\(imageType)</Type><File>\(customImageName ?? imageName)</File></Image>"
         try """
         <?xml version='1.0' encoding='UTF-8'?>
         <Parallels_disk_image Version="1.0">
-            <Disk_Parameters><Disk_size>536870912</Disk_size></Disk_Parameters>
+            <Disk_Parameters><Disk_size>\(sectors)</Disk_size></Disk_Parameters>
             <StorageData><Storage><Start>0</Start><End>536870912</End><Blocksize>2048</Blocksize>\(String(repeating: image, count: images))</Storage></StorageData>
         </Parallels_disk_image>
         """.write(toFile: hddPath + "/DiskDescriptor.xml", atomically: true, encoding: .utf8)

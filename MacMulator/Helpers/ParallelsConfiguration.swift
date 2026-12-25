@@ -11,6 +11,7 @@ import Virtualization
 enum ParallelsConfigurationError: Error {
     case invalidConfiguration
     case invalidDiskDescriptor
+    case unsupportedImageType
 }
 
 struct ParallelsConfiguration {
@@ -20,6 +21,7 @@ struct ParallelsConfiguration {
         var sizeInMegabytes: Int
         var isImage = true
         var isEnabled = true
+        var index = 0
     }
 
     struct NetworkAdapter {
@@ -33,6 +35,7 @@ struct ParallelsConfiguration {
     struct DiskImage {
         var fileName: String
         var isCompressed: Bool
+        var size: Int64?
     }
 
     static let CONFIG_NAME = "config.pvs"
@@ -40,6 +43,8 @@ struct ParallelsConfiguration {
     static let DISK_EXTENSION = "hdd"
     static let IMAGE_EXTENSION = "hds"
     static let BASE_IMAGE_GUID = "{5fbaabe3-6958-40ff-92a7-860e329aab41}"
+    /// The version of Parallels Desktop that made the VM which "xmlData" takes its elements and "_patch" attributes from.
+    /// They belong together: to move to another version, compare all of them with a new VM made by it
     static let APP_VERSION = "27.1.0-58756"
 
     static let OS_TYPE_MAC = 7
@@ -98,6 +103,9 @@ struct ParallelsConfiguration {
         2067: QemuConstants.SUB_WINDOWS_11,
     ]
 
+    /// The versions with an NVMe driver of their own: the older ones only boot from the disk of their profile
+    static let WINDOWS_WITH_NVME_DRIVER: Set<String> = [QemuConstants.SUB_WINDOWS_8_1, QemuConstants.SUB_WINDOWS_10, QemuConstants.SUB_WINDOWS_11]
+
     static let LINUX_OS_NUMBERS: [Int: String] = [
         2305: QemuConstants.SUB_RED_HAT,
         2310: QemuConstants.SUB_DEBIAN,
@@ -128,6 +136,26 @@ struct ParallelsConfiguration {
     var hardDisks: [HardDisk]
     var cdRomCount: Int
     var networkAdapters: [NetworkAdapter]
+    var bootDiskIndexes: [Int] = []
+
+    var disksInBootOrder: [HardDisk] {
+        let position: (HardDisk) -> Int = { bootDiskIndexes.firstIndex(of: $0.index) ?? Int.max }
+        return hardDisks.enumerated().sorted { first, second in
+            (position(first.element), first.offset) < (position(second.element), second.offset)
+        }.map(\.element)
+    }
+
+    /// The architecture of the guest: Parallels has no element for it, but only ARM guests have this firmware
+    var architecture: String {
+        switch efiMode {
+        case ParallelsConfiguration.EFI_ARM64:
+            QemuConstants.ARCH_ARM64
+        case ParallelsConfiguration.EFI_DISABLED, ParallelsConfiguration.EFI_X64:
+            QemuConstants.ARCH_X64
+        default:
+            Utils.getPreferredArchitecture()
+        }
+    }
 
     var isEfiEnabled: Bool {
         efiMode != ParallelsConfiguration.EFI_DISABLED
@@ -160,7 +188,7 @@ struct ParallelsConfiguration {
     }
 
     init(data: Data) throws {
-        guard let document = try? XMLDocument(data: data), let root = document.rootElement(), root.name == "ParallelsVirtualMachine" else {
+        guard let document = try? XMLDocument(data: data, options: .nodeLoadExternalEntitiesNever), let root = document.rootElement(), root.name == "ParallelsVirtualMachine" else {
             throw ParallelsConfigurationError.invalidConfiguration
         }
         let text: (String) -> String? = { path in
@@ -186,20 +214,25 @@ struct ParallelsConfiguration {
         osNumber = number("Settings/General/OsNumber") ?? ParallelsConfiguration.OS_NUMBER_OTHER
         cpus = number("Hardware/Cpu/Number") ?? 0
         memory = number("Hardware/Memory/RAM") ?? 0
-        efiMode = number("Settings/Startup/Bios/EfiEnabled") ?? ParallelsConfiguration.EFI_ARM64
+        efiMode = number("Settings/Startup/Bios/EfiEnabled") ?? (Utils.getPreferredArchitecture() == QemuConstants.ARCH_ARM64 ? ParallelsConfiguration.EFI_ARM64 : ParallelsConfiguration.EFI_X64)
         secureBoot = number("Settings/Startup/Bios/EfiSecureBoot") ?? ParallelsConfiguration.SECURE_BOOT_DISABLED
         tpmType = number("Hardware/TpmChip/Type") ?? ParallelsConfiguration.TPM_NONE
         videoType = number("Hardware/Video/Type") ?? ParallelsConfiguration.VIDEO_PARALLELS
         isRosettaEnabled = number("Settings/Tools/RosettaLinux/Enabled") == 1
-        hardDisks = elements("Hardware/Hdd").map { element in
+        hardDisks = elements("Hardware/Hdd").enumerated().map { position, element in
             HardDisk(
                 systemName: childText(element, "SystemName") ?? "",
                 interfaceType: childNumber(element, "InterfaceType") ?? ParallelsConfiguration.INTERFACE_SATA,
                 sizeInMegabytes: childNumber(element, "Size") ?? 0,
                 isImage: childNumber(element, "EmulatedType") == 1,
-                isEnabled: childNumber(element, "Enabled") != 0
+                isEnabled: childNumber(element, "Enabled") != 0,
+                index: childNumber(element, "Index") ?? position
             )
         }
+        bootDiskIndexes = elements("Settings/Startup/BootingOrder/BootDevice")
+            .filter { childNumber($0, "Type") == ParallelsConfiguration.BOOT_DEVICE_HDD && childNumber($0, "InUse") != 0 }
+            .sorted { (childNumber($0, "BootingNumber") ?? Int.max) < (childNumber($1, "BootingNumber") ?? Int.max) }
+            .compactMap { childNumber($0, "Index") }
         cdRomCount = elements("Hardware/CdRom").count
         networkAdapters = elements("Hardware/NetworkAdapter").map { element in
             NetworkAdapter(
@@ -336,7 +369,7 @@ struct ParallelsConfiguration {
     }
 
     static func diskImage(descriptor data: Data) throws -> DiskImage? {
-        guard let document = try? XMLDocument(data: data), let root = document.rootElement(), root.name == "Parallels_disk_image" else {
+        guard let document = try? XMLDocument(data: data, options: .nodeLoadExternalEntitiesNever), let root = document.rootElement(), root.name == "Parallels_disk_image" else {
             throw ParallelsConfigurationError.invalidDiskDescriptor
         }
         // qemu-img cannot read the chain of images of a disk with snapshots, nor a disk split in several images
@@ -347,7 +380,19 @@ struct ParallelsConfiguration {
         else {
             return nil
         }
-        return DiskImage(fileName: fileName, isCompressed: image.elements(forName: "Type").first?.stringValue != "Plain")
+        let isCompressed: Bool
+        switch image.elements(forName: "Type").first?.stringValue?.trimmingCharacters(in: .whitespacesAndNewlines) {
+        case "Compressed":
+            isCompressed = true
+        case "Plain":
+            isCompressed = false
+        default:
+            throw ParallelsConfigurationError.unsupportedImageType
+        }
+        let sectors = (try? root.nodes(forXPath: "Disk_Parameters/Disk_size"))?.first?.stringValue
+            .flatMap { Int64($0.trimmingCharacters(in: .whitespacesAndNewlines)) }
+        let size = sectors?.multipliedReportingOverflow(by: 512)
+        return DiskImage(fileName: fileName, isCompressed: isCompressed, size: size?.overflow == false ? size?.partialValue : nil)
     }
 
     static func imageGeometry(_ path: String) -> (sectors: Int64, blockSize: Int)? {
@@ -375,18 +420,33 @@ struct ParallelsConfiguration {
         default:
             (QemuConstants.OS_OTHER, otherSubtype(architecture))
         }
-        if Utils.getArchitectureForSubType(candidate.os, candidate.subtype) == architecture {
+        // All these systems have an Intel version, even when their profile is for the architecture of the Mac
+        if architecture == QemuConstants.ARCH_X64 || Utils.getArchitectureForSubType(candidate.os, candidate.subtype) == architecture {
             return candidate
         }
-        // Parallels runs guests of the same architecture as the Mac: the profiles of MacMulator for that OS may be for another one
+        // The guest is an ARM one, while MacMulator only knows that system on Intel
         switch candidate.os {
-        case QemuConstants.OS_WIN where Utils.getArchitectureForSubType(QemuConstants.OS_WIN, QemuConstants.SUB_WINDOWS_11) == architecture:
+        case QemuConstants.OS_WIN:
             return (QemuConstants.OS_WIN, QemuConstants.SUB_WINDOWS_11)
-        case QemuConstants.OS_LINUX where Utils.getArchitectureForSubType(QemuConstants.OS_LINUX, QemuConstants.SUB_LINUX_GENERIC) == architecture:
+        case QemuConstants.OS_LINUX:
             return (QemuConstants.OS_LINUX, QemuConstants.SUB_LINUX_GENERIC)
         default:
             return (QemuConstants.OS_OTHER, otherSubtype(architecture))
         }
+    }
+
+    /// Parallels does not tell 32-bit Intel guests apart: they are the ones whose profile is x86
+    static func virtualMachineArchitecture(os: String, subtype: String, architecture: String) -> String {
+        let isX86 = architecture == QemuConstants.ARCH_X64 && Utils.getArchitectureForSubType(os, subtype) == QemuConstants.ARCH_X86
+        return isX86 ? QemuConstants.ARCH_X86 : architecture
+    }
+
+    static func importedMediaType(os: String, subtype: String, interfaceType: Int) -> String {
+        // OpenCore is set up for the disk of the macOS profile
+        if os != QemuConstants.OS_MAC, interfaceType == INTERFACE_NVME || (os == QemuConstants.OS_WIN && WINDOWS_WITH_NVME_DRIVER.contains(subtype)) {
+            return QemuConstants.MEDIATYPE_NVME
+        }
+        return os == QemuConstants.OS_LINUX ? QemuConstants.MEDIATYPE_DISK : Utils.getMediaTypeForSubType(os, subtype)
     }
 
     static func osIdentifiers(os: String, subtype: String) -> (type: Int, number: Int) {
@@ -581,9 +641,11 @@ extension ParallelsConfiguration {
         typealias Parallels = ParallelsConfiguration
         let isQemu = Utils.isQemuVirtualMachine(vm)
         let osIdentifiers = Parallels.osIdentifiers(os: vm.os, subtype: vm.subtype)
+        // VMs of older versions have no boot mode until they are started
+        let bootMode = vm.bootMode ?? Utils.getBootModeForSubType(vm.os, vm.subtype)
         let efiMode = if vm.architecture == QemuConstants.ARCH_ARM64 {
             Parallels.EFI_ARM64
-        } else if isQemu, vm.bootMode == QemuConstants.BOOT_BIOS {
+        } else if isQemu, bootMode == QemuConstants.BOOT_BIOS {
             Parallels.EFI_DISABLED
         } else {
             Parallels.EFI_X64
@@ -623,7 +685,7 @@ extension ParallelsConfiguration {
             cpus: vm.cpus,
             memory: Int(vm.memory),
             efiMode: efiMode,
-            secureBoot: isQemu && vm.bootMode == QemuConstants.BOOT_UEFI_SECURE ? Parallels.SECURE_BOOT_ENABLED : Parallels.SECURE_BOOT_DISABLED,
+            secureBoot: isQemu && bootMode == QemuConstants.BOOT_UEFI_SECURE ? Parallels.SECURE_BOOT_ENABLED : Parallels.SECURE_BOOT_DISABLED,
             tpmType: hasTPM ? Parallels.TPM_2 : Parallels.TPM_NONE,
             videoType: Parallels.videoType(os: vm.os, subtype: vm.subtype),
             isRosettaEnabled: !isQemu && vm.os == QemuConstants.OS_LINUX && vm.isRosettaEnabled,

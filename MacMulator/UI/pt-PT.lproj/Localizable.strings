@@ -27,6 +27,8 @@
 "AppDelegate.exportToUTMComplete" = "Exportação para o UTM concluída.";
 "AppDelegate.exportingToParallels" = "A exportar “%@” para o Parallels…";
 "AppDelegate.hideToolbar" = "Ocultar barra de ferramentas";
+"AppDelegate.importExportInProgress" = "Está em curso uma importação ou exportação.\nSe sair agora será cancelada, e os seus ficheiros incompletos serão removidos.\n\nPretende sair?";
+"AppDelegate.importExternalDisks" = "Esta máquina virtual usa discos que estão fora do seu pacote:\n%@\n\nO seu conteúdo será copiado para a VM importada. Continue apenas se confiar na origem da VM.\n\nPretende importá-los?";
 "AppDelegate.importFailed" = "A importação falhou com o erro: %@";
 "AppDelegate.importingFromParallels" = "A importar “%@” do Parallels…";
 "AppDelegate.installTools" = "Instalar %@";
@@ -44,6 +46,7 @@
 "AppDelegate.toolsAttachedLinuxUSB" = "%@ está agora na VM como unidade USB. No Linux, abra-a e execute: sudo sh install.sh";
 "AppDelegate.toolsAttachedMacOS" = "%@ está agora na VM como unidade USB. No macOS, abra-a e faça duplo clique em Install.pkg. Se o macOS recusar abri-lo, clique em Abrir mesmo assim em Definições do Sistema > Privacidade e segurança.";
 "AppDelegate.toolsNotFound" = "%@ não está presente nesta cópia do MacMulator.";
+"AppDelegate.tpmStateNotKept" = "O conteúdo do chip TPM não pode ser transferido: a nova VM terá um vazio.\nSe o Windows usar o BitLocker ou a encriptação do dispositivo, pedirá a chave de recuperação: suspenda primeiro a encriptação no Windows, ou certifique-se de que tem a chave.\n\nPretende continuar?";
 "AppDelegate.updateTools" = "Atualizar %@";
 "AppDelegate.workspaceInUse" = "Outra instância do MacMulator já está a usar a pasta do espaço de trabalho %@.";
 "AppDelegate.workspaceNotAccessible" = "Não foi possível abrir a pasta do espaço de trabalho %@: %@";
@@ -487,6 +490,8 @@
 "VMImportExportError.hostUnsupported" = "“%@” não pode ser executada neste Mac como VM Apple.";
 "VMImportExportError.linkedDrives" = "A VM tem discos ligados a um modelo: converta-a primeiro num clone completo e depois exporte-a novamente.";
 "VMImportExportError.notParallelsVM" = "“%@” não é uma máquina virtual do Parallels que o MacMulator possa importar.";
+"VMImportExportError.parallelsDiskInvalid" = "O disco “%@” não pode ser importado: a sua descrição está danificada ou não corresponde à sua imagem.";
+"VMImportExportError.parallelsDiskOutside" = "“%@” está fora do pacote da máquina virtual, por isso não pode ser importado.";
 "VMImportExportError.parallelsDiskUnsupported" = "O disco “%@” não pode ser importado: tem instantâneos ou está dividido em vários ficheiros. Apague os seus instantâneos no Parallels Desktop e depois importe a VM novamente.";
 "VMImportExportError.parallelsMacUnsupported" = "“%@” é uma máquina virtual macOS Intel: só o MacMulator Enthusiast a pode importar.";
 "VMImportExportError.unsupportedUTMVM" = "“%@” não é uma máquina virtual do UTM que o MacMulator possa importar.";
