@@ -255,22 +255,6 @@ class Utils {
         return ret
     }
 
-    static func computeSizeOfPhysicalDrive(_ path: String, qemuPath: String = QemuUtils.getQemuPath(), uponCompletion callback: @escaping (Int32, Int32) -> Void) {
-        QemuDiskImageManager(qemuPath: qemuPath).getDiskImageInfo(path, NSHomeDirectory(), uponCompletion: {
-            infoCode, output in
-            if infoCode == 0 {
-                let driveSize = Utils.extractDriveSize(output)
-                if let driveSize {
-                    callback(infoCode, driveSize)
-                } else {
-                    callback(infoCode, -1)
-                }
-            } else {
-                callback(infoCode, -1)
-            }
-        })
-    }
-
     static func extractDriveSize(_ driveInfo: String) -> Int32? {
         if let range: Range<String.Index> = driveInfo.range(of: "virtual size: ") {
             let index: Int = driveInfo.distance(from: driveInfo.startIndex, to: range.lowerBound) + "virtual size: ".count

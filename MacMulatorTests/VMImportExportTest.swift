@@ -14,7 +14,6 @@ final class VMImportExportTest: XCTestCase {
         root = FileManager.default.temporaryDirectory.appendingPathComponent("VMImportExportTest " + UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         qemu = try FakeQemuImg(in: root)
-        try qemu.setInfo("image: disk-0.qvd\nfile format: raw\nvirtual size: 80 GiB (85899345920 bytes)\n")
     }
 
     override func tearDownWithError() throws {
@@ -58,19 +57,24 @@ final class VMImportExportTest: XCTestCase {
         XCTAssertEqual(Int32(Utils.getDefaultMemoryForSubType(vm.os, vm.subtype)), vm.memory)
     }
 
-    func testParallelsImportAddsTheDiskWithItsSize() throws {
-        let vm = try importVM(makeParallelsVM("Work Mac"))
+    func testParallelsImportReturnsTheVMWithItsDisk() throws {
+        let source = try makeParallelsVM("Work Mac")
+        let image = try FileHandle(forWritingTo: URL(fileURLWithPath: source + "/" + VMImportExportHelper.PARALLELS_DISK_NAME))
+        try image.truncate(atOffset: 3 << 30)
+        try image.close()
 
-        let added = expectation(for: NSPredicate { _, _ in !vm.drives.isEmpty }, evaluatedWith: nil)
-        wait(for: [added], timeout: 10)
+        let vm = try importVM(source)
 
-        let disk = try XCTUnwrap(vm.drives.first)
-        XCTAssertEqual(vm.path + "/disk-0.qvd", disk.path)
-        XCTAssertEqual(QemuConstants.FORMAT_RAW, disk.format)
-        XCTAssertEqual(80, disk.size)
-        XCTAssertFalse(disk.isBlank())
+        // Read at once: the VM can be started, or MacMulator closed, as soon as the import ends
         let saved = try XCTUnwrap(VirtualMachine.readFromPlist(vm.path, MacMulatorConstants.INFO_PLIST))
-        XCTAssertEqual(["disk-0"], saved.drives.map(\.name))
+        for drives in [vm.drives, saved.drives] {
+            XCTAssertEqual(["disk-0"], drives.map(\.name))
+            let disk = try XCTUnwrap(drives.first)
+            XCTAssertEqual(vm.path + "/disk-0.qvd", disk.path)
+            XCTAssertEqual(QemuConstants.FORMAT_RAW, disk.format)
+            XCTAssertEqual(3, disk.size)
+            XCTAssertFalse(disk.isBlank())
+        }
         XCTAssertEqual("Work Mac", saved.displayName)
     }
 

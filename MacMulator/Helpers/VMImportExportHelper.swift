@@ -19,6 +19,7 @@ enum VMImportExportError: LocalizedError {
     case parallelsDiskUnsupported(name: String)
     case parallelsDiskInvalid(name: String)
     case parallelsDiskOutside(name: String)
+    case parallelsFirmwareUnknown(name: String)
     case parallelsMacUnsupported(name: String)
     case copyFailed(reason: String)
 
@@ -42,6 +43,8 @@ enum VMImportExportError: LocalizedError {
             String(format: NSLocalizedString("VMImportExportError.parallelsDiskInvalid", comment: ""), name)
         case let .parallelsDiskOutside(name):
             String(format: NSLocalizedString("VMImportExportError.parallelsDiskOutside", comment: ""), name)
+        case let .parallelsFirmwareUnknown(name):
+            String(format: NSLocalizedString("VMImportExportError.parallelsFirmwareUnknown", comment: ""), name)
         case let .parallelsMacUnsupported(name):
             String(format: NSLocalizedString("VMImportExportError.parallelsMacUnsupported", comment: ""), name)
         case let .copyFailed(reason):
@@ -117,8 +120,8 @@ class VMImportExportHelper {
             guard let location = try? locate(disk.systemName, in: sourcePath), !location.isInside else { return nil }
             return location.path
         }
-        let losesTPMState = configuration.osType == ParallelsConfiguration.OS_TYPE_WINDOWS && configuration.tpmType != ParallelsConfiguration.TPM_NONE
-        return ParallelsImportCheck(externalDisks: externalDisks, losesTPMState: losesTPMState)
+        // Any guest can keep keys in it, not only Windows
+        return ParallelsImportCheck(externalDisks: externalDisks, losesTPMState: configuration.tpmType != ParallelsConfiguration.TPM_NONE)
     }
 
     static func losesTPMState(exportedToParallels vm: VirtualMachine) -> Bool {
@@ -347,25 +350,14 @@ class VMImportExportHelper {
             ] {
                 try FileManager.default.copyItem(atPath: locateInside(parallelsName, in: sourcePath), toPath: vm.path + "/" + name + "-0")
             }
-            try copyDisk(locateInside(PARALLELS_DISK_NAME, in: sourcePath), to: vm.path + "/" + QemuConstants.MEDIATYPE_DISK + "-0." + MacMulatorConstants.DISK_EXTENSION, operation: operation, progress: progress)
+            let name = QemuConstants.MEDIATYPE_DISK + "-0"
+            let drivePath = vm.path + "/" + name + "." + MacMulatorConstants.DISK_EXTENSION
+            try copyDisk(locateInside(PARALLELS_DISK_NAME, in: sourcePath), to: drivePath, operation: operation, progress: progress)
+            // The size of a RAW image is the one of its file. The VM is only complete with its disk, so it is not returned before
+            let drive = VirtualDrive(path: drivePath, name: name, format: QemuConstants.FORMAT_RAW, mediaType: QemuConstants.MEDIATYPE_DISK, size: gigabytes(fileSize(drivePath)))
+            drive.setBlank(blank: false)
+            vm.addVirtualDrive(drive)
         }
-
-        // Disk drive configured asynchronously
-        Utils.computeSizeOfPhysicalDrive(vm.path + "/" + QemuConstants.MEDIATYPE_DISK + "-0." + MacMulatorConstants.DISK_EXTENSION, qemuPath: qemuPath, uponCompletion: { _, size in
-            let virtualHDD = VirtualDrive(
-                path: vm.path + "/" + QemuConstants.MEDIATYPE_DISK + "-0." + MacMulatorConstants.DISK_EXTENSION,
-                name: QemuConstants.MEDIATYPE_DISK + "-0",
-                format: QemuConstants.FORMAT_RAW,
-                mediaType: QemuConstants.MEDIATYPE_DISK,
-                size: size
-            )
-            virtualHDD.setBlank(blank: false)
-            vm.addVirtualDrive(virtualHDD)
-            vm.writeToPlist()
-
-        })
-
-        vm.writeToPlist()
         return vm
     }
 
@@ -394,7 +386,9 @@ class VMImportExportHelper {
                 try Parallels.diskDescriptor(name: diskName, imageFileName: imageName, sectors: geometry.sectors, blockSize: geometry.blockSize)
                     .write(to: URL(fileURLWithPath: hddPath + "/" + Parallels.DISK_DESCRIPTOR_NAME))
                 // Parallels keeps an empty file named as the disk in its folder
-                FileManager.default.createFile(atPath: hddPath + "/" + hddName, contents: Data())
+                guard FileManager.default.createFile(atPath: hddPath + "/" + hddName, contents: Data()) else {
+                    throw CocoaError(.fileWriteUnknown, userInfo: [NSFilePathErrorKey: hddPath + "/" + hddName])
+                }
                 let interfaceType = Parallels.diskInterface(os: vm.os, mediaType: drive.mediaType)
                 hardDisks.append(Parallels.HardDisk(systemName: hddName, interfaceType: interfaceType, sizeInMegabytes: Int(geometry.sectors / 2048)))
             }
@@ -410,6 +404,7 @@ class VMImportExportHelper {
         }
         for disk in configuration.hardDisks {
             _ = try locateParallelsImage(of: disk, in: pvmPath, allowedExternalDisks: [])
+            _ = try locateInside(disk.systemName, in: pvmPath + "/" + disk.systemName)
         }
     }
 
@@ -447,7 +442,10 @@ class VMImportExportHelper {
             throw VMImportExportError.parallelsMacUnsupported(name: bundleName)
         }
         // The VM may come from another Mac: a guest of the other architecture is emulated
-        let guestArchitecture = isMac ? QemuConstants.ARCH_X64 : configuration.architecture
+        guard let firmwareArchitecture = configuration.architecture else {
+            throw VMImportExportError.parallelsFirmwareUnknown(name: bundleName)
+        }
+        let guestArchitecture = isMac ? QemuConstants.ARCH_X64 : firmwareArchitecture
         let (os, subtype) = Parallels.guestOS(osType: configuration.osType, osNumber: configuration.osNumber, architecture: guestArchitecture)
         let architecture = Parallels.virtualMachineArchitecture(os: os, subtype: subtype, architecture: guestArchitecture)
         let isProfileOfGuest = Utils.getArchitectureForSubType(os, subtype) == architecture

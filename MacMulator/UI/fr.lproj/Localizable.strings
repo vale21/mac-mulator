@@ -46,7 +46,7 @@
 "AppDelegate.toolsAttachedLinuxUSB" = "%@ est maintenant disponible dans la VM comme clé USB. Dans Linux, ouvrez-la et lancez : sudo sh install.sh";
 "AppDelegate.toolsAttachedMacOS" = "%@ est maintenant disponible dans la VM comme clé USB. Dans macOS, ouvrez-la et double-cliquez sur Install.pkg. Si macOS refuse de l'ouvrir, cliquez sur Ouvrir quand même dans Réglages Système > Confidentialité et sécurité.";
 "AppDelegate.toolsNotFound" = "%@ est absent de cette copie de MacMulator.";
-"AppDelegate.tpmStateNotKept" = "Le contenu de la puce TPM ne peut pas être transféré : la nouvelle VM en aura une vide.\nSi Windows utilise BitLocker ou le chiffrement de l'appareil, il demandera la clé de récupération : suspendez d'abord le chiffrement dans Windows, ou assurez-vous d'avoir la clé.\n\nVoulez-vous continuer ?";
+"AppDelegate.tpmStateNotKept" = "Le contenu de la puce TPM ne peut pas être transféré.\nSi le système invité y conserve des clés de chiffrement ou des identifiants, assurez-vous d'abord d'avoir la clé de récupération ou le mot de passe. Si Windows utilise BitLocker ou le chiffrement de l'appareil, suspendez-le d'abord dans Windows, sinon il demandera la clé de récupération.\n\nVoulez-vous continuer ?";
 "AppDelegate.updateTools" = "Mettre à jour %@";
 "AppDelegate.workspaceInUse" = "Une autre instance de MacMulator utilise déjà le dossier de travail %@.";
 "AppDelegate.workspaceNotAccessible" = "Impossible d’ouvrir le dossier de travail %@ : %@";
@@ -493,6 +493,7 @@
 "VMImportExportError.parallelsDiskInvalid" = "Le disque « %@ » ne peut pas être importé : sa description est endommagée ou ne correspond pas à son image.";
 "VMImportExportError.parallelsDiskOutside" = "« %@ » se trouve hors du paquet de la machine virtuelle et ne peut donc pas être importé.";
 "VMImportExportError.parallelsDiskUnsupported" = "Le disque « %@ » ne peut pas être importé : il a des instantanés ou est divisé en plusieurs fichiers. Supprimez ses instantanés dans Parallels Desktop, puis importez de nouveau la VM.";
+"VMImportExportError.parallelsFirmwareUnknown" = "« %@ » utilise un firmware que MacMulator ne connaît pas et ne peut donc pas être importée.";
 "VMImportExportError.parallelsMacUnsupported" = "« %@ » est une machine virtuelle macOS Intel : seul MacMulator Enthusiast peut l'importer.";
 "VMImportExportError.unsupportedUTMVM" = "« %@ » n'est pas une machine virtuelle UTM que MacMulator peut importer.";
 "VMImportExportError.utmArchitectureUnsupported" = "« %1$@ » émule une architecture %2$@, que MacMulator ne prend pas en charge.";

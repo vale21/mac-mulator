@@ -442,6 +442,23 @@ final class ParallelsImportExportTest: XCTestCase {
         XCTAssertTrue(try VMImportExportHelper.checkParallelsImport(sourcePath: makeParallelsVM("TPM", configuration: Self.windows11Configuration)).losesTPMState)
         let withoutTPM = Self.windows11Configuration.replacingOccurrences(of: "<Type>201</Type>", with: "<Type>0</Type>")
         XCTAssertFalse(try VMImportExportHelper.checkParallelsImport(sourcePath: makeParallelsVM("No TPM", configuration: withoutTPM)).losesTPMState)
+        let linux = Self.windows11Configuration.replacingOccurrences(of: "<OsType>8</OsType>", with: "<OsType>9</OsType>")
+        XCTAssertTrue(try VMImportExportHelper.checkParallelsImport(sourcePath: makeParallelsVM("Linux TPM", configuration: linux)).losesTPMState, "any guest can keep keys in the TPM")
+    }
+
+    func testUnknownFirmwareIsNotImportedWhileAMissingOneIsOfThisMac() throws {
+        for (name, value) in [("Future", "9"), ("Damaged", "arm")] {
+            let configuration = Self.windows11Configuration.replacingOccurrences(of: "<EfiEnabled>5<", with: "<EfiEnabled>" + value + "<")
+            XCTAssertThrowsError(try importVM(makeParallelsVM(name, configuration: configuration)), name) { error in
+                guard case VMImportExportError.parallelsFirmwareUnknown = error else {
+                    return XCTFail("\(error)")
+                }
+            }
+        }
+        for (name, element) in [("Missing", ""), ("Empty", "<EfiEnabled></EfiEnabled>")] {
+            let configuration = Self.windows11Configuration.replacingOccurrences(of: "<EfiEnabled>5</EfiEnabled>", with: element)
+            XCTAssertEqual(Utils.getPreferredArchitecture(), try importVM(makeParallelsVM(name, configuration: configuration)).architecture, name)
+        }
     }
 
     func testUnknownImageTypeOrInvalidSizeIsNotImported() throws {

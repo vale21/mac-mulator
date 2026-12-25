@@ -46,7 +46,7 @@
 "AppDelegate.toolsAttachedLinuxUSB" = "%@ is now in the VM as a USB drive. In Linux, open it and run: sudo sh install.sh";
 "AppDelegate.toolsAttachedMacOS" = "%@ is now in the VM as a USB drive. In macOS, open it and double-click Install.pkg. If macOS refuses to open it, click Open Anyway in System Settings > Privacy & Security.";
 "AppDelegate.toolsNotFound" = "%@ is missing from this copy of MacMulator.";
-"AppDelegate.tpmStateNotKept" = "The content of the TPM chip cannot be transferred: the new VM will have an empty one.\nIf Windows uses BitLocker or device encryption, it will ask for the recovery key: suspend the encryption in Windows first, or make sure you have the key.\n\nDo you want to continue?";
+"AppDelegate.tpmStateNotKept" = "The content of the TPM chip cannot be transferred.\nIf the guest system keeps encryption keys or credentials in it, make sure you have the recovery key or the password first. If Windows uses BitLocker or device encryption, suspend it in Windows first, or it will ask for the recovery key.\n\nDo you want to continue?";
 "AppDelegate.updateTools" = "Update %@";
 "AppDelegate.workspaceInUse" = "Another instance of MacMulator is already using the workspace folder %@.";
 "AppDelegate.workspaceNotAccessible" = "Could not open the workspace folder %@: %@";
@@ -493,6 +493,7 @@
 "VMImportExportError.parallelsDiskInvalid" = "The disk “%@” cannot be imported: its description is damaged, or does not match its image.";
 "VMImportExportError.parallelsDiskOutside" = "“%@” is outside the virtual machine package, so it cannot be imported.";
 "VMImportExportError.parallelsDiskUnsupported" = "The disk “%@” cannot be imported: it has snapshots or is split into several files. Delete its snapshots in Parallels Desktop, then import the VM again.";
+"VMImportExportError.parallelsFirmwareUnknown" = "“%@” uses a firmware that MacMulator does not know, so it cannot be imported.";
 "VMImportExportError.parallelsMacUnsupported" = "“%@” is an Intel macOS virtual machine: only MacMulator Enthusiast can import it.";
 "VMImportExportError.unsupportedUTMVM" = "“%@” is not a UTM virtual machine that MacMulator can import.";
 "VMImportExportError.utmArchitectureUnsupported" = "“%1$@” emulates a %2$@ architecture, which MacMulator does not support.";

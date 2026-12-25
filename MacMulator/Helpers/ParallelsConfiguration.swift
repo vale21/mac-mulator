@@ -59,6 +59,8 @@ struct ParallelsConfiguration {
     static let EFI_DISABLED = 0
     static let EFI_X64 = 1
     static let EFI_ARM64 = 5
+    /// A value that is not a number: Parallels never writes it
+    static let EFI_UNKNOWN = -1
     static let SECURE_BOOT_DISABLED = 0
     static let SECURE_BOOT_ENABLED = 1
     static let TPM_NONE = 0
@@ -145,15 +147,16 @@ struct ParallelsConfiguration {
         }.map(\.element)
     }
 
-    /// The architecture of the guest: Parallels has no element for it, but only ARM guests have this firmware
-    var architecture: String {
+    /// The architecture of the guest: Parallels has no element for it, but only ARM guests have the ARM firmware.
+    /// None when the firmware is one that MacMulator does not know: guessing would make a VM that does not boot
+    var architecture: String? {
         switch efiMode {
         case ParallelsConfiguration.EFI_ARM64:
             QemuConstants.ARCH_ARM64
         case ParallelsConfiguration.EFI_DISABLED, ParallelsConfiguration.EFI_X64:
             QemuConstants.ARCH_X64
         default:
-            Utils.getPreferredArchitecture()
+            nil
         }
     }
 
@@ -214,7 +217,12 @@ struct ParallelsConfiguration {
         osNumber = number("Settings/General/OsNumber") ?? ParallelsConfiguration.OS_NUMBER_OTHER
         cpus = number("Hardware/Cpu/Number") ?? 0
         memory = number("Hardware/Memory/RAM") ?? 0
-        efiMode = number("Settings/Startup/Bios/EfiEnabled") ?? (Utils.getPreferredArchitecture() == QemuConstants.ARCH_ARM64 ? ParallelsConfiguration.EFI_ARM64 : ParallelsConfiguration.EFI_X64)
+        if text("Settings/Startup/Bios/EfiEnabled")?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true {
+            // Without a value the guest is taken for one of the architecture of this Mac, the one Parallels runs, with UEFI
+            efiMode = Utils.getPreferredArchitecture() == QemuConstants.ARCH_ARM64 ? ParallelsConfiguration.EFI_ARM64 : ParallelsConfiguration.EFI_X64
+        } else {
+            efiMode = number("Settings/Startup/Bios/EfiEnabled") ?? ParallelsConfiguration.EFI_UNKNOWN
+        }
         secureBoot = number("Settings/Startup/Bios/EfiSecureBoot") ?? ParallelsConfiguration.SECURE_BOOT_DISABLED
         tpmType = number("Hardware/TpmChip/Type") ?? ParallelsConfiguration.TPM_NONE
         videoType = number("Hardware/Video/Type") ?? ParallelsConfiguration.VIDEO_PARALLELS
