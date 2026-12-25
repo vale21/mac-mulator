@@ -8,6 +8,12 @@
 import Foundation
 
 class QemuDiskImageManager: DiskImageManager {
+    let qemuPath: String
+
+    init(qemuPath: String = QemuUtils.getQemuPath()) {
+        self.qemuPath = qemuPath
+    }
+
     func rebaseLinkedDiskImage(at imagePath: String, to backingPath: String, for virtualMachine: VirtualMachine) throws {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: QemuUtils.getQemuPath(for: virtualMachine) + "/" + QemuConstants.QEMU_IMG)
@@ -24,7 +30,6 @@ class QemuDiskImageManager: DiskImageManager {
     }
 
     func createLinkedDiskImage(_ virtualDrive: VirtualDrive, backingDrive: VirtualDrive, _ path: String, uponCompletion callback: @escaping (Int32, String?) -> Void) {
-        let qemuPath = QemuUtils.getQemuPath()
         let shell = Shell()
 
         // The overlay inherits its size from the backing file, so no size is specified.
@@ -47,7 +52,6 @@ class QemuDiskImageManager: DiskImageManager {
     }
 
     func resizeDiskImage(_ virtualDrive: VirtualDrive, _ path: String, shrink: Bool, progress _: ((Double) -> Void)?, uponCompletion callback: @escaping (Int32, String?) -> Void) {
-        let qemuPath = QemuUtils.getQemuPath()
         let shell = Shell()
 
         let command = QemuImgCommandBuilder(qemuPath: qemuPath)
@@ -65,7 +69,6 @@ class QemuDiskImageManager: DiskImageManager {
     }
 
     func getDiskImageInfo(_ drivePath: String, _ path: String, uponCompletion callback: @escaping (Int32, String) -> Void) {
-        let qemuPath = QemuUtils.getQemuPath()
         let shell = Shell()
 
         let command = QemuImgCommandBuilder(qemuPath: qemuPath)
@@ -79,7 +82,6 @@ class QemuDiskImageManager: DiskImageManager {
     }
 
     private func createDiskImage(path: String, name: String, format: String, size: String, uponCompletion callback: @escaping (Int32, String?) -> Void) {
-        let qemuPath = QemuUtils.getQemuPath()
         let shell = Shell()
 
         let command: String =

@@ -15,6 +15,12 @@ enum VMImportExportError: LocalizedError {
     case utmArchitectureUnsupported(name: String, architecture: String)
     case hostUnsupported(name: String)
     case linkedDrives
+    case notParallelsVM(name: String)
+    case parallelsDiskUnsupported(name: String)
+    case parallelsDiskInvalid(name: String)
+    case parallelsDiskOutside(name: String)
+    case parallelsFirmwareUnknown(name: String)
+    case parallelsMacUnsupported(name: String)
     case copyFailed(reason: String)
 
     var errorDescription: String? {
@@ -29,6 +35,18 @@ enum VMImportExportError: LocalizedError {
             String(format: NSLocalizedString("VMImportExportError.hostUnsupported", comment: ""), name)
         case .linkedDrives:
             NSLocalizedString("VMImportExportError.linkedDrives", comment: "")
+        case let .notParallelsVM(name):
+            String(format: NSLocalizedString("VMImportExportError.notParallelsVM", comment: ""), name)
+        case let .parallelsDiskUnsupported(name):
+            String(format: NSLocalizedString("VMImportExportError.parallelsDiskUnsupported", comment: ""), name)
+        case let .parallelsDiskInvalid(name):
+            String(format: NSLocalizedString("VMImportExportError.parallelsDiskInvalid", comment: ""), name)
+        case let .parallelsDiskOutside(name):
+            String(format: NSLocalizedString("VMImportExportError.parallelsDiskOutside", comment: ""), name)
+        case let .parallelsFirmwareUnknown(name):
+            String(format: NSLocalizedString("VMImportExportError.parallelsFirmwareUnknown", comment: ""), name)
+        case let .parallelsMacUnsupported(name):
+            String(format: NSLocalizedString("VMImportExportError.parallelsMacUnsupported", comment: ""), name)
         case let .copyFailed(reason):
             reason
         }
@@ -44,6 +62,9 @@ class VMImportExportHelper {
     static let PARALLELS_DISK_NAME = "disk0.img"
     static let PARALLELS_HARDWARE_MODEL_NAME = "machw.bin"
     static let PARALLELS_MACHINE_IDENTIFIER_NAME = "macid.bin"
+    static let PARALLELS_VM_EXTENSION = "pvm"
+    static let PARALLELS_VM_CONTENT_TYPE = UTType(importedAs: "com.parallels.vm.vmpackage")
+    static let PARALLELS_DISK_NAME_PREFIX = "harddisk"
     static let UTM_EXTENSION = "utm"
     static let UTM_CONTENT_TYPE = UTType(importedAs: "com.utmapp.utm")
     static let UTM_CONFIG_NAME = "config.plist"
@@ -63,71 +84,48 @@ class VMImportExportHelper {
     static let UTM_NETWORK_HOST = "Host"
     static let UTM_NETWORK_BRIDGED = "Bridged"
 
-    static func exportVmToParallels(vm: VirtualMachine, destinationPath: String) throws {
-        let parallelsVMPath = destinationPath + "/" + vm.displayName + "." + PARALLELS_EXTENSION
-        try FileManager.default.copyItem(atPath: Bundle.main.path(forResource: PARALLELS_TEMPLATE, ofType: nil)!, toPath: parallelsVMPath)
-        try FileManager.default.copyItem(atPath: vm.path + "/" + VirtualizationFrameworkSupport.AUXILIARY_STORAGE_NAME + "-0", toPath: parallelsVMPath + "/" + PARALLELS_AUXILIARY_STORAGE_NAME)
-        try FileManager.default.copyItem(atPath: vm.path + "/" + QemuConstants.MEDIATYPE_DISK + "-0." + MacMulatorConstants.DISK_EXTENSION, toPath: parallelsVMPath + "/" + PARALLELS_DISK_NAME)
-        try FileManager.default.copyItem(atPath: vm.path + "/" + VirtualizationFrameworkSupport.HARDWARE_MODEL_NAME + "-0", toPath: parallelsVMPath + "/" + PARALLELS_HARDWARE_MODEL_NAME)
-        try FileManager.default.copyItem(atPath: vm.path + "/" + VirtualizationFrameworkSupport.MACHINE_IDENTIFIER_NAME + "-0", toPath: parallelsVMPath + "/" + PARALLELS_MACHINE_IDENTIFIER_NAME)
+    /// What the user has to confirm before the import of a Parallels VM
+    struct ParallelsImportCheck {
+        var externalDisks: [String] = []
+        var losesTPMState = false
     }
 
-    static func importVmFromParallels(sourcePath: String, into folderPath: String? = nil) throws -> VirtualMachine {
-        let vmName = NSURL(fileURLWithPath: sourcePath)
-            .lastPathComponent!
-            .replacingOccurrences(of: "." + VMImportExportHelper.PARALLELS_EXTENSION, with: "")
+    private static let MAX_DISK_SIZE: Int64 = 1 << 50
 
-        let os = QemuConstants.OS_MAC
-        let subtype = QemuConstants.SUB_MAC_LATEST
-        let architecture = QemuConstants.ARCH_ARM64
-        let vmType = VMCreatorFactory().getVMType(os: os, subtype: subtype, architecture: architecture)
-        let path = folderPath.map { $0 + "/" + vmName + "." + MacMulatorConstants.VM_EXTENSION } ?? Utils.computeVMPath(vmName: vmName)
-        let displayName = vmName
-        let description = "Automatically imported from Parallels VM"
-        let memory = Utils.getDefaultMemoryForSubType(os, subtype)
-        let cpus = Utils.getCpusForSubType(os, subtype)
-        let displayResolution = QemuConstants.RES_1280_768
-        let displayOrigin = QemuConstants.ORIGIN
-        let networkDevice = Utils.getNetworkForSubType(os, subtype, vmType)
-        let videoDevice = Utils.getVideoForSubType(os, subtype)
-        let qemuDisplay = Utils.getDisplayForSubType(os, subtype)
-        let enable3DAcceleration = QemuCapabilities.getInstance(forQemuPath: QemuUtils.getQemuPath())?.virGLSupported ?? false
-        let enableSpiceDisplay = QemuCapabilities.getInstance(forQemuPath: QemuUtils.getQemuPath())?.spiceSupported ?? false
-        let hvf = Utils.getAccelForSubType(os, subtype)
-        let bootMode = Utils.getBootModeForSubType(os, subtype)
-
-        let vm = VirtualMachine(os: os, subtype: subtype, architecture: architecture, path: path, displayName: displayName, description: description, memory: Int32(memory), cpus: cpus, displayResolution: displayResolution, displayOrigin: displayOrigin, networkDevice: networkDevice, physicalBridgeNetworkDevice: nil, videoDevice: videoDevice, qemuDisplay: qemuDisplay, enable3DAcceleration: enable3DAcceleration, enableSpiceDisplay: enableSpiceDisplay, hvf: hvf, macAddress: VZMACAddress.randomLocallyAdministered().string, type: vmType, bootMode: bootMode)
-        vm.displayResolution = Utils.allowedResolution(for: vm)
-
-        try Utils.createDocumentPackage(vm.path)
-
-        do {
-            try FileManager.default.copyItem(atPath: sourcePath + "/" + PARALLELS_AUXILIARY_STORAGE_NAME, toPath: vm.path + "/" + VirtualizationFrameworkSupport.AUXILIARY_STORAGE_NAME + "-0")
-            try FileManager.default.copyItem(atPath: sourcePath + "/" + PARALLELS_DISK_NAME, toPath: vm.path + "/" + QemuConstants.MEDIATYPE_DISK + "-0." + MacMulatorConstants.DISK_EXTENSION)
-            try FileManager.default.copyItem(atPath: sourcePath + "/" + PARALLELS_HARDWARE_MODEL_NAME, toPath: vm.path + "/" + VirtualizationFrameworkSupport.HARDWARE_MODEL_NAME + "-0")
-            try FileManager.default.copyItem(atPath: sourcePath + "/" + PARALLELS_MACHINE_IDENTIFIER_NAME, toPath: vm.path + "/" + VirtualizationFrameworkSupport.MACHINE_IDENTIFIER_NAME + "-0")
-        } catch {
-            try? Utils.removeDocumentPackage(vm.path)
-            throw error
+    static func exportVmToParallels(vm: VirtualMachine, destinationPath: String, operation: ImportExportOperation? = nil, progress: ((Double) -> Void)? = nil) throws {
+        if vm.os == QemuConstants.OS_MAC, vm.type == MacMulatorConstants.APPLE_VM {
+            try exportMacVmToParallels(vm: vm, destinationPath: destinationPath, operation: operation, progress: progress)
+        } else {
+            try exportVmToParallelsPackage(vm: vm, destinationPath: destinationPath, operation: operation, progress: progress)
         }
+    }
 
-        // Disk drive configured asynchronously
-        Utils.computeSizeOfPhysicalDrive(vm.path + "/" + QemuConstants.MEDIATYPE_DISK + "-0." + MacMulatorConstants.DISK_EXTENSION, uponCompletion: { _, size in
-            let virtualHDD = VirtualDrive(
-                path: vm.path + "/" + QemuConstants.MEDIATYPE_DISK + "-0." + MacMulatorConstants.DISK_EXTENSION,
-                name: QemuConstants.MEDIATYPE_DISK + "-0",
-                format: QemuConstants.FORMAT_RAW,
-                mediaType: QemuConstants.MEDIATYPE_DISK,
-                size: size
-            )
-            virtualHDD.setBlank(blank: false)
-            vm.addVirtualDrive(virtualHDD)
-            vm.writeToPlist()
+    static func importVmFromParallels(sourcePath: String, into folderPath: String? = nil, qemuPath: String = QemuUtils.getQemuPath(), allowedExternalDisks: [String] = [], operation: ImportExportOperation? = nil, progress: ((Double) -> Void)? = nil) throws -> VirtualMachine {
+        if (sourcePath as NSString).pathExtension.lowercased() == PARALLELS_VM_EXTENSION {
+            try importVmFromParallelsPackage(sourcePath: sourcePath, into: folderPath, qemuPath: qemuPath, allowedExternalDisks: allowedExternalDisks, operation: operation, progress: progress)
+        } else {
+            try importMacVmFromParallels(sourcePath: sourcePath, into: folderPath, qemuPath: qemuPath, operation: operation, progress: progress)
+        }
+    }
 
-        })
+    static func checkParallelsImport(sourcePath: String) -> ParallelsImportCheck {
+        guard (sourcePath as NSString).pathExtension.lowercased() == PARALLELS_VM_EXTENSION,
+              let data = FileManager.default.contents(atPath: sourcePath + "/" + ParallelsConfiguration.CONFIG_NAME),
+              let configuration = try? ParallelsConfiguration(data: data)
+        else {
+            // The import itself reports what is wrong
+            return ParallelsImportCheck()
+        }
+        let externalDisks = importableDisks(configuration).filter { $0.systemName.hasPrefix("/") }.compactMap { disk -> String? in
+            guard let location = try? locate(disk.systemName, in: sourcePath), !location.isInside else { return nil }
+            return location.path
+        }
+        // Any guest can keep keys in it, not only Windows
+        return ParallelsImportCheck(externalDisks: externalDisks, losesTPMState: configuration.tpmType != ParallelsConfiguration.TPM_NONE)
+    }
 
-        vm.writeToPlist()
-        return vm
+    static func losesTPMState(exportedToParallels vm: VirtualMachine) -> Bool {
+        Utils.isQemuVirtualMachine(vm) && Utils.getTPMForSubType(vm.os, vm.subtype)
     }
 
     static func exportVmToUTM(vm: VirtualMachine, destinationPath: String) throws {
@@ -240,6 +238,387 @@ class VMImportExportHelper {
         vm.writeToPlist()
         updateAsifDriveSizes(vm)
         return vm
+    }
+
+    /// Bundles are made next to their destination and moved there once complete: an operation that is interrupted, even by
+    /// the end of MacMulator, never leaves half a VM that looks like a good one, or that is in the way of the next attempt
+    private static func makeBundle(at path: String, operation: ImportExportOperation?, _ make: (String) throws -> Void) throws {
+        guard !FileManager.default.fileExists(atPath: path) else {
+            throw CocoaError(.fileWriteFileExists, userInfo: [NSFilePathErrorKey: path])
+        }
+        let folder = (path as NSString).deletingLastPathComponent
+        let stagingPath = folder + "/." + (path as NSString).lastPathComponent + ".partial"
+        // Left by an operation that could not clean up after itself
+        try? FileManager.default.removeItem(atPath: stagingPath)
+        do {
+            try operation?.checkCancelled()
+            try make(stagingPath)
+            try operation?.checkCancelled()
+            try FileManager.default.moveItem(atPath: stagingPath, toPath: path)
+        } catch {
+            try? FileManager.default.removeItem(atPath: stagingPath)
+            throw error
+        }
+    }
+
+    private static func makePackage(of vm: VirtualMachine, operation: ImportExportOperation?, _ make: () throws -> Void) throws {
+        let path = vm.path
+        try makeBundle(at: path, operation: operation) { stagingPath in
+            try Utils.createDocumentPackage(stagingPath)
+            vm.path = stagingPath
+            try make()
+            vm.writeToPlist()
+        }
+        VirtualMachine.setupPaths(vm, path)
+        vm.writeToPlist()
+    }
+
+    /// The real path of a file that a bundle refers to, with its links resolved, and whether it is inside the bundle.
+    /// Bundles come from anywhere: without this check, one could bring any file of the user into the disk of its guest
+    private static func locate(_ name: String, in folderPath: String) throws -> (path: String, isInside: Bool) {
+        let folder = try realPath(folderPath)
+        let path = try realPath(name.hasPrefix("/") ? name : folder + "/" + name)
+        return (path, path.hasPrefix(folder + "/"))
+    }
+
+    private static func realPath(_ path: String) throws -> String {
+        guard let resolved = realpath(path, nil) else {
+            throw CocoaError(.fileReadNoSuchFile, userInfo: [NSFilePathErrorKey: path])
+        }
+        defer { free(resolved) }
+        return String(cString: resolved)
+    }
+
+    private static func locateInside(_ name: String, in folderPath: String) throws -> String {
+        let location = try locate(name, in: folderPath)
+        guard location.isInside else {
+            throw VMImportExportError.parallelsDiskOutside(name: name)
+        }
+        return location.path
+    }
+
+    private static func copyDisk(_ sourcePath: String, to destinationPath: String, operation: ImportExportOperation?, progress: ((Double) -> Void)?) throws {
+        let result = DiskImageConversionHelper(operation: operation).copy(sourcePath, to: destinationPath, progress: progress)
+        try operation?.checkCancelled()
+        guard result.0 == 0 else {
+            throw VMImportExportError.copyFailed(reason: result.1 ?? (sourcePath as NSString).lastPathComponent)
+        }
+    }
+
+    private static func exportMacVmToParallels(vm: VirtualMachine, destinationPath: String, operation: ImportExportOperation?, progress: ((Double) -> Void)?) throws {
+        try makeBundle(at: destinationPath + "/" + vm.displayName + "." + PARALLELS_EXTENSION, operation: operation) { bundlePath in
+            try FileManager.default.copyItem(atPath: Bundle.main.path(forResource: PARALLELS_TEMPLATE, ofType: nil)!, toPath: bundlePath)
+            try FileManager.default.copyItem(atPath: vm.path + "/" + VirtualizationFrameworkSupport.AUXILIARY_STORAGE_NAME + "-0", toPath: bundlePath + "/" + PARALLELS_AUXILIARY_STORAGE_NAME)
+            try FileManager.default.copyItem(atPath: vm.path + "/" + VirtualizationFrameworkSupport.HARDWARE_MODEL_NAME + "-0", toPath: bundlePath + "/" + PARALLELS_HARDWARE_MODEL_NAME)
+            try FileManager.default.copyItem(atPath: vm.path + "/" + VirtualizationFrameworkSupport.MACHINE_IDENTIFIER_NAME + "-0", toPath: bundlePath + "/" + PARALLELS_MACHINE_IDENTIFIER_NAME)
+            try copyDisk(vm.path + "/" + QemuConstants.MEDIATYPE_DISK + "-0." + MacMulatorConstants.DISK_EXTENSION, to: bundlePath + "/" + PARALLELS_DISK_NAME, operation: operation, progress: progress)
+        }
+    }
+
+    private static func importMacVmFromParallels(sourcePath: String, into folderPath: String?, qemuPath: String, operation: ImportExportOperation?, progress: ((Double) -> Void)?) throws -> VirtualMachine {
+        let vmName = NSURL(fileURLWithPath: sourcePath)
+            .lastPathComponent!
+            .replacingOccurrences(of: "." + VMImportExportHelper.PARALLELS_EXTENSION, with: "")
+
+        let os = QemuConstants.OS_MAC
+        let subtype = QemuConstants.SUB_MAC_LATEST
+        let architecture = QemuConstants.ARCH_ARM64
+        let vmType = VMCreatorFactory().getVMType(os: os, subtype: subtype, architecture: architecture)
+        let path = folderPath.map { $0 + "/" + vmName + "." + MacMulatorConstants.VM_EXTENSION } ?? Utils.computeVMPath(vmName: vmName)
+        let displayName = vmName
+        let description = "Automatically imported from Parallels VM"
+        let memory = Utils.getDefaultMemoryForSubType(os, subtype)
+        let cpus = Utils.getCpusForSubType(os, subtype)
+        let displayResolution = QemuConstants.RES_1280_768
+        let displayOrigin = QemuConstants.ORIGIN
+        let networkDevice = Utils.getNetworkForSubType(os, subtype, vmType)
+        let videoDevice = Utils.getVideoForSubType(os, subtype)
+        let qemuDisplay = Utils.getDisplayForSubType(os, subtype)
+        let enable3DAcceleration = QemuCapabilities.getInstance(forQemuPath: qemuPath)?.virGLSupported ?? false
+        let enableSpiceDisplay = QemuCapabilities.getInstance(forQemuPath: qemuPath)?.spiceSupported ?? false
+        let hvf = Utils.getAccelForSubType(os, subtype)
+        let bootMode = Utils.getBootModeForSubType(os, subtype)
+
+        let vm = VirtualMachine(os: os, subtype: subtype, architecture: architecture, path: path, displayName: displayName, description: description, memory: Int32(memory), cpus: cpus, displayResolution: displayResolution, displayOrigin: displayOrigin, networkDevice: networkDevice, physicalBridgeNetworkDevice: nil, videoDevice: videoDevice, qemuDisplay: qemuDisplay, enable3DAcceleration: enable3DAcceleration, enableSpiceDisplay: enableSpiceDisplay, hvf: hvf, macAddress: VZMACAddress.randomLocallyAdministered().string, type: vmType, bootMode: bootMode)
+        vm.displayResolution = Utils.allowedResolution(for: vm)
+
+        try makePackage(of: vm, operation: operation) {
+            for (parallelsName, name) in [
+                (PARALLELS_AUXILIARY_STORAGE_NAME, VirtualizationFrameworkSupport.AUXILIARY_STORAGE_NAME),
+                (PARALLELS_HARDWARE_MODEL_NAME, VirtualizationFrameworkSupport.HARDWARE_MODEL_NAME),
+                (PARALLELS_MACHINE_IDENTIFIER_NAME, VirtualizationFrameworkSupport.MACHINE_IDENTIFIER_NAME),
+            ] {
+                try FileManager.default.copyItem(atPath: locateInside(parallelsName, in: sourcePath), toPath: vm.path + "/" + name + "-0")
+            }
+            let name = QemuConstants.MEDIATYPE_DISK + "-0"
+            let drivePath = vm.path + "/" + name + "." + MacMulatorConstants.DISK_EXTENSION
+            try copyDisk(locateInside(PARALLELS_DISK_NAME, in: sourcePath), to: drivePath, operation: operation, progress: progress)
+            // The size of a RAW image is the one of its file. The VM is only complete with its disk, so it is not returned before
+            let drive = VirtualDrive(path: drivePath, name: name, format: QemuConstants.FORMAT_RAW, mediaType: QemuConstants.MEDIATYPE_DISK, size: gigabytes(fileSize(drivePath)))
+            drive.setBlank(blank: false)
+            vm.addVirtualDrive(drive)
+        }
+        return vm
+    }
+
+    private static func exportVmToParallelsPackage(vm: VirtualMachine, destinationPath: String, operation: ImportExportOperation?, progress: ((Double) -> Void)?) throws {
+        typealias Parallels = ParallelsConfiguration
+        guard !vm.hasLinkedDrives else {
+            throw VMImportExportError.linkedDrives
+        }
+        try makeBundle(at: destinationPath + "/" + vm.displayName + "." + PARALLELS_VM_EXTENSION, operation: operation) { pvmPath in
+            try FileManager.default.createDirectory(atPath: pvmPath, withIntermediateDirectories: false)
+            let disks = vm.drives.filter { $0.mediaType == QemuConstants.MEDIATYPE_DISK || $0.mediaType == QemuConstants.MEDIATYPE_NVME }
+            // Parallels boots from the first disk
+            let orderedDisks = disks.filter(\.isBootDrive) + disks.filter { !$0.isBootDrive }
+            let sizes = orderedDisks.map { fileSize($0.path) }
+            let qemuPath = QemuUtils.getQemuPath(for: vm)
+            var hardDisks: [Parallels.HardDisk] = []
+            for (index, drive) in orderedDisks.enumerated() {
+                let diskName = PARALLELS_DISK_NAME_PREFIX + (index == 0 ? "" : String(index))
+                let hddName = diskName + "." + Parallels.DISK_EXTENSION
+                let hddPath = pvmPath + "/" + hddName
+                try FileManager.default.createDirectory(atPath: hddPath, withIntermediateDirectories: false)
+                let imageName = hddName + ".0." + Parallels.BASE_IMAGE_GUID + "." + Parallels.IMAGE_EXTENSION
+                let imagePath = hddPath + "/" + imageName
+                try convertImage(drive.path, from: detectFormatIfUnknown(drive, qemuPath: qemuPath), to: imagePath, format: QemuConstants.FORMAT_PARALLELS, qemuPath: qemuPath, operation: operation, progress: diskProgress(progress, sizes: sizes, index: index))
+                let geometry = Parallels.imageGeometry(imagePath) ?? (sectors: fileSize(imagePath) / 512, blockSize: 2048)
+                try Parallels.diskDescriptor(name: diskName, imageFileName: imageName, sectors: geometry.sectors, blockSize: geometry.blockSize)
+                    .write(to: URL(fileURLWithPath: hddPath + "/" + Parallels.DISK_DESCRIPTOR_NAME))
+                // Parallels keeps an empty file named as the disk in its folder
+                guard FileManager.default.createFile(atPath: hddPath + "/" + hddName, contents: Data()) else {
+                    throw CocoaError(.fileWriteUnknown, userInfo: [NSFilePathErrorKey: hddPath + "/" + hddName])
+                }
+                let interfaceType = Parallels.diskInterface(os: vm.os, mediaType: drive.mediaType)
+                hardDisks.append(Parallels.HardDisk(systemName: hddName, interfaceType: interfaceType, sizeInMegabytes: Int(geometry.sectors / 2048)))
+            }
+            try Parallels(exporting: vm, hardDisks: hardDisks).xmlData().write(to: URL(fileURLWithPath: pvmPath + "/" + Parallels.CONFIG_NAME))
+            try verifyParallelsPackage(pvmPath, diskCount: hardDisks.count)
+        }
+    }
+
+    private static func verifyParallelsPackage(_ pvmPath: String, diskCount: Int) throws {
+        let configuration = try ParallelsConfiguration(data: Data(contentsOf: URL(fileURLWithPath: pvmPath + "/" + ParallelsConfiguration.CONFIG_NAME)))
+        guard configuration.hardDisks.count == diskCount else {
+            throw ParallelsConfigurationError.invalidConfiguration
+        }
+        for disk in configuration.hardDisks {
+            _ = try locateParallelsImage(of: disk, in: pvmPath, allowedExternalDisks: [])
+            _ = try locateInside(disk.systemName, in: pvmPath + "/" + disk.systemName)
+        }
+    }
+
+    private static func detectFormatIfUnknown(_ drive: VirtualDrive, qemuPath: String) throws -> String {
+        // The images added with "Open image" have no known format: Qemu detects it too when it runs the VM
+        guard drive.format == QemuConstants.FORMAT_UNKNOWN else {
+            return drive.format
+        }
+        let semaphore = DispatchSemaphore(value: 0)
+        var result: (details: DiskImageDetails?, errorMessage: String?) = (nil, nil)
+        QemuDiskImageManager(qemuPath: qemuPath).getDiskImageDetails(drive.path, qemuPath: qemuPath, uponCompletion: { details, errorMessage in
+            result = (details, errorMessage)
+            semaphore.signal()
+        })
+        semaphore.wait()
+        guard let details = result.details else {
+            throw VMImportExportError.copyFailed(reason: result.errorMessage ?? (drive.path as NSString).lastPathComponent)
+        }
+        return details.format
+    }
+
+    private static func importVmFromParallelsPackage(sourcePath: String, into folderPath: String?, qemuPath: String, allowedExternalDisks: [String], operation: ImportExportOperation?, progress: ((Double) -> Void)?) throws -> VirtualMachine {
+        typealias Parallels = ParallelsConfiguration
+        let bundleName = (sourcePath as NSString).lastPathComponent
+        let vmName = (bundleName as NSString).deletingPathExtension
+        guard let data = FileManager.default.contents(atPath: sourcePath + "/" + Parallels.CONFIG_NAME),
+              let configuration = try? Parallels(data: data)
+        else {
+            throw VMImportExportError.notParallelsVM(name: bundleName)
+        }
+
+        // A .pvm macOS guest is an Intel one, which only the Enthusiast flavor runs, with OpenCore
+        let isMac = configuration.osType == Parallels.OS_TYPE_MAC
+        if isMac, !Utils.QEMU_MAC_GUESTS_SUPPORTED {
+            throw VMImportExportError.parallelsMacUnsupported(name: bundleName)
+        }
+        // The VM may come from another Mac: a guest of the other architecture is emulated
+        guard let firmwareArchitecture = configuration.architecture else {
+            throw VMImportExportError.parallelsFirmwareUnknown(name: bundleName)
+        }
+        let guestArchitecture = isMac ? QemuConstants.ARCH_X64 : firmwareArchitecture
+        let (os, subtype) = Parallels.guestOS(osType: configuration.osType, osNumber: configuration.osNumber, architecture: guestArchitecture)
+        let architecture = Parallels.virtualMachineArchitecture(os: os, subtype: subtype, architecture: guestArchitecture)
+        let isProfileOfGuest = Utils.getArchitectureForSubType(os, subtype) == architecture
+        let vmType = MacMulatorConstants.QEMU_VM
+        let path = folderPath.map { $0 + "/" + vmName + "." + MacMulatorConstants.VM_EXTENSION } ?? Utils.computeVMPath(vmName: vmName)
+        let displayName = configuration.name.isEmpty ? vmName : configuration.name
+        let description = configuration.description.isEmpty ? "Automatically imported from Parallels VM" : configuration.description
+        let memory = configuration.memory > 0 ? configuration.memory : Utils.getDefaultMemoryForSubType(os, subtype)
+        let cpus = configuration.cpus > 0 ? configuration.cpus : Utils.getCpusForSubType(os, subtype)
+        let bootMode = if isMac {
+            Utils.getBootModeForSubType(os, subtype)
+        } else if architecture == QemuConstants.ARCH_X86 || !configuration.isEfiEnabled {
+            QemuConstants.BOOT_BIOS
+        } else if configuration.isSecureBootEnabled {
+            QemuConstants.BOOT_UEFI_SECURE
+        } else {
+            QemuConstants.BOOT_UEFI
+        }
+        let network = configuration.networkAdapters.first(where: \.isEnabled)
+        let networkDevice = network.flatMap { parallelsNetworkCard($0, os: os) } ?? defaultNetworkCard(os, subtype, architecture: architecture)
+        // The profile is for the architecture of this Mac: BIOS guests need a VGA card, and ARM ones cannot have it
+        let videoDevice = if isProfileOfGuest {
+            Utils.getVideoForSubType(os, subtype)
+        } else {
+            architecture == QemuConstants.ARCH_ARM64 ? QemuConstants.VGA_RAMFB : QemuConstants.VGA_VIRTIO
+        }
+        let capabilities = QemuCapabilities.getInstance(forQemuPath: qemuPath)
+        let macAddress = network.flatMap { Parallels.macMulatorMACAddress($0.macAddress) } ?? VZMACAddress.randomLocallyAdministered().string
+
+        let vm = VirtualMachine(os: os, subtype: subtype, architecture: architecture, path: path, displayName: displayName, description: description, memory: Int32(clamping: memory), cpus: cpus, displayResolution: QemuConstants.RES_1280_768, displayOrigin: QemuConstants.ORIGIN, networkDevice: networkDevice, physicalBridgeNetworkDevice: nil, videoDevice: videoDevice, qemuDisplay: Utils.getDisplayForSubType(os, subtype), enable3DAcceleration: capabilities?.virGLSupported ?? false, enableSpiceDisplay: capabilities?.spiceSupported ?? false, hvf: Utils.getAccelForSubType(os, subtype), macAddress: macAddress, type: vmType, bootMode: bootMode)
+        vm.displayResolution = Utils.allowedResolution(for: vm)
+        if let network {
+            switch network.emulatedType {
+            case Parallels.NETWORK_BRIDGED:
+                vm.networkMode = QemuConstants.NETWORK_MODE_BRIDGED
+                vm.physicalBridgeNetworkDevice = VZBridgedNetworkInterface.networkInterfaces.first { $0.localizedDisplayName == network.adapterName }?.identifier
+            case Parallels.NETWORK_HOST_ONLY where Utils.isVmnetSupported(vm) && Utils.isQemuForwardedNetworkSupported(vm):
+                vm.networkMode = QemuConstants.NETWORK_MODE_VMNET
+                vm.vmnetNetworkId = VmnetNetwork.HOST_ONLY_ID
+            default:
+                vm.networkMode = QemuConstants.NETWORK_MODE_USER
+            }
+        } else {
+            vm.networkEnabled = false
+        }
+
+        try makePackage(of: vm, operation: operation) {
+            try importParallelsDisks(configuration, from: sourcePath, into: vm, qemuPath: qemuPath, allowedExternalDisks: allowedExternalDisks, operation: operation, progress: progress)
+            // An installed guest needs no drivers disc, and its boot index would make the firmware skip the disks without one
+            QemuUtils.createAuxiliaryDriveFilesOnDisk(vm, withWindowsDrivers: false)
+        }
+        return vm
+    }
+
+    private static func defaultNetworkCard(_ os: String, _ subtype: String, architecture: String) -> String {
+        // Windows on Intel has no virtio drivers until they are installed, and the profile of Windows 11 is for this Mac
+        if os == QemuConstants.OS_WIN, Utils.getArchitectureForSubType(os, subtype) != architecture {
+            return architecture == QemuConstants.ARCH_ARM64 ? QemuConstants.NETWORK_VIRTIO_NET_PCI : QemuConstants.NETWORK_E1000
+        }
+        return Utils.getNetworkForSubType(os, subtype, MacMulatorConstants.QEMU_VM)
+    }
+
+    private static func importableDisks(_ configuration: ParallelsConfiguration) -> [ParallelsConfiguration.HardDisk] {
+        configuration.disksInBootOrder.filter { $0.isImage && $0.isEnabled && !$0.systemName.isEmpty }
+    }
+
+    private static func locateParallelsImage(of disk: ParallelsConfiguration.HardDisk, in pvmPath: String, allowedExternalDisks: [String]) throws -> (path: String, image: ParallelsConfiguration.DiskImage) {
+        let (hddPath, isInside) = try locate(disk.systemName, in: pvmPath)
+        let name = (hddPath as NSString).lastPathComponent
+        guard isInside || (disk.systemName.hasPrefix("/") && allowedExternalDisks.contains(hddPath)) else {
+            throw VMImportExportError.parallelsDiskOutside(name: disk.systemName)
+        }
+        guard let descriptor = FileManager.default.contents(atPath: hddPath + "/" + ParallelsConfiguration.DISK_DESCRIPTOR_NAME) else {
+            throw VMImportExportError.parallelsDiskInvalid(name: name)
+        }
+        let supportedImage: ParallelsConfiguration.DiskImage?
+        do {
+            supportedImage = try ParallelsConfiguration.diskImage(descriptor: descriptor)
+        } catch {
+            throw VMImportExportError.parallelsDiskInvalid(name: name)
+        }
+        guard let image = supportedImage else {
+            throw VMImportExportError.parallelsDiskUnsupported(name: name)
+        }
+        return try (locateInside(image.fileName, in: hddPath), image)
+    }
+
+    private static func importParallelsDisks(_ configuration: ParallelsConfiguration, from sourcePath: String, into vm: VirtualMachine, qemuPath: String, allowedExternalDisks: [String], operation: ImportExportOperation?, progress: ((Double) -> Void)?) throws {
+        // Every disk is checked before the first, maybe long, conversion
+        let disks = try importableDisks(configuration).map { disk in
+            let (path, image) = try locateParallelsImage(of: disk, in: sourcePath, allowedExternalDisks: allowedExternalDisks)
+            let configuredSize = disk.sizeInMegabytes.multipliedReportingOverflow(by: 1024 * 1024)
+            let size = image.size ?? (configuredSize.overflow ? 0 : Int64(configuredSize.partialValue))
+            guard size > 0, size <= MAX_DISK_SIZE else {
+                throw VMImportExportError.parallelsDiskInvalid(name: (disk.systemName as NSString).lastPathComponent)
+            }
+            return (disk: disk, path: path, size: size, isCompressed: image.isCompressed)
+        }
+        let fileSizes = disks.map { fileSize($0.path) }
+        for (index, source) in disks.enumerated() {
+            let mediaType = ParallelsConfiguration.importedMediaType(os: vm.os, subtype: vm.subtype, interfaceType: source.disk.interfaceType)
+            let name = mediaType + "-" + String(index)
+            let drivePath = vm.path + "/" + name + "." + MacMulatorConstants.DISK_EXTENSION
+            let imageFormat = source.isCompressed ? QemuConstants.FORMAT_PARALLELS : QemuConstants.FORMAT_RAW
+            try convertImage(source.path, from: imageFormat, to: drivePath, format: QemuConstants.FORMAT_QCOW2, qemuPath: qemuPath, operation: operation, progress: diskProgress(progress, sizes: fileSizes, index: index))
+            let size = qcow2VirtualSize(drivePath) ?? source.size
+            // A smaller image is a truncated one. The declared size may be rounded up to a block, of 1 MB
+            guard size > 0, size <= MAX_DISK_SIZE, size >= source.size - 1024 * 1024 else {
+                throw VMImportExportError.parallelsDiskInvalid(name: (source.disk.systemName as NSString).lastPathComponent)
+            }
+            let drive = VirtualDrive(path: drivePath, name: name, format: QemuConstants.FORMAT_QCOW2, mediaType: mediaType, size: gigabytes(size))
+            drive.setBlank(blank: false)
+            // Intel macOS guests boot from OpenCore, not from their disk
+            drive.isBootDrive = index == 0 && vm.os != QemuConstants.OS_MAC
+            vm.addVirtualDrive(drive)
+        }
+    }
+
+    private static func parallelsNetworkCard(_ adapter: ParallelsConfiguration.NetworkAdapter, os: String) -> String? {
+        // macOS only has drivers for the card of its profile
+        guard os != QemuConstants.OS_MAC else {
+            return nil
+        }
+        return switch adapter.adapterType {
+        case ParallelsConfiguration.ADAPTER_RTL8139:
+            QemuConstants.NETWORK_RTL8139
+        case ParallelsConfiguration.ADAPTER_E1000:
+            QemuConstants.NETWORK_E1000
+        // The virtio drivers of Parallels Tools are not those of QEMU: Windows gets the card of its profile
+        case ParallelsConfiguration.ADAPTER_VIRTIO where os != QemuConstants.OS_WIN:
+            QemuConstants.NETWORK_VIRTIO_NET_PCI
+        default:
+            nil
+        }
+    }
+
+    private static func convertImage(_ sourcePath: String, from sourceFormat: String, to destinationPath: String, format targetFormat: String, qemuPath: String, operation: ImportExportOperation?, progress: ((Double) -> Void)?) throws {
+        try operation?.checkCancelled()
+        let semaphore = DispatchSemaphore(value: 0)
+        var result: (terminationCode: Int32, errorMessage: String?) = (-1, nil)
+        DiskImageConversionHelper(qemuPath: qemuPath, operation: operation).convert(sourcePath, from: sourceFormat, to: destinationPath, format: targetFormat, progress: progress, uponCompletion: { terminationCode, errorMessage in
+            result = (terminationCode, errorMessage)
+            semaphore.signal()
+        })
+        semaphore.wait()
+        try operation?.checkCancelled()
+        guard result.terminationCode == 0 else {
+            throw VMImportExportError.copyFailed(reason: result.errorMessage ?? (sourcePath as NSString).lastPathComponent)
+        }
+    }
+
+    private static func diskProgress(_ progress: ((Double) -> Void)?, sizes: [Int64], index: Int) -> ((Double) -> Void)? {
+        guard let progress else { return nil }
+        // Each disk weighs as much as its image, so the overall percentage moves at a steady pace
+        let total = Double(sizes.reduce(0, +))
+        let done = Double(sizes.prefix(index).reduce(0, +))
+        let size = Double(sizes[index])
+        return { percentage in
+            progress(total > 0 ? (done + size * percentage / 100) * 100 / total : percentage)
+        }
+    }
+
+    private static func fileSize(_ path: String) -> Int64 {
+        max((try? FileManager.default.attributesOfItem(atPath: path)[.size] as? NSNumber)?.int64Value ?? 0, 1)
+    }
+
+    private static func qcow2VirtualSize(_ path: String) -> Int64? {
+        guard let handle = FileHandle(forReadingAtPath: path) else { return nil }
+        defer { try? handle.close() }
+        guard let header = try? handle.read(upToCount: 32), header.count == 32, header.prefix(4) == Data([0x51, 0x46, 0x49, 0xFB]) else {
+            return nil
+        }
+        return Int64(bitPattern: header.subdata(in: 24 ..< 32).withUnsafeBytes { $0.loadUnaligned(as: UInt64.self).bigEndian })
     }
 
     private static func importQemuVmFromUTM(_ configuration: UTMQemuConfiguration, sourcePath: String, into folderPath: String?) throws -> VirtualMachine {
@@ -376,7 +755,13 @@ class VMImportExportHelper {
             QemuUtils.populateUEFIConfig(virtualMachine: vm)
         }
         // Without the UTM variable store the firmware starts from its defaults, and boots from the fallback path of the disk
-        guard let variables = FileManager.default.contents(atPath: dataPath + "/" + UTM_EFI_VARIABLE_STORE_NAME) else { return }
+        // The boot order of UTM only works here with the entry of an installed system: without one, the firmware
+        // replaces the entry of the disk with a new one after the EFI shell, which would start instead of the guest
+        guard let variables = FileManager.default.contents(atPath: dataPath + "/" + UTM_EFI_VARIABLE_STORE_NAME),
+              UTMQemuConfiguration.hasInstalledSystemBootEntry(variables)
+        else {
+            return
+        }
         if vm.architecture == QemuConstants.ARCH_ARM64 {
             let name = isSecureBoot ? QemuConstants.MEDIATYPE_EFI_SECURE_VARS : QemuConstants.MEDIATYPE_EFI_VARS
             let url = URL(fileURLWithPath: vm.path + "/" + name + "-0." + MacMulatorConstants.EFI_EXTENSION)

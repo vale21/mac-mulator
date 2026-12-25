@@ -39,6 +39,7 @@ class MacMulatorConstants {
     static let NEW_DISK_SEGUE = "newDiskSegue"
     static let IMPORT_DRIVE_CONTROLLER = "importDriveViewController"
     static let CREATE_IMAGE_FROM_FOLDER_CONTROLLER = "createImageFromFolderViewController"
+    static let CONVERT_VM_CONTROLLER = "convertVMViewController"
     static let EDIT_DISK_SEGUE = "editDiskSegue"
     static let CREATE_DISK_FILE_SEGUE = "createDiskFileSegue"
     static let CREATE_VM_FILE_SEGUE = "createVmFileSegue"

@@ -105,15 +105,15 @@ class QemuVMCreator: VMCreator {
             try Utils.createDocumentPackage(vm.path)
             if let virtualHDD {
                 if !Utils.isVHDXImage(installMedia) {
-                    QemuDiskImageManager().createDiskImage(virtualHDD, vm.path, uponCompletion: {
+                    QemuDiskImageManager(qemuPath: QemuUtils.getQemuPath(for: vm)).createDiskImage(virtualHDD, vm.path, uponCompletion: {
                         _, _ in
                         QemuUtils.createAuxiliaryDriveFilesOnDisk(vm)
                         vm.writeToPlist(vm.path + "/" + MacMulatorConstants.INFO_PLIST)
                         self.complete = true
                     })
                 } else {
-                    DiskImageConversionHelper().convert(installMedia, from: QemuConstants.FORMAT_VHDX, to: virtualHDD.path, format: virtualHDD.format, uponCompletion: { _, _ in
-                        QemuDiskImageManager().getDiskImageInfo(virtualHDD, vm.path, uponCompletion: { _, info in
+                    DiskImageConversionHelper(qemuPath: QemuUtils.getQemuPath(for: vm)).convert(installMedia, from: QemuConstants.FORMAT_VHDX, to: virtualHDD.path, format: virtualHDD.format, uponCompletion: { _, _ in
+                        QemuDiskImageManager(qemuPath: QemuUtils.getQemuPath(for: vm)).getDiskImageInfo(virtualHDD, vm.path, uponCompletion: { _, info in
                             virtualHDD.size = Utils.extractDriveSize(info) ?? -1
                             QemuUtils.createAuxiliaryDriveFilesOnDisk(vm)
                             vm.writeToPlist(vm.path + "/" + MacMulatorConstants.INFO_PLIST)

@@ -30,7 +30,7 @@ protocol DiskImageManager {
 }
 
 extension DiskImageManager {
-    func updateDiskImage(oldVirtualDrive: VirtualDrive, newVirtualDrive: VirtualDrive, path: String, progress: ((Double) -> Void)? = nil, uponCompletion callback: @escaping (Int32, String?) -> Void) {
+    func updateDiskImage(oldVirtualDrive: VirtualDrive, newVirtualDrive: VirtualDrive, path: String, qemuPath: String = QemuUtils.getQemuPath(), progress: ((Double) -> Void)? = nil, uponCompletion callback: @escaping (Int32, String?) -> Void) {
         let resizeIfNeeded: (Int32) -> Void = { terminationCode in
             guard terminationCode == 0, newVirtualDrive.size != oldVirtualDrive.size else {
                 callback(terminationCode, "Resize failed, or no resize needed.")
@@ -45,7 +45,7 @@ extension DiskImageManager {
                 callback(-1, NSLocalizedString("DiskImageManager.convertLinkedFailed", comment: ""))
                 return
             }
-            DiskImageConversionHelper().convert(newVirtualDrive, from: oldVirtualDrive.format, progress: progress, uponCompletion: { terminationCode, errorMessage in
+            DiskImageConversionHelper(qemuPath: qemuPath).convert(newVirtualDrive, from: oldVirtualDrive.format, progress: progress, uponCompletion: { terminationCode, errorMessage in
                 guard terminationCode == 0 else {
                     callback(terminationCode, errorMessage)
                     return

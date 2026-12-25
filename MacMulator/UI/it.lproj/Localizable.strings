@@ -25,8 +25,12 @@
 "AppDelegate.exportFailed" = "Esportazione fallita con il seguente errore: %@";
 "AppDelegate.exportToParallelsComplete" = "Esportazione in formato Parallels VM completata con successo.";
 "AppDelegate.exportToUTMComplete" = "Esportazione in formato UTM completata con successo.";
+"AppDelegate.exportingToParallels" = "Esportazione di “%@” in Parallels…";
 "AppDelegate.hideToolbar" = "Nascondi la barra strumenti";
+"AppDelegate.importExportInProgress" = "È in corso un'importazione o un'esportazione.\nSe esci ora verrà annullata, e i suoi file incompleti verranno rimossi.\n\nVuoi uscire?";
+"AppDelegate.importExternalDisks" = "Questa macchina virtuale usa dischi che si trovano fuori dal suo pacchetto:\n%@\n\nIl loro contenuto verrà copiato nella VM importata. Continua solo se ti fidi della provenienza della VM.\n\nVuoi importarli?";
 "AppDelegate.importFailed" = "Importazione fallita con il seguente errore: %@";
+"AppDelegate.importingFromParallels" = "Importazione di “%@” da Parallels…";
 "AppDelegate.installTools" = "Installa %@";
 "AppDelegate.noSharedFolders" = "Nessuna cartella condivisa";
 "AppDelegate.noUsbDevices" = "Nessun dispositivo USB disponibile";
@@ -42,6 +46,7 @@
 "AppDelegate.toolsAttachedLinuxUSB" = "%@ è ora disponibile nella VM come unità USB. In Linux, aprila ed esegui: sudo sh install.sh";
 "AppDelegate.toolsAttachedMacOS" = "%@ è ora disponibile nella VM come unità USB. In macOS, aprila e fai doppio clic su Install.pkg. Se macOS si rifiuta di aprirlo, fai clic su Apri comunque in Impostazioni di Sistema > Privacy e sicurezza.";
 "AppDelegate.toolsNotFound" = "%@ non è presente in questa copia di MacMulator.";
+"AppDelegate.tpmStateNotKept" = "Il contenuto del chip TPM non può essere trasferito.\nSe il sistema guest vi conserva chiavi di crittografia o credenziali, assicurati prima di avere la chiave di ripristino o la password. Se Windows usa BitLocker o la crittografia del dispositivo, sospendila prima in Windows, altrimenti chiederà la chiave di ripristino.\n\nVuoi continuare?";
 "AppDelegate.updateTools" = "Aggiorna %@";
 "AppDelegate.workspaceInUse" = "Un'altra istanza di MacMulator sta già usando la cartella di lavoro %@.";
 "AppDelegate.workspaceNotAccessible" = "Impossibile aprire la cartella di lavoro %@: %@";
@@ -484,6 +489,12 @@
 "Utils.workingPathError" = "Il comando Qemu fornito è errato: L'eseguibile fornito non punta alla directory corretta. \n\nLa directoiry attesa è: \"%@\".\n\nIl comando fornito è: %@";
 "VMImportExportError.hostUnsupported" = "“%@” non può essere eseguita su questo Mac come VM Apple.";
 "VMImportExportError.linkedDrives" = "La VM ha dischi collegati a un template: convertila prima in un clone completo, poi esportala di nuovo.";
+"VMImportExportError.notParallelsVM" = "“%@” non è una macchina virtuale Parallels che MacMulator può importare.";
+"VMImportExportError.parallelsDiskInvalid" = "Il disco “%@” non può essere importato: la sua descrizione è danneggiata, o non corrisponde alla sua immagine.";
+"VMImportExportError.parallelsDiskOutside" = "“%@” si trova fuori dal pacchetto della macchina virtuale, quindi non può essere importato.";
+"VMImportExportError.parallelsDiskUnsupported" = "Il disco “%@” non può essere importato: ha degli snapshot o è diviso in più file. Elimina i suoi snapshot in Parallels Desktop, poi importa di nuovo la VM.";
+"VMImportExportError.parallelsFirmwareUnknown" = "“%@” usa un firmware che MacMulator non conosce, quindi non può essere importata.";
+"VMImportExportError.parallelsMacUnsupported" = "“%@” è una macchina virtuale macOS Intel: solo MacMulator Enthusiast può importarla.";
 "VMImportExportError.unsupportedUTMVM" = "“%@” non è una macchina virtuale UTM che MacMulator può importare.";
 "VMImportExportError.utmArchitectureUnsupported" = "“%1$@” emula un'architettura %2$@, che MacMulator non supporta.";
 "VMImportExportError.utmKernelBoot" = "“%@” avvia direttamente un kernel Linux, cosa che MacMulator non supporta: si possono importare solo VM che si avviano dai propri dischi.";

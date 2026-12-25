@@ -108,3 +108,12 @@ final class WorkspaceState {
         }
     }
 }
+
+struct QemuSettings {
+    let useBundledQemu: Bool
+    let qemuPath: String
+
+    static var workspace: QemuSettings {
+        QemuSettings(useBundledQemu: WorkspaceState.shared.useBundledQemu, qemuPath: WorkspaceState.shared.qemuPath)
+    }
+}

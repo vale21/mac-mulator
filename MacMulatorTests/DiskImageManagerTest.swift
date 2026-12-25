@@ -13,21 +13,15 @@ final class DiskImageManagerTest: XCTestCase {
     private var root: URL!
     private var qemu: FakeQemuImg!
     private var noQemuPath: String!
-    private var globalQemuPath: String!
-    private var globalUseBundledQemu = true
 
     override func setUpWithError() throws {
         root = FileManager.default.temporaryDirectory.appendingPathComponent("DiskImageManagerTest " + UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         qemu = try FakeQemuImg(in: root)
         noQemuPath = root.appendingPathComponent("No Qemu").path
-        globalQemuPath = WorkspaceState.shared.qemuPath
-        globalUseBundledQemu = WorkspaceState.shared.useBundledQemu
     }
 
     override func tearDownWithError() throws {
-        WorkspaceState.shared.qemuPath = globalQemuPath
-        WorkspaceState.shared.useBundledQemu = globalUseBundledQemu
         try? FileManager.default.removeItem(at: root)
     }
 
@@ -175,8 +169,6 @@ final class DiskImageManagerTest: XCTestCase {
     }
 
     func testFormatChangeConvertsThenResizes() throws {
-        WorkspaceState.shared.useBundledQemu = false
-        WorkspaceState.shared.qemuPath = qemu.path
         let manager = RecordingDiskImageManager()
         let old = drive(format: QemuConstants.FORMAT_RAW, size: 10)
         try Data("raw".utf8).write(to: URL(fileURLWithPath: old.path))
@@ -195,7 +187,7 @@ final class DiskImageManagerTest: XCTestCase {
     private func update(_ manager: RecordingDiskImageManager, old: VirtualDrive, new: VirtualDrive) -> (code: Int32, message: String?) {
         let done = expectation(description: "update")
         var result: (Int32, String?) = (Int32.min, nil)
-        manager.updateDiskImage(oldVirtualDrive: old, newVirtualDrive: new, path: root.path, uponCompletion: { code, message in
+        manager.updateDiskImage(oldVirtualDrive: old, newVirtualDrive: new, path: root.path, qemuPath: qemu.path, uponCompletion: { code, message in
             result = (code, message)
             done.fulfill()
         })

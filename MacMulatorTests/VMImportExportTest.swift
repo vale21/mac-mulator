@@ -9,23 +9,14 @@ import XCTest
 final class VMImportExportTest: XCTestCase {
     private var root: URL!
     private var qemu: FakeQemuImg!
-    private var globalQemuPath: String!
-    private var globalUseBundledQemu = true
 
     override func setUpWithError() throws {
         root = FileManager.default.temporaryDirectory.appendingPathComponent("VMImportExportTest " + UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         qemu = try FakeQemuImg(in: root)
-        try qemu.setInfo("image: disk-0.qvd\nfile format: raw\nvirtual size: 80 GiB (85899345920 bytes)\n")
-        globalQemuPath = WorkspaceState.shared.qemuPath
-        globalUseBundledQemu = WorkspaceState.shared.useBundledQemu
-        WorkspaceState.shared.useBundledQemu = false
-        WorkspaceState.shared.qemuPath = qemu.path
     }
 
     override func tearDownWithError() throws {
-        WorkspaceState.shared.qemuPath = globalQemuPath
-        WorkspaceState.shared.useBundledQemu = globalUseBundledQemu
         try? FileManager.default.removeItem(at: root)
     }
 
@@ -66,19 +57,24 @@ final class VMImportExportTest: XCTestCase {
         XCTAssertEqual(Int32(Utils.getDefaultMemoryForSubType(vm.os, vm.subtype)), vm.memory)
     }
 
-    func testParallelsImportAddsTheDiskWithItsSize() throws {
-        let vm = try importVM(makeParallelsVM("Work Mac"))
+    func testParallelsImportReturnsTheVMWithItsDisk() throws {
+        let source = try makeParallelsVM("Work Mac")
+        let image = try FileHandle(forWritingTo: URL(fileURLWithPath: source + "/" + VMImportExportHelper.PARALLELS_DISK_NAME))
+        try image.truncate(atOffset: 3 << 30)
+        try image.close()
 
-        let added = expectation(for: NSPredicate { _, _ in !vm.drives.isEmpty }, evaluatedWith: nil)
-        wait(for: [added], timeout: 10)
+        let vm = try importVM(source)
 
-        let disk = try XCTUnwrap(vm.drives.first)
-        XCTAssertEqual(vm.path + "/disk-0.qvd", disk.path)
-        XCTAssertEqual(QemuConstants.FORMAT_RAW, disk.format)
-        XCTAssertEqual(80, disk.size)
-        XCTAssertFalse(disk.isBlank())
+        // Read at once: the VM can be started, or MacMulator closed, as soon as the import ends
         let saved = try XCTUnwrap(VirtualMachine.readFromPlist(vm.path, MacMulatorConstants.INFO_PLIST))
-        XCTAssertEqual(["disk-0"], saved.drives.map(\.name))
+        for drives in [vm.drives, saved.drives] {
+            XCTAssertEqual(["disk-0"], drives.map(\.name))
+            let disk = try XCTUnwrap(drives.first)
+            XCTAssertEqual(vm.path + "/disk-0.qvd", disk.path)
+            XCTAssertEqual(QemuConstants.FORMAT_RAW, disk.format)
+            XCTAssertEqual(3, disk.size)
+            XCTAssertFalse(disk.isBlank())
+        }
         XCTAssertEqual("Work Mac", saved.displayName)
     }
 
@@ -107,13 +103,14 @@ final class VMImportExportTest: XCTestCase {
     }
 
     func testExportThenImportKeepsTheVM() throws {
+        try XCTSkipUnless(Utils.hostArchitecture() == QemuConstants.HOST_ARM64, "macOS Apple VMs need an Apple silicon Mac")
         let imported = try importVM(makeParallelsVM("Round Trip"))
         let exportFolder = root.appendingPathComponent("Exported")
         try FileManager.default.createDirectory(at: exportFolder, withIntermediateDirectories: true)
         imported.displayName = "Round Trip 2"
 
         try VMImportExportHelper.exportVmToParallels(vm: imported, destinationPath: exportFolder.path)
-        let reimported = try VMImportExportHelper.importVmFromParallels(sourcePath: exportFolder.path + "/Round Trip 2.macvm", into: root.appendingPathComponent("Again").path)
+        let reimported = try VMImportExportHelper.importVmFromParallels(sourcePath: exportFolder.path + "/Round Trip 2.macvm", into: root.appendingPathComponent("Again").path, qemuPath: qemu.path)
 
         XCTAssertEqual("Round Trip 2", reimported.displayName)
         for (parallelsName, macMulatorName) in fileNames {
@@ -131,7 +128,7 @@ final class VMImportExportTest: XCTestCase {
     }
 
     private func importVM(_ source: String) throws -> VirtualMachine {
-        try VMImportExportHelper.importVmFromParallels(sourcePath: source, into: root.appendingPathComponent("Imported").path)
+        try VMImportExportHelper.importVmFromParallels(sourcePath: source, into: root.appendingPathComponent("Imported").path, qemuPath: qemu.path)
     }
 
     /// The files of a Parallels VM, each with its own name as content

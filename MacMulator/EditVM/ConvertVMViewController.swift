@@ -1,6 +1,5 @@
 import Cocoa
 
-@available(macOS 13.0, *)
 class ConvertVMViewController: NSViewController {
     @IBOutlet var convertingVMLabel: NSTextField!
     @IBOutlet var progressBar: NSProgressIndicator!
@@ -9,6 +8,7 @@ class ConvertVMViewController: NSViewController {
     var operation: VMConversionOperation?
     var parentController: VirtualMachineViewController?
     var virtualMachine: VirtualMachine?
+    var message: String?
 
     func setOperation(_ operation: VMConversionOperation) {
         self.operation = operation
@@ -22,12 +22,28 @@ class ConvertVMViewController: NSViewController {
         virtualMachine = vm
     }
 
+    func setMessage(_ message: String) {
+        self.message = message
+    }
+
     override func viewDidAppear() {
-        convertingVMLabel.stringValue = NSLocalizedString("ConvertVMViewController.convertingVM", comment: "")
+        convertingVMLabel.stringValue = message ?? NSLocalizedString("ConvertVMViewController.convertingVM", comment: "")
         progressBar.startAnimation(self)
         setEstimateTimeRemainingVisible(false)
 
-        if let virtualMachine, let operation {
+        guard let virtualMachine, let operation else {
+            let startTime = Int64(Date().timeIntervalSince1970)
+            Timer.scheduledTimer(withTimeInterval: 1, repeats: true, block: { timer in
+                guard self.view.window != nil else {
+                    timer.invalidate()
+                    return
+                }
+                self.updateEstimateTimeRemaining(startTime: startTime)
+            })
+            return
+        }
+
+        if #available(macOS 13.0, *) {
             var complete = false
             var error: String? = nil
 
@@ -42,10 +58,7 @@ class ConvertVMViewController: NSViewController {
             Timer.scheduledTimer(withTimeInterval: 1, repeats: true, block: { timer in
 
                 if !complete {
-                    let progress = self.progressBar.doubleValue
-                    if !self.progressBar.isIndeterminate, progress > 10 {
-                        self.estimateTimeRemainingLabel.stringValue = String(format: NSLocalizedString("CreateVMFileViewController.estimateTimeRemaining", comment: ""), Utils.computeTimeRemaining(startTime: startTime, progress: self.progressBar.doubleValue))
-                    }
+                    self.updateEstimateTimeRemaining(startTime: startTime)
                 } else {
                     timer.invalidate()
                     self.progressBar.stopAnimation(self)
@@ -64,22 +77,7 @@ class ConvertVMViewController: NSViewController {
         }
     }
 
-    private func setEstimateTimeRemainingVisible(_ visible: Bool) {
-        estimateTimeRemainingLabel.isHidden = !visible
-        let size = NSSize(width: view.frame.width, height: visible ? 107 : 82)
-        if let window = view.window {
-            // Subviews are pinned to the top, so keep the top edge fixed while resizing.
-            var frame = window.frame
-            let newHeight = window.frameRect(forContentRect: NSRect(origin: .zero, size: size)).height
-            frame.origin.y += frame.height - newHeight
-            frame.size.height = newHeight
-            window.setFrame(frame, display: true, animate: true)
-        } else {
-            preferredContentSize = size
-        }
-    }
-
-    private func updateProgress(_ percentage: Double) {
+    func updateProgress(_ percentage: Double) {
         DispatchQueue.main.async {
             let bar = self.progressBar!
             if bar.isIndeterminate {
@@ -92,6 +90,28 @@ class ConvertVMViewController: NSViewController {
                 self.estimateTimeRemainingLabel.stringValue = NSLocalizedString("CreateVMFileViewController.timeRemainingCalculating", comment: "")
             }
             bar.doubleValue = percentage
+        }
+    }
+
+    private func updateEstimateTimeRemaining(startTime: Int64) {
+        let progress = progressBar.doubleValue
+        if !progressBar.isIndeterminate, progress > 10 {
+            estimateTimeRemainingLabel.stringValue = String(format: NSLocalizedString("CreateVMFileViewController.estimateTimeRemaining", comment: ""), Utils.computeTimeRemaining(startTime: startTime, progress: progress))
+        }
+    }
+
+    private func setEstimateTimeRemainingVisible(_ visible: Bool) {
+        estimateTimeRemainingLabel.isHidden = !visible
+        let size = NSSize(width: view.frame.width, height: visible ? 107 : 82)
+        if let window = view.window {
+            // Subviews are pinned to the top, so keep the top edge fixed while resizing.
+            var frame = window.frame
+            let newHeight = window.frameRect(forContentRect: NSRect(origin: .zero, size: size)).height
+            frame.origin.y += frame.height - newHeight
+            frame.size.height = newHeight
+            window.setFrame(frame, display: true, animate: true)
+        } else {
+            preferredContentSize = size
         }
     }
 }

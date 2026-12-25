@@ -7,22 +7,14 @@
 import XCTest
 
 final class DriveEditHelperTest: XCTestCase {
-    private var savedUseBundledQemu = false
-    private var savedQemuPath = ""
     private var qemuFolder: URL!
 
     override func setUpWithError() throws {
-        savedUseBundledQemu = WorkspaceState.shared.useBundledQemu
-        savedQemuPath = WorkspaceState.shared.qemuPath
         qemuFolder = FileManager.default.temporaryDirectory.appendingPathComponent("DriveEditHelperTest-" + UUID().uuidString)
         try FileManager.default.createDirectory(at: qemuFolder, withIntermediateDirectories: true)
-        WorkspaceState.shared.useBundledQemu = false
-        WorkspaceState.shared.qemuPath = qemuFolder.path
     }
 
     override func tearDownWithError() throws {
-        WorkspaceState.shared.useBundledQemu = savedUseBundledQemu
-        WorkspaceState.shared.qemuPath = savedQemuPath
         try? FileManager.default.removeItem(at: qemuFolder)
     }
 
@@ -37,7 +29,7 @@ final class DriveEditHelperTest: XCTestCase {
         let x64Linux = qemuVM(architecture: QemuConstants.ARCH_X64)
         let arm64Linux = qemuVM(architecture: QemuConstants.ARCH_ARM64)
         let x64Mac = qemuVM(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_BIG_SUR, architecture: QemuConstants.ARCH_X64)
-        let apple = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, type: MacMulatorConstants.APPLE_VM)
+        let apple = withTestQemu(VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, type: MacMulatorConstants.APPLE_VM))
 
         assertDrive("/d/disk.qcow2", x64Linux, QemuConstants.MEDIATYPE_DISK, QemuConstants.FORMAT_UNKNOWN)
         assertDrive("/d/disk." + MacMulatorConstants.DISK_EXTENSION, x64Linux, QemuConstants.MEDIATYPE_DISK, QemuConstants.FORMAT_UNKNOWN)
@@ -139,7 +131,7 @@ final class DriveEditHelperTest: XCTestCase {
     func testImportedDriveKeepsSavedMediaTypeAndExistingBootDrive() {
         let boot = VirtualDrive(path: "/vms/disk-0.qvd", name: "disk-0", format: QemuConstants.FORMAT_QCOW2, mediaType: QemuConstants.MEDIATYPE_DISK, size: 1)
         boot.isBootDrive = true
-        let vm = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, drives: [boot])
+        let vm = withTestQemu(VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, drives: [boot]))
         let saved = VirtualDrive(path: "", name: "nvme-3", format: QemuConstants.FORMAT_RAW, mediaType: QemuConstants.MEDIATYPE_NVME, size: 1)
 
         let drive = DriveEditHelper.importedDrive(DiskImageDetails(format: QemuConstants.FORMAT_RAW, virtualSize: 1 << 30, hasBackingFile: false, metadata: saved), targetFormat: QemuConstants.FORMAT_RAW, into: vm)
@@ -168,7 +160,7 @@ final class DriveEditHelperTest: XCTestCase {
     }
 
     func testDriveButtonsOfTemplate() {
-        let vm = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, type: MacMulatorConstants.QEMU_TEMPLATE_VM)
+        let vm = withTestQemu(VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, type: MacMulatorConstants.QEMU_TEMPLATE_VM))
 
         let states = DriveEditHelper.driveButtonStates(vm, vmLocked: true, usbHotPlugAvailable: true)
 
@@ -200,9 +192,9 @@ final class DriveEditHelperTest: XCTestCase {
         assertState(linuxStates.createNewDisk, false, "drivesOneDriveTooltip")
         assertState(linuxStates.importDrive, false, "drivesOneDriveTooltip")
 
-        let macOS = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_SONOMA, type: MacMulatorConstants.APPLE_VM, drives: [
+        let macOS = withTestQemu(VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_MAC, subtype: QemuConstants.SUB_MAC_SONOMA, type: MacMulatorConstants.APPLE_VM, drives: [
             VirtualDrive(path: "/d/restore.ipsw", name: "ipsw-0", format: QemuConstants.FORMAT_RAW, mediaType: QemuConstants.MEDIATYPE_IPSW, size: 0),
-        ])
+        ]))
         let macStates = DriveEditHelper.driveButtonStates(macOS, vmLocked: false, usbHotPlugAvailable: false)
         assertState(macStates.openImage, false, "openImageIPSWTooltip")
         assertState(macStates.importDrive, false, "importDriveMacOSTooltip")
@@ -220,6 +212,12 @@ final class DriveEditHelperTest: XCTestCase {
         XCTAssertEqual(tooltip, state.tooltip, line: line)
     }
 
+    private func withTestQemu(_ vm: VirtualMachine) -> VirtualMachine {
+        vm.qemuPath = qemuFolder.path
+        vm.useBundledQemu = false
+        return vm
+    }
+
     private func installQemuImg() throws {
         let path = qemuFolder.appendingPathComponent(QemuConstants.QEMU_IMG).path
         XCTAssertTrue(FileManager.default.createFile(atPath: path, contents: Data("#!/bin/sh\n".utf8), attributes: [.posixPermissions: 0o755]))
@@ -235,10 +233,10 @@ final class DriveEditHelperTest: XCTestCase {
     }
 
     private func qemuVM(os: String = QemuConstants.OS_LINUX, subtype: String = QemuConstants.SUB_DEBIAN, architecture: String) -> VirtualMachine {
-        VirtualMachineFactory.makeVirtualMachine(os: os, subtype: subtype, architecture: architecture)
+        withTestQemu(VirtualMachineFactory.makeVirtualMachine(os: os, subtype: subtype, architecture: architecture))
     }
 
     private func appleVM(drives: [VirtualDrive] = []) -> VirtualMachine {
-        VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, type: MacMulatorConstants.APPLE_VM, drives: drives)
+        withTestQemu(VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN, type: MacMulatorConstants.APPLE_VM, drives: drives))
     }
 }

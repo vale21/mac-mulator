@@ -255,22 +255,6 @@ class Utils {
         return ret
     }
 
-    static func computeSizeOfPhysicalDrive(_ path: String, uponCompletion callback: @escaping (Int32, Int32) -> Void) {
-        QemuDiskImageManager().getDiskImageInfo(path, NSHomeDirectory(), uponCompletion: {
-            infoCode, output in
-            if infoCode == 0 {
-                let driveSize = Utils.extractDriveSize(output)
-                if let driveSize {
-                    callback(infoCode, driveSize)
-                } else {
-                    callback(infoCode, -1)
-                }
-            } else {
-                callback(infoCode, -1)
-            }
-        })
-    }
-
     static func extractDriveSize(_ driveInfo: String) -> Int32? {
         if let range: Range<String.Index> = driveInfo.range(of: "virtual size: ") {
             let index: Int = driveInfo.distance(from: driveInfo.startIndex, to: range.lowerBound) + "virtual size: ".count
@@ -1615,6 +1599,26 @@ class Utils {
         } else {
             false
         }
+    }
+
+    static func isParallelsExportSupported(_ vm: VirtualMachine) -> Bool {
+        #if arch(arm64)
+            // Only Apple VMs are exported as a macvm: templates and Intel macOS guests of QEMU are not
+            if vm.type == MacMulatorConstants.APPLE_VM, isFullFeaturedMacOSVM(vm) {
+                return true
+            }
+        #endif
+        // The disks are converted by qemu-img
+        guard !vm.hasLinkedDrives, isQemuImgSupported(vm) else {
+            return false
+        }
+        // Parallels runs guests of the same architecture as the Mac, and macOS only on Intel: the disk goes without OpenCore.
+        // Windows on ARM hangs at boot on the Parallels video adapter (issue #236)
+        if isQemuVirtualMachine(vm) {
+            let isWindowsOnARM = vm.os == QemuConstants.OS_WIN && vm.architecture == QemuConstants.ARCH_ARM64
+            return (vm.os != QemuConstants.OS_MAC || vm.architecture == QemuConstants.ARCH_X64) && !isWindowsOnARM && vm.architecture == getPreferredArchitecture()
+        }
+        return vm.type == MacMulatorConstants.APPLE_VM && vm.os == QemuConstants.OS_LINUX
     }
 
     static func isUTMExportSupported(_ vm: VirtualMachine) -> Bool {

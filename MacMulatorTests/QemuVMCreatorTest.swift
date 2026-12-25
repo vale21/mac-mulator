@@ -9,22 +9,14 @@ import XCTest
 final class QemuVMCreatorTest: XCTestCase {
     private var root: URL!
     private var qemu: FakeQemuImg!
-    private var globalQemuPath: String!
-    private var globalUseBundledQemu = true
 
     override func setUpWithError() throws {
         root = FileManager.default.temporaryDirectory.appendingPathComponent("QemuVMCreatorTest " + UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         qemu = try FakeQemuImg(in: root)
-        globalQemuPath = WorkspaceState.shared.qemuPath
-        globalUseBundledQemu = WorkspaceState.shared.useBundledQemu
-        WorkspaceState.shared.useBundledQemu = false
-        WorkspaceState.shared.qemuPath = qemu.path
     }
 
     override func tearDownWithError() throws {
-        WorkspaceState.shared.qemuPath = globalQemuPath
-        WorkspaceState.shared.useBundledQemu = globalUseBundledQemu
         try? FileManager.default.removeItem(at: root)
     }
 
@@ -133,6 +125,8 @@ final class QemuVMCreatorTest: XCTestCase {
     private func makeVM(os: String, subtype: String, architecture: String) -> VirtualMachine {
         let vm = VirtualMachineFactory.makeVirtualMachine(os: os, subtype: subtype, architecture: architecture)
         vm.path = root.appendingPathComponent("New VM." + MacMulatorConstants.VM_EXTENSION).path
+        vm.qemuPath = qemu.path
+        vm.useBundledQemu = false
         return vm
     }
 

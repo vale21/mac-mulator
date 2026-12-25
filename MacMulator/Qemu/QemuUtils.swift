@@ -147,27 +147,27 @@ class QemuUtils {
         }
     }
 
-    static func getQemuPath() -> String {
+    static func getQemuPath(_ settings: QemuSettings = .workspace) -> String {
         #if APPSTORE
             return bundledQemuPath
         #else
-            return WorkspaceState.shared.useBundledQemu ? bundledQemuPath : WorkspaceState.shared.qemuPath
+            return settings.useBundledQemu ? bundledQemuPath : settings.qemuPath
         #endif
     }
 
-    static func getQemuPath(for vm: VirtualMachine) -> String {
+    static func getQemuPath(for vm: VirtualMachine, _ settings: QemuSettings = .workspace) -> String {
         #if APPSTORE
             return bundledQemuPath
         #else
-            return usesBundledQemu(vm) ? bundledQemuPath : vm.qemuPath ?? WorkspaceState.shared.qemuPath
+            return usesBundledQemu(vm, settings) ? bundledQemuPath : vm.qemuPath ?? settings.qemuPath
         #endif
     }
 
-    static func usesBundledQemu(_ vm: VirtualMachine) -> Bool {
+    static func usesBundledQemu(_ vm: VirtualMachine, _ settings: QemuSettings = .workspace) -> Bool {
         #if APPSTORE
             return true
         #else
-            return vm.useBundledQemu ?? (vm.qemuPath == nil && WorkspaceState.shared.useBundledQemu)
+            return vm.useBundledQemu ?? (vm.qemuPath == nil && settings.useBundledQemu)
         #endif
     }
 

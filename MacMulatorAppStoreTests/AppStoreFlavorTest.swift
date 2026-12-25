@@ -10,19 +10,13 @@ import XCTest
 
 final class AppStoreFlavorTest: XCTestCase {
     private var root: URL!
-    private var savedUseBundledQemu = true
-    private var savedQemuPath = ""
 
     override func setUpWithError() throws {
         root = FileManager.default.temporaryDirectory.appendingPathComponent("AppStoreFlavorTest-" + UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        savedUseBundledQemu = WorkspaceState.shared.useBundledQemu
-        savedQemuPath = WorkspaceState.shared.qemuPath
     }
 
     override func tearDownWithError() throws {
-        WorkspaceState.shared.useBundledQemu = savedUseBundledQemu
-        WorkspaceState.shared.qemuPath = savedQemuPath
         try? FileManager.default.removeItem(at: root)
     }
 
@@ -32,15 +26,14 @@ final class AppStoreFlavorTest: XCTestCase {
     }
 
     func testBundledQemuIsAlwaysUsed() {
-        WorkspaceState.shared.useBundledQemu = false
-        WorkspaceState.shared.qemuPath = "/opt/homebrew/bin"
+        let settings = QemuSettings(useBundledQemu: false, qemuPath: "/opt/homebrew/bin")
         let vm = VirtualMachineFactory.makeVirtualMachine(os: QemuConstants.OS_LINUX, subtype: QemuConstants.SUB_DEBIAN)
         vm.qemuPath = "/usr/local/bin"
         vm.useBundledQemu = false
 
-        XCTAssertEqual(QemuUtils.bundledQemuPath, QemuUtils.getQemuPath())
-        XCTAssertEqual(QemuUtils.bundledQemuPath, QemuUtils.getQemuPath(for: vm))
-        XCTAssertTrue(QemuUtils.usesBundledQemu(vm))
+        XCTAssertEqual(QemuUtils.bundledQemuPath, QemuUtils.getQemuPath(settings))
+        XCTAssertEqual(QemuUtils.bundledQemuPath, QemuUtils.getQemuPath(for: vm, settings))
+        XCTAssertTrue(QemuUtils.usesBundledQemu(vm, settings))
         XCTAssertTrue(QemuUtils.isBundledQemu("/usr/local/bin"))
     }
 
